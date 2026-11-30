@@ -23,7 +23,8 @@ RULES = [
  (r'CheckStatistic belongs to library Statistics', 'C-STAT-NOIMPL'),
  (r'Families: map \S+ applied to', 'C-FAMILY-PARTIAL'),
  (r'context carrier \S+ is imported', 'C-MON-IMPORTED-CTX'), (r'not an enumerated carrier', 'C-MON-NONENUM-CTX'),
- (r'request (CheckInterpretation|CheckBlockPartition) is outside', 'C-REQ-SYM-GATE'),
+ (r'request CheckInterpretation is outside', 'C-CHECKINTERP-NOHANDLER'),  # review-2 F7: no dispatch handler (ops_dispatch.c:44), not a symbolic gate
+ (r'request CheckBlockPartition is outside', 'C-REQ-SYM-GATE'),
  (r'not implemented by the symbolic engine', 'C-SYM-REQ-NOIMPL'), (r'BDD limit', 'C-SYM-LIMITS'),
  (r'reach carrier is outside this step of M3', 'C-SYM-REACH-MACHINE'), (r'wider than 12 bits', 'C-SYM-WIDE'),
  (r'MethodSystem \S+: States Free', 'C-SUBSET-BODY;C-MAPCALL-CASES'),
@@ -37,7 +38,16 @@ RULES = [
 ]
 def rule(doc, mod, r):
     if doc == 'ex1':
-        if mod == 'ReceiptLedger' and 'library' not in r: return 'C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES'
+        # Review-2 finding 3: the engine's own first reason wins over the module-wide rule
+        if re.search(r'InduceExact: the \(Output D Representation\) form is evaluated only on a \(Use Hyperseed\)', r): return 'C-INDUCE-OUTPUT-HYPERSEED'
+        # Review-2 finding 5: per-row ReceiptLedger chains from belief_memory.metta l.201-300 (module reading, not probed):
+        # observe maps ledger-strength/-confidence = tally-* o counts (PopCount l.210; If/Eq/Div in Cases l.211-214);
+        # Machine Ledger has (Merge merge union) -> BitOr (l.224); SettledLedger has no Merge;
+        # only the Implementations use OutputDistance TallyDistance -> Meet (l.245)
+        if mod == 'ReceiptLedger' and 'library' not in r:
+            if 'CompactedSettled' in r: return 'C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES'
+            if re.search(r'Representation (Counts|Compacted)\b', r): return 'C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR'
+            return 'C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES'
         if mod in ('BeliefMemory', 'GentleMemory') and re.search(r'Machine Decide|StatusOnly', r): return 'C-LOGIC-GRADED'
         if mod in ('BeliefMemory', 'GentleMemory') and re.search(r'Representation|Machine Report', r) and 'bare' not in r:
             return 'C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES'
@@ -66,7 +76,7 @@ for i in (5, 20, 21, 23, 29, 30, 31, 32): EXTRA[('ex3', i)] = 'C-SUBSET-BODY;C-M
 for i in _r(1, 21): EXTRA[('ex4', i)] = 'C-DECISIONPROCESS-NOHANDLER'
 for i in (6, 11): EXTRA[('ex4', i)] += ';C-CHECKOPTIMAL-NOHANDLER'
 EXTRA[('ex4', 15)] += ';C-PULLBACK-NOHANDLER'
-for i in _r(70, 77): EXTRA[('mg', i)] = 'C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY'
+for i in _r(70, 77): EXTRA[('mg', i)] = 'C-NATARITH-CASES;C-MAPCALL-BODY'  # review-2 F7: first cause now comes from the reason pattern
 for i in (81, 82): EXTRA[('mg', i)] = 'C-BODY-FAMILY-CALL'
 for i in (10, 11): EXTRA[('mg', i)] = 'C-MAPCALL-BODY'
 mid = {'ls': probe('ls_nat'), 'wx': probe('wx_nat')}
@@ -89,8 +99,8 @@ for l in open(f'{D}/unsupported_beyond.tsv'):
     k = (doc, int(idx))
     if k in EXTRA: c += ';' + EXTRA[k]; status = 'suspected'
     else: status = 'probed' if probed else 'first-only'
-    # Review-1 finding 4: libraries outside M4_LIBS (admit.c:1119) are deferred; rows needing them are a separate bucket
-    DEF = {'C-LIB-RATIONALARITH': 'RationalArith', 'C-LIB-STATISTICS': 'Statistics', 'C-LIB-PARALLEL': 'Parallel', 'C-LIB-BOUNDEDSETS': 'BoundedSets'}
+    # Review-2 finding 1: andy approved admitting RationalArith (order blocker list), so only Statistics, Parallel and BoundedSets are deferred
+    DEF = {'C-LIB-STATISTICS': 'Statistics', 'C-LIB-PARALLEL': 'Parallel', 'C-LIB-BOUNDEDSETS': 'BoundedSets'}
     dl = ','.join(v for k, v in DEF.items() if k in c.split(';')) or '-'
     cnt['deferred:' + dl] += 1
     out.write('\t'.join([doc, idx, mod, req, c, r[:300], status, dl]) + '\n')

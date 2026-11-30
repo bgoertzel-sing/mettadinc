@@ -5,7 +5,7 @@ ex1	3	BeliefMemory	(CheckUpdates StatusOnly)	C-LOGIC-GRADED	CheckUpdates: Repres
 ex1	4	BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 0)))	C-LOGIC-GRADED	CheckBehavioral: Representation StatusOnly is outside the M2 fragment: Machine Decide: Map status: Cases row 0: (And ...) in a Cases body is lowered only in a Crisp module, not in profile Graded	first-only	-
 ex1	5	BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 1)))	C-LOGIC-GRADED	CheckBehavioral: Representation StatusOnly is outside the M2 fragment: Machine Decide: Map status: Cases row 0: (And ...) in a Cases body is lowered only in a Crisp module, not in profile Graded	first-only	-
 ex1	6	BeliefMemory	Staged2	C-LOGIC-GRADED	Refine: Representation StatusOnly is outside the M2 fragment	first-only	-
-ex1	7	BeliefMemory	Staged2Machine	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	InduceExact: the (Output D Representation) form is evaluated only on a (Use Hyperseed) module (M7); libraries: Core	first-only	-
+ex1	7	BeliefMemory	Staged2Machine	C-INDUCE-OUTPUT-HYPERSEED	InduceExact: the (Output D Representation) form is evaluated only on a (Use Hyperseed) module (M7); libraries: Core	first-only	-
 ex1	8	BeliefMemory	(Defects RoundedTV20)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded	first-only	-
 ex1	9	BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded	first-only	-
 ex1	10	BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 2)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded	first-only	-
@@ -46,18 +46,18 @@ ex1	44	GentleMemory	ColdStoreCenters	C-DOWNSTREAM	InduceApprox: premise Derive F
 ex1	45	AgentMemory	(CheckBehavioral Grid6 (Within (Rat 1 5)))	C-LIB-PARALLEL;C-LOGIC-GRADED;C-PARALLEL-NOHANDLER	library Parallel is outside the first release	suspected	Parallel
 ex1	46	AgentMemory	(CheckBehavioral Fewest6 (Within (Rat 1 5)))	C-LIB-PARALLEL;C-LOGIC-GRADED;C-PARALLEL-NOHANDLER	library Parallel is outside the first release	suspected	Parallel
 ex1	47	AgentMemory	(MeasureBehavioral Grid6 (Discount (Rat 9 10)))	C-LIB-PARALLEL;C-LOGIC-GRADED;C-PARALLEL-NOHANDLER	library Parallel is outside the first release	suspected	Parallel
-ex1	48	ReceiptLedger	(CheckNow Counts)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckNow: Representation Counts is outside the M0 fragment	first-only	-
-ex1	49	ReceiptLedger	(CheckUpdates Counts)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckUpdates: Representation Counts is outside the M0 fragment	first-only	-
-ex1	50	ReceiptLedger	(MeasureBehavioral Counts)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	MeasureBehavioral: Representation Counts is outside the M2 fragment	first-only	-
+ex1	48	ReceiptLedger	(CheckNow Counts)	C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR	CheckNow: Representation Counts is outside the M0 fragment	first-only	-
+ex1	49	ReceiptLedger	(CheckUpdates Counts)	C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR	CheckUpdates: Representation Counts is outside the M0 fragment	first-only	-
+ex1	50	ReceiptLedger	(MeasureBehavioral Counts)	C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR	MeasureBehavioral: Representation Counts is outside the M2 fragment	first-only	-
 ex1	51	ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 6 35)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation AddMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	first-only	-
 ex1	52	ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 1 6)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation AddMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	first-only	-
 ex1	53	ReceiptLedger	(CheckImplementation MaxMerge (Grade 1 (Rat 1 6)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation MaxMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	first-only	-
 ex1	54	ReceiptLedger	(CheckImplementation ThreeWay (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation ThreeWay: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	first-only	-
 ex1	55	ReceiptLedger	(CheckImplementation ThreeWayClean (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation ThreeWayClean: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	first-only	-
-ex1	56	ReceiptLedger	(CheckUpdates Compacted)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckUpdates: Representation Compacted is outside the M0 fragment	first-only	-
-ex1	57	ReceiptLedger	(CheckBehavioral Compacted (Within (Rat 1 10)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckBehavioral: Representation Compacted is outside the M2 fragment	first-only	-
-ex1	58	ReceiptLedger	(CheckUpdates CompactedSettled)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckUpdates: Representation CompactedSettled is outside the M0 fragment	first-only	-
-ex1	59	ReceiptLedger	(MeasureBehavioral CompactedSettled)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	MeasureBehavioral: Representation CompactedSettled is outside the M2 fragment	first-only	-
+ex1	56	ReceiptLedger	(CheckUpdates Compacted)	C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR	CheckUpdates: Representation Compacted is outside the M0 fragment	first-only	-
+ex1	57	ReceiptLedger	(CheckBehavioral Compacted (Within (Rat 1 10)))	C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR	CheckBehavioral: Representation Compacted is outside the M2 fragment	first-only	-
+ex1	58	ReceiptLedger	(CheckUpdates CompactedSettled)	C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES	CheckUpdates: Representation CompactedSettled is outside the M0 fragment	first-only	-
+ex1	59	ReceiptLedger	(MeasureBehavioral CompactedSettled)	C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES	MeasureBehavioral: Representation CompactedSettled is outside the M2 fragment	first-only	-
 ex1	60	ReceiptLedger	(CheckImplementation CompactMerge (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation CompactMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	first-only	-
 ex1	61	ReceiptLedger	(CheckImplementation CompactMergeSettled (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation CompactMergeSettled: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	first-only	-
 ex2	7	AccessPolicyFixed	(CheckNow AssignmentsOnly)	C-SYM-WIDE	CheckNow: an encoding wider than 12 bits is outside this step of M3	first-only	-
@@ -129,34 +129,34 @@ ex4	33	ShiftMonitors	(CheckMonitor MarkoutsBuyers)	C-MON-IMPORTED-CTX	Monitor Ma
 ex4	34	ShiftMonitors	(Detect Markouts Fills (On ToxicTape) (Level (Rat 1 100)))	C-MON-IMPORTED-CTX	Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment	first-only	-
 ex4	35	ShiftMonitors	(Detect Markouts Fills (On BuyersTape) (Level (Rat 1 100)))	C-MON-IMPORTED-CTX	Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment	first-only	-
 ex4	36	ShiftMonitors	(Detect Markouts Fills (On CalmTape) (Level (Rat 1 100)))	C-MON-IMPORTED-CTX	Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment	first-only	-
-ls	1	LiveOpenItems	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	2	LiveOpenItems	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	3	LiveOpenItems	(CheckStatistic EngineStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	4	LiveOpenItems	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	5	LiveOpenItems	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	6	LiveOpenItems	(CheckStatistic EventIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	7	LiveOpenItems	(CheckStatistic JointIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	8	LiveOpenItems	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
+ls	1	LiveOpenItems	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	2	LiveOpenItems	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	3	LiveOpenItems	(CheckStatistic EngineStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	4	LiveOpenItems	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	5	LiveOpenItems	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	6	LiveOpenItems	(CheckStatistic EventIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	7	LiveOpenItems	(CheckStatistic JointIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	8	LiveOpenItems	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
 ls	10	LiveEvidence	(CheckStatistic FirstOrMore (Method Symbolic))	C-LIB-BOUNDEDSETS;C-LIB-STATISTICS;C-STAT-NOIMPL	library BoundedSets is outside the first release	suspected	Statistics,BoundedSets
-ls	11	LiveGoals	(CheckNow DaysLeft)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	12	LiveGoals	(CheckNow NagForDays)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	13	LiveGoals	(CheckNow BenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	14	LiveGoals	(CheckNow NagForBenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	15	LiveGoals	(CheckNow Cap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	16	LiveGoals	(CheckNow NagForCap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	17	LiveGoals	(CheckStatistic SaturateAtTwo (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	18	LiveGoals	(CheckNow TwoForBoth)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	19	LiveGoals	(CheckStatistic SaturateAtThree (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	20	LiveGoals	(CheckStatistic Deadline (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-ls	21	LiveArbitration	(CheckSimulation StutterWeighted)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	RationalArith
-ls	22	LiveArbitration	(CheckSimulation StutterNormFirst)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	RationalArith
-ls	23	LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	RationalArith
-ls	24	LiveArbitration	(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	RationalArith
-ls	26	LiveMotivation	(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith
-ls	27	LiveMotivation	(CheckBlockPartition SafeFloor (Of FloorWatch))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith
-ls	28	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith
-ls	29	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith
-ls	30	LiveMotivation	(CheckImplementation OrderSwapSettled (Grade 1 0))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith
+ls	11	LiveGoals	(CheckNow DaysLeft)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	12	LiveGoals	(CheckNow NagForDays)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	13	LiveGoals	(CheckNow BenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	14	LiveGoals	(CheckNow NagForBenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	15	LiveGoals	(CheckNow Cap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	16	LiveGoals	(CheckNow NagForCap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	17	LiveGoals	(CheckStatistic SaturateAtTwo (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	18	LiveGoals	(CheckNow TwoForBoth)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+ls	19	LiveGoals	(CheckStatistic SaturateAtThree (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	20	LiveGoals	(CheckStatistic Deadline (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+ls	21	LiveArbitration	(CheckSimulation StutterWeighted)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	-
+ls	22	LiveArbitration	(CheckSimulation StutterNormFirst)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	-
+ls	23	LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	-
+ls	24	LiveArbitration	(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	-
+ls	26	LiveMotivation	(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	-
+ls	27	LiveMotivation	(CheckBlockPartition SafeFloor (Of FloorWatch))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	-
+ls	28	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	-
+ls	29	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	-
+ls	30	LiveMotivation	(CheckImplementation OrderSwapSettled (Grade 1 0))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release	probed	-
 mg	1	OpenItems	(CheckNow WindowView)	C-MAPCALL-CASES	CheckNow: Representation WindowView is outside the M0 fragment	first-only	-
 mg	2	OpenItems	(CheckUpdates WindowView)	C-MAPCALL-CASES	CheckUpdates: Representation WindowView is outside the M0 fragment	first-only	-
 mg	3	OpenItems	(CheckBehavioral EventView)	C-MAPCALL-CASES	CheckBehavioral: Representation EventView is outside the M2 fragment	first-only	-
@@ -212,14 +212,14 @@ mg	66	ItemGoals	DeadlineMemory	C-NATARITH-CASES	MinimizeForQueries: Machine NagB
 mg	67	ItemGoals	(CheckNow AntiAsNag)	C-LOGIC-BODY;C-MAPCALL-BODY	CheckNow: Representation AntiAsNag is outside the M0 fragment	first-only	-
 mg	68	ItemGoals	(CheckNow NagForAntiNag)	C-MAPCALL-BODY	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies	first-only	-
 mg	69	ItemGoals	AntiNagMemory	C-LOGIC-BODY;C-MAPCALL-BODY	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment	first-only	-
-mg	70	ItemGoals	(CheckInterpretation NagFollowUps DaysFollowUps)	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
-mg	71	ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
-mg	72	ItemGoals	(CheckInterpretation NagFollowUps Cap3FollowUps)	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
-mg	73	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
-mg	74	ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
-mg	75	ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
-mg	76	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
-mg	77	ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	C-REQ-SYM-GATE;C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	70	ItemGoals	(CheckInterpretation NagFollowUps DaysFollowUps)	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	71	ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	72	ItemGoals	(CheckInterpretation NagFollowUps Cap3FollowUps)	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	73	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	74	ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	75	ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	76	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
+mg	77	ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY	request CheckInterpretation is outside the M0 fragment	suspected	-
 mg	78	ClaimArbitration	(CheckBlockPartition LawfulWeighted (Of WeightedLaw))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment	first-only	-
 mg	79	ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment	first-only	-
 mg	80	ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment	first-only	-
@@ -232,23 +232,23 @@ mg	86	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	
 mg	87	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)	first-only	-
 mg	88	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)	first-only	-
 mg	89	MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation NearBoundaryDamped: Ideal/Actual Map cycle-damped is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)	first-only	-
-wx	1	WMTMStore	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	2	WMTMStore	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	3	WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	4	WMTMStore	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	5	WMTMStore	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	6	WMTMStore	(CheckStatistic Records (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	7	WMTMStore	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	8	WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	9	WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	10	WMTMRelease	(CheckNow CarriedIndex)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	11	WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	12	WMTMRelease	(CheckStatistic JointS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	13	WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	14	WMTMRelease	(CheckNow TwoForThree)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	15	WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	16	WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	17	WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	18	WMTMRelease	(CheckStatistic EngineIndexS (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
-wx	19	WMTMRelease	(CheckStatistic NagIndexS (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	RationalArith,Statistics
+wx	1	WMTMStore	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	2	WMTMStore	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	3	WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	4	WMTMStore	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	Statistics
+wx	5	WMTMStore	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release	probed	Statistics
+wx	6	WMTMStore	(CheckStatistic Records (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	7	WMTMStore	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	8	WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	9	WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	10	WMTMRelease	(CheckNow CarriedIndex)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+wx	11	WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	12	WMTMRelease	(CheckStatistic JointS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	13	WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	14	WMTMRelease	(CheckNow TwoForThree)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release	probed	Statistics
+wx	15	WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	16	WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	17	WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	18	WMTMRelease	(CheckStatistic EngineIndexS (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
+wx	19	WMTMRelease	(CheckStatistic NagIndexS (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release	probed	Statistics
 wx	24	WMTMReceipts	(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 100000))	C-MON-SR	Detect: Scheme ShiryaevRoberts is outside the executed Monitors fragment (doc03 s6.11 Detect: Ville's inequality, e-processes from the first observation)	first-only	-
