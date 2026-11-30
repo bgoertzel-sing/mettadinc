@@ -99,3 +99,10 @@ Each probe's edit and outcome is in `cause_notes.md` (working notes, in order). 
 - mg_tick: removing a single map call answers 7 of the 9 OpenItems rows, which confirms MAPCALL-CASES as their root.
 - ex1_crisp: switching the profile to Crisp answers 6 of 61, which shows the profile alone is not enough.
 - mg_sym: negative (89 of 92 Unsupported; see the findings above).
+
+## Release mode only (38 rows)
+
+Release mode refuses 38 more rows that `--beyond-release` answers: ex4 8, ls 7, mg 10, wx 13. All 38 are
+release-manifest gates, not engine gaps. 31 come from `Profile Dynamics Stochastic is outside the first release`
+and 7 from `library NatArith is outside the first release`. They are lifted by a manifest decision (which libraries
+and profiles the first release takes), not by engineering work, so they are left out of the task order above.
