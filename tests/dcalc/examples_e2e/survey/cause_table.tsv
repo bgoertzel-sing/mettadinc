@@ -132,20 +132,20 @@ ex4	36	ShiftMonitors	(Detect Markouts Fills (On CalmTape) (Level (Rat 1 100)))	C
 ls	1	LiveOpenItems	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 ls	2	LiveOpenItems	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 ls	3	LiveOpenItems	(CheckStatistic EngineStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
-ls	4	LiveOpenItems	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
-ls	5	LiveOpenItems	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	4	LiveOpenItems	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	5	LiveOpenItems	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
 ls	6	LiveOpenItems	(CheckStatistic EventIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 ls	7	LiveOpenItems	(CheckStatistic JointIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 ls	8	LiveOpenItems	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 ls	10	LiveEvidence	(CheckStatistic FirstOrMore (Method Symbolic))	C-LIB-BOUNDEDSETS	library BoundedSets is outside the first release
-ls	11	LiveGoals	(CheckNow DaysLeft)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
-ls	12	LiveGoals	(CheckNow NagForDays)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
-ls	13	LiveGoals	(CheckNow BenFirst)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
-ls	14	LiveGoals	(CheckNow NagForBenFirst)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
-ls	15	LiveGoals	(CheckNow Cap3)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
-ls	16	LiveGoals	(CheckNow NagForCap3)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	11	LiveGoals	(CheckNow DaysLeft)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	12	LiveGoals	(CheckNow NagForDays)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	13	LiveGoals	(CheckNow BenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	14	LiveGoals	(CheckNow NagForBenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	15	LiveGoals	(CheckNow Cap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	16	LiveGoals	(CheckNow NagForCap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
 ls	17	LiveGoals	(CheckStatistic SaturateAtTwo (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
-ls	18	LiveGoals	(CheckNow TwoForBoth)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	18	LiveGoals	(CheckNow TwoForBoth)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
 ls	19	LiveGoals	(CheckStatistic SaturateAtThree (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 ls	20	LiveGoals	(CheckStatistic Deadline (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 ls	21	LiveArbitration	(CheckSimulation StutterWeighted)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
@@ -235,17 +235,17 @@ mg	89	MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (R
 wx	1	WMTMStore	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	2	WMTMStore	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	3	WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
-wx	4	WMTMStore	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
-wx	5	WMTMStore	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+wx	4	WMTMStore	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+wx	5	WMTMStore	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
 wx	6	WMTMStore	(CheckStatistic Records (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	7	WMTMStore	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	8	WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	9	WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
-wx	10	WMTMRelease	(CheckNow CarriedIndex)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+wx	10	WMTMRelease	(CheckNow CarriedIndex)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
 wx	11	WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	12	WMTMRelease	(CheckStatistic JointS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	13	WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
-wx	14	WMTMRelease	(CheckNow TwoForThree)	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+wx	14	WMTMRelease	(CheckNow TwoForThree)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
 wx	15	WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	16	WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
 wx	17	WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release

@@ -53,6 +53,7 @@ def rule(doc, mod, r):
     for pat, c in RULES:
         if re.search(pat, r): return c
     return 'C-UNCLASSIFIED'
+mid = {'ls': probe('ls_nat'), 'wx': probe('wx_nat')}
 later = {'ls': probe('ls_nat_st2'), 'wx': probe('wx_nat_st')}
 out = open(f'{W}/work/cause_table.tsv', 'w'); out.write('doc\tidx\tmodule\trequest\tcause_chain\tfirst_reason\n')
 cnt = collections.Counter(); unc = []
@@ -63,7 +64,8 @@ for l in open(f'{W}/work/unsupported_beyond.tsv'):
     c = rule(doc, mod, r)
     if doc in later and c.startswith('C-LIB-RATIONALARITH'):
         st, r2 = later[doc].get((mod, req), ('?', ''))
-        c += ';C-LIB-STATISTICS' if 'Statistic' in req else ''
+        st1, r1 = mid[doc].get((mod, req), ('?', ''))
+        c += ';C-LIB-STATISTICS' if ('Statistic' in req or 'library Statistics' in r1) else ''
         if st == 'Unsupported': c += ';' + rule(doc, mod, r2)
         elif st == 'InvalidInput' and 'belongs to library Statistics' in r2: c += ';C-STAT-NOIMPL'
         elif st == '?': c += ';C-LATER-UNKNOWN'

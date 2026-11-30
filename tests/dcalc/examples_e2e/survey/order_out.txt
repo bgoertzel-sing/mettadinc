@@ -6,7 +6,7 @@
    8 +rows (cum 189) T-MON (imported/non-Enum context, SR scheme)  {'ex4': 7, 'wx': 1}
    8 +rows (cum 197) T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'ex3': 8}
    7 +rows (cum 204) T-SMALL (Parallel, BoundedSets, InduceApprox bare rep)  {'ex1': 6, 'ls': 1}
-   6 +rows (cum 210) T-RATARITH (RationalArith library, table engine)  {'ls': 4, 'wx': 2}
-  24 +rows (cum 234) T-STATS (Statistics library + CheckStatistic)  {'ls': 9, 'wx': 15}
+   4 +rows (cum 208) T-RATARITH (RationalArith library, table engine)  {'ls': 4}
+  26 +rows (cum 234) T-STATS (Statistics library + CheckStatistic)  {'ls': 9, 'wx': 17}
   16 +rows (cum 250) T-FOR-NONSYM (For over infinite carriers)  {'ls': 14, 'wx': 2}
 downstream-only rows 3

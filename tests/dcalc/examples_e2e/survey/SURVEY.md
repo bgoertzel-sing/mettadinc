@@ -45,7 +45,7 @@ Cost: S = under a day, local change; M = 1-3 days, new evaluator path + tests; L
 | C-FAMILY-PARTIAL: `(step calm)` / `(latest F)` partial application refused | 33 | ex4 mg | families.c:145 | M |
 | C-PROFILE-SPLIT: `(Observe l m (Values ..))` Graded-only vs logic Crisp-only | 32 | ex1 | model.c:980 | S (with C-LOGIC-GRADED) |
 | C-PORT-MAP-NOBODY: parameterised Cases map used as a port family | 25 | mg ls wx | families.c:72/229 | S-M |
-| C-LIB-STATISTICS + C-STAT-NOIMPL: library unregistered, CheckStatistic has no handler | 24 | ls wx | registry only | L |
+| C-LIB-STATISTICS + C-STAT-NOIMPL: library unregistered, CheckStatistic has no handler | 37 / 24 | ls wx | registry only | L |
 | C-SUBSET-BODY: Subset carrier predicate must be a Cases map | 23 | ex3 | model.c:300 | S (needs MAPCALL) |
 | C-BODY-FAMILY-CALL: Body calling a parameterised map, e.g. `(decide floor ..)` | 19 | mg | ops_contracts.c:94 | M |
 | C-FOR-NONSYM: `(For $v C)` with C infinite (Rational subset, Symbol All) | 16 | ls wx | families.c:207 | L |
@@ -74,8 +74,8 @@ gets past every known cause. It does not promise a Checked answer.
 | 6 | T-MON: imported / non-Enum monitor contexts, ShiryaevRoberts | MON-* | 8 (189) | ex4 7, wx 1 | S-M |
 | 7 | T-TRANSFER: (Within d), import inliner, FindTransfers/TransportSkill | TRANSFER-WITHIN, IMPORT-INLINER, REQ-NOT-IMPL | 8 (197) | ex3 | S-M |
 | 8 | T-SMALL: Parallel, BoundedSets, InduceApprox on a bare Representation | LIB-PARALLEL, LIB-BOUNDEDSETS, INDUCE-BARE-REP | 7 (204) | ex1 6, ls 1 | S-M |
-| 9 | T-RATARITH: register RationalArith, rational Le/Lt/Min/Max on the table engine | LIB-RATIONALARITH | 6 (210) | ls 4, wx 2 | M |
-| 10 | T-STATS: Statistics library + CheckStatistic engine | LIB-STATISTICS, STAT-NOIMPL | 24 (234) | ls 9, wx 15 | L |
+| 9 | T-RATARITH: register RationalArith, rational Le/Lt/Min/Max on the table engine | LIB-RATIONALARITH | 4 (208) | ls 4 | M |
+| 10 | T-STATS: Statistics library + CheckStatistic engine | LIB-STATISTICS, STAT-NOIMPL | 26 (234) | ls 9, wx 17 | L |
 | 11 | T-FOR-NONSYM: For over infinite carriers (parametric families) | FOR-NONSYM | 16 (250) | ls 14, wx 2 | L |
 
 T-RATARITH comes 9th on rows alone, but it gates all of ls and wx. If doc 05/06 coverage is the priority, do 9 ->
