@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # WX-SURVEY: assign a cause chain to each beyond-mode Unsupported row (survey only)
 import re, os, sys, collections
-W = '/hive/protomega2/work/tmp/wxs'
+D = os.path.dirname(os.path.abspath(__file__))  # survey dir; all inputs/outputs relative to it
 def probe(n):
     d = {}
-    p = f'{W}/probe/{n}.out'
-    if not os.path.exists(p): return d
-    for l in open(p, errors='replace'):
+    p = f'{D}/probes/{n}.out'
+    if os.path.exists(p): fh = open(p, errors='replace')
+    elif os.path.exists(p + '.gz'):
+        import gzip; fh = gzip.open(p + '.gz', 'rt', errors='replace')  # large probes are committed gzipped
+    else: return d
+    for l in fh:
         if ' => (Result' not in l: continue
         lhs, rhs = l.split(' => ', 1); mod, req = (lhs.split(' ', 1) + [''])[:2]
         st = re.search(r'\(Status (\w+)\)', rhs); r = re.search(r'\(Reason "([^"]*)', rhs)
@@ -53,11 +56,24 @@ def rule(doc, mod, r):
     for pat, c in RULES:
         if re.search(pat, r): return c
     return 'C-UNCLASSIFIED'
+# Review-1 finding 1: later causes found by reading modules/src (not probed) -> status 'suspected'
+def _r(a, b): return range(a, b + 1)
+EXTRA = {}
+for i in _r(39, 41): EXTRA[('ex1', i)] = 'C-LOGIC-GRADED;C-PROFILE-SPLIT'
+for i in _r(45, 47): EXTRA[('ex1', i)] = 'C-LOGIC-GRADED;C-PARALLEL-NOHANDLER'
+EXTRA[('ls', 10)] = 'C-LIB-STATISTICS;C-STAT-NOIMPL'
+for i in (5, 20, 21, 23, 29, 30, 31, 32): EXTRA[('ex3', i)] = 'C-SUBSET-BODY;C-MAPCALL-CASES'
+for i in _r(1, 21): EXTRA[('ex4', i)] = 'C-DECISIONPROCESS-NOHANDLER'
+for i in (6, 11): EXTRA[('ex4', i)] += ';C-CHECKOPTIMAL-NOHANDLER'
+EXTRA[('ex4', 15)] += ';C-PULLBACK-NOHANDLER'
+for i in _r(70, 77): EXTRA[('mg', i)] = 'C-CHECKINTERP-NOHANDLER;C-NATARITH-CASES;C-MAPCALL-BODY'
+for i in (81, 82): EXTRA[('mg', i)] = 'C-BODY-FAMILY-CALL'
+for i in (10, 11): EXTRA[('mg', i)] = 'C-MAPCALL-BODY'
 mid = {'ls': probe('ls_nat'), 'wx': probe('wx_nat')}
 later = {'ls': probe('ls_nat_st2'), 'wx': probe('wx_nat_st')}
-out = open(f'{W}/work/cause_table.tsv', 'w'); out.write('doc\tidx\tmodule\trequest\tcause_chain\tfirst_reason\n')
+out = open(f'{D}/cause_table.tsv', 'w'); out.write('doc\tidx\tmodule\trequest\tcause_chain\tfirst_reason\tchain_status\tdeferred_libs\n')
 cnt = collections.Counter(); unc = []
-for l in open(f'{W}/work/unsupported_beyond.tsv'):
+for l in open(f'{D}/unsupported_beyond.tsv'):
     f = l.rstrip('\n').split('\t')
     if len(f) < 5: continue
     doc, idx, mod, req, r = f[:5]
@@ -69,7 +85,16 @@ for l in open(f'{W}/work/unsupported_beyond.tsv'):
         if st == 'Unsupported': c += ';' + rule(doc, mod, r2)
         elif st == 'InvalidInput' and 'belongs to library Statistics' in r2: c += ';C-STAT-NOIMPL'
         elif st == '?': c += ';C-LATER-UNKNOWN'
-    out.write('\t'.join([doc, idx, mod, req, c, r[:300]]) + '\n')
+    probed = doc in later and c.startswith('C-LIB-RATIONALARITH')
+    k = (doc, int(idx))
+    if k in EXTRA: c += ';' + EXTRA[k]; status = 'suspected'
+    else: status = 'probed' if probed else 'first-only'
+    # Review-1 finding 4: libraries outside M4_LIBS (admit.c:1119) are deferred; rows needing them are a separate bucket
+    DEF = {'C-LIB-RATIONALARITH': 'RationalArith', 'C-LIB-STATISTICS': 'Statistics', 'C-LIB-PARALLEL': 'Parallel', 'C-LIB-BOUNDEDSETS': 'BoundedSets'}
+    dl = ','.join(v for k, v in DEF.items() if k in c.split(';')) or '-'
+    cnt['deferred:' + dl] += 1
+    out.write('\t'.join([doc, idx, mod, req, c, r[:300], status, dl]) + '\n')
+    cnt['status:' + status] += 1
     for x in c.split(';'): cnt[x] += 1
     if 'UNCLASSIFIED' in c: unc.append((doc, idx, mod, r[:150]))
 for k, v in cnt.most_common(): print(v, k)

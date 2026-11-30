@@ -1,12 +1,15 @@
-  95 +rows (cum  95) T-MAPCALL (map calls in bodies: plain/param/partial/ports/Subset)  {'ex3': 23, 'ex4': 21, 'mg': 51}
-  48 +rows (cum 143) T-GRADED (If/Eq/And + Div + NatArith heads in Graded/type-form/Body)  {'ex1': 39, 'mg': 9}
-  15 +rows (cum 158) T-TABLE-SYMREQ (CheckInterpretation/BlockPartition on table engine)  {'mg': 15}
-  14 +rows (cum 172) T-BITOPS (PopCount/BitOr/Meet)  {'ex1': 14}
-   9 +rows (cum 181) T-SYM (M3 symbolic limits/requests)  {'ex2': 9}
-   8 +rows (cum 189) T-MON (imported/non-Enum context, SR scheme)  {'ex4': 7, 'wx': 1}
-   8 +rows (cum 197) T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'ex3': 8}
-   7 +rows (cum 204) T-SMALL (Parallel, BoundedSets, InduceApprox bare rep)  {'ex1': 6, 'ls': 1}
-   4 +rows (cum 208) T-RATARITH (RationalArith library, table engine)  {'ls': 4}
-  26 +rows (cum 234) T-STATS (Statistics library + CheckStatistic)  {'ls': 9, 'wx': 17}
-  16 +rows (cum 250) T-FOR-NONSYM (For over infinite carriers)  {'ls': 14, 'wx': 2}
+DEFERRED bucket (needs a library outside M4_LIBS; not ranked): 50 {'Parallel': 3, 'RationalArith,Statistics': 37, 'Statistics,BoundedSets': 1, 'RationalArith': 9}
+  74 +rows (cum  74) T-MAPCALL (map calls in bodies: plain/param/partial/ports/Subset)  {'first-only': 74}
+  48 +rows (cum 122) T-GRADED (If/Eq/And + Div + NatArith heads in Graded/type-form/Body)  {'first-only': 48}
+  21 +rows (cum 143) T-DPROC (DecisionProcess handler, CheckOptimal, PullbackPolicy)  {'suspected': 21}
+  14 +rows (cum 157) T-BITOPS (PopCount/BitOr/Meet)  {'first-only': 14}
+   9 +rows (cum 166) T-SYM (M3 symbolic limits/requests)  {'first-only': 9}
+   8 +rows (cum 174) T-MON (imported/non-Enum context, SR scheme)  {'first-only': 8}
+   8 +rows (cum 182) T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'suspected': 8}
+   7 +rows (cum 189) T-TABLE-SYMREQ (CheckInterpretation/BlockPartition on table engine)  {'suspected': 4, 'first-only': 3}
+   8 +rows (cum 197) T-CHECKINTERP (CheckInterpretation/Consumer handler; new feature)  {'suspected': 8}
+   3 +rows (cum 200) T-SMALL (Parallel lib+machine handler, BoundedSets, InduceApprox bare rep)  {'suspected': 3}
+   0 +rows (cum 200) T-RATARITH (RationalArith library, table engine)  {}
+   0 +rows (cum 200) T-STATS (Statistics library + CheckStatistic)  {}
+   0 +rows (cum 200) T-FOR-NONSYM (For over infinite carriers)  {}
 downstream-only rows 3
