@@ -1,0 +1,254 @@
+doc	idx	module	request	cause_chain	first_reason
+ex1	1	BeliefMemory	DecisionQuotient	C-LOGIC-GRADED	MinimizeForQueries: Machine Decide is outside the M2 fragment
+ex1	2	BeliefMemory	StatusRepair	C-LOGIC-GRADED	Refine: Representation StatusOnly is outside the M2 fragment
+ex1	3	BeliefMemory	(CheckUpdates StatusOnly)	C-LOGIC-GRADED	CheckUpdates: Representation StatusOnly is outside the M0 fragment: Machine Decide: Map status: Cases row 0: (And ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	4	BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 0)))	C-LOGIC-GRADED	CheckBehavioral: Representation StatusOnly is outside the M2 fragment: Machine Decide: Map status: Cases row 0: (And ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	5	BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 1)))	C-LOGIC-GRADED	CheckBehavioral: Representation StatusOnly is outside the M2 fragment: Machine Decide: Map status: Cases row 0: (And ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	6	BeliefMemory	Staged2	C-LOGIC-GRADED	Refine: Representation StatusOnly is outside the M2 fragment
+ex1	7	BeliefMemory	Staged2Machine	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	InduceExact: the (Output D Representation) form is evaluated only on a (Use Hyperseed) module (M7); libraries: Core
+ex1	8	BeliefMemory	(Defects RoundedTV20)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	9	BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	10	BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 2)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	11	BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 3)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	12	BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 6)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	13	BeliefMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	14	BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	15	BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 2)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	16	BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)) (Horizon (Steps 1)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	17	BeliefMemory	(Defects RoundedTV10)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation RoundedTV10 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	18	BeliefMemory	(Defects Buckets7)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation Buckets7 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	19	BeliefMemory	(Defects Capped7)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation Capped7 is outside the M2 fragment: Machine Report: Map strength: Cases row 0: (Eq ...) in a Cases body is lowered only in a Crisp module, not in profile Graded
+ex1	20	BeliefMemory	FewestAtFifth	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	21	BeliefMemory	FewestAtHalf	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	22	GentleMemory	DecisionQuotient	C-LOGIC-GRADED	MinimizeForQueries: Machine Decide is outside the M2 fragment
+ex1	23	GentleMemory	(Defects RoundedTV20)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation RoundedTV20 is outside the M2 fragment
+ex1	24	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	25	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 4)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	26	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 5)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	27	GentleMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	28	GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	29	GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 3 20)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	30	GentleMemory	(CheckBehavioral Grid10x7 (Within (Rat 1 5)))	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	CheckBehavioral: Representation Grid10x7 is outside the M2 fragment
+ex1	31	GentleMemory	(Defects RoundedTV10)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation RoundedTV10 is outside the M2 fragment
+ex1	32	GentleMemory	(Defects Buckets7)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation Buckets7 is outside the M2 fragment
+ex1	33	GentleMemory	(Defects Capped7)	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	Defects: Representation Capped7 is outside the M2 fragment
+ex1	34	GentleMemory	BestBuckets	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	35	GentleMemory	BestGrid	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	36	GentleMemory	Fewest	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	37	GentleMemory	WeakestGreedy	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	38	GentleMemory	FewestDiscounted	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	39	GentleMemory	ColdStore	C-INDUCE-BARE-REP	InduceApprox: a bare Representation name (RoundedTV20) is not evaluated; only (Output D Representation) is (library Core/M2)
+ex1	40	GentleMemory	ColdStoreGrid	C-INDUCE-BARE-REP	InduceApprox: a bare Representation name (Grid10x7) is not evaluated; only (Output D Representation) is (library Core/M2)
+ex1	41	GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	C-INDUCE-BARE-REP	InduceApprox: a bare Representation name (RoundedTV20) is not evaluated; only (Output D Representation) is (library Core/M2)
+ex1	42	GentleMemory	ColdStoreBest	C-DOWNSTREAM	InduceApprox: premise Derive Fewest is outside the M2 fragment
+ex1	43	GentleMemory	FewestCenters	C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	44	GentleMemory	ColdStoreCenters	C-DOWNSTREAM	InduceApprox: premise Derive FewestCenters is outside the M2 fragment
+ex1	45	AgentMemory	(CheckBehavioral Grid6 (Within (Rat 1 5)))	C-LIB-PARALLEL	library Parallel is outside the first release
+ex1	46	AgentMemory	(CheckBehavioral Fewest6 (Within (Rat 1 5)))	C-LIB-PARALLEL	library Parallel is outside the first release
+ex1	47	AgentMemory	(MeasureBehavioral Grid6 (Discount (Rat 9 10)))	C-LIB-PARALLEL	library Parallel is outside the first release
+ex1	48	ReceiptLedger	(CheckNow Counts)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckNow: Representation Counts is outside the M0 fragment
+ex1	49	ReceiptLedger	(CheckUpdates Counts)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckUpdates: Representation Counts is outside the M0 fragment
+ex1	50	ReceiptLedger	(MeasureBehavioral Counts)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	MeasureBehavioral: Representation Counts is outside the M2 fragment
+ex1	51	ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 6 35)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation AddMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	52	ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 1 6)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation AddMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	53	ReceiptLedger	(CheckImplementation MaxMerge (Grade 1 (Rat 1 6)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation MaxMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	54	ReceiptLedger	(CheckImplementation ThreeWay (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation ThreeWay: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	55	ReceiptLedger	(CheckImplementation ThreeWayClean (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation ThreeWayClean: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	56	ReceiptLedger	(CheckUpdates Compacted)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckUpdates: Representation Compacted is outside the M0 fragment
+ex1	57	ReceiptLedger	(CheckBehavioral Compacted (Within (Rat 1 10)))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckBehavioral: Representation Compacted is outside the M2 fragment
+ex1	58	ReceiptLedger	(CheckUpdates CompactedSettled)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckUpdates: Representation CompactedSettled is outside the M0 fragment
+ex1	59	ReceiptLedger	(MeasureBehavioral CompactedSettled)	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	MeasureBehavioral: Representation CompactedSettled is outside the M2 fragment
+ex1	60	ReceiptLedger	(CheckImplementation CompactMerge (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation CompactMerge: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	61	ReceiptLedger	(CheckImplementation CompactMergeSettled (Grade 1 0))	C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES	CheckImplementation: Implementation CompactMergeSettled: Ideal/Actual Map merged-tally is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex2	7	AccessPolicyFixed	(CheckNow AssignmentsOnly)	C-SYM-WIDE	CheckNow: an encoding wider than 12 bits is outside this step of M3
+ex2	8	AccessPolicyFixed	WholeInterface	C-SYM-LIMITS	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+ex2	9	AccessPolicyFixed	LiveInterface	C-SYM-REACH-MACHINE	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+ex2	10	AccessPolicyFixed	BobSlice	C-SYM-REQ-NOIMPL	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 6 carriers, 106 maps, 6 machines)
+ex2	11	AccessPolicyFixed	(Defects BobOnly)	C-SYM-REQ-NOIMPL	request Defects: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 6 carriers, 106 maps, 6 machines)
+ex2	12	AccessPolicyFixed	(InduceExact BobOnly)	C-SYM-REQ-NOIMPL	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 6 carriers, 106 maps, 6 machines)
+ex2	13	AccessPolicyFixed	(CheckBehavioral BobOnly)	C-SYM-LIMITS	CheckBehavioral: class, test or BDD limit reached
+ex2	14	AccessPolicyFixed	BobQuotient	C-SYM-LIMITS	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+ex2	15	AccessPolicyFixed	BobLiveQuotient	C-SYM-REACH-MACHINE	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+ex3	1	SkillShare	ABchecked	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransfer: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	2	SkillShare	BCchecked	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransfer: MethodSystem B: States FreeB / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	3	SkillShare	CAchecked	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	4	SkillShare	(CheckTransfer CAcal)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	5	SkillShare	CandidatesCA	C-REQ-NOT-IMPL	request FindTransfers is outside the M0 fragment
+ex3	6	SkillShare	(CheckTransfer NaiveAB)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransfer: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	7	SkillShare	(CheckValuePullback NaiveAB)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckValuePullback: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	8	SkillShare	RoundTrip	C-DOWNSTREAM	ComposeTransfers: premise Derive ABchecked is Unsupported
+ex3	9	SkillShare	(CheckTransferHive Strict)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive Strict: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	10	SkillShare	(CheckTransferHive FullGauge)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive FullGauge: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	11	SkillShare	(CheckTransferHive Copied)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive Copied: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	12	SkillShare	(CheckTransferHive Transported)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive Transported: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	13	SkillShare	(CheckTransferHive FromBase)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive FromBase: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	14	SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	C-SUBSET-BODY;C-MAPCALL-CASES	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	15	SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	C-SUBSET-BODY;C-MAPCALL-CASES	Holonomy: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	16	SkillShare	(ConsensusCost (Output Unsaturated Hive))	C-SUBSET-BODY;C-MAPCALL-CASES	ConsensusCost: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	17	SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	C-SUBSET-BODY;C-MAPCALL-CASES	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	18	SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	C-SUBSET-BODY;C-MAPCALL-CASES	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	19	SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	C-SUBSET-BODY;C-MAPCALL-CASES	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	20	SkillShare	SkillRoundTrip	C-REQ-NOT-IMPL	request TransportSkill is outside the M0 fragment
+ex3	21	SkillShare	UpRoundTrip	C-REQ-NOT-IMPL	request TransportSkill is outside the M0 fragment
+ex3	22	SkillShareDock	(CheckTransfer CAold)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	23	SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	C-TRANSFER-WITHIN	CheckTransfer: the (Within d) tolerance option is not implemented (library Transfers)
+ex3	24	SkillShareDock	(CheckTransfer CAnew)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	25	SkillShareDock	(CheckTransferHive StaleGauge)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive StaleGauge: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	26	SkillShareDock	(CheckTransferHive OldLibrary)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive OldLibrary: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	27	SkillShareDock	(CheckTransferHive Docking)	C-SUBSET-BODY;C-MAPCALL-CASES	CheckTransferHive Docking: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	28	SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	C-SUBSET-BODY;C-MAPCALL-CASES	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+ex3	29	PalletBay	(CheckTransfer ACp)	C-IMPORT-INLINER	CheckTransfer: A names no declared MethodSystem (imported via Only; the import inliner copies only Carrier/Map/Tolerance)
+ex3	30	PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	C-TRANSFER-WITHIN	CheckTransfer: the (Within d) tolerance option is not implemented (library Transfers)
+ex3	31	PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	C-TRANSFER-WITHIN	CheckTransfer: the (Within d) tolerance option is not implemented (library Transfers)
+ex3	32	PalletBay	AtoCp	C-IMPORT-INLINER	ComposeTransfers: ABchecked is an imported Derive; the import inliner copies only Carrier/Map/Tolerance (libraries Transfers, Contracts)
+ex4	1	MarketDesk	CalmQuotient	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	2	MarketDesk	(CheckAbstractionMap CalmMirror)	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	3	MarketDesk	(OptimizePolicy CalmDesk (Under Flat))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	4	MarketDesk	(OptimizePolicy CalmDesk (Through Risk) (Under Flat))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	5	MarketDesk	(InduceExact RiskToxic)	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	6	MarketDesk	(CheckOptimal ToxicDesk (Policy calm-policy))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	7	MarketDesk	(EvaluatePolicy ToxicDesk (Policy calm-policy) (Under Flat))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	8	MarketDesk	(InduceExact RiskBuyers)	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	9	MarketDesk	(CheckUpdates RiskBuyers)	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	10	MarketDesk	(MeasureBehavioral RiskBuyers (Discount (Rat 9 10)))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	11	MarketDesk	(CheckOptimal BuyersDesk (Policy calm-policy))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	12	MarketDesk	(OptimizePolicy BuyersDesk (Under Flat))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	13	MarketDesk	(OptimizePolicy BuyersDesk (Through RiskBuyers) (Under Flat))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	14	MarketDesk	FlipChecked	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	15	MarketDesk	(PullbackPolicy Flip (Policy sellers-policy))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	16	InformedFlow	(CheckEqual (AverageModel Split (Through Coarse) (Under Half)) ToxicDesk (Compare Means))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	17	InformedFlow	(CheckEqual (AverageModel Split (Through Coarse) (Under Half)) ToxicDesk)	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	18	InformedFlow	(InduceExact Coarse)	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	19	InformedFlow	(OptimizePolicy Split (Through Coarse) (Under FlatHalf))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	20	InformedFlow	(OptimizePolicy Split (Under FlatHalf))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	21	InformedFlow	(EvaluatePolicy Split (With Signal) (Through Coarse) (Under FlatHalf))	C-FAMILY-PARTIAL	Families: map step applied to 1 arguments; it takes 1 parameters and the argument
+ex4	30	ShiftMonitors	(CheckMonitor Markouts)	C-MON-IMPORTED-CTX	Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment
+ex4	31	ShiftMonitors	(CheckMonitor Fills)	C-MON-NONENUM-CTX	Monitor Fills: the context carrier Posted is not an enumerated carrier; only (Enum ..) contexts are executed
+ex4	32	ShiftMonitors	(CheckMonitor FillsToxic)	C-MON-NONENUM-CTX	Monitor FillsToxic: the context carrier Posted is not an enumerated carrier; only (Enum ..) contexts are executed
+ex4	33	ShiftMonitors	(CheckMonitor MarkoutsBuyers)	C-MON-IMPORTED-CTX	Monitor MarkoutsBuyers: the context carrier One is imported; imported carriers are outside the Monitors fragment
+ex4	34	ShiftMonitors	(Detect Markouts Fills (On ToxicTape) (Level (Rat 1 100)))	C-MON-IMPORTED-CTX	Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment
+ex4	35	ShiftMonitors	(Detect Markouts Fills (On BuyersTape) (Level (Rat 1 100)))	C-MON-IMPORTED-CTX	Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment
+ex4	36	ShiftMonitors	(Detect Markouts Fills (On CalmTape) (Level (Rat 1 100)))	C-MON-IMPORTED-CTX	Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment
+ls	1	LiveOpenItems	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	2	LiveOpenItems	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	3	LiveOpenItems	(CheckStatistic EngineStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	4	LiveOpenItems	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	5	LiveOpenItems	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	6	LiveOpenItems	(CheckStatistic EventIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	7	LiveOpenItems	(CheckStatistic JointIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	8	LiveOpenItems	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	10	LiveEvidence	(CheckStatistic FirstOrMore (Method Symbolic))	C-LIB-BOUNDEDSETS	library BoundedSets is outside the first release
+ls	11	LiveGoals	(CheckNow DaysLeft)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	12	LiveGoals	(CheckNow NagForDays)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	13	LiveGoals	(CheckNow BenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	14	LiveGoals	(CheckNow NagForBenFirst)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	15	LiveGoals	(CheckNow Cap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	16	LiveGoals	(CheckNow NagForCap3)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	17	LiveGoals	(CheckStatistic SaturateAtTwo (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	18	LiveGoals	(CheckNow TwoForBoth)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	19	LiveGoals	(CheckStatistic SaturateAtThree (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	20	LiveGoals	(CheckStatistic Deadline (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+ls	21	LiveArbitration	(CheckSimulation StutterWeighted)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+ls	22	LiveArbitration	(CheckSimulation StutterNormFirst)	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+ls	23	LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+ls	24	LiveArbitration	(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))	C-LIB-RATIONALARITH;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+ls	26	LiveMotivation	(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	27	LiveMotivation	(CheckBlockPartition SafeFloor (Of FloorWatch))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	28	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	29	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+ls	30	LiveMotivation	(CheckImplementation OrderSwapSettled (Grade 1 0))	C-LIB-RATIONALARITH;C-FOR-NONSYM	library RationalArith is outside the first release
+mg	1	OpenItems	(CheckNow WindowView)	C-MAPCALL-CASES	CheckNow: Representation WindowView is outside the M0 fragment
+mg	2	OpenItems	(CheckUpdates WindowView)	C-MAPCALL-CASES	CheckUpdates: Representation WindowView is outside the M0 fragment
+mg	3	OpenItems	(CheckBehavioral EventView)	C-MAPCALL-CASES	CheckBehavioral: Representation EventView is outside the M2 fragment
+mg	4	OpenItems	(CheckUpdates EventView)	C-MAPCALL-CASES	CheckUpdates: Representation EventView is outside the M0 fragment
+mg	5	OpenItems	EngineMemory	C-MAPCALL-CASES	MinimizeForQueries: Machine GoalEngine is outside the M2 fragment
+mg	6	OpenItems	CommitmentMemory	C-MAPCALL-CASES	MinimizeForQueries: Machine Commitments is outside the M2 fragment
+mg	7	OpenItems	JointMemory	C-MAPCALL-CASES	MinimizeForQueries: Machine Both is outside the M2 fragment
+mg	8	OpenItems	(CheckBehavioral CapForEngine)	C-MAPCALL-CASES	CheckBehavioral: Representation CapForEngine is outside the M2 fragment
+mg	9	OpenItems	(CheckNow CapForCommitments)	C-MAPCALL-CASES	CheckNow: Representation CapForCommitments is outside the M0 fragment
+mg	10	SuggestionDedupe	(CheckBlockPartition OnceByTopic (Of TopicWatch))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment
+mg	11	SuggestionDedupe	(CheckBlockPartition OnceByQuestion (Of QuestionWatch))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment
+mg	12	ContextBlock	(CheckNow RecencyF)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation RecencyF is outside the M0 fragment
+mg	13	ContextBlock	(CheckNow RecencyO)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation RecencyO is outside the M0 fragment
+mg	14	ContextBlock	(CheckNow RecencyA)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation RecencyA is outside the M0 fragment
+mg	15	ContextBlock	(CheckNow RelevanceF)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation RelevanceF is outside the M0 fragment
+mg	16	ContextBlock	(CheckNow RelevanceO)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation RelevanceO is outside the M0 fragment
+mg	17	ContextBlock	(CheckNow RelevanceA)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation RelevanceA is outside the M0 fragment
+mg	18	ContextBlock	(CheckNow ProtectedF)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation ProtectedF is outside the M0 fragment
+mg	19	ContextBlock	(CheckNow ProtectedO)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation ProtectedO is outside the M0 fragment
+mg	20	ContextBlock	(CheckNow ProtectedA)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation ProtectedA is outside the M0 fragment
+mg	21	ContextBlock	(CheckNow ConsumerF)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation ConsumerF is outside the M0 fragment
+mg	22	ContextBlock	(CheckNow ConsumerO)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation ConsumerO is outside the M0 fragment
+mg	23	ContextBlock	(CheckNow ConsumerA)	C-BODY-FAMILY-CALL;C-MAPCALL-CASES;C-FAMILY-PARTIAL	CheckNow: Representation ConsumerA is outside the M0 fragment
+mg	24	EvidenceMemory	(Defects MajorityC)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	25	EvidenceMemory	(CheckBehavioral CountsC)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	26	EvidenceMemory	(CheckUpdates CountsC)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	27	EvidenceMemory	(CheckNow CountsE)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	28	EvidenceMemory	(CheckNow CountsR)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	29	EvidenceMemory	(CheckNow DistinctR)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	30	EvidenceMemory	(CheckBehavioral DistinctR)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	31	EvidenceMemory	(CheckUpdates DistinctC)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	32	EvidenceMemory	(CheckBehavioral ProtectedR)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	33	EvidenceMemory	(CheckUpdates ProtectedR)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	34	EvidenceMemory	(CheckNow ProtectedE)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	35	EvidenceMemory	(CheckUpdates ProvenanceAll)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	36	EvidenceMemory	(CheckUpdates MinimalAll)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	37	EvidenceMemory	(CheckBehavioral MinimalAll)	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	38	EvidenceMemory	ContraMemory	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	39	EvidenceMemory	EffMemory	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	40	EvidenceMemory	RegenMemory	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	41	EvidenceMemory	AnchorMemory	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	42	EvidenceMemory	FullMemory	C-PORT-MAP-NOBODY	Families: the map of port plus.a is not a declared map with a Body
+mg	56	ItemGoals	(CheckNow DaysLeft)	C-NATARITH-TYPEFORM	CheckNow: Representation DaysLeft is outside the M0 fragment: Map days-left: Cases row 0 of a type-form map uses an operator outside the M0 fragment, which admits Tuple, Add, Mul, If, Eq, And, Or and Not
+mg	57	ItemGoals	(CheckNow NagForDays)	C-NATARITH-TYPEFORM	CheckNow: Representation NagForDays is outside the M0 fragment: Machine DaysGoal: Map days-left: Cases row 0 of a type-form map uses an operator outside the M0 fragment, which admits Tuple, Add, Mul, If, Eq, And, Or and Not
+mg	58	ItemGoals	(CheckNow BenFirst)	C-MAPCALL-BODY	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses nag, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	59	ItemGoals	(CheckNow NagForBenFirst)	C-MAPCALL-BODY	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses nag, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	60	ItemGoals	(CheckNow Cap3)	C-NATARITH-CASES	CheckNow: Representation Cap3 is outside the M0 fragment
+mg	61	ItemGoals	(CheckNow NagForCap3)	C-BOOL-ENCODE	CheckNow: Representation NagForCap3 is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
+mg	62	ItemGoals	DaysMemory	C-NATARITH-TYPEFORM	MinimizeForQueries: Machine DaysGoal is outside the M2 fragment
+mg	63	ItemGoals	BenFirstMemory	C-MAPCALL-BODY	MinimizeForQueries: Machine BenFirstGoal is outside the M2 fragment
+mg	65	ItemGoals	(CheckAbstractionMap ToDeadline)	C-NATARITH-CASES	CheckAbstractionMap: AbstractionMap ToDeadline is outside the M0 fragment
+mg	66	ItemGoals	DeadlineMemory	C-NATARITH-CASES	MinimizeForQueries: Machine NagByDeadline is outside the M2 fragment
+mg	67	ItemGoals	(CheckNow AntiAsNag)	C-LOGIC-BODY;C-MAPCALL-BODY	CheckNow: Representation AntiAsNag is outside the M0 fragment
+mg	68	ItemGoals	(CheckNow NagForAntiNag)	C-MAPCALL-BODY	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	69	ItemGoals	AntiNagMemory	C-LOGIC-BODY;C-MAPCALL-BODY	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment
+mg	70	ItemGoals	(CheckInterpretation NagFollowUps DaysFollowUps)	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	71	ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	72	ItemGoals	(CheckInterpretation NagFollowUps Cap3FollowUps)	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	73	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	74	ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	75	ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	76	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	77	ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	C-REQ-SYM-GATE	request CheckInterpretation is outside the M0 fragment
+mg	78	ClaimArbitration	(CheckBlockPartition LawfulWeighted (Of WeightedLaw))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment
+mg	79	ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment
+mg	80	ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment
+mg	81	MotivationGrid	(CheckBlockPartition SafePlain (Of PlainWatch))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment
+mg	82	MotivationGrid	(CheckBlockPartition SafeFloor (Of FloorWatch))	C-REQ-SYM-GATE	request CheckBlockPartition is outside the M0 fragment
+mg	83	MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation OrderSwapFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+mg	84	MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation OrderSwapDamped: Ideal/Actual Map cycle-damped is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+mg	85	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation OrderSwapSettled: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+mg	86	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation OrderSwapSettled: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+mg	87	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+mg	88	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+mg	89	MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	C-BODY-FAMILY-CALL	CheckImplementation: Implementation NearBoundaryDamped: Ideal/Actual Map cycle-damped is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+wx	1	WMTMStore	(CheckStatistic EventStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	2	WMTMStore	(CheckStatistic JointStat (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	3	WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	4	WMTMStore	(CheckNow WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+wx	5	WMTMStore	(CheckUpdates WindowView)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-PORT-MAP-NOBODY	library RationalArith is outside the first release
+wx	6	WMTMStore	(CheckStatistic Records (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	7	WMTMStore	(CheckStatistic EngineIndex (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	8	WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	9	WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	10	WMTMRelease	(CheckNow CarriedIndex)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+wx	11	WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	12	WMTMRelease	(CheckStatistic JointS (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	13	WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	14	WMTMRelease	(CheckNow TwoForThree)	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-FOR-NONSYM	library RationalArith is outside the first release
+wx	15	WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	16	WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	17	WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	18	WMTMRelease	(CheckStatistic EngineIndexS (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	19	WMTMRelease	(CheckStatistic NagIndexS (Method Lift))	C-LIB-RATIONALARITH;C-LIB-STATISTICS;C-STAT-NOIMPL	library RationalArith is outside the first release
+wx	24	WMTMReceipts	(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 100000))	C-MON-SR	Detect: Scheme ShiryaevRoberts is outside the executed Monitors fragment (doc03 s6.11 Detect: Ville's inequality, e-processes from the first observation)
