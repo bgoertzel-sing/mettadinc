@@ -10,7 +10,7 @@ Answer: the 253 beyond-release Unsupported rows (ex1 61, ex2 9, ex3 32, ex4 28, 
 Cases body that calls another map, a Body that calls a parameterised map, partially applied families, ports and
 Subset predicates built from Cases maps. Fixing that, with no other change, fully lifts 95 rows (ex3, ex4, mg).
 Graded-profile arithmetic comes second: If/Eq/And and Div in Cases, NatArith heads in type-form maps. It lifts a
-further 48 rows (ex1, mg). The PROPOSED libraries RationalArith and Statistics block all of ls and wx. Neither
+further 48 rows (ex1, mg). The PROPOSED libraries RationalArith and Statistics block 46 of the 48 ls/wx rows (the other two: BoundedSets, ShiryaevRoberts). Neither
 library is registered at all, and CheckStatistic has no engine. Those rows also need `For` over infinite carriers,
 which is large symbolic work. Release mode leaves 38 more rows Unsupported (ex4 8, ls 7, mg 10, wx 13).
 
