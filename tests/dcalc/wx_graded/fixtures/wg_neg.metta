@@ -1,0 +1,16 @@
+;; WX-GRADED draft negatives: Div into a non-value carrier must not be admitted (allow_rat only for value carriers).
+(DC.Module WGN1
+  (Profile Graded)
+  (Use NatArith)
+  (Carrier Count  (Of Nat) (Enum 0 1 2 3))
+  (Carrier Belief (Of (Tuple Nat Nat)) (Product Count Count))
+  (Map ratio (From Belief) (To Count)
+    (Cases ((Tuple $p $n) (If (Eq (Add $p $n) 0) 0 (Div $p (Add $p $n))))))
+  (Map add-pos (From Belief) (To Belief) (Cases ((Tuple $p $n) (Tuple (Min (Add $p 1) 3) $n))))
+  (Tolerance Sharp (On Count) (Discrete))
+  (Machine M (States Belief)
+    (Observe ratio ratio (Values Sharp))
+    (Action pos add-pos))
+  (Representation Id (Of M) (Encode ratio)))
+!(dc.run WGN1 (Defects Id))
+!(dc.run WGN1 (CheckBehavioral Id (Horizon (Steps 0))))

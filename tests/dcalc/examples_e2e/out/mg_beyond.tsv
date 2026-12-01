@@ -54,17 +54,17 @@ ItemGoals	TriageMemory	Checked
 ItemGoals	ReplyNagMemory	Checked	
 ItemGoals	AllGoalsMemory	Checked	
 ItemGoals	ReplyTriageMemory	Checked	
-ItemGoals	(CheckNow DaysLeft)	Unsupported	CheckNow: Representation DaysLeft is outside the M0 fragment: Map days-left: Cases row 0 of a type-form map uses an operator outside the M0 fragment, which admits Tuple, Add, Mul, If, Eq, And, Or and Not
-ItemGoals	(CheckNow NagForDays)	Unsupported	CheckNow: Representation NagForDays is outside the M0 fragment: Machine DaysGoal: Map days-left: Cases row 0 of a type-form map uses an operator outside the M0 fragment, which admits Tuple, Add, Mul, If, Eq, And, Or and Not
+ItemGoals	(CheckNow DaysLeft)	Checked	
+ItemGoals	(CheckNow NagForDays)	Unsupported	CheckNow: Representation NagForDays is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
 ItemGoals	(CheckNow BenFirst)	Unsupported	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
 ItemGoals	(CheckNow NagForBenFirst)	Unsupported	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
 ItemGoals	(CheckNow Cap3)	Unsupported	CheckNow: Representation Cap3 is outside the M0 fragment
 ItemGoals	(CheckNow NagForCap3)	Unsupported	CheckNow: Representation NagForCap3 is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
-ItemGoals	DaysMemory	Unsupported	MinimizeForQueries: Machine DaysGoal is outside the M2 fragment
+ItemGoals	DaysMemory	Checked	
 ItemGoals	BenFirstMemory	Unsupported	MinimizeForQueries: Machine BenFirstGoal is outside the M2 fragment
 ItemGoals	Cap3Memory	Checked	
-ItemGoals	(CheckAbstractionMap ToDeadline)	Unsupported	CheckAbstractionMap: AbstractionMap ToDeadline is outside the M0 fragment
-ItemGoals	DeadlineMemory	Unsupported	MinimizeForQueries: Machine NagByDeadline is outside the M2 fragment
+ItemGoals	(CheckAbstractionMap ToDeadline)	Checked	
+ItemGoals	DeadlineMemory	Checked	
 ItemGoals	(CheckNow AntiAsNag)	Unsupported	CheckNow: Representation AntiAsNag is outside the M0 fragment
 ItemGoals	(CheckNow NagForAntiNag)	Unsupported	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
 ItemGoals	AntiNagMemory	Unsupported	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment
@@ -81,13 +81,13 @@ ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Unsuppo
 ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
 MotivationGrid	(CheckBlockPartition SafePlain (Of PlainWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
 MotivationGrid	(CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
-MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
-MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapDamped: Ideal/Actual Map cycle-damped is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
-MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapSettled: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
-MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	CheckImplementation: Implementation OrderSwapSettled: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
-MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
-MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
-MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	CheckImplementation: Implementation NearBoundaryDamped: Ideal/Actual Map cycle-damped is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation OrderSwapFloor: a distance names no declared Tolerance
+MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation OrderSwapDamped: a distance names no declared Tolerance
+MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation OrderSwapSettled: Audit names no declared Carrier
+MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	InvalidInput	CheckImplementation: Implementation OrderSwapSettled: Audit names no declared Carrier
+MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	InvalidInput	CheckImplementation: Implementation NearBoundaryFloor: a distance names no declared Tolerance
+MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation NearBoundaryFloor: a distance names no declared Tolerance
+MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	InvalidInput	CheckImplementation: Implementation NearBoundaryDamped: a distance names no declared Tolerance
 StaleMonitor	(CheckMonitor Stale)	Checked	
 StaleMonitor	(Detect Stale (On LiveSuggestions) (Level (Rat 1 100)))	Estimated	
 StaleMonitor	(Detect Stale (On QuietSuggestions) (Level (Rat 1 100)))	Estimated	
