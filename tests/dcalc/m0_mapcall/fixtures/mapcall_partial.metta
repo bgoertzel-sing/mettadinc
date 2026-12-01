@@ -1,0 +1,47 @@
+;; WX-MAPCALL gates, partial form: an Observe port applies a parameterised Body map to its parameter only, (lab lo),
+;; and the Body calls a declared Table map. Hand answers (CheckNow: enc-equal states must agree on every observation):
+;;  MR   tag p->k1 q->k2 r->k2; (lab lo) = tag; enc p->e1 q,r->e2 -> Checked.
+;;  MRM  mutant: tag r->k1, so (lab lo) splits q from r while enc q = enc r -> Refuted.
+;;  MRX  port applies lab to zz, not in Pol -> not Checked.
+(DC.Module MR
+  (Profile Crisp)
+  (Use Families)
+  (Carrier A (Of Symbol) (Enum p q r))
+  (Carrier K (Of Symbol) (Enum k1 k2))
+  (Carrier E (Of Symbol) (Enum e1 e2))
+  (Carrier Pol (Of Symbol) (Enum lo hi))
+  (Map tag (From A) (To K) (Table (p k1) (q k2) (r k2)))
+  (Map lab (Parameters ($s Pol)) (From A) (To K) (Body ($a) (tag $a)))
+  (Map enc (From A) (To E) (Cases (p e1) (q e2) (r e2)))
+  (Map stay (From A) (To A) (Cases ($a $a)))
+  (Machine M (States A) (Observe obs (lab lo)) (Action stay stay))
+  (Representation R (Of M) (Encode enc)))
+!(dc.run MR (CheckNow R))
+(DC.Module MRM
+  (Profile Crisp)
+  (Use Families)
+  (Carrier A (Of Symbol) (Enum p q r))
+  (Carrier K (Of Symbol) (Enum k1 k2))
+  (Carrier E (Of Symbol) (Enum e1 e2))
+  (Carrier Pol (Of Symbol) (Enum lo hi))
+  (Map tag (From A) (To K) (Table (p k1) (q k2) (r k1)))
+  (Map lab (Parameters ($s Pol)) (From A) (To K) (Body ($a) (tag $a)))
+  (Map enc (From A) (To E) (Cases (p e1) (q e2) (r e2)))
+  (Map stay (From A) (To A) (Cases ($a $a)))
+  (Machine M (States A) (Observe obs (lab lo)) (Action stay stay))
+  (Representation R (Of M) (Encode enc)))
+!(dc.run MRM (CheckNow R))
+(DC.Module MRX
+  (Profile Crisp)
+  (Use Families)
+  (Carrier A (Of Symbol) (Enum p q r))
+  (Carrier K (Of Symbol) (Enum k1 k2))
+  (Carrier E (Of Symbol) (Enum e1 e2))
+  (Carrier Pol (Of Symbol) (Enum lo hi))
+  (Map tag (From A) (To K) (Table (p k1) (q k2) (r k2)))
+  (Map lab (Parameters ($s Pol)) (From A) (To K) (Body ($a) (tag $a)))
+  (Map enc (From A) (To E) (Cases (p e1) (q e2) (r e2)))
+  (Map stay (From A) (To A) (Cases ($a $a)))
+  (Machine M (States A) (Observe obs (lab zz)) (Action stay stay))
+  (Representation R (Of M) (Encode enc)))
+!(dc.run MRX (CheckNow R))

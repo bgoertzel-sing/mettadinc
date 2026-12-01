@@ -38,7 +38,10 @@ typedef struct {
     Mach mach[FE_MAXM]; int nmach;
     char *ikey[FE_MAXI]; int ni;
     char *why; size_t wn; int bad, depth, sym;   /* sym: (Carriers Symbolic) module */
+    Sx *out;   /* WX-MAPCALL: the elaborated module, where Cases instance maps are emitted */
 } Fe;
+static int cases_inst(Fe *f, const Sx *cd, const char *bn, const Sx *call, const Env *e, int forcall);
+static int has_var(const Sx *x) { if (x->kind == SX_SYM) return x->text[0] == '$'; for (size_t i = 0; x->kind == SX_LIST && i < x->n; i++) if (has_var(x->items[i])) return 1; return 0; }
 
 static void fe_invalid(Fe *f, const char *fmt, ...) {   /* a shared map rule broken: InvalidInput (bad = 2, expand returns -3) */
     if (!f->bad) { va_list ap; va_start(ap, fmt); vsnprintf(f->why, f->wn, fmt, ap); va_end(ap); f->bad = 2; }
@@ -129,12 +132,21 @@ static Sx *term_list(Fe *f, const Sx *t, const Env *e) {
     if (tb) {
         if (n != 2) return fe_fail(f, "Families: table %s applied to %zu arguments", h, n - 1);
         Sx *k = term(f, t->items[1], e); if (!k) return NULL;
+        if (f->out && has_var(k)) { Sx *r = sx_list(); sx_push(r, sx_sym(h)); sx_push(r, k); return r; }   /* WX-MAPCALL: a Cases row variable: model.c looks it up at the call */
         for (size_t i = 1; i < tb->n; i++) {
             const Sx *r = tb->items[i];
             if (r->kind == SX_LIST && r->n == 2 && sx_equal(r->items[0], k)) { sx_free(k); return sx_copy(r->items[1]); }
         }
         char kb[96]; { char *ks = sx_print(k); snprintf(kb, sizeof kb, "%s", ks); free(ks); } sx_free(k);
         return fe_fail(f, "Families: table %s has no row for %s", h, kb);
+    }
+    const Sx *pcd = decl(f, "Map", h);
+    if (pcd && f->out && field(pcd, "Cases") && field(pcd, "Parameters") && !sym_table(f, h) && n - 1 == field(pcd, "Parameters")->n) {
+        /* WX-MAPCALL: (G p.. x), G a parameterised Cases map: specialise to (fam-inst-N x); model.c evaluates the call */
+        int k = cases_inst(f, pcd, h, t, e, 1); if (k < 0) return NULL;
+        Sx *x = term(f, t->items[n - 1], e); if (!x) return NULL;
+        char in[32]; snprintf(in, sizeof in, "fam-call-%d", k);
+        Sx *r = sx_list(); sx_push(r, sx_sym(in)); sx_push(r, x); return r;
     }
     const Sx *md = body_map(f, h);
     if (md) {
@@ -199,13 +211,13 @@ static int add_ent(Fe *f, Mach *mc, int obs, const char *pn, const char *inst) {
     snprintf(x->pn, sizeof x->pn, "%s", pn); snprintf(x->inst, sizeof x->inst, "%s", inst);
     return 0;
 }
-/* WX-MAPCALL: a port whose map is a parameterised Cases map, e.g. (plus $s): bind the parameters,
-   elaborate every row body (Switch on a parameter resolves here) and emit a plain Cases instance map. */
-static int fam_cases(Fe *f, Sx *o, Mach *mc, int obs, const char *pn, const Sx *cd, const char *bn, const Sx *call, const Env *e) {
+/* WX-MAPCALL: instance of a parameterised Cases map: bind the parameters from call->items[1..np] (each an element
+   of its symbol parameter carrier), elaborate every row body (a Switch on a parameter resolves here) and emit a plain
+   Cases map fam-inst-N into f->out; identical instances are shared.  Returns N, or -1 (f->bad set). */
+static int cases_inst(Fe *f, const Sx *cd, const char *bn, const Sx *call, const Env *e, int forcall) {   /* forcall: fam-call-N, read only by call sites (model.c), never admitted as a map */
     const Sx *pr = field(cd, "Parameters"), *cs = field(cd, "Cases"), *fr = field(cd, "From"), *to = field(cd, "To");
     size_t np = pr->n - 1;
     if (!cs || !fr || !to) { fe_fail(f, "Families: map %s needs From, To and Cases", bn); return -1; }
-    if (call->n - 1 != np) { fe_fail(f, "Families: port %s applies Cases map %s to %zu arguments; it takes %zu parameters", pn, bn, call->n - 1, np); return -1; }
     if (np > FE_MAXV) { fe_fail(f, "Families: map %s has too many parameters", bn); return -1; }
     Sx *av[FE_MAXV]; Env e2; e2.n = 0;
     for (size_t i = 0; i < np; i++) {
@@ -225,18 +237,22 @@ static int fam_cases(Fe *f, Sx *o, Mach *mc, int obs, const char *pn, const Sx *
     }
     for (size_t i = 0; i < np; i++) sx_free(av[i]);
     if (f->bad) { sx_free(rows); return -1; }
-    char *bs = sx_print(rows), *ts = sx_print(to), *fs = sx_print(fr); size_t kl = strlen(bs) + strlen(ts) + strlen(fs) + 3; char *key = malloc(kl);
-    snprintf(key, kl, "%s|%s|%s", fs, ts, bs); free(bs); free(ts); free(fs);
-    int hit = -1; for (int i = 0; i < f->ni; i++) if (!strcmp(f->ikey[i], key)) { hit = i; break; }
-    char in[32];
-    if (hit >= 0) { free(key); sx_free(rows); }
-    else {
-        if (f->ni >= FE_MAXI) { free(key); sx_free(rows); fe_fail(f, "Families: more than %d map instances", FE_MAXI); return -1; }
-        hit = f->ni; f->ikey[f->ni++] = key;
-        snprintf(in, sizeof in, "fam-inst-%d", hit);
-        sx_push(o, dc_form("Map", dc_sym(in), sx_copy(fr), sx_copy(to), rows, NULL));
-    }
-    snprintf(in, sizeof in, "fam-inst-%d", hit);
+    char *bs = sx_print(rows), *ts = sx_print(to), *fs = sx_print(fr); size_t kl = strlen(bs) + strlen(ts) + strlen(fs) + 5; char *key = malloc(kl);
+    snprintf(key, kl, "%s%s|%s|%s", forcall ? "C|" : "", fs, ts, bs); free(bs); free(ts); free(fs);
+    for (int i = 0; i < f->ni; i++) if (!strcmp(f->ikey[i], key)) { free(key); sx_free(rows); return i; }
+    if (f->ni >= FE_MAXI) { free(key); sx_free(rows); fe_fail(f, "Families: more than %d map instances", FE_MAXI); return -1; }
+    int hit = f->ni; f->ikey[f->ni++] = key;
+    char in[32]; snprintf(in, sizeof in, forcall ? "fam-call-%d" : "fam-inst-%d", hit);
+    sx_push(f->out, dc_form("Map", dc_sym(in), sx_copy(fr), sx_copy(to), rows, NULL));
+    return hit;
+}
+/* WX-MAPCALL: a port whose map is a parameterised Cases map, e.g. (plus $s) */
+static int fam_cases(Fe *f, Sx *o, Mach *mc, int obs, const char *pn, const Sx *cd, const char *bn, const Sx *call, const Env *e) {
+    (void)o;
+    size_t np = field(cd, "Parameters")->n - 1;
+    if (call->n - 1 != np) { fe_fail(f, "Families: port %s applies Cases map %s to %zu arguments; it takes %zu parameters", pn, bn, call->n - 1, np); return -1; }
+    int hit = cases_inst(f, cd, bn, call, e, 0); if (hit < 0) return -1;
+    char in[32]; snprintf(in, sizeof in, "fam-inst-%d", hit);
     return add_ent(f, mc, obs, pn, in);
 }
 static int fe_entry(Fe *f, Sx *o, Mach *mc, const Sx *ent, const char *states, size_t from, const Env *e) {
@@ -399,6 +415,7 @@ int dc_families_expand(const Sx *all, const Sx *raw, Sx **out, char *why, size_t
         }
     }
     Sx *o = sx_list(); sx_push(o, sx_copy(raw->items[0])); sx_push(o, sx_copy(raw->items[1]));
+    f->out = o;
     for (int i = 0; i < f->nd; i++) if (sx_head_is(f->d[i], "Profile") || sx_head_is(f->d[i], "Use")) sx_push(o, sx_copy(f->d[i]));
     for (int i = 0; i < f->nd; i++) if (sx_head_is(f->d[i], "Profile"))
         for (size_t k = 1; k < f->d[i]->n; k++) { const Sx *q = f->d[i]->items[k]; if (sx_head_is(q, "Carriers") && q->n == 2 && sx_is_sym(q->items[1], "Symbolic")) f->sym = 1; }
