@@ -1,0 +1,115 @@
+== build
+resource build: exit 0, wall 8.6 s, user 1.0 s, sys 0.1 s, max RSS 65080 KiB
+== test_boundaries
+resource test_boundaries: exit 0, wall 0.3 s, user 0.1 s, sys 0.0 s, max RSS 33000 KiB
+== qrat
+resource qrat: exit 0, wall 1.0 s, user 0.4 s, sys 0.0 s, max RSS 35936 KiB
+== check_claims
+resource check_claims: exit 0, wall 3.0 s, user 0.7 s, sys 0.3 s, max RSS 56344 KiB
+== negative_suite
+resource negative_suite: exit 0, wall 40.1 s, user 26.2 s, sys 10.5 s, max RSS 152124 KiB
+== refuted_abs
+resource refuted_abs: exit 0, wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 16420 KiB
+== envelope
+resource envelope: exit 0, wall 0.4 s, user 0.3 s, sys 0.0 s, max RSS 14764 KiB
+== limits
+resource limits: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 14212 KiB
+== limits_sanitized
+resource limits_sanitized: exit 0, wall 10.8 s, user 2.3 s, sys 0.5 s, max RSS 137480 KiB
+== mutation
+resource mutation: exit 0, wall 3.8 s, user 2.1 s, sys 0.7 s, max RSS 16916 KiB
+== held
+resource held: exit 0, wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 9132 KiB
+== registry_gen
+resource registry_gen: exit 0, wall 0.2 s, user 0.0 s, sys 0.0 s, max RSS 14360 KiB
+== package
+resource package: exit 0, wall 0.7 s, user 0.4 s, sys 0.2 s, max RSS 59072 KiB
+== admission_mutations
+resource admission_mutations: exit 0, wall 1.5 s, user 0.9 s, sys 0.3 s, max RSS 13504 KiB
+== m2_claims
+resource m2_claims: exit 0, wall 0.3 s, user 0.2 s, sys 0.1 s, max RSS 16752 KiB
+== m2_gates
+resource m2_gates: exit 0, wall 1.3 s, user 0.8 s, sys 0.3 s, max RSS 16604 KiB
+== m2_differential
+resource m2_differential: exit 0, wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 30292 KiB
+== m2_screen
+resource m2_screen: exit 0, wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 31556 KiB
+== m2_claimless
+resource m2_claimless: exit 0, wall 0.3 s, user 0.0 s, sys 0.0 s, max RSS 8972 KiB
+== m3_incremental
+resource m3_incremental: exit 0, wall 5.4 s, user 4.3 s, sys 0.2 s, max RSS 79744 KiB
+== m3_gates
+resource m3_gates: exit 0, wall 58.0 s, user 37.2 s, sys 14.0 s, max RSS 152052 KiB
+== m3_tv
+resource m3_tv: exit 0, wall 83.0 s, user 24.8 s, sys 2.4 s, max RSS 65648 KiB
+== m4_gates
+resource m4_gates: exit 0, wall 0.6 s, user 0.2 s, sys 0.1 s, max RSS 17928 KiB
+== m4_estimates
+resource m4_estimates: exit 0, wall 0.3 s, user 0.2 s, sys 0.0 s, max RSS 35456 KiB
+== m4_coverage
+resource m4_coverage: exit 0, wall 3.3 s, user 3.2 s, sys 0.0 s, max RSS 30856 KiB
+== m4_coverage_01
+resource m4_coverage_01: exit 0, wall 3.2 s, user 3.1 s, sys 0.0 s, max RSS 8612 KiB
+== cetta_smoke
+resource cetta_smoke: exit 0, wall 621.2 s, user 458.1 s, sys 36.3 s, max RSS 442856 KiB
+== m5_weakbarbed
+resource m5_weakbarbed: exit 0, wall 1.8 s, user 0.8 s, sys 0.3 s, max RSS 11548 KiB
+== m5_gates
+resource m5_gates: exit 0, wall 6.2 s, user 3.7 s, sys 1.3 s, max RSS 43212 KiB
+== m6_gates
+resource m6_gates: exit 0, wall 3.0 s, user 1.6 s, sys 0.5 s, max RSS 11800 KiB
+== m6rest_gates
+resource m6rest_gates: exit 0, wall 0.6 s, user 0.2 s, sys 0.1 s, max RSS 10200 KiB
+== m6graded_gates
+resource m6graded_gates: exit 0, wall 87.8 s, user 62.0 s, sys 0.4 s, max RSS 58988 KiB
+== m7_gates
+resource m7_gates: exit 0, wall 1.0 s, user 0.3 s, sys 0.2 s, max RSS 57908 KiB
+== m7_replay
+resource m7_replay: exit 0, wall 1.1 s, user 0.4 s, sys 0.2 s, max RSS 57800 KiB
+== review_fixes
+resource review_fixes: exit 0, wall 3.9 s, user 0.7 s, sys 0.5 s, max RSS 57844 KiB
+== m0_subset_reach
+resource m0_subset_reach: exit 0, wall 0.4 s, user 0.1 s, sys 0.0 s, max RSS 9160 KiB
+== m0_mapcall
+resource m0_mapcall: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9280 KiB
+== m0_bool_observe
+resource m0_bool_observe: exit 0, wall 0.7 s, user 0.1 s, sys 0.0 s, max RSS 9620 KiB
+== m0_typeform_maps
+resource m0_typeform_maps: exit 0, wall 0.6 s, user 0.1 s, sys 0.0 s, max RSS 13948 KiB
+== m0_like
+resource m0_like: exit 0, wall 0.4 s, user 0.2 s, sys 0.0 s, max RSS 16000 KiB
+== m0_body_maps
+resource m0_body_maps: exit 0, wall 0.3 s, user 0.2 s, sys 0.1 s, max RSS 17372 KiB
+== m0_cases_logic
+resource m0_cases_logic: exit 0, wall 0.5 s, user 0.2 s, sys 0.0 s, max RSS 13964 KiB
+== m0_gap_g
+resource m0_gap_g: exit 0, wall 2.2 s, user 2.1 s, sys 0.0 s, max RSS 17416 KiB
+== families
+resource families: exit 0, wall 101.6 s, user 54.4 s, sys 34.6 s, max RSS 152276 KiB
+== stoch_reach
+resource stoch_reach: exit 0, wall 0.3 s, user 0.1 s, sys 0.0 s, max RSS 9408 KiB
+== families_mutants
+resource families_mutants: exit 0, wall 79.5 s, user 46.0 s, sys 4.2 s, max RSS 122000 KiB
+== differential
+resource differential: exit 0, wall 71.0 s, user 53.1 s, sys 2.3 s, max RSS 49912 KiB
+== natarith
+resource natarith: exit 0, wall 0.4 s, user 0.1 s, sys 0.0 s, max RSS 11956 KiB
+== natarith_mutants
+resource natarith_mutants: exit 0, wall 341.4 s, user 236.2 s, sys 20.9 s, max RSS 122204 KiB
+== laws
+resource laws: exit 0, wall 0.4 s, user 0.0 s, sys 0.0 s, max RSS 10364 KiB
+== laws_mutants
+resource laws_mutants: exit 0, wall 164.1 s, user 129.8 s, sys 11.6 s, max RSS 121976 KiB
+== maprules
+resource maprules: exit 0, wall 0.3 s, user 0.1 s, sys 0.1 s, max RSS 9180 KiB
+== maprules_mutants
+resource maprules_mutants: exit 0, wall 228.8 s, user 455.5 s, sys 37.9 s, max RSS 122296 KiB
+== engine_limits
+resource engine_limits: exit 0, wall 0.9 s, user 0.1 s, sys 0.0 s, max RSS 9132 KiB
+== monitors
+resource monitors: exit 0, wall 4.8 s, user 3.5 s, sys 0.0 s, max RSS 9688 KiB
+== monitors_mutants
+resource monitors_mutants: exit 0, wall 256.9 s, user 185.9 s, sys 13.4 s, max RSS 122096 KiB
+== resources
+dcalc-run-all: PASS
+RUNALL rc=0

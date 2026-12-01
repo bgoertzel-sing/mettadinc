@@ -275,15 +275,6 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
         if (parse_int(b->items[2], &i) == 1 && sx_head_is(t, "Tuple") && i >= 0 && (size_t)i + 1 < t->n) { Sx *r = sx_copy(t->items[i + 1]); sx_free(t); return r; }
         sx_free(t); *ok = 0; return sx_sym("?");
     }
-    if (call_mod && sx_head_is(b, "Switch") && b->n >= 3) {   /* WX-MAPCALL: (Switch x (k body)..) */
-        Sx *x = eval_body(b->items[1], e, ok);
-        if (*ok != 1) return x;
-        for (size_t j = 2; j < b->n; j++) {
-            const Sx *r = b->items[j];
-            if (r->kind == SX_LIST && r->n == 2 && sx_equal(r->items[0], x)) { sx_free(x); return eval_body(r->items[1], e, ok); }
-        }
-        sx_free(x); *ok = 0; return sx_sym("?");
-    }
     const Sx *cd = call_decl(call_mod, b);
     if (cd) {   /* WX-MAPCALL: (G p.. x), G a declared map with Parameters and a Body or Cases body */
         if (call_depth >= 32) { if (*ok == 1) *ok = 2; return sx_sym("?"); }
@@ -295,7 +286,9 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
             if (i < np) {
                 const Sx *bd = pr->items[i + 1];
                 if (bd->kind != SX_LIST || bd->n != 2 || bd->items[0]->kind != SX_SYM || bd->items[0]->text[0] != '$') { st = 2; break; }
-                int k = in_dom(call_mod, bd->items[1], av[i]); if (k != 1) { st = k < 0 ? 2 : 0; break; }
+                int k = in_dom(call_mod, bd->items[1], av[i]);
+                if (k == 0 && !call_why[0]) { char *xs = sx_print(av[i]); snprintf(call_why, sizeof call_why, "call to %s: parameter %s is %s, outside its parameter carrier, so the call has no value", b->items[0]->kind == SX_SYM ? b->items[0]->text : "?", bd->items[0]->text, xs); free(xs); }   /* review-2 F1 */
+                if (k != 1) { st = k < 0 ? 2 : 0; break; }
                 e2.var[e2.n] = bd->items[0]->text; e2.val[e2.n] = av[i]; e2.n++;
             }
         }

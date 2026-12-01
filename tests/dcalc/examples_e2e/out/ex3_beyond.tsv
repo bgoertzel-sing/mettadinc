@@ -1,23 +1,23 @@
 module	request	status	reason
-SkillShare	ABchecked	Unsupported	CheckTransfer: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+SkillShare	ABchecked	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
 SkillShare	BCchecked	Unsupported	CheckTransfer: MethodSystem B: States FreeB / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	CAchecked	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckTransfer CAcal)	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+SkillShare	CAchecked	Unsupported	CheckTransfer: MethodSystem C: Response respond-C is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckTransfer CAcal)	Unsupported	CheckTransfer: MethodSystem C: Response respond-C is a Body map; the transfer table engine reads only Cases and Table response maps
 SkillShare	CandidatesCA	Unsupported	request FindTransfers is outside the M0 fragment
-SkillShare	(CheckTransfer NaiveAB)	Unsupported	CheckTransfer: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckValuePullback NaiveAB)	Unsupported	CheckValuePullback: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+SkillShare	(CheckTransfer NaiveAB)	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckValuePullback NaiveAB)	Unsupported	CheckValuePullback: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
 SkillShare	RoundTrip	Unsupported	ComposeTransfers: premise Derive ABchecked is Unsupported
-SkillShare	(CheckTransferHive Strict)	Unsupported	CheckTransferHive Strict: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckTransferHive FullGauge)	Unsupported	CheckTransferHive FullGauge: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckTransferHive Copied)	Unsupported	CheckTransferHive Copied: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckTransferHive Transported)	Unsupported	CheckTransferHive Transported: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckTransferHive FromBase)	Unsupported	CheckTransferHive FromBase: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Holonomy: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	ConsensusCost: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
+SkillShare	(CheckTransferHive Strict)	Unsupported	CheckTransferHive Strict: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckTransferHive FullGauge)	Unsupported	CheckTransferHive FullGauge: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckTransferHive Copied)	Unsupported	CheckTransferHive Copied: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckTransferHive Transported)	Unsupported	CheckTransferHive Transported: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckTransferHive FromBase)	Unsupported	CheckTransferHive FromBase: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Holonomy: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	ConsensusCost: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
 SkillShare	SkillRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
 SkillShare	UpRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
 SkillShareDock	(CheckTransfer CAold)	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)

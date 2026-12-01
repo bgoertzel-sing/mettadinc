@@ -50,6 +50,22 @@
   (Representation R (Of M) (Encode enc)))
 !(dc.run PA (CheckNow R))
 
+;; review-2 F1 probe PAN: PA without Families -> the direct call path (model.c call_decl) parameter-domain check; k1 is outside Pol
+(DC.Module PAN
+  (Profile Crisp)
+  (Carrier A (Of Symbol) (Enum p q r))
+  (Carrier K (Of Symbol) (Enum k1 k2))
+  (Carrier O (Of Symbol) (Enum o1))
+  (Carrier Pol (Of Symbol) (Enum lo hi))
+  (Map tag (From A) (To K) (Table (p k1) (q k2) (r k2)))
+  (Map pick (Parameters ($s Pol)) (From A) (To K) (Cases ($a (tag $a))))
+  (Map enc (From A) (To K) (Cases ($a (pick k1 $a))))
+  (Map obs (From A) (To O) (Cases ($a o1)))
+  (Map stay (From A) (To A) (Cases ($a $a)))
+  (Machine M (States A) (Observe obs obs) (Action stay stay))
+  (Representation R (Of M) (Encode enc)))
+!(dc.run PAN (CheckNow R))
+
 ;; review-1 F3 probe D: callee value outside the callee's To (K1) but inside the caller's To (K) -> only the callee codomain check stops it
 (DC.Module CD
   (Profile Crisp)

@@ -38,6 +38,7 @@ G = [  # (fixture, request, expected status or '!Checked', reason substring, lab
     ('mapcall_review1.metta', 'FO (CheckNow R)',      'InvalidInput', 'overlapping cases are rejected', 'F1 fam-call instance through shared rule R2'),
     ('mapcall_review1.metta', 'FS (CheckBlockPartition Bit2Low (Of MR))', 'Unsupported', 'a variable term, in a Symbolic module', 'F2 Symbolic table on a variable term'),
     ('mapcall_review1.metta', 'PA (CheckNow R)',      'Unsupported', 'not an element of its parameter carrier', 'F3 parameter-domain check'),
+    ('mapcall_review1.metta', 'PAN (CheckNow R)',     'InvalidInput', 'call to pick: parameter $s is k1, outside its parameter carrier', 'review-2 F1 parameter-domain check, direct call path (no Families)'),
     ('mapcall_review1.metta', 'CD (CheckNow R)',      'Unsupported', 'outside its To carrier', 'F3 callee codomain, Families Body path'),
     ('mapcall_review1.metta', 'CD2 (CheckNow R)',     'InvalidInput', 'call to bad gives k2, outside its To carrier', 'F3 callee codomain, call_decl path'),
     ('mapcall_review1.metta', 'XC (CheckNow R)',      'InvalidInput', 'outside its From carrier', 'F4 argument outside callee From'),
