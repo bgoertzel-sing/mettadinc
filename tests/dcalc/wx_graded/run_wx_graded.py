@@ -83,6 +83,11 @@ g = got.get('WS1 (Defects R)', ('missing', ''))
 report('ws_neg.metta beyond: Sub leaving carrier Count -> InvalidInput', g[0] == 'InvalidInput', g[1])
 rc, got = rows('ws_neg.metta', False)
 report('ws_neg.metta release: Unsupported', got.get('WS1 (Defects R)', ('missing',))[0] == 'Unsupported', str(got))
+rc, got = rows('wo_neg.metta', True)   # 64-bit overflow in nested NatArith Sub
+g = got.get('WO1 (Defects R)', ('missing', ''))
+report('wo_neg.metta beyond: Sub 64-bit overflow -> InvalidInput', g[0] == 'InvalidInput', g[1])
+rc, got = rows('wo_neg.metta', False)
+report('wo_neg.metta release: Unsupported', got.get('WO1 (Defects R)', ('missing',))[0] == 'Unsupported', str(got))
 WLN = ['WLN1 (Defects R)', 'WLN2 (Defects R)', 'WLN3 (Defects R)', 'WLN4 (Defects R)', 'WLN5 (Defects R)',
        'WLN6 (CheckBehavioral R (Horizon (Steps 1)))', 'WLN7 (Defects R)', 'WLN8 (Defects R)']
 rc, got = rows('wl_neg.metta', True)   # And/Or/Not on non-Bool, Le/Lt/Rem/Quot on a Symbol, Max out of carrier
