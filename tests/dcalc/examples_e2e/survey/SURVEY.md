@@ -6,7 +6,7 @@ You asked me to classify every request in Ben's worked examples (docs 03-06) tha
 
 Counts. In beyond-release mode, 50 rows come back Checked, Refuted or Estimated and 1 Unknown (andy's 51), 2 are InvalidInput and 253 are Unsupported (ex1 61, ex2 9, ex3 32, ex4 28, ls 28, mg 75, wx 20). In release mode, 13 rows are answered (ex2 6, mg 7), 2 are InvalidInput and 291 are Unsupported. The 38 rows that are Unsupported only in release mode are manifest gates: Stochastic 31, NatArith 7.
 
-Answer, revised after review 3. The 253 rows map to the cause ids in `cause_table.tsv`. They group into 12 ranked tasks covering 208 rows. The rest are 1 missing-artifact row (ex1 7 needs the Hyperseed registry, so it stays Unsupported), a deferred bucket of 41 rows and 3 downstream-only rows (208 + 1 + 41 + 3 = 253). The order is now ranked by rows per unit of work (S=1, S-M=1.5, M=2, M-L=3, L=4); see "Proposed task order". Two engine gaps dominate:
+Answer, revised after review 4. The 253 rows map to the cause ids in `cause_table.tsv`. They group into 13 tasks in 12 ranked steps covering 208 rows (T-DPROC and T-LAWMAP are ranked together as one pair, since ex4 1-21 need both). The rest are 1 missing-artifact row (ex1 7 needs the Hyperseed registry, so it stays Unsupported), a deferred bucket of 41 rows and 3 downstream-only rows (208 + 1 + 41 + 3 = 253). The order is now ranked by rows per unit of work (S=1, S-M=1.5, M=2, M-L=3, L=4); see "Proposed task order". Two engine gaps dominate:
 - T-MAPCALL, map calls inside bodies: 74 rows (mg 51, ex3 23).
 - T-GRADED, Graded-profile logic, Div and NatArith heads: 47 more rows.
 
@@ -22,7 +22,7 @@ Open, needs a decision from Ben or andy:
 3. Should the table engine enumerate BitVector carriers (T-BVTABLE), or should ReceiptLedger stay on the symbolic engine?
 4. The per-task questions in the gates table, including whether a symbolic For is in scope.
 
-Two ex2 Conditional rows could not be rerun because the CaDiCaL and cake_lpr binaries are missing on this host. The one ls InvalidInput row (CheckSafety NormFirst via StutterWeighted) is an intended negative fixture, not a document error.
+Two ex2 Conditional rows could not be rerun because the CaDiCaL and cake_lpr binaries are missing on this host. The one ls InvalidInput row, ls 25 (CheckSafety NormFirst via StutterWeighted; outside the 253), is an intended negative fixture, not a document error.
 
 ## Base and method
 
@@ -56,7 +56,7 @@ Cost: S = under a day, local change; M = 1-3 days, new evaluator path + tests; L
 | C-BODY-FAMILY-CALL: Body calling a parameterised map, e.g. `(decide floor ..)` | 21 | mg | ops_contracts.c:94 | M |
 | C-FOR-NONSYM: `(For $v C)` with C infinite (Rational subset, Symbol All) | 16 | ls wx | families.c:207 | L |
 | C-REQ-SYM-GATE: CheckBlockPartition only via `(Carriers Symbolic)` (review 2: CheckInterpretation rows moved to C-CHECKINTERP-NOHANDLER) | 7 | mg | ops_dispatch.c:48 | M-L |
-| C-BV-TABLE: `(BitVector n) (All)` is not a table carrier (model.c:423); SetBit/Slice only in ops_sym.c, BitAnd nowhere; first cause of every ReceiptLedger row (review 3) | 14 | ex1 | model.c:423 | L |
+| C-BV-TABLE: `(BitVector n) (All)` is not a table carrier (model.c:402 admit_carrier refuses non-Enum/Product carriers; the Representation over it is then skipped, ops_req.c:43-44); SetBit/Slice only in ops_sym.c, BitAnd nowhere; first cause of every ReceiptLedger row (review 3) | 14 | ex1 | model.c:423 | L |
 | C-OP-POPCOUNT / C-OP-BITOR / C-TOL-MEET: ops absent from src/dcalc; behind C-BV-TABLE, counts from reading | 14/12/7 | ex1 | - | M |
 | C-MAPCALL-BODY, C-LOGIC-BODY, C-NATARITH-TYPEFORM/-CASES, C-BOOL-ENCODE | 16/2/3/11/1 | mg | model.c type-form path | S each |
 | C-MON-IMPORTED-CTX / C-MON-NONENUM-CTX / C-MON-SR | 5/2/1 | ex4 wx | ops monitors | S/S/M |
@@ -64,6 +64,7 @@ Cost: S = under a day, local change; M = 1-3 days, new evaluator path + tests; L
 | C-LIB-PARALLEL / C-LIB-BOUNDEDSETS / C-INDUCE-BARE-REP | 3/1/3 | ex1 ls | admit.c:1119 | S/M/S |
 | C-SYM-REQ-NOIMPL / -LIMITS / -REACH-MACHINE / -WIDE (M3 symbolic engine) | 3/3/2/1 | ex2 | ops_sym.c | M-L |
 | C-DECISIONPROCESS-NOHANDLER / C-CHECKOPTIMAL-NOHANDLER / C-PULLBACK-NOHANDLER: no DecisionProcess, CheckOptimal or PullbackPolicy handler in src/dcalc (stoch.c is DecisionModel only) | 21/2/1 | ex4 | stoch.c | L |
+| C-LAW-MAPCALL: a map call, or a non-closed head such as Families Switch, inside a law term is outside the Laws fragment (stoch.c:804 and 808; repo fixture tests/dcalc/laws/fixtures/laws_mapcall.metta); the ex4 kernels and reward laws call fills/after/held/edge/step inside Coin/Image/Indep (market_maker.metta l.58-76, l.141-145); review 4, finding 1 | 21 | ex4 | stoch.c:756-808 | M-L |
 | C-CHECKINTERP-NOHANDLER: CheckInterpretation/Consumer has no dispatch handler (ops_dispatch.c:44) | 8 | mg | ops_dispatch.c:44 | L |
 | C-PARALLEL-NOHANDLER: no ParallelMachine handler (rows also need the deferred Parallel library) | 3 | ex1 | - | M |
 | C-INDUCE-OUTPUT-HYPERSEED: InduceExact `(Output D Representation)` form evaluated only on a `(Use Hyperseed)` module (M7); Hyperseed-tied | 1 | ex1 | - | S-M |
@@ -93,7 +94,8 @@ not one of the 45 claims; "Later" = a later stage named in §16.1; "PROPOSED" = 
 | C-LIB-RATIONALARITH | W05 l.477, 1075 ("PROPOSED libraries"); order blocker list: andy approved admitting it | Later, approved (ranked as T-RATARITH) | exact rationals only: no float fallback in Le/Lt/Min/Max; registry and M4_LIBS must agree |
 | C-LIB-STATISTICS, C-STAT-NOIMPL, C-FOR-NONSYM, C-LIB-BOUNDEDSETS | W05 l.1075, 1100, 1114 ("PROPOSED libraries") | PROPOSED (Statistics/BoundedSets deferred; FOR-NONSYM ranked) | estimand validity; For over an infinite carrier cannot be enumerated |
 | C-INDUCE-OUTPUT-HYPERSEED | engine reason for ex1 7 (M7 Hyperseed gate) | Later (M7, Hyperseed-tied) | evaluating the Output form outside a Hyperseed module without its context |
-| C-BV-TABLE (review 3, finding 1) | belief_memory.metta l.205 `(BitVector 6) (All)`, l.210-254 SetBit/Slice/BitAnd; model.c:423 | Later (BitVectors fragment on the table engine) | enumerating 2^n states silently truncated; bit ops with the wrong width or bit order |
+| C-BV-TABLE (review 3, finding 1) | belief_memory.metta l.205 `(BitVector 6) (All)`, l.210-254 SetBit/Slice/BitAnd; model.c:402, ops_req.c:43-44 | Later (BitVectors fragment on the table engine) | enumerating 2^n states silently truncated; bit ops with the wrong width or bit order |
+| C-LAW-MAPCALL (review 4, finding 1) | stoch.c:756-808 (reasons at l.804, 808); fixture tests/dcalc/laws/fixtures/laws_mapcall.metta; market_maker.metta l.58-76, l.141-145 | Later (Laws fragment widening) | a map call in a law leaf must be total and terminating on its carrier; Families Switch must dispatch on the same argument as outside the law |
 | C-MON-*, C-TRANSFER-*, C-IMPORT-INLINER, C-SYM-* | L §7, §8, Table 7; monitors/transfers code | Later | estimated vs exact status; transport rules of Table 7 |
 
 ## Proposed task order (regenerated after review 3)
@@ -103,7 +105,15 @@ That means the engine gets past every known cause. It does not promise a Checked
 
 Review 3, finding 3: the PRIMARY order now ranks by rows per unit of work. At each step a greedy pass picks the task
 with the most newly lifted rows divided by cost, using S=1, S-M=1.5, M=2, M-L=3, L=4. The old raw-row order is still
-printed in `order_out.txt` for comparison. In that order T-DPROC was #3; ranked per unit of work it drops to #5.
+printed in `order_out.txt` for comparison. In the review-2 order T-DPROC was #3; ranked per unit of work it dropped to #5 in review 3.
+The comparison order printed now takes single tasks only, so T-LAWMAP (#12, 0 rows) and T-DPROC (#13, 21 rows) come last there.
+Review 4, finding 1: ex4 1-21 need T-DPROC AND T-LAWMAP (a new cause, C-LAW-MAPCALL). Neither lifts a row alone, so
+order.py now also considers a pair of tasks whose joint gain exceeds the sum of their single gains, costed as the sum of
+both (L + M-L = 7 units). The pair drops from #5 (T-DPROC alone, 5.2 rows/unit) to #8 (3.0 rows/unit).
+Task lumping: T-MAPCALL bundles six causes (model.c:158/300, families.c:72/145/229, ops_contracts.c:94) into one M task.
+Rows per unit depends on that choice: split into smaller tasks, each piece lifts fewer rows alone. The top two stay first
+only if the pieces keep a similar cost per row; I did not recompute a split order, so the exact ratios of 37.0 and
+23.5, and the ranks of the two lumped tasks, depend on this choice.
 
 Chain status (column `chain_status` in `cause_table.tsv`; review 3, finding 6 redefines the labels):
 - probed (48 rows): a probe removed the first cause and showed the next one, or the probe still refused the row.
@@ -119,17 +129,17 @@ For first-only and suspected rows, the "+Rows" counts are an UPPER BOUND.
 | 2 | T-GRADED: If/Eq/And + Div + NatArith heads in Graded Cases / type-form / Body maps | M | 47 (121) | 23.5 | 45 | ex1 38, mg 9 |
 | 3 | T-MON: imported / non-Enum monitor contexts, ShiryaevRoberts | S-M | 8 (129) | 5.3 | 8 | ex4 7, wx 1 |
 | 4 | T-TRANSFER: (Within d), import inliner, FindTransfers/TransportSkill | S-M | 8 (137) | 5.3 | 0 | ex3 |
-| 5 | T-DPROC: DecisionProcess handler, CheckOptimal, PullbackPolicy (PROPOSED in doc 03; needs a decision) | L | 21 (158) | 5.2 | 0 | ex4 1-21 |
-| 6 | T-BVTABLE: the BitVectors fragment on the table engine (carrier enumeration, SetBit/Slice/BitAnd, PopCount/BitOr, Meet) | L | 14 (172) | 3.5 | 0 | ex1 48-61 |
-| 7 | T-SMALL: InduceApprox on a bare Representation | S | 3 (175) | 3.0 | 0 | ex1 39-41 (after T-GRADED) |
-| 8 | T-SYM: M3 symbolic requests/limits | M-L | 9 (184) | 3.0 | 9 | ex2 |
+| 5 | T-BVTABLE: the BitVectors fragment on the table engine (carrier enumeration, SetBit/Slice/BitAnd, PopCount/BitOr, Meet) | L | 14 (151) | 3.5 | 0 | ex1 48-61 |
+| 6 | T-SMALL: InduceApprox on a bare Representation | S | 3 (154) | 3.0 | 0 | ex1 39-41 (after T-GRADED) |
+| 7 | T-SYM: M3 symbolic requests/limits | M-L | 9 (163) | 3.0 | 9 | ex2 |
+| 8 | T-DPROC + T-LAWMAP, costed jointly: DecisionProcess handler, CheckOptimal, PullbackPolicy (PROPOSED in doc 03; needs a decision) AND map calls / Families Switch inside law terms (stoch.c:804, 808) | L + M-L | 21 (184) | 3.0 | 0 + 0 | ex4 1-21 (need both) |
 | 9 | T-RATARITH: admit RationalArith (andy approved) | S-M | 4 (188) | 2.7 | 0 | ls 21-24 (after T-MAPCALL) |
 | 10 | T-TABLE-SYMREQ: CheckBlockPartition on the table engine | M-L | 7 (195) | 2.3 | 3 | mg |
 | 11 | T-CHECKINTERP: CheckInterpretation/Consumer handler (new feature) | L | 8 (203) | 2.0 | 0 | mg 70-77 |
 | 12 | T-FOR-NONSYM: `(For $v C)` over infinite carriers | L | 5 (208) | 1.2 | 0 | ls 26-30 (after T-RATARITH) |
 
-"Alone" is the number of rows a task lifts by itself, with every other cause still present. Seven tasks lift 0 rows alone:
-T-TRANSFER, T-DPROC, T-BVTABLE, T-SMALL, T-RATARITH, T-FOR-NONSYM and T-CHECKINTERP each have rows that also need
+"Alone" is the number of rows a task lifts by itself, with every other cause still present. Eight tasks lift 0 rows alone:
+T-TRANSFER, T-BVTABLE, T-SMALL, T-RATARITH, T-FOR-NONSYM, T-CHECKINTERP, T-DPROC and T-LAWMAP each have rows that also need
 an earlier task (mostly T-MAPCALL or T-GRADED). That is why they sit behind those two tasks.
 
 208 ranked + 1 missing-artifact + 41 deferred + 3 downstream-only (they lift with their premise) = 253.
@@ -147,7 +157,7 @@ the omegaPLN adapter in its request, its reason or its module's `Use` lines (gre
 ### ReceiptLedger (review 3, finding 1)
 
 Review 2 read belief_memory.metta l.201-300 and missed the cause that actually stops these 14 rows. The state carrier is
-`(BitVector 6) (All)` (l.205), and the maps use SetBit, Slice and BitAnd. model.c:423 does not treat a BitVector carrier
+`(BitVector 6) (All)` (l.205), and the maps use SetBit, Slice and BitAnd. model.c:402 (admit_carrier) does not treat a BitVector carrier
 as a table carrier; SetBit and Slice exist only in ops_sym.c, and BitAnd exists nowhere. The committed canary
 `canary/run_canary.sh` confirms it. The same identity map gets Unsupported "Representation Rid is outside the M0
 fragment" on `(BitVector 2) (All)` and gets Checked on an Enum carrier (`canary/canary.out`). C-BV-TABLE now heads
@@ -165,7 +175,8 @@ Each task keeps the house gate: build, `run_e2e.py` release + beyond tables rege
 |---|---|---|---|---|
 | T-MAPCALL | 74 (35 suspected, 30 first-only, 2 probed, 7 probe-answered; upper bound) | mg OpenItems probe rows answer as the probe did; a cyclic map call is refused at admission | drop the callee argument; call the wrong arm of a Cases map; accept a recursive cycle | Are map calls in Cases bodies part of the §5.4 admitted pure fragment, or a later extension? |
 | T-GRADED | 47 (33 suspected, 14 first-only) | ex1 rows 23-30 answer; Crisp results unchanged byte-for-byte | If treats a graded value >0 as true; Div rounds to float; Eq compares unnormalised rationals | Should If/Eq on a Graded profile be refused (crisp-only guard) or lowered with a defect? |
-| T-DPROC | 21 (suspected) | ex4 1-21 answer with the statuses doc 03 §6 states; DecisionModel results unchanged | CheckOptimal reports Checked for an Estimated policy; Pullback drops an action | DecisionProcess is marked PROPOSED (W03 l.2280): implement now or keep Unsupported? |
+| T-DPROC (with T-LAWMAP) | 21 (suspected; need both) | together with T-LAWMAP, ex4 1-21 answer with the statuses doc 03 §6 states (T-DPROC alone lifts 0 rows); DecisionModel results unchanged | CheckOptimal reports Checked for an Estimated policy; Pullback drops an action | DecisionProcess is marked PROPOSED (W03 l.2280): implement now or keep Unsupported? |
+| T-LAWMAP | 0 alone, 21 with T-DPROC | tests/dcalc/laws/fixtures/laws_mapcall.metta Qcoin/Qimage/Qindep/Qbody stop refusing "a map call inside a law term"; existing Laws fixtures unchanged | a law whose leaf calls a map is evaluated with the wrong argument binding, or Families Switch is mis-dispatched inside Coin/Image/Indep | admit map calls in law leaves only when the map is total on a finite carrier, or more widely? |
 | T-BVTABLE | 14 (suspected; cost L) | ex1 48-61 (ReceiptLedger) answer; `canary/run_canary.sh` BitVector row turns Checked; BitVector carriers enumerate on the table engine; SetBit/Slice/BitAnd/PopCount/BitOr/Meet implemented there; BitVectors fixtures unchanged | enumerate fewer than 2^n states; SetBit on the wrong index; BitAnd as BitOr; PopCount off-by-one on the slice end; Meet as join | none |
 | T-SYM | 9 (first-only) | ex2 rows; symbolic never returns Checked where the table engine says Refuted | widen limit silently; skip a reachability obligation | none |
 | T-MON | 8 (first-only) | monitor fixtures unchanged; imported context resolved by name | wrong context binding; SR threshold off by one | none |
