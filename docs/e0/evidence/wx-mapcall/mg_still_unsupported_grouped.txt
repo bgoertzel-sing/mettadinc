@@ -1,0 +1,11 @@
+12,13,14,15,16,17,18,19,20,21,22,23,27,34	CheckNow: Representation X is outside the M0 fragment
+24	Defects: Representation X is outside the M2 fragment
+25,30,32	CheckBehavioral: more than 256 states is outside the M2 table engine
+35,36	CheckUpdates: Representation X is outside the M0 fragment
+37	CheckBehavioral: Representation X is outside the M2 fragment
+38,40,41	MinimizeForQueries: more than 256 states is outside the M2 table engine
+39,42,63	MinimizeForQueries: Machine X is outside the M2 fragment
+58	CheckNow: Representation X is outside the M0 fragment: user map uses And (gap c)
+59	CheckNow: Representation X is outside the M0 fragment: Machine X: user map uses And (gap c)
+68	CheckNow: Representation X is outside the M0 fragment: Machine X: Observe anti: user map uses Not (gap c)
+83,84,85,86,87,88,89	CheckImplementation: Implementation X: Ideal/Actual Map X is declared or imported but outside the contract table engine fragment (libraries: NatArith 

@@ -1,0 +1,14 @@
+DIFF docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta beyond
+DIFF docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta beyond
+DIFF docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta beyond
+DIFF docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta beyond
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_param.metta rel
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_param.metta beyond
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_partial.metta rel
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_partial.metta beyond
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_plain.metta rel
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_plain.metta beyond
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_port.metta rel
+DIFF tests/dcalc/m0_mapcall/fixtures/mapcall_port.metta beyond
+DIFF tests/dcalc/m0_subset_reach/fixtures/subset_body_pred.metta rel
+DIFF tests/dcalc/m0_subset_reach/fixtures/subset_body_pred.metta beyond

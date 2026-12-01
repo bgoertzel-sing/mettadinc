@@ -132,7 +132,7 @@ static Sx *term_list(Fe *f, const Sx *t, const Env *e) {
     if (tb) {
         if (n != 2) return fe_fail(f, "Families: table %s applied to %zu arguments", h, n - 1);
         Sx *k = term(f, t->items[1], e); if (!k) return NULL;
-        if (f->out && has_var(k)) { Sx *r = sx_list(); sx_push(r, sx_sym(h)); sx_push(r, k); return r; }   /* WX-MAPCALL: a Cases row variable: model.c looks it up at the call */
+        if (f->out && has_var(k)) { if (f->sym) { char *ks = sx_print(k); fe_fail(f, "Families: table %s applied to %s, a variable term, in a Symbolic module", h, ks); free(ks); sx_free(k); return NULL; } Sx *r = sx_list(); sx_push(r, sx_sym(h)); sx_push(r, k); return r; }   /* WX-MAPCALL: a Cases row variable: model.c looks it up at the call */
         for (size_t i = 1; i < tb->n; i++) {
             const Sx *r = tb->items[i];
             if (r->kind == SX_LIST && r->n == 2 && sx_equal(r->items[0], k)) { sx_free(k); return sx_copy(r->items[1]); }
@@ -171,6 +171,14 @@ static Sx *term_list(Fe *f, const Sx *t, const Env *e) {
         }
         Sx *r = term(f, bo->items[2], &e2);
         for (size_t i = 0; i <= np; i++) sx_free(av[i]);
+        {   /* review-1 F3: callee codomain, as model.c call_decl does: a ground value outside the callee's To is refused */
+            const Sx *to = field(md, "To");
+            const Sx *ten = r && to && to->n == 2 && to->items[1]->kind == SX_SYM ? sym_enum(f, to->items[1]->text) : NULL;
+            if (ten && r->kind == SX_SYM && is_elem(f, r) && !in_enum(ten, r)) {
+                char rb[96]; { char *s = sx_print(r); snprintf(rb, sizeof rb, "%s", s); free(s); } sx_free(r);
+                return fe_fail(f, "Families: map %s gives %s, which is outside its To carrier", h, rb);
+            }
+        }
         return r;
     }
     Sx **a = calloc(n, sizeof *a); Sx *r = NULL;

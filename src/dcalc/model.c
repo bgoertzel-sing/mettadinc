@@ -93,6 +93,7 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok);
    A call (F a) looks a up by equality in the rows; no row is no value (totality), never a guess. */
 static int has_type(const Sx *v, const Sx *t);
 static int call_depth;   /* WX-MAPCALL: nesting guard for calls to declared maps */
+static char call_why[200];   /* review-1 F4: why a call to a declared map gave no value (first cause), read by the Cases tabulation */
 static const Sx *decl_field(const Sx *d, const char *h) { for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], h)) return d->items[i]; return NULL; }
 /* 1: v is in domain t; 0: it is not; -1: t names nothing this engine knows (Unsupported) */
 static int in_dom(const DcModule *m, const Sx *t, const Sx *v) {
@@ -298,7 +299,8 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
                 e2.var[e2.n] = bd->items[0]->text; e2.val[e2.n] = av[i]; e2.n++;
             }
         }
-        if (st == 1) { int k = in_dom(call_mod, decl_field(cd, "From")->items[1], av[np]); if (k != 1) st = k < 0 ? 2 : 0; }
+        if (st == 1) { int k = in_dom(call_mod, decl_field(cd, "From")->items[1], av[np]); if (k != 1) st = k < 0 ? 2 : 0;
+            if (k == 0 && !call_why[0]) { char *xs = sx_print(av[np]); snprintf(call_why, sizeof call_why, "call to %s: argument %s is outside its From carrier, so the call has no value", b->items[0]->kind == SX_SYM ? b->items[0]->text : "?", xs); free(xs); } }
         if (st == 1) {
             /* WX-MAPCALL: a called Body map evaluates as it does on its own (no logic_on: NatArith lazy If, no If/Eq/GetTuple); only called Cases maps get the Crisp logic their rows were tabulated with */
             int sl = allow_logic; allow_logic = decl_field(cd, "Body") ? 0 : !strcmp(call_mod->profile, "Crisp"); call_depth++;
@@ -316,7 +318,8 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
                 }
             }
             call_depth--; allow_logic = sl;
-            if (st == 1) { int k = in_dom(call_mod, decl_field(cd, "To")->items[1], r); if (k == 0) st = 0; }   /* codomain: a value outside To is no value */
+            if (st == 1) { int k = in_dom(call_mod, decl_field(cd, "To")->items[1], r); if (k == 0) { st = 0;   /* codomain: a value outside To is no value */
+                if (!call_why[0]) { char *xs = sx_print(r); snprintf(call_why, sizeof call_why, "call to %s gives %s, outside its To carrier, so the call has no value", b->items[0]->kind == SX_SYM ? b->items[0]->text : "?", xs); free(xs); } } }
         }
         for (size_t i = 0; i <= np; i++) if (av[i]) sx_free(av[i]);
         if (st == 1) return r;
@@ -1002,7 +1005,7 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
                 const Sx *row = body->items[j]; Env e = {0}; int ok = 1;
                 if (row->kind != SX_LIST || row->n != 2) { free(mp->table); return fail(err, es, "Map %s: Cases row %zu is not a pair", nm, j - 1); }
                 if (!match(row->items[0], F->elems[i], &e)) continue;
-                allow_rat = T->value; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); Sx *v = eval_body(row->items[1], &e, &ok); allow_rat = 0; allow_xor = 0; allow_nat = 0; logic_off();
+                allow_rat = T->value; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); call_why[0] = 0; Sx *v = eval_body(row->items[1], &e, &ok); allow_rat = 0; allow_xor = 0; allow_nat = 0; logic_off();
                 if (ok == 4) { char *xs = sx_print(F->elems[i]); fail(err, es, "Map %s: Cases row %zu on %s: %s", nm, j - 1, xs, logic_why); free(xs); sx_free(v); free(mp->table); return -1; }
                 if (ok == 2 && logic_why[0]) { sx_free(v); free(mp->table); fail(err, es, "[M0] Map %s: Cases row %zu: %s", nm, j - 1, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
                 if (ok == 2) { sx_free(v); free(mp->table); return fail(err, es, "[M0] Map %s: Cases row %zu uses an operator outside the M0 fragment", nm, j - 1); }
@@ -1015,6 +1018,7 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
                     free(xs); free(vs); sx_free(v); free(mp->table); return -1;
                 }
                 sx_free(v);
+                if (ok == 0 && b < 0 && call_why[0]) { char *xs = sx_print(F->elems[i]); fail(err, es, "Map %s: Cases row %zu on %s: %s", nm, j - 1, xs, call_why); free(xs); free(mp->table); return -1; }   /* review-1 F4 */
                 if (dc_mr_put(&mr, (int)i, b) == DC_MR_CODOMAIN) { free(mp->table); return fail(err, es, "Map %s: Cases row %zu gives a value outside carrier %s", nm, j - 1, T->name); }
                 /* spec 5.4: every input matches exactly one case; overlapping cases are
                  * rejected even when they agree (source order never decides a value) */
@@ -1534,7 +1538,6 @@ int dc_admit(const Sx *form, DcModule *m, char *err, size_t es) {
         else if (m->snapshot && strcmp(h, "Derive")) continue;   /* M7 Z01: snapshot decls are read by ops_m7_snapshot.c from m->source */
         else if (m->symbolic && strcmp(h, "Derive")) continue;   /* M3: symbolic decls are read by sym.c from m->source */
         else if (!strcmp(h, "Carrier")) rc = admit_carrier(m, d, err, es);
-        else if (!strcmp(h, "Map") && d->n > 1 && d->items[1]->kind == SX_SYM && !strncmp(d->items[1]->text, "fam-call-", 9)) continue;   /* WX-MAPCALL: a Families call instance, evaluated only at its call sites (call_decl) */
         else if (!strcmp(h, "Map")) rc = admit_map(m, d, err, es);
         else if (!strcmp(h, "Machine")) rc = admit_machine(m, d, err, es);
         else if (!strcmp(h, "Representation")) rc = admit_repr(m, d, err, es);

@@ -3,7 +3,7 @@
 (spec 5.3, l.1774 Subset and l.1810 Reachability scopes).  Every gate runs in release mode and with --beyond-release."""
 import os, re, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-DC = os.path.join(ROOT, 'build', 'dcalc', 'dcalc')
+DC = os.environ.get('DCALC', os.path.join(ROOT, 'build', 'dcalc', 'dcalc'))
 FXD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 REPRO = os.path.join(ROOT, 'tests', 'dcalc', 'examples_e2e', 'repro', 'carrier_subset_reach.metta')
 fails = 0

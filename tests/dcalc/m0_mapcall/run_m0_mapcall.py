@@ -34,6 +34,15 @@ G = [  # (fixture, request, expected status or '!Checked', reason substring, lab
     ('mapcall_port.metta',    'MF (CheckUpdates R)',  'Checked',  '', 'port family (step $s) over Cases+Switch'),
     ('mapcall_port.metta',    'MFM (CheckUpdates R)', 'Refuted',  '', 'port mutant: nxt q->p'),
     ('mapcall_port.metta',    'MFX (CheckUpdates R)', '!Checked', 'w', 'port negative: (step w)'),
+    # review 1 (F1-F4): each gate reaches one check; the reason substring names that check
+    ('mapcall_review1.metta', 'FO (CheckNow R)',      'InvalidInput', 'overlapping cases are rejected', 'F1 fam-call instance through shared rule R2'),
+    ('mapcall_review1.metta', 'FS (CheckBlockPartition Bit2Low (Of MR))', 'Unsupported', 'a variable term, in a Symbolic module', 'F2 Symbolic table on a variable term'),
+    ('mapcall_review1.metta', 'PA (CheckNow R)',      'Unsupported', 'not an element of its parameter carrier', 'F3 parameter-domain check'),
+    ('mapcall_review1.metta', 'CD (CheckNow R)',      'Unsupported', 'outside its To carrier', 'F3 callee codomain, Families Body path'),
+    ('mapcall_review1.metta', 'CD2 (CheckNow R)',     'InvalidInput', 'call to bad gives k2, outside its To carrier', 'F3 callee codomain, call_decl path'),
+    ('mapcall_review1.metta', 'XC (CheckNow R)',      'InvalidInput', 'outside its From carrier', 'F4 argument outside callee From'),
+    ('mapcall_review1.metta', 'GR (CheckNow R)',      'Checked',  '', 'F4 Graded body calls a Table map'),
+    ('mapcall_review1.metta', 'GRM (CheckNow R)',     'Refuted',  '', 'F4 Graded mutant: tag q->k1'),
 ]
 for mode in ([], ['--beyond-release']):
     tag = ' [%s]' % (mode[0] if mode else 'release')
@@ -41,7 +50,7 @@ for mode in ([], ['--beyond-release']):
     for fx, req, want, rsn, label in G:
         if fx not in cache: cache[fx] = rows(os.path.join(FXD, fx), mode)
         g = cache[fx].get(req)
-        ok = g is not None and ((g[0] != 'Checked' and rsn in g[1]) if want == '!Checked' else g[0] == want)
+        ok = g is not None and ((g[0] != 'Checked' and rsn in g[1]) if want == '!Checked' else (g[0] == want and rsn in g[1]))
         report('%s: %s -> %s%s' % (req, label, want, tag), ok, g)
 print('m0_mapcall gates: %s' % ('FAIL (%d)' % fails if fails else 'all PASS'))
 sys.exit(1 if fails else 0)
