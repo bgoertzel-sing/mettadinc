@@ -96,6 +96,18 @@ static int ct_load(const DcModule *m, const char *name, CtImpl *c, char *why, si
         }
         snprintf(why, wn, "Implementation %s: Ideal/Actual names no declared Map", name); return -1;
     }
+    {   /* WX-GRADED FX-SKIP: an Audit Carrier or distance Tolerance that is declared but skipped by the
+         * table engine (outside its fragment) is a fragment limit (Unsupported), not an input error. */
+        const char *mis[3] = { c->audit < 0 ? au : NULL, c->tin < 0 ? di : NULL, c->tout < 0 ? dout : NULL };
+        int any = 0, allskip = 1; const char *first = NULL;
+        for (int q = 0; q < 3; q++) if ((q == 0 ? c->audit : q == 1 ? c->tin : c->tout) < 0) {
+            any = 1; if (!mis[q] || !dc_is_skipped(m, mis[q])) allskip = 0; else if (!first) first = mis[q];
+        }
+        if (any && allskip) {
+            snprintf(why, wn, "Implementation %s: Audit Carrier or distance Tolerance %s is declared but outside the contract table engine fragment", name, first ? first : "?");
+            return -2;
+        }
+    }
     if (c->audit < 0) { snprintf(why, wn, "Implementation %s: Audit names no declared Carrier", name); return -1; }
     if (c->tin < 0 || c->tout < 0) { snprintf(why, wn, "Implementation %s: a distance names no declared Tolerance", name); return -1; }
     if (!ct_tol_ok(m->tol[c->tin].kind) || !ct_tol_ok(m->tol[c->tout].kind)) { snprintf(why, wn, "Implementation %s: only OneMinusAbsoluteDifference, Discrete and Trivial distances are evaluated", name); return -2; }
