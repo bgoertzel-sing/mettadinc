@@ -44,10 +44,14 @@ def rule(doc, mod, r):
         # observe maps ledger-strength/-confidence = tally-* o counts (PopCount l.210; If/Eq/Div in Cases l.211-214);
         # Machine Ledger has (Merge merge union) -> BitOr (l.224); SettledLedger has no Merge;
         # only the Implementations use OutputDistance TallyDistance -> Meet (l.245)
+        # Review-3 finding 1: the state carrier is (BitVector 6) (All) (l.205) and the maps use SetBit/Slice/BitAnd
+        # (l.210-254). model.c marks a BitVector carrier as not a table carrier (reviewer's synthetic modules: an identity
+        # map on (BitVector 2) is refused 'outside the M0 fragment', the same map on an Enum carrier is Checked), so the
+        # BitVectors table fragment (C-BV-TABLE) comes first in every ReceiptLedger chain.
         if mod == 'ReceiptLedger' and 'library' not in r:
-            if 'CompactedSettled' in r: return 'C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES'
-            if re.search(r'Representation (Counts|Compacted)\b', r): return 'C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR'
-            return 'C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES'
+            if 'CompactedSettled' in r: return 'C-BV-TABLE;C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES'
+            if re.search(r'Representation (Counts|Compacted)\b', r): return 'C-BV-TABLE;C-OP-POPCOUNT;C-LOGIC-GRADED;C-DIV-CASES;C-OP-BITOR'
+            return 'C-BV-TABLE;C-OP-POPCOUNT;C-OP-BITOR;C-TOL-MEET;C-LOGIC-GRADED;C-DIV-CASES'
         if mod in ('BeliefMemory', 'GentleMemory') and re.search(r'Machine Decide|StatusOnly', r): return 'C-LOGIC-GRADED'
         if mod in ('BeliefMemory', 'GentleMemory') and re.search(r'Representation|Machine Report', r) and 'bare' not in r:
             return 'C-LOGIC-GRADED;C-PROFILE-SPLIT;C-DIV-CASES'
@@ -80,6 +84,7 @@ for i in _r(70, 77): EXTRA[('mg', i)] = 'C-NATARITH-CASES;C-MAPCALL-BODY'  # rev
 for i in (81, 82): EXTRA[('mg', i)] = 'C-BODY-FAMILY-CALL'
 for i in (10, 11): EXTRA[('mg', i)] = 'C-MAPCALL-BODY'
 mid = {'ls': probe('ls_nat'), 'wx': probe('wx_nat')}
+tick = probe('mg_tick')
 later = {'ls': probe('ls_nat_st2'), 'wx': probe('wx_nat_st')}
 out = open(f'{D}/cause_table.tsv', 'w'); out.write('doc\tidx\tmodule\trequest\tcause_chain\tfirst_reason\tchain_status\tdeferred_libs\n')
 cnt = collections.Counter(); unc = []
@@ -99,6 +104,13 @@ for l in open(f'{D}/unsupported_beyond.tsv'):
     k = (doc, int(idx))
     if k in EXTRA: c += ';' + EXTRA[k]; status = 'suspected'
     else: status = 'probed' if probed else 'first-only'
+    # Review-3 finding 6: 'first-only' means exactly one known cause; a longer chain taken from reading is 'suspected'
+    if status == 'first-only' and ';' in c: status = 'suspected'
+    # Review-3 finding 6: OpenItems rows the mg_tick probe answered are 'probe-answered'; the 2 still refused are 'probed'
+    if doc == 'mg' and mod == 'OpenItems':
+        st3 = tick.get((mod, req), ('?', ''))[0]
+        if st3 in ('Checked', 'Refuted'): status = 'probe-answered'
+        elif st3 == 'Unsupported': status = 'probed'
     # Review-2 finding 1: andy approved admitting RationalArith (order blocker list), so only Statistics, Parallel and BoundedSets are deferred
     DEF = {'C-LIB-STATISTICS': 'Statistics', 'C-LIB-PARALLEL': 'Parallel', 'C-LIB-BOUNDEDSETS': 'BoundedSets'}
     dl = ','.join(v for k, v in DEF.items() if k in c.split(';')) or '-'

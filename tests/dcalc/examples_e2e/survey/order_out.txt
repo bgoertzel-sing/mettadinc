@@ -1,15 +1,46 @@
 DEFERRED bucket (needs a library outside M4_LIBS; not ranked): 41 {'Parallel': 3, 'Statistics': 37, 'Statistics,BoundedSets': 1}
-  74 +rows (cum  74) T-MAPCALL (map calls in bodies: plain/param/partial/ports/Subset)  {'first-only': 74}
-  47 +rows (cum 121) T-GRADED (If/Eq/And + Div + NatArith heads in Graded/type-form/Body)  {'first-only': 47}
-  21 +rows (cum 142) T-DPROC (DecisionProcess handler, CheckOptimal, PullbackPolicy)  {'suspected': 21}
-  14 +rows (cum 156) T-BITOPS (PopCount/BitOr/Meet)  {'first-only': 14}
-   9 +rows (cum 165) T-SYM (M3 symbolic limits/requests)  {'first-only': 9}
-   8 +rows (cum 173) T-MON (imported/non-Enum context, SR scheme)  {'first-only': 8}
-   8 +rows (cum 181) T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'suspected': 8}
-   8 +rows (cum 189) T-CHECKINTERP (CheckInterpretation/Consumer handler; new feature)  {'suspected': 8}
-   7 +rows (cum 196) T-TABLE-SYMREQ (CheckBlockPartition on table engine)  {'suspected': 4, 'first-only': 3}
-   4 +rows (cum 200) T-RATARITH (RationalArith library, table engine)  {'probed': 4}
-   5 +rows (cum 205) T-FOR-NONSYM (For over infinite carriers)  {'probed': 5}
-   3 +rows (cum 208) T-SMALL (InduceApprox on a bare Representation; ex1 39-41)  {'suspected': 3}
-   1 +rows (cum 209) T-HYPERSEED (InduceExact (Output D Representation) form outside a (Use Hyperseed) module; M7)  {'first-only': 1}
+MISSING-ARTIFACT bucket (stays Unsupported; not ranked): 1 ['ex1 7: Hyperseed registry (M7)']
+
+Rows unlocked by each task ALONE (all other causes still present):
+   74  M    T-MAPCALL
+   45  M    T-GRADED
+    0  S-M  T-RATARITH
+    0  L    T-BVTABLE
+    8  S-M  T-MON
+    3  M-L  T-TABLE-SYMREQ
+    0  L    T-FOR-NONSYM
+    0  S-M  T-TRANSFER
+    0  S    T-SMALL
+    0  L    T-DPROC
+    0  L    T-CHECKINTERP
+    9  M-L  T-SYM
+
+PRIMARY ORDER: greedy by newly lifted rows per unit of work
+  1   74 +rows (cum  74) cost M   rows/unit  37.0  T-MAPCALL (map calls in bodies: plain/param/partial/ports/Subset)  {'suspected': 35, 'probed': 2, 'probe-answered': 7, 'first-only': 30} {'ex3': 23, 'mg': 51}
+  2   47 +rows (cum 121) cost M   rows/unit  23.5  T-GRADED (If/Eq/And + Div + NatArith heads in Graded/type-form/Body)  {'first-only': 14, 'suspected': 33} {'ex1': 38, 'mg': 9}
+  3    8 +rows (cum 129) cost S-M rows/unit   5.3  T-MON (imported/non-Enum context, SR scheme)  {'first-only': 8} {'ex4': 7, 'wx': 1}
+  4    8 +rows (cum 137) cost S-M rows/unit   5.3  T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'suspected': 8} {'ex3': 8}
+  5   21 +rows (cum 158) cost L   rows/unit   5.2  T-DPROC (DecisionProcess handler, CheckOptimal, PullbackPolicy)  {'suspected': 21} {'ex4': 21}
+  6   14 +rows (cum 172) cost L   rows/unit   3.5  T-BVTABLE (BitVectors fragment on the table engine: carrier enumeration, SetBit/Slice/BitAnd, PopCount/BitOr, Meet)  {'suspected': 14} {'ex1': 14}
+  7    3 +rows (cum 175) cost S   rows/unit   3.0  T-SMALL (InduceApprox on a bare Representation; ex1 39-41)  {'suspected': 3} {'ex1': 3}
+  8    9 +rows (cum 184) cost M-L rows/unit   3.0  T-SYM (M3 symbolic limits/requests)  {'first-only': 9} {'ex2': 9}
+  9    4 +rows (cum 188) cost S-M rows/unit   2.7  T-RATARITH (RationalArith library, table engine)  {'probed': 4} {'ls': 4}
+ 10    7 +rows (cum 195) cost M-L rows/unit   2.3  T-TABLE-SYMREQ (CheckBlockPartition on table engine)  {'suspected': 4, 'first-only': 3} {'mg': 7}
+ 11    8 +rows (cum 203) cost L   rows/unit   2.0  T-CHECKINTERP (CheckInterpretation/Consumer handler; new feature)  {'suspected': 8} {'mg': 8}
+ 12    5 +rows (cum 208) cost L   rows/unit   1.2  T-FOR-NONSYM (For over infinite carriers)  {'probed': 5} {'ls': 5}
+
+COMPARISON: greedy by raw newly lifted rows (review-2 order)
+  1   74 +rows (cum  74) cost M   rows/unit  37.0  T-MAPCALL (map calls in bodies: plain/param/partial/ports/Subset)  {'suspected': 35, 'probed': 2, 'probe-answered': 7, 'first-only': 30} {'ex3': 23, 'mg': 51}
+  2   47 +rows (cum 121) cost M   rows/unit  23.5  T-GRADED (If/Eq/And + Div + NatArith heads in Graded/type-form/Body)  {'first-only': 14, 'suspected': 33} {'ex1': 38, 'mg': 9}
+  3   21 +rows (cum 142) cost L   rows/unit   5.2  T-DPROC (DecisionProcess handler, CheckOptimal, PullbackPolicy)  {'suspected': 21} {'ex4': 21}
+  4   14 +rows (cum 156) cost L   rows/unit   3.5  T-BVTABLE (BitVectors fragment on the table engine: carrier enumeration, SetBit/Slice/BitAnd, PopCount/BitOr, Meet)  {'suspected': 14} {'ex1': 14}
+  5    9 +rows (cum 165) cost M-L rows/unit   3.0  T-SYM (M3 symbolic limits/requests)  {'first-only': 9} {'ex2': 9}
+  6    8 +rows (cum 173) cost S-M rows/unit   5.3  T-MON (imported/non-Enum context, SR scheme)  {'first-only': 8} {'ex4': 7, 'wx': 1}
+  7    8 +rows (cum 181) cost S-M rows/unit   5.3  T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'suspected': 8} {'ex3': 8}
+  8    8 +rows (cum 189) cost L   rows/unit   2.0  T-CHECKINTERP (CheckInterpretation/Consumer handler; new feature)  {'suspected': 8} {'mg': 8}
+  9    7 +rows (cum 196) cost M-L rows/unit   2.3  T-TABLE-SYMREQ (CheckBlockPartition on table engine)  {'suspected': 4, 'first-only': 3} {'mg': 7}
+ 10    4 +rows (cum 200) cost S-M rows/unit   2.7  T-RATARITH (RationalArith library, table engine)  {'probed': 4} {'ls': 4}
+ 11    5 +rows (cum 205) cost L   rows/unit   1.2  T-FOR-NONSYM (For over infinite carriers)  {'probed': 5} {'ls': 5}
+ 12    3 +rows (cum 208) cost S   rows/unit   3.0  T-SMALL (InduceApprox on a bare Representation; ex1 39-41)  {'suspected': 3} {'ex1': 3}
+
 downstream-only rows 3

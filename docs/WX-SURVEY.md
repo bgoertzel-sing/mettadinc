@@ -2,14 +2,16 @@
 
 ## Summary
 
-There is now ONE report for this survey (review 1 asked for a single report):
-`tests/dcalc/examples_e2e/survey/SURVEY.md`.
+There is ONE report for this survey: `tests/dcalc/examples_e2e/survey/SURVEY.md`. This file only points to it.
+The numbers below are as of review 3. If they ever differ from the report, the report is right.
 
-It covers the 253 beyond-release Unsupported rows of docs 03-06, the cause catalogue with chain status
-(probed / first-only / suspected), per-cause spec references, release-1 status and soundness risks, the
-regenerated task order (10 ranked tasks; counts for first-only chains are upper bounds), per-task gates,
-mutants and open questions, and the deferred bucket (50 rows that need RationalArith, Statistics, Parallel
-or BoundedSets, libraries outside `M4_LIBS`).
+The report covers the 253 beyond-release Unsupported rows of docs 03-06. It gives the cause catalogue with each row's
+chain status (48 probed, 7 probe-answered, 68 first-only, 130 suspected), per-cause spec references, release-1 status
+and soundness risks. It also gives the task order: 12 ranked tasks covering 208 rows, ordered by rows per unit of work,
+and the counts are upper bounds for first-only and suspected chains. Then come the per-task gates, mutants and open
+questions. The remaining rows are 1 missing-artifact row (ex1 7, Hyperseed registry), a deferred bucket of 41 rows
+(Statistics, Parallel or BoundedSets, which are libraries outside `M4_LIBS`) and 3 downstream-only rows.
 
-The data and scripts sit next to it: `cause_table.tsv`, `classify.py`, `order.py`, `order_out.txt`,
-`run_probe.sh`, `probes/`, `unsupported_beyond.tsv`. All paths are relative to that directory.
+The data and scripts sit next to the report: `cause_table.tsv`, `classify.py`, `catalogue.py`, `order.py`,
+`order_out.txt`, `run_probe.sh`, `probes/` (the exact commands are in `probes/probes.sh`), `canary/` and
+`unsupported_beyond.tsv`. All paths are relative to that directory.

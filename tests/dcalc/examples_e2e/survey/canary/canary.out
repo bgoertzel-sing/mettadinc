@@ -1,0 +1,8 @@
+== bv_carrier
+(Status Unsupported)
+(Reason "CheckNow: Representation Rid is outside the M0 fragment")
+(Status Unsupported)
+(Reason "CheckUpdates: Representation Rid is outside the M0 fragment")
+== enum_carrier
+(Status Checked)
+(Status Checked)
