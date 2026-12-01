@@ -3,7 +3,7 @@
 (spec 5.3, l.1774 Subset and l.1810 Reachability scopes).  Every gate runs in release mode and with --beyond-release."""
 import os, re, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-DC = os.path.join(ROOT, 'build', 'dcalc', 'dcalc')
+DC = os.environ.get('DCALC', os.path.join(ROOT, 'build', 'dcalc', 'dcalc'))
 FXD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 REPRO = os.path.join(ROOT, 'tests', 'dcalc', 'examples_e2e', 'repro', 'carrier_subset_reach.metta')
 fails = 0
@@ -38,6 +38,12 @@ for mode in ([], ['--beyond-release']):
     r = rows(os.path.join(FXD, 'bad_reach_start.metta'), mode)
     g = r.get('TB (CheckNow R)'); report('TB: Reach start not a state -> InvalidInput' + tag,
         g is not None and g[0] == 'InvalidInput' and 'Reach start z is not a state of M0' in g[1], g)
+    r = rows(os.path.join(FXD, 'subset_body_pred.metta'), mode)   # WX-MAPCALL: Subset with a Body predicate (ex3 FreeA/B/C form)
+    g = r.get('SB (CheckNow R)'); report('SB: Subset by Body (Not (wall $y)) = {q,r}, enc injective -> Checked' + tag, g is not None and g[0] == 'Checked', g)
+    g = r.get('SBC (CheckNow R)'); report('SBC control: same machine on {p,q,r} -> Refuted' + tag, g is not None and g[0] == 'Refuted', g)
+    g = r.get('SBM (CheckNow R)'); report('SBM: Body predicate through a map call (wall (swap $y)) = {p,r} -> Checked' + tag, g is not None and g[0] == 'Checked', g)
+    g = r.get('SBX (CheckNow R)'); report('SBX: Body predicate with an unknown operator -> not Checked, reason names Foo' + tag,
+        g is not None and g[0] != 'Checked' and 'Foo' in g[1], g)
     r = rows(os.path.join(FXD, 'subset_bound.metta'), mode)
     sb, pb = r.get('SB (CheckNow R)'), r.get('PB (CheckNow R)')
     report('SB: Subset of a 4225-element Product -> Unsupported, as the plain Product control PB' + tag,

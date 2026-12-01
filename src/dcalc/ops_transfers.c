@@ -57,6 +57,11 @@ static int tr_sys(const DcModule *m, const char *nm, TrSys *s, char *why, size_t
             TR_FAIL(-2, "MethodSystem %s: States %s / Methods %s is a carrier outside the transfer table engine fragment (libraries: %s)", s->name, xn, mn, dc_module_uses(m->source, ub, sizeof ub)); }
         TR_FAIL(-1, "MethodSystem %s: expected (States Carrier) (Methods Carrier) (Response Map) over declared names", s->name);
     }
+    {   /* WX-MAPCALL: a Body response map is outside the table engine (tr_apply reads Cases/Table rows only): Unsupported, never InvalidInput */
+        const Sx *rd = decl(m, "Map", s->resp);
+        if (rd && rd->n == 5 && sx_head_is(rd->items[4], "Body"))
+            TR_FAIL(-2, "MethodSystem %s: Response %s is a Body map; the transfer table engine reads only Cases and Table response maps", s->name, s->resp);
+    }
     for (size_t i = 0; i < m->car[s->xs].n; i++) for (size_t j = 0; j < m->car[s->ms].n; j++)
         if (!tr_resp(m, s, m->car[s->xs].elems[i], m->car[s->ms].elems[j])) TR_FAIL(-1, "MethodSystem %s: Response %s has no value at some (state, method)", s->name, s->resp);
     return 0;

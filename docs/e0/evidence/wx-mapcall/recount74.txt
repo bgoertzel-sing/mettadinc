@@ -1,0 +1,16 @@
+{'answered': 14, 'still-Unsupported': 37}
+1	(CheckNow WindowView)	Refuted	Refuted
+2	(CheckUpdates WindowView)	Refuted	Refuted
+3	(CheckBehavioral EventView)	Checked	Checked
+4	(CheckUpdates EventView)	Checked	Checked
+5	EngineMemory	Checked	Checked
+6	CommitmentMemory	Checked	Checked
+7	JointMemory	Checked	Checked
+8	(CheckBehavioral CapForEngine)	Checked	Checked
+9	(CheckNow CapForCommitments)	Refuted	Refuted
+26	(CheckUpdates CountsC)	Checked	Checked
+28	(CheckNow CountsR)	Refuted	Refuted
+29	(CheckNow DistinctR)	Checked	Checked
+31	(CheckUpdates DistinctC)	Refuted	Refuted
+33	(CheckUpdates ProtectedR)	Checked	Checked
+DONE

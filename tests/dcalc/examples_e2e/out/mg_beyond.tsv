@@ -1,13 +1,13 @@
 module	request	status	reason
-OpenItems	(CheckNow WindowView)	Unsupported	CheckNow: Representation WindowView is outside the M0 fragment
-OpenItems	(CheckUpdates WindowView)	Unsupported	CheckUpdates: Representation WindowView is outside the M0 fragment
-OpenItems	(CheckBehavioral EventView)	Unsupported	CheckBehavioral: Representation EventView is outside the M2 fragment
-OpenItems	(CheckUpdates EventView)	Unsupported	CheckUpdates: Representation EventView is outside the M0 fragment
-OpenItems	EngineMemory	Unsupported	MinimizeForQueries: Machine GoalEngine is outside the M2 fragment
-OpenItems	CommitmentMemory	Unsupported	MinimizeForQueries: Machine Commitments is outside the M2 fragment
-OpenItems	JointMemory	Unsupported	MinimizeForQueries: Machine Both is outside the M2 fragment
-OpenItems	(CheckBehavioral CapForEngine)	Unsupported	CheckBehavioral: Representation CapForEngine is outside the M2 fragment
-OpenItems	(CheckNow CapForCommitments)	Unsupported	CheckNow: Representation CapForCommitments is outside the M0 fragment
+OpenItems	(CheckNow WindowView)	Refuted	
+OpenItems	(CheckUpdates WindowView)	Refuted	
+OpenItems	(CheckBehavioral EventView)	Checked	
+OpenItems	(CheckUpdates EventView)	Checked	
+OpenItems	EngineMemory	Checked	
+OpenItems	CommitmentMemory	Checked	
+OpenItems	JointMemory	Checked	
+OpenItems	(CheckBehavioral CapForEngine)	Checked	
+OpenItems	(CheckNow CapForCommitments)	Refuted	
 SuggestionDedupe	(CheckBlockPartition OnceByTopic (Of TopicWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
 SuggestionDedupe	(CheckBlockPartition OnceByQuestion (Of QuestionWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
 ContextBlock	(CheckNow RecencyF)	Unsupported	CheckNow: Representation RecencyF is outside the M0 fragment
@@ -22,25 +22,25 @@ ContextBlock	(CheckNow ProtectedA)	Unsupported	CheckNow: Representation Protecte
 ContextBlock	(CheckNow ConsumerF)	Unsupported	CheckNow: Representation ConsumerF is outside the M0 fragment
 ContextBlock	(CheckNow ConsumerO)	Unsupported	CheckNow: Representation ConsumerO is outside the M0 fragment
 ContextBlock	(CheckNow ConsumerA)	Unsupported	CheckNow: Representation ConsumerA is outside the M0 fragment
-EvidenceMemory	(Defects MajorityC)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckBehavioral CountsC)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckUpdates CountsC)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckNow CountsE)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckNow CountsR)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckNow DistinctR)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckBehavioral DistinctR)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckUpdates DistinctC)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckBehavioral ProtectedR)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckUpdates ProtectedR)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckNow ProtectedE)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckUpdates ProvenanceAll)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckUpdates MinimalAll)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	(CheckBehavioral MinimalAll)	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	ContraMemory	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	EffMemory	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	RegenMemory	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	AnchorMemory	Unsupported	Families: the map of port plus.a is not a declared map with a Body
-EvidenceMemory	FullMemory	Unsupported	Families: the map of port plus.a is not a declared map with a Body
+EvidenceMemory	(Defects MajorityC)	Unsupported	Defects: Representation MajorityC is outside the M2 fragment
+EvidenceMemory	(CheckBehavioral CountsC)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckUpdates CountsC)	Checked	
+EvidenceMemory	(CheckNow CountsE)	Unsupported	CheckNow: Representation CountsE is outside the M0 fragment
+EvidenceMemory	(CheckNow CountsR)	Refuted	
+EvidenceMemory	(CheckNow DistinctR)	Checked	
+EvidenceMemory	(CheckBehavioral DistinctR)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckUpdates DistinctC)	Refuted	
+EvidenceMemory	(CheckBehavioral ProtectedR)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckUpdates ProtectedR)	Checked	
+EvidenceMemory	(CheckNow ProtectedE)	Unsupported	CheckNow: Representation ProtectedE is outside the M0 fragment
+EvidenceMemory	(CheckUpdates ProvenanceAll)	Unsupported	CheckUpdates: Representation ProvenanceAll is outside the M0 fragment
+EvidenceMemory	(CheckUpdates MinimalAll)	Unsupported	CheckUpdates: Representation MinimalAll is outside the M0 fragment
+EvidenceMemory	(CheckBehavioral MinimalAll)	Unsupported	CheckBehavioral: Representation MinimalAll is outside the M2 fragment
+EvidenceMemory	ContraMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
+EvidenceMemory	EffMemory	Unsupported	MinimizeForQueries: Machine Eff is outside the M2 fragment
+EvidenceMemory	RegenMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
+EvidenceMemory	AnchorMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
+EvidenceMemory	FullMemory	Unsupported	MinimizeForQueries: Machine AllThree is outside the M2 fragment
 AnchorMigration	(CheckAbstractionMap NaiveMigration)	Refuted	
 AnchorMigration	(CheckAbstractionMap CellMigration)	Checked	
 TaskResume	(CheckNow NoReadSets)	Checked	
@@ -56,8 +56,8 @@ ItemGoals	AllGoalsMemory	Checked
 ItemGoals	ReplyTriageMemory	Checked	
 ItemGoals	(CheckNow DaysLeft)	Unsupported	CheckNow: Representation DaysLeft is outside the M0 fragment: Map days-left: Cases row 0 of a type-form map uses an operator outside the M0 fragment, which admits Tuple, Add, Mul, If, Eq, And, Or and Not
 ItemGoals	(CheckNow NagForDays)	Unsupported	CheckNow: Representation NagForDays is outside the M0 fragment: Machine DaysGoal: Map days-left: Cases row 0 of a type-form map uses an operator outside the M0 fragment, which admits Tuple, Add, Mul, If, Eq, And, Or and Not
-ItemGoals	(CheckNow BenFirst)	Unsupported	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses nag, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
-ItemGoals	(CheckNow NagForBenFirst)	Unsupported	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses nag, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckNow BenFirst)	Unsupported	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckNow NagForBenFirst)	Unsupported	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
 ItemGoals	(CheckNow Cap3)	Unsupported	CheckNow: Representation Cap3 is outside the M0 fragment
 ItemGoals	(CheckNow NagForCap3)	Unsupported	CheckNow: Representation NagForCap3 is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
 ItemGoals	DaysMemory	Unsupported	MinimizeForQueries: Machine DaysGoal is outside the M2 fragment

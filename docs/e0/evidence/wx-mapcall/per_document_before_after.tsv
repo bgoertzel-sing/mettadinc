@@ -1,0 +1,15 @@
+run	mode	base 210ebdf statuses	new 6c10cde+r2 statuses	status changes
+ex1	release	{'Unsupported': 61}	{'Unsupported': 61}	none
+ex1	beyond	{'Unsupported': 61}	{'Unsupported': 61}	none
+ex2	release	{'Checked': 2, 'Refuted': 3, 'Unknown': 1, 'Unsupported': 9}	{'Checked': 2, 'Refuted': 3, 'Unknown': 1, 'Unsupported': 9}	none
+ex2	beyond	{'Checked': 2, 'Refuted': 3, 'Unknown': 1, 'Unsupported': 9}	{'Checked': 2, 'Refuted': 3, 'Unknown': 1, 'Unsupported': 9}	none
+ex3	release	{'Unsupported': 32}	{'Unsupported': 32}	none
+ex3	beyond	{'Unsupported': 32}	{'Unsupported': 32}	none
+ex4	release	{'Unsupported': 36}	{'Unsupported': 36}	none
+ex4	beyond	{'Checked': 5, 'Refuted': 3, 'Unsupported': 28}	{'Checked': 5, 'Refuted': 3, 'Unsupported': 28}	none
+mg	release	{'Checked': 4, 'Refuted': 3, 'Unsupported': 85}	{'Checked': 4, 'Refuted': 3, 'Unsupported': 85}	none
+mg	beyond	{'Checked': 12, 'Estimated': 2, 'Refuted': 3, 'Unsupported': 75}	{'Checked': 21, 'Estimated': 2, 'Refuted': 8, 'Unsupported': 61}	{'Unsupported->Refuted': 5, 'Unsupported->Checked': 9}
+ls	release	{'InvalidInput': 2, 'Unsupported': 35}	{'InvalidInput': 2, 'Unsupported': 35}	none
+ls	beyond	{'Checked': 1, 'Estimated': 6, 'InvalidInput': 2, 'Unsupported': 28}	{'Checked': 1, 'Estimated': 6, 'InvalidInput': 2, 'Unsupported': 28}	none
+wx	release	{'Unsupported': 33}	{'Unsupported': 33}	none
+wx	beyond	{'Checked': 3, 'Estimated': 10, 'Unsupported': 20}	{'Checked': 3, 'Estimated': 10, 'Unsupported': 20}	none

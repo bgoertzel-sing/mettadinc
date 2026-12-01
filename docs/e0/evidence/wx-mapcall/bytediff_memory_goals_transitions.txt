@@ -1,0 +1,14 @@
+Unsupported->Refuted | OpenItems (CheckNow WindowView) | old: CheckNow: Representation WindowView is outside the M0 fragment
+Unsupported->Refuted | OpenItems (CheckUpdates WindowView) | old: CheckUpdates: Representation WindowView is outside the M0 fragment
+Unsupported->Checked | OpenItems (CheckBehavioral EventView) | old: CheckBehavioral: Representation EventView is outside the M2 fragment
+Unsupported->Checked | OpenItems (CheckUpdates EventView) | old: CheckUpdates: Representation EventView is outside the M0 fragment
+Unsupported->Checked | OpenItems EngineMemory | old: MinimizeForQueries: Machine GoalEngine is outside the M2 fragment
+Unsupported->Checked | OpenItems CommitmentMemory | old: MinimizeForQueries: Machine Commitments is outside the M2 fragment
+Unsupported->Checked | OpenItems JointMemory | old: MinimizeForQueries: Machine Both is outside the M2 fragment
+Unsupported->Checked | OpenItems (CheckBehavioral CapForEngine) | old: CheckBehavioral: Representation CapForEngine is outside the M2 fragment
+Unsupported->Refuted | OpenItems (CheckNow CapForCommitments) | old: CheckNow: Representation CapForCommitments is outside the M0 fragment
+Unsupported->Checked | EvidenceMemory (CheckUpdates CountsC) | old: Families: the map of port plus.a is not a declared map with a Body
+Unsupported->Refuted | EvidenceMemory (CheckNow CountsR) | old: Families: the map of port plus.a is not a declared map with a Body
+Unsupported->Checked | EvidenceMemory (CheckNow DistinctR) | old: Families: the map of port plus.a is not a declared map with a Body
+Unsupported->Refuted | EvidenceMemory (CheckUpdates DistinctC) | old: Families: the map of port plus.a is not a declared map with a Body
+Unsupported->Checked | EvidenceMemory (CheckUpdates ProtectedR) | old: Families: the map of port plus.a is not a declared map with a Body

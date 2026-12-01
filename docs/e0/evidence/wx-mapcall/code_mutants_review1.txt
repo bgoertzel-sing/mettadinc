@@ -1,0 +1,13 @@
+MUTATED mB
+mB gates: 2 FAIL: FO (CheckNow R): F1 fam-call instance through shared r|FO (CheckNow R): F1 fam-call instance through shared r|
+MUTATED mF2
+mF2 gates: 2 FAIL: FS (CheckBlockPartition Bit2Low (Of MR)): F2 Symbolic |FS (CheckBlockPartition Bit2Low (Of MR)): F2 Symbolic |
+MUTATED mA
+mA gates: 2 FAIL: PA (CheckNow R): F3 parameter-domain check -> Unsuppor|PA (CheckNow R): F3 parameter-domain check -> Unsuppor|
+MUTATED mD
+mD gates: 2 FAIL: CD (CheckNow R): F3 callee codomain, Families Body pat|CD (CheckNow R): F3 callee codomain, Families Body pat|
+MUTATED mD2
+mD2 gates: 2 FAIL: CD2 (CheckNow R): F3 callee codomain, call_decl path -|CD2 (CheckNow R): F3 callee codomain, call_decl path -|
+MUTATED mXC
+mXC gates: 4 FAIL: CD2 (CheckNow R): F3 callee codomain, call_decl path -|XC (CheckNow R): F4 argument outside callee From -> In|CD2 (CheckNow R): F3 callee codomain, call_decl path -|XC (CheckNow R): F4 argument outside callee From -> In|
+ALLDONE

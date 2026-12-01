@@ -1,0 +1,38 @@
+row	request	reason
+12	ContextBlock (CheckNow RecencyF)	CheckNow: Representation RecencyF is outside the M0 fragment
+13	ContextBlock (CheckNow RecencyO)	CheckNow: Representation RecencyO is outside the M0 fragment
+14	ContextBlock (CheckNow RecencyA)	CheckNow: Representation RecencyA is outside the M0 fragment
+15	ContextBlock (CheckNow RelevanceF)	CheckNow: Representation RelevanceF is outside the M0 fragment
+16	ContextBlock (CheckNow RelevanceO)	CheckNow: Representation RelevanceO is outside the M0 fragment
+17	ContextBlock (CheckNow RelevanceA)	CheckNow: Representation RelevanceA is outside the M0 fragment
+18	ContextBlock (CheckNow ProtectedF)	CheckNow: Representation ProtectedF is outside the M0 fragment
+19	ContextBlock (CheckNow ProtectedO)	CheckNow: Representation ProtectedO is outside the M0 fragment
+20	ContextBlock (CheckNow ProtectedA)	CheckNow: Representation ProtectedA is outside the M0 fragment
+21	ContextBlock (CheckNow ConsumerF)	CheckNow: Representation ConsumerF is outside the M0 fragment
+22	ContextBlock (CheckNow ConsumerO)	CheckNow: Representation ConsumerO is outside the M0 fragment
+23	ContextBlock (CheckNow ConsumerA)	CheckNow: Representation ConsumerA is outside the M0 fragment
+24	EvidenceMemory (Defects MajorityC)	Defects: Representation MajorityC is outside the M2 fragment
+25	EvidenceMemory (CheckBehavioral CountsC)	CheckBehavioral: more than 256 states is outside the M2 table engine
+27	EvidenceMemory (CheckNow CountsE)	CheckNow: Representation CountsE is outside the M0 fragment
+30	EvidenceMemory (CheckBehavioral DistinctR)	CheckBehavioral: more than 256 states is outside the M2 table engine
+32	EvidenceMemory (CheckBehavioral ProtectedR)	CheckBehavioral: more than 256 states is outside the M2 table engine
+34	EvidenceMemory (CheckNow ProtectedE)	CheckNow: Representation ProtectedE is outside the M0 fragment
+35	EvidenceMemory (CheckUpdates ProvenanceAll)	CheckUpdates: Representation ProvenanceAll is outside the M0 fragment
+36	EvidenceMemory (CheckUpdates MinimalAll)	CheckUpdates: Representation MinimalAll is outside the M0 fragment
+37	EvidenceMemory (CheckBehavioral MinimalAll)	CheckBehavioral: Representation MinimalAll is outside the M2 fragment
+38	EvidenceMemory ContraMemory	MinimizeForQueries: more than 256 states is outside the M2 table engine
+39	EvidenceMemory EffMemory	MinimizeForQueries: Machine Eff is outside the M2 fragment
+40	EvidenceMemory RegenMemory	MinimizeForQueries: more than 256 states is outside the M2 table engine
+41	EvidenceMemory AnchorMemory	MinimizeForQueries: more than 256 states is outside the M2 table engine
+42	EvidenceMemory FullMemory	MinimizeForQueries: Machine AllThree is outside the M2 fragment
+58	ItemGoals (CheckNow BenFirst)	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+59	ItemGoals (CheckNow NagForBenFirst)	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+63	ItemGoals BenFirstMemory	MinimizeForQueries: Machine BenFirstGoal is outside the M2 fragment
+68	ItemGoals (CheckNow NagForAntiNag)	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+83	MotivationGrid (CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	CheckImplementation: Implementation OrderSwapFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+84	MotivationGrid (CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	CheckImplementation: Implementation OrderSwapDamped: Ideal/Actual Map cycle-damped is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+85	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	CheckImplementation: Implementation OrderSwapSettled: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+86	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	CheckImplementation: Implementation OrderSwapSettled: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+87	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+88	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	CheckImplementation: Implementation NearBoundaryFloor: Ideal/Actual Map cycle-floor is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)
+89	MotivationGrid (CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	CheckImplementation: Implementation NearBoundaryDamped: Ideal/Actual Map cycle-damped is declared or imported but outside the contract table engine fragment (libraries: NatArith Families Contracts)

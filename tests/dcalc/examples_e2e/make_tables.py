@@ -84,6 +84,12 @@ def classify(rid, mode, st, reason, doc):
         return 'GAP: (Output D Representation) is evaluated only on a Hyperseed module (M7); Unsupported, not InvalidInput'
     if st == 'Unsupported' and re.search(r'premise Derive \S+ is outside the M[0-9] fragment', reason):
         return 'GAP: an InduceApprox premise is outside the M2 fragment; Unsupported, not InvalidInput'
+    # t-2026-12-01-mettadinc-wx-mapcall review 2: with Families port calls lowered, mg rows 25,30,32,38,40,41 reach the M2 state bound
+    if st == 'Unsupported' and 'more than 256 states is outside the M2 table engine' in reason:
+        return 'GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput'
+    # t-2026-12-01-mettadinc-wx-mapcall review 2 F3: ex3 rows whose MethodSystem Response is a Body map (respond-A/C)
+    if st == 'Unsupported' and re.search(r'Response \S+ is a Body map; the transfer table engine reads only Cases and Table response maps', reason):
+        return 'GAP: transfer-engine limit (MethodSystem Response is a Body map; only Cases/Table response maps are read); Unsupported, not InvalidInput'
     if 'map-call cycle' in reason: return 'BUG: false map-call cycle, Map named like an Enum element (admit.c:776)'
     # t-2026-11-27-mettadinc-monitors: name the Monitors fragment limits before the generic carrier rule below
     if st == 'Unsupported' and 'Scheme ShiryaevRoberts is outside the executed Monitors fragment' in reason:

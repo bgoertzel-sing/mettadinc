@@ -1,0 +1,16 @@
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta beyond: status-identical; statuses 32/32; reasons differ 16; rc old/new rc=0/rc=0
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta beyond: STATUS CHANGED; statuses 92/92; reasons differ 61; rc old/new rc=0/rc=0
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta beyond: STATUS CHANGED; statuses 92/92; reasons differ 61; rc old/new rc=0/rc=0
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta beyond: STATUS CHANGED; statuses 92/92; reasons differ 63; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_param.metta rel: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_param.metta beyond: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_partial.metta rel: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_partial.metta beyond: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_plain.metta rel: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_plain.metta beyond: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_port.metta rel: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_port.metta beyond: STATUS CHANGED; statuses 3/3; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_review1.metta rel: STATUS CHANGED; statuses 9/9; reasons differ 7; rc old/new rc=0/rc=0
+tests/dcalc/m0_mapcall/fixtures/mapcall_review1.metta beyond: STATUS CHANGED; statuses 9/9; reasons differ 7; rc old/new rc=0/rc=0
+tests/dcalc/m0_subset_reach/fixtures/subset_body_pred.metta rel: STATUS CHANGED; statuses 4/4; reasons differ 1; rc old/new rc=0/rc=0
+tests/dcalc/m0_subset_reach/fixtures/subset_body_pred.metta beyond: STATUS CHANGED; statuses 4/4; reasons differ 1; rc old/new rc=0/rc=0
