@@ -81,13 +81,13 @@ ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Unsuppo
 ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
 MotivationGrid	(CheckBlockPartition SafePlain (Of PlainWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
 MotivationGrid	(CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
-MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation OrderSwapFloor: a distance names no declared Tolerance
-MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation OrderSwapDamped: a distance names no declared Tolerance
-MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation OrderSwapSettled: Audit names no declared Carrier
-MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	InvalidInput	CheckImplementation: Implementation OrderSwapSettled: Audit names no declared Carrier
-MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	InvalidInput	CheckImplementation: Implementation NearBoundaryFloor: a distance names no declared Tolerance
-MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	InvalidInput	CheckImplementation: Implementation NearBoundaryFloor: a distance names no declared Tolerance
-MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	InvalidInput	CheckImplementation: Implementation NearBoundaryDamped: a distance names no declared Tolerance
+MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapFloor: Audit Carrier or distance Tolerance Sup is declared but outside the contract table engine fragment
+MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapDamped: Audit Carrier or distance Tolerance Sup is declared but outside the contract table engine fragment
+MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapSettled: Audit Carrier or distance Tolerance Settled is declared but outside the contract table engine fragment
+MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	CheckImplementation: Implementation OrderSwapSettled: Audit Carrier or distance Tolerance Settled is declared but outside the contract table engine fragment
+MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	CheckImplementation: Implementation NearBoundaryFloor: Audit Carrier or distance Tolerance Sup is declared but outside the contract table engine fragment
+MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	CheckImplementation: Implementation NearBoundaryFloor: Audit Carrier or distance Tolerance Sup is declared but outside the contract table engine fragment
+MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	CheckImplementation: Implementation NearBoundaryDamped: Audit Carrier or distance Tolerance Sup is declared but outside the contract table engine fragment
 StaleMonitor	(CheckMonitor Stale)	Checked	
 StaleMonitor	(Detect Stale (On LiveSuggestions) (Level (Rat 1 100)))	Estimated	
 StaleMonitor	(Detect Stale (On QuietSuggestions) (Level (Rat 1 100)))	Estimated	
