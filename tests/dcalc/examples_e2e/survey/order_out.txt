@@ -1,0 +1,48 @@
+DEFERRED bucket (needs a library outside M4_LIBS; not ranked): 41 {'Parallel': 3, 'Statistics': 37, 'Statistics,BoundedSets': 1}
+MISSING-ARTIFACT bucket (stays Unsupported; not ranked): 1 ['ex1 7: Hyperseed registry (M7)']
+
+Rows unlocked by each task ALONE (all other causes still present):
+   74  M    T-MAPCALL
+   45  M    T-GRADED
+    0  S-M  T-RATARITH
+    0  L    T-BVTABLE
+    8  S-M  T-MON
+    3  M-L  T-TABLE-SYMREQ
+    0  L    T-FOR-NONSYM
+    0  S-M  T-TRANSFER
+    0  S    T-SMALL
+    0  L    T-DPROC
+    0  M-L  T-LAWMAP
+    0  L    T-CHECKINTERP
+    9  M-L  T-SYM
+
+PRIMARY ORDER: greedy by newly lifted rows per unit of work (pairs that only lift rows together are costed jointly)
+  1   74 +rows (cum  74) cost M   rows/unit  37.0  T-MAPCALL (map calls in bodies: plain/param/partial/ports/Subset)  {'suspected': 35, 'probed': 2, 'probe-answered': 7, 'first-only': 30} {'ex3': 23, 'mg': 51}
+  2   47 +rows (cum 121) cost M   rows/unit  23.5  T-GRADED (If/Eq/And + Div + NatArith heads in Graded/type-form/Body)  {'first-only': 14, 'suspected': 33} {'ex1': 38, 'mg': 9}
+  3    8 +rows (cum 129) cost S-M rows/unit   5.3  T-MON (imported/non-Enum context, SR scheme)  {'first-only': 8} {'ex4': 7, 'wx': 1}
+  4    8 +rows (cum 137) cost S-M rows/unit   5.3  T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'suspected': 8} {'ex3': 8}
+  5   14 +rows (cum 151) cost L   rows/unit   3.5  T-BVTABLE (BitVectors fragment on the table engine: carrier enumeration, SetBit/Slice/BitAnd, PopCount/BitOr, Meet)  {'suspected': 14} {'ex1': 14}
+  6    3 +rows (cum 154) cost S   rows/unit   3.0  T-SMALL (InduceApprox on a bare Representation; ex1 39-41)  {'suspected': 3} {'ex1': 3}
+  7    9 +rows (cum 163) cost M-L rows/unit   3.0  T-SYM (M3 symbolic limits/requests)  {'first-only': 9} {'ex2': 9}
+  8   21 +rows (cum 184) cost L+M-L rows/unit   3.0  T-DPROC (DecisionProcess handler, CheckOptimal, PullbackPolicy) + T-LAWMAP (map calls and Families Switch inside law terms, stoch.c Laws fragment)  {'suspected': 21} {'ex4': 21}
+  9    4 +rows (cum 188) cost S-M rows/unit   2.7  T-RATARITH (RationalArith library, table engine)  {'probed': 4} {'ls': 4}
+ 10    7 +rows (cum 195) cost M-L rows/unit   2.3  T-TABLE-SYMREQ (CheckBlockPartition on table engine)  {'suspected': 4, 'first-only': 3} {'mg': 7}
+ 11    8 +rows (cum 203) cost L   rows/unit   2.0  T-CHECKINTERP (CheckInterpretation/Consumer handler; new feature)  {'suspected': 8} {'mg': 8}
+ 12    5 +rows (cum 208) cost L   rows/unit   1.2  T-FOR-NONSYM (For over infinite carriers)  {'probed': 5} {'ls': 5}
+
+COMPARISON: greedy by raw newly lifted rows (review-2 order, single tasks only)
+  1   74 +rows (cum  74) cost M   rows/unit  37.0  T-MAPCALL (map calls in bodies: plain/param/partial/ports/Subset)  {'suspected': 35, 'probed': 2, 'probe-answered': 7, 'first-only': 30} {'ex3': 23, 'mg': 51}
+  2   47 +rows (cum 121) cost M   rows/unit  23.5  T-GRADED (If/Eq/And + Div + NatArith heads in Graded/type-form/Body)  {'first-only': 14, 'suspected': 33} {'ex1': 38, 'mg': 9}
+  3   14 +rows (cum 135) cost L   rows/unit   3.5  T-BVTABLE (BitVectors fragment on the table engine: carrier enumeration, SetBit/Slice/BitAnd, PopCount/BitOr, Meet)  {'suspected': 14} {'ex1': 14}
+  4    9 +rows (cum 144) cost M-L rows/unit   3.0  T-SYM (M3 symbolic limits/requests)  {'first-only': 9} {'ex2': 9}
+  5    8 +rows (cum 152) cost S-M rows/unit   5.3  T-MON (imported/non-Enum context, SR scheme)  {'first-only': 8} {'ex4': 7, 'wx': 1}
+  6    8 +rows (cum 160) cost S-M rows/unit   5.3  T-TRANSFER (Within d, import inliner, FindTransfers/TransportSkill)  {'suspected': 8} {'ex3': 8}
+  7    8 +rows (cum 168) cost L   rows/unit   2.0  T-CHECKINTERP (CheckInterpretation/Consumer handler; new feature)  {'suspected': 8} {'mg': 8}
+  8    7 +rows (cum 175) cost M-L rows/unit   2.3  T-TABLE-SYMREQ (CheckBlockPartition on table engine)  {'suspected': 4, 'first-only': 3} {'mg': 7}
+  9    4 +rows (cum 179) cost S-M rows/unit   2.7  T-RATARITH (RationalArith library, table engine)  {'probed': 4} {'ls': 4}
+ 10    5 +rows (cum 184) cost L   rows/unit   1.2  T-FOR-NONSYM (For over infinite carriers)  {'probed': 5} {'ls': 5}
+ 11    3 +rows (cum 187) cost S   rows/unit   3.0  T-SMALL (InduceApprox on a bare Representation; ex1 39-41)  {'suspected': 3} {'ex1': 3}
+ 12    0 +rows (cum 187) cost M-L rows/unit   0.0  T-LAWMAP (map calls and Families Switch inside law terms, stoch.c Laws fragment)  {} {}
+ 13   21 +rows (cum 208) cost L   rows/unit   5.2  T-DPROC (DecisionProcess handler, CheckOptimal, PullbackPolicy)  {'suspected': 21} {'ex4': 21}
+
+downstream-only rows 3
