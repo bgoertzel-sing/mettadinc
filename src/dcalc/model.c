@@ -89,6 +89,12 @@ static int logic_head(const Sx *b) {
 }
 static const Sx *find_decl(const DcModule *m, const char *head, const char *name);
 static Sx *eval_body(const Sx *b, const Env *e, int *ok);
+/* WX-MAPCALL: F declared as (Map F (From ..) (To ..) (Table rows..)) without Parameters: its Table, else NULL.
+   A call (F a) looks a up by equality in the rows; no row is no value (totality), never a guess. */
+static const Sx *table_decl(const DcModule *m, const char *name) {
+    const Sx *d = m ? find_decl(m, "Map", name) : NULL;
+    return d && d->n == 5 && sx_head_is(d->items[4], "Table") ? d->items[4] : NULL;
+}
 static int logic_head(const Sx *b);
 /* review 1 F1: the first Const name in an operand tree, or NULL.  A nested logic form is not entered: it
  * checks its own operands when (and only if) it is evaluated, so an untaken If branch is not read. */
@@ -217,6 +223,29 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
     if (allow_rat && sx_head_is(b, "Rat") && b->n == 3) return sx_copy(b);
     if (allow_logic && logic_head(b)) return eval_logic(b, e, ok);
     if (logic_mod && logic_head(b)) { logic_bad(ok, 2, "(%s ...) in a Cases body is lowered only in a Crisp module, not in profile %s", b->items[0]->text, logic_mod->profile); return sx_sym("?"); }
+    if (logic_mod && b->n == 2 && b->items[0]->kind == SX_SYM) {   /* WX-MAPCALL: (F a), F a map admitted before this one */
+        int k = dc_find_map(logic_mod, b->items[0]->text);
+        if (k >= 0) {
+            const DcMap *g = &logic_mod->map[k]; const DcCarrier *G = &logic_mod->car[g->from];
+            Sx *x = eval_body(b->items[1], e, ok);
+            if (*ok != 1) return x;
+            if (g->table) for (size_t i = 0; i < G->n; i++)
+                if (sx_equal(G->elems[i], x) && g->table[i] >= 0) { sx_free(x); return sx_copy(logic_mod->car[g->to].elems[g->table[i]]); }
+            sx_free(x); *ok = 0; return sx_sym("?");   /* argument outside From: no value (totality) */
+        }
+    }
+    if (logic_mod && b->n == 2 && b->items[0]->kind == SX_SYM) {   /* WX-MAPCALL: (F a), F a declared Table map */
+        const Sx *td = table_decl(logic_mod, b->items[0]->text);
+        if (td) {
+            Sx *x = eval_body(b->items[1], e, ok);
+            if (*ok != 1) return x;
+            for (size_t j = 1; j < td->n; j++) {
+                const Sx *r = td->items[j];
+                if (r->kind == SX_LIST && r->n == 2 && sx_equal(r->items[0], x)) { sx_free(x); return sx_copy(r->items[1]); }
+            }
+            sx_free(x); *ok = 0; return sx_sym("?");
+        }
+    }
     if (b->n && b->items[0]->kind == SX_SYM && strcmp(b->items[0]->text, "Tuple")) { if (*ok == 1) *ok = 2; return sx_sym("?"); }
     Sx *l = sx_list();
     for (size_t i = 0; i < b->n; i++) sx_push(l, eval_body(b->items[i], e, ok));
@@ -629,7 +658,8 @@ static int frag_ok(const DcModule *m, const Sx *b, int logic) {   /* logic: admi
         /* If/Eq/And/Or/Not at any arity: a malformed arity is InvalidInput, a short And/Or Unsupported, when tabulated (eval_logic) */
         if (!(!strcmp(h, "Tuple") || ((!strcmp(h, "Add") || !strcmp(h, "Mul")) && b->n == 3) || (m->neural && !strcmp(h, "Xor") && b->n == 3)
               || (m->natarith && nat_head(b) && b->n == 3) || (m->natarith && !strcmp(h, "If") && b->n == 4)
-              || (logic && !strcmp(m->profile, "Crisp") && logic_head(b)))) return 0;
+              || (logic && !strcmp(m->profile, "Crisp") && logic_head(b))
+              || (b->n == 2 && (dc_find_map(m, h) >= 0 || table_decl(m, h))))) return 0;   /* WX-MAPCALL: a call to a map admitted earlier */
         for (size_t i = 1; i < b->n; i++) if (!frag_ok(m, b->items[i], logic)) return 0;
         return 1;
     }

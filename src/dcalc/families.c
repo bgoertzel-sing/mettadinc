@@ -199,6 +199,46 @@ static int add_ent(Fe *f, Mach *mc, int obs, const char *pn, const char *inst) {
     snprintf(x->pn, sizeof x->pn, "%s", pn); snprintf(x->inst, sizeof x->inst, "%s", inst);
     return 0;
 }
+/* WX-MAPCALL: a port whose map is a parameterised Cases map, e.g. (plus $s): bind the parameters,
+   elaborate every row body (Switch on a parameter resolves here) and emit a plain Cases instance map. */
+static int fam_cases(Fe *f, Sx *o, Mach *mc, int obs, const char *pn, const Sx *cd, const char *bn, const Sx *call, const Env *e) {
+    const Sx *pr = field(cd, "Parameters"), *cs = field(cd, "Cases"), *fr = field(cd, "From"), *to = field(cd, "To");
+    size_t np = pr->n - 1;
+    if (!cs || !fr || !to) { fe_fail(f, "Families: map %s needs From, To and Cases", bn); return -1; }
+    if (call->n - 1 != np) { fe_fail(f, "Families: port %s applies Cases map %s to %zu arguments; it takes %zu parameters", pn, bn, call->n - 1, np); return -1; }
+    if (np > FE_MAXV) { fe_fail(f, "Families: map %s has too many parameters", bn); return -1; }
+    Sx *av[FE_MAXV]; Env e2; e2.n = 0;
+    for (size_t i = 0; i < np; i++) {
+        const Sx *b = pr->items[i + 1];
+        const Sx *en = b->kind == SX_LIST && b->n == 2 && b->items[0]->kind == SX_SYM && b->items[1]->kind == SX_SYM ? sym_enum(f, b->items[1]->text) : NULL;
+        if (!en) { for (size_t j = 0; j < i; j++) sx_free(av[j]); fe_fail(f, "Families: map %s: a parameter must be ($p C) over a symbol carrier C", bn); return -1; }
+        if (!(av[i] = term(f, call->items[i + 1], e))) { for (size_t j = 0; j < i; j++) sx_free(av[j]); return -1; }
+        if (!in_enum(en, av[i])) { for (size_t j = 0; j <= i; j++) sx_free(av[j]); fe_fail(f, "Families: map %s: an argument is not an element of its parameter carrier", bn); return -1; }
+        e2.var[e2.n] = b->items[0]->text; e2.val[e2.n] = av[i]; e2.n++;
+    }
+    Sx *rows = sx_list(); sx_push(rows, sx_sym("Cases"));
+    for (size_t i = 1; i < cs->n && !f->bad; i++) {
+        const Sx *r = cs->items[i];
+        if (r->kind != SX_LIST || r->n != 2) { fe_fail(f, "Families: map %s: a Cases row must be (pattern body)", bn); break; }
+        Sx *bo = term(f, r->items[1], &e2); if (!bo) break;
+        Sx *nr = sx_list(); sx_push(nr, sx_copy(r->items[0])); sx_push(nr, bo); sx_push(rows, nr);
+    }
+    for (size_t i = 0; i < np; i++) sx_free(av[i]);
+    if (f->bad) { sx_free(rows); return -1; }
+    char *bs = sx_print(rows), *ts = sx_print(to), *fs = sx_print(fr); size_t kl = strlen(bs) + strlen(ts) + strlen(fs) + 3; char *key = malloc(kl);
+    snprintf(key, kl, "%s|%s|%s", fs, ts, bs); free(bs); free(ts); free(fs);
+    int hit = -1; for (int i = 0; i < f->ni; i++) if (!strcmp(f->ikey[i], key)) { hit = i; break; }
+    char in[32];
+    if (hit >= 0) { free(key); sx_free(rows); }
+    else {
+        if (f->ni >= FE_MAXI) { free(key); sx_free(rows); fe_fail(f, "Families: more than %d map instances", FE_MAXI); return -1; }
+        hit = f->ni; f->ikey[f->ni++] = key;
+        snprintf(in, sizeof in, "fam-inst-%d", hit);
+        sx_push(o, dc_form("Map", dc_sym(in), sx_copy(fr), sx_copy(to), rows, NULL));
+    }
+    snprintf(in, sizeof in, "fam-inst-%d", hit);
+    return add_ent(f, mc, obs, pn, in);
+}
 static int fe_entry(Fe *f, Sx *o, Mach *mc, const Sx *ent, const char *states, size_t from, const Env *e) {
     for (size_t i = from; i < ent->n; i++) {
         const Sx *fo = ent->items[i];
@@ -230,6 +270,10 @@ static int fe_entry(Fe *f, Sx *o, Mach *mc, const Sx *ent, const char *states, s
         if (pd && !field(pd, "Parameters")) return add_ent(f, mc, obs, pn, bn);
     }
     const Sx *bd = bn ? body_map(f, bn) : NULL;
+    if (!bd && bn && call->kind == SX_LIST) {   /* WX-MAPCALL: parameterised Cases map */
+        const Sx *cd = decl(f, "Map", bn);
+        if (cd && field(cd, "Cases") && field(cd, "Parameters") && !sym_table(f, bn)) return fam_cases(f, o, mc, obs, pn, cd, bn, call, e);
+    }
     if (!bd) { fe_fail(f, "Families: the map of port %s is not a declared map with a Body", pn); return -1; }
     if (call->kind == SX_SYM && !field(bd, "Parameters")) return add_ent(f, mc, obs, pn, bn);   /* plain map, used as declared */
     Sx *cl = sx_list();
