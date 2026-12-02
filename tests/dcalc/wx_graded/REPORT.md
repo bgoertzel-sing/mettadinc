@@ -123,8 +123,9 @@ Main run (bd_r9): every tracked .metta under docs/e0 and tests at that time (294
 | tests/dcalc/wx_graded/fixtures/wl_pos.metta | beyond | 6 | 3 | new WX-GRADED fixture; ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/wo_neg.metta | beyond | 2 | 1 | new WX-GRADED fixture; ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/ws_neg.metta | beyond | 2 | 1 | new WX-GRADED fixture; ref build refuses it |
+| tests/dcalc/wx_graded/fixtures/wg_fail.metta | beyond | 8 | 1 | review-1 F2 fixture: GFP Unsupported -> Checked; GZQ/GZR/GNQ stay Unsupported, reason now names (Failed NonPositiveDivisor) |
 
-The three fixtures added after that run (wg_body, wg_eqn, ws_crisp; commit b68a138) were byte-diffed separately with the same ref and new builds (no src/dcalc file changed in between): 6 runs, 2 differ (wg_body and wg_eqn, beyond only; listed above), ws_crisp is identical in both modes (Crisp Sub stays refused, as intended). Total: 297 files x 2 modes = 594 runs per side, 17 outputs differ, all in beyond mode; release mode is byte-identical for all 297 files.
+The three fixtures added after that run (wg_body, wg_eqn, ws_crisp; commit b68a138) were byte-diffed separately with the same ref and new builds (no src/dcalc file changed in between): 6 runs, 2 differ (wg_body and wg_eqn, beyond only; listed above), ws_crisp is identical in both modes (Crisp Sub stays refused, as intended). The review-1 fixture wg_fail (8858ca3) was byte-diffed the same way (bd_v2_4, same ref build, new = ee50e4b build): 2 runs, release identical, beyond differs (listed above). Total: 298 files x 2 modes = 596 runs per side, 18 outputs differ, all in beyond mode; release mode is byte-identical for all 298 files.
 
 ## Why the 18 GentleMemory rows stop
 
