@@ -31,6 +31,11 @@ MUTANTS = [   # (name, original text, mutated text, fixture fragments that must 
     ('body_div_not_admitted', '(!strcmp(h, "Div") || !strcmp(h, "Rat")) && b->n == 3)', '0 && b->n == 3)', ['wg_body.metta']),
     # review 1 F2: Sub only in Profile Graded (ws_crisp = mg ItemGoals, Crisp, DaysLeft must stay Unsupported)
     ('sub_not_gated_on_graded', 'return m && !strcmp(m->profile, "Graded") && b->kind == SX_LIST', 'return m && b->kind == SX_LIST', ['ws_crisp.metta']),
+    # v2 review 1 F2: the NatArith failure value (Failed NonPositiveDivisor) under Graded (wg_fail GZQ/GZR/GNQ)
+    ('failed_value_as_zero', 'if (c <= 0) { Sx *f = sx_list(); sx_push(f, sx_sym("Failed")); sx_push(f, sx_sym("NonPositiveDivisor")); return f; }',
+     'if (c <= 0) { return sx_sym("0"); }', ['wg_fail.metta']),
+    ('failed_value_not_unsupported', 'if (ok == 1 && b < 0 && nat_failed(v)) {   /* t-2026-11-27-mettadinc-engine-limits-unsupported: spec',
+     'if (0 && ok == 1 && b < 0 && nat_failed(v)) {   /* t-2026-11-27-mettadinc-engine-limits-unsupported: spec', ['wg_fail.metta']),
 ]
 fails = 0
 def report(name, ok, det=''):

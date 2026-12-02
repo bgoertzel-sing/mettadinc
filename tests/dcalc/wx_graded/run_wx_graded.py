@@ -116,5 +116,18 @@ rc, got = rows('wl_neg.metta', True)   # And/Or/Not on non-Bool, Le/Lt/Rem/Quot 
 report('wl_neg.metta beyond: every row InvalidInput (never Checked/Refuted)', rc == 0 and all(got.get(k, ('?',))[0] == 'InvalidInput' for k in WLN), str(got)[:300])
 rc, got = rows('wl_neg.metta', False)
 report('wl_neg.metta release: every row Unsupported', rc == 0 and all(got.get(k, ('?',))[0] == 'Unsupported' for k in WLN), str(got)[:300])
+# v2 review 1 F2: the ordered NatArith failure value under Profile Graded (wg_fail). GFP = positive divisor control (Checked);
+# GZQ/GZR/GNQ = Quot by 0, Rem by 0, Quot by -2: Unsupported naming (Failed NonPositiveDivisor) (engine limit: no carrier holds it),
+# never Checked/Refuted/InvalidInput. Release: all Unsupported (NatArith beyond-only).
+FV = ['GZQ (CheckNow R)', 'GZR (CheckNow R)', 'GNQ (CheckNow R)']
+rc, got = rows('wg_fail.metta', True)
+g = got.get('GFP (CheckNow R)', ('missing', ''))
+report('wg_fail.metta beyond: Graded (Quot 5 2) = 2 -> Checked', rc == 0 and g[0] == 'Checked', g[1][:300])
+for k in FV:
+    g = got.get(k, ('missing', ''))
+    report('wg_fail.metta beyond: Graded %s -> Unsupported naming (Failed NonPositiveDivisor)' % k.split()[0],
+           rc == 0 and g[0] == 'Unsupported' and 'tagged failure value (Failed NonPositiveDivisor)' in g[1], g[1][:300])
+rc, got = rows('wg_fail.metta', False)
+report('wg_fail.metta release: every row Unsupported', rc == 0 and len(got) == 4 and all(v[0] == 'Unsupported' for v in got.values()), str(got)[:300])
 print('wx_graded: %s (%d failures)' % ('PASS' if not fails else 'FAIL', fails))
 sys.exit(1 if fails else 0)
