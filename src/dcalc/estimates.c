@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+int dc_eval_beyond_release(void);   /* api.h; WX-MON Do3 */
 typedef struct { const char *p, *e; } J;
 static void ws(J *j) { while (j->p < j->e && isspace((unsigned char)*j->p)) j->p++; }
 static int lit(J *j, char c) { ws(j); if (j->p < j->e && *j->p == c) { j->p++; return 1; } return 0; }
@@ -108,6 +109,23 @@ int dc_stream_load(const char *path, const char *want_digest, DcStream *s, char 
                         char v[128];
                         if (c && !lit(&j, ',')) { s->nrows++; fail(err, en, "stream: a row is shorter than the schema"); goto out; }
                         ws(&j);
+                        if (*j.p == '[' && dc_eval_beyond_release()) {   /* WX-MON Do3 (beyond only): a list cell of numbers/short strings,
+                                                                         * kept as "\x1e" then "\x1f" item per item, for (each ..) observation columns */
+                            char lv[2048]; size_t k = 0; int bad = 0; lv[k++] = '\x1e'; j.p++;
+                            if (!lit(&j, ']')) {
+                                do {
+                                    char it[128]; size_t n = 0; ws(&j);
+                                    if ((*j.p == '"' ? jstr(&j, it, sizeof it) : jnum(&j, it, sizeof it)) || (n = strlen(it)) + k + 2 >= sizeof lv) { bad = 1; break; }
+                                    lv[k++] = '\x1f';
+                                    memcpy(lv + k, it, n); k += n;
+                                } while (lit(&j, ','));
+                                if (!bad && !lit(&j, ']')) bad = 1;
+                            }
+                            lv[k] = 0;
+                            if (bad) { s->nrows++; fail(err, en, "stream: a list cell is not a list of numbers or short strings"); goto out; }
+                            if (!(s->cell[s->nrows * (size_t)s->ncol + (size_t)c] = dupstr(lv))) { s->nrows++; fail(err, en, "out of memory"); goto out; }
+                            continue;
+                        }
                         if ((*j.p == '"' ? jstr(&j, v, sizeof v) : jnum(&j, v, sizeof v))) { s->nrows++; fail(err, en, "stream: a cell is not a number or short string"); goto out; }
                         if (!(s->cell[s->nrows * (size_t)s->ncol + (size_t)c] = dupstr(v))) { s->nrows++; fail(err, en, "out of memory"); goto out; }
                     }

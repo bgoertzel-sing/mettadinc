@@ -443,6 +443,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
     if (!D) return dc_unsupported(m, "Detect: out of memory");
     size_t nd = 0; Sx *res = NULL;
     int colk[MN_MAXK][4]; size_t ncol[MN_MAXK];
+    int ctxk[MN_MAXK][4], each[MN_MAXK]; size_t nctx[MN_MAXK];   /* WX-MON Do3 */
     for (; nd < k; nd++) if (mn_resolve(&c, mon[nd], &D[nd])) { res = mn_fail(m, &c); goto out; }
     const Sx *sd = mn_decl(m, "Stream", on->text);
     if (!sd) { res = dc_invalid(m, "Detect: On %s names no declared Stream", on->text); goto out; }
@@ -459,10 +460,25 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
         goto out;
     }
     for (size_t j = 0; j < k; j++) {
-        const Sx *co = mn_field(D[j].decl, "Columns"); ncol[j] = 0;
+        const Sx *co = mn_field(D[j].decl, "Columns"); ncol[j] = 0; nctx[j] = 0; each[j] = 0;
         for (size_t i = 1; i < co->n; i++) {
             const Sx *f = co->items[i];
-            if (!sx_head_is(f, "observation") || D[j].nc != 1) {
+            if (dc_eval_beyond_release() && sx_head_is(f, "context")) {   /* WX-MON Do3 (beyond only): context read from the stream */
+                for (size_t t = 1; t < f->n; t++) {
+                    if (f->items[t]->kind == SX_LIST || nctx[j] == 4) { res = dc_unsupported(m, "Monitor %s: a context column is not a plain column name", D[j].name); dc_stream_free(&s); goto out; }
+                    int ci = dc_stream_col(&s, f->items[t]->text);
+                    if (ci < 0) { res = dc_invalid(m, "Detect: Stream %s has no column %s (Monitor %s)", on->text, f->items[t]->text, D[j].name); dc_stream_free(&s); goto out; }
+                    ctxk[j][nctx[j]++] = ci;
+                }
+                continue;
+            }
+            if (dc_eval_beyond_release() && sx_head_is(f, "observation") && f->n == 2 && sx_head_is(f->items[1], "each") && f->items[1]->n == 2
+                && f->items[1]->items[1]->kind != SX_LIST && !ncol[j]) {   /* WX-MON Do3 (beyond only): (each col), one observation per list item */
+                int ci = dc_stream_col(&s, f->items[1]->items[1]->text);
+                if (ci < 0) { res = dc_invalid(m, "Detect: Stream %s has no column %s (Monitor %s)", on->text, f->items[1]->items[1]->text, D[j].name); dc_stream_free(&s); goto out; }
+                colk[j][ncol[j]++] = ci; each[j] = 1; continue;
+            }
+            if (!sx_head_is(f, "observation") || (D[j].nc != 1 && !dc_eval_beyond_release())) {
                 res = dc_unsupported(m, "Monitor %s: Columns %s is outside the executed Monitors fragment (one context, scalar observation columns)", D[j].name,
                                      sx_head_is(f, "context") || D[j].nc != 1 ? "with a context read from the stream" : "with a list-valued (each ..) observation");
                 dc_stream_free(&s); goto out;
@@ -473,6 +489,10 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
                 if (ci < 0) { res = dc_invalid(m, "Detect: Stream %s has no column %s (Monitor %s)", on->text, f->items[t]->text, D[j].name); dc_stream_free(&s); goto out; }
                 colk[j][ncol[j]++] = ci;
             }
+        }
+        if (!nctx[j] && D[j].nc != 1) {   /* WX-MON Do3: several contexts need a context column */
+            res = dc_unsupported(m, "Monitor %s: Columns %s is outside the executed Monitors fragment (one context, scalar observation columns)", D[j].name, "with a context read from the stream");
+            dc_stream_free(&s); goto out;
         }
         if (!ncol[j]) { res = dc_invalid(m, "Monitor %s: Columns names no observation column", D[j].name); dc_stream_free(&s); goto out; }
     }
@@ -485,11 +505,34 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
         DcQ stat = one;
         for (size_t row = 0; row < s.nrows && fired < 0; row++) {
             for (size_t j = 0; j < k; j++) {
+                size_t cj = 0;   /* WX-MON Do3: the context posted at this row */
+                if (nctx[j]) {
+                    Sx *cx = nctx[j] == 1 ? mn_cell(s.cell[row * s.ncol + ctxk[j][0]]) : dc_form("Tuple", NULL);
+                    if (nctx[j] > 1) for (size_t t = 0; t < nctx[j]; t++) sx_push(cx, mn_cell(s.cell[row * s.ncol + ctxk[j][t]]));
+                    while (cj < D[j].nc && !sx_equal(D[j].ctx[cj], cx)) cj++;
+                    sx_free(cx);
+                    if (cj == D[j].nc) { res = dc_unsupported(m, "Detect: row %zu of Stream %s posts a context outside the contexts of Monitor %s", row + 1, on->text, D[j].name); break; }
+                }
                 Sx *o;
-                if (ncol[j] == 1) o = mn_cell(s.cell[row * s.ncol + colk[j][0]]);
+                if (each[j]) o = NULL;
+                else if (ncol[j] == 1) o = mn_cell(s.cell[row * s.ncol + colk[j][0]]);
                 else { o = dc_form("Tuple", NULL); for (size_t t = 0; t < ncol[j]; t++) sx_push(o, mn_cell(s.cell[row * s.ncol + colk[j][t]])); }
-                DcQ n0 = mn_mass(&D[j].N[0], o), a1 = mn_mass(&D[j].A[0], o);
-                sx_free(o);
+                DcQ n0, a1;
+                if (!each[j]) { n0 = mn_mass(&D[j].N[cj], o); a1 = mn_mass(&D[j].A[cj], o); sx_free(o); }
+                else {   /* WX-MON Do3: every item of the list cell is one observation in context cj; factors multiply */
+                    const char *lc = s.cell[row * s.ncol + colk[j][0]];
+                    if (lc[0] != '\x1e') { res = dc_unsupported(m, "Detect: row %zu of Stream %s: the (each ..) column of Monitor %s is not a list", row + 1, on->text, D[j].name); break; }
+                    n0 = dc_q(1, 1, &ovf); a1 = dc_q(1, 1, &ovf);
+                    char lb[2048]; snprintf(lb, sizeof lb, "%s", lc + 1 + (lc[1] == '\x1f'));   /* items are \x1f-prefixed */
+                    if (lb[0]) for (char *p = lb;;) {
+                        char *qq = strchr(p, '\x1f'); if (qq) *qq = 0;
+                        Sx *it = mn_cell(p);
+                        n0 = dc_q_mul(n0, mn_mass(&D[j].N[cj], it), &ovf); a1 = dc_q_mul(a1, mn_mass(&D[j].A[cj], it), &ovf);
+                        sx_free(it);
+                        if (!qq) break;
+                        p = qq + 1;
+                    }
+                }
                 if (dc_q_sign(n0) == 0) { res = dc_unsupported(m, "Detect: row %zu of Stream %s is outside the support of the null law of Monitor %s; an e-value outside the null support is not executed", row + 1, on->text, D[j].name); break; }
                 E[j] = dc_q_mul(E[j], dc_q_div(a1, n0, &ovf), &ovf);
             }
