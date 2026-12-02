@@ -116,6 +116,40 @@ static int mn_table_rules(MonCtx *c, const Sx *mp, const char *f) {
     if (w[0]) { mn_why(c, 0, "%s%s", w, ""); return -1; }
     return 0;
 }
+static Sx *mn_tables(MonCtx *c, const Sx *e);
+/* WX-MON Do1 (beyond only): a call (f p1..pk u) of (Map f (Parameters ($p1 ..)..) (Body ($u) t)) whose arguments
+ * reduce to constant symbols: substitute, reduce (Switch k (c v)..) on the constant k, continue with mn_tables.
+ * NULL when the call is not of that shape (the caller then refuses as before). */
+static Sx *mn_body_call(MonCtx *c, const Sx *mp, const Sx *e) {
+    const Sx *pa = mn_field(mp, "Parameters"), *bd = mn_field(mp, "Body");
+    size_t np = pa ? pa->n - 1 : 0;
+    if (!bd || bd->n != 3 || bd->items[1]->kind != SX_LIST || bd->items[1]->n != 1 || bd->items[1]->items[0]->kind != SX_SYM) return NULL;
+    if (e->n != np + 2) return NULL;
+    Sx *t = sx_copy(bd->items[2]);
+    for (size_t k = 0; k <= np; k++) {
+        const char *var;
+        if (k < np) {
+            const Sx *pd = pa->items[k + 1];
+            if (pd->kind != SX_LIST || pd->n != 2 || pd->items[0]->kind != SX_SYM) { sx_free(t); return NULL; }
+            var = pd->items[0]->text;
+        } else var = bd->items[1]->items[0]->text;
+        Sx *a = mn_tables(c, e->items[k + 1]);
+        if (!a) { sx_free(t); return NULL; }
+        if (a->kind != SX_SYM || !a->text || a->text[0] == '$') { sx_free(a); sx_free(t); return NULL; }
+        Sx *u = mn_subst(t, var, a); sx_free(t); sx_free(a); t = u;
+    }
+    if (sx_head_is(t, "Switch")) {
+        if (t->n < 3 || t->items[1]->kind != SX_SYM) { sx_free(t); return NULL; }
+        for (size_t k = 2; k < t->n; k++) {
+            const Sx *row = t->items[k];
+            if (row->kind == SX_LIST && row->n == 2 && sx_equal(row->items[0], t->items[1])) {
+                Sx *r = mn_tables(c, row->items[1]); sx_free(t); return r;
+            }
+        }
+        sx_free(t); return NULL;
+    }
+    Sx *r = mn_tables(c, t); sx_free(t); return r;
+}
 /* replace calls of Table maps on constants by their rows; any other map call: Unsupported */
 static Sx *mn_tables(MonCtx *c, const Sx *e) {
     if (e->kind != SX_LIST) return sx_copy(e);
@@ -136,6 +170,11 @@ static Sx *mn_tables(MonCtx *c, const Sx *e) {
             mn_why(c, var, var ? "Monitors: the table map %s is applied to %.160s, which is not a constant"
                               : "Monitors: the table map %s has no row for %.160s", f, pa);
             free(pa); sx_free(a); return NULL;
+        }
+        if (dc_eval_beyond_release()) {   /* WX-MON Do1: Body map (local or same-file imported) on constants */
+            const Sx *bm = mp ? mp : dc_universe_decl(mn_src(c->m), "Map", f);
+            Sx *r = bm ? mn_body_call(c, bm, e) : NULL;
+            if (r) return r;
         }
         if (mp || dc_name_imported(mn_src(c->m), f)) {
             char *pe = sx_print(e);
