@@ -21,7 +21,8 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          (os.path.join(HERE, 'fixtures', 'holo3.metta'), 'Holo3', ['Checked', 'Checked']),   # review-1 F3: (phi, iota^-1) in G
          (os.path.join(HERE, 'fixtures', 'iw2.metta'), 'Iw2', ['Checked', 'Checked']),   # review-2 F4: Def 10.2 intertwining on method parts only
          (os.path.join(HERE, 'fixtures', 'kof_hyp.metta'), 'KofHyp', ['Unsupported', 'Unsupported', 'Unsupported', 'Checked']),   # review-2 F5: Prop 10.4 hypotheses
-         (os.path.join(HERE, 'fixtures', 'within_er.metta'), 'WithinER', ['Checked', 'Refuted', 'Refuted', 'Refuted', 'Checked', 'InvalidInput']))   # WX-TRANSFER: (Within d) <= boundary, tight/absent bound, Within premise in ComposeTransfers, refuted premise
+         (os.path.join(HERE, 'fixtures', 'within_er.metta'), 'WithinER', ['Checked', 'Refuted', 'Refuted', 'Refuted', 'Checked', 'InvalidInput']),   # WX-TRANSFER: (Within d) <= boundary, tight/absent bound, Within premise in ComposeTransfers, refuted premise
+         (os.path.join(HERE, 'fixtures', 'inline_ms.metta'), 'InlineUse', ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked']))   # WX-TRANSFER D4: imported MethodSystem/Transfer/Derive keep their home meaning (importer's own ra -> InlineHome__ra; exact AB Refuted)
 ismod = lambda l, mod: l.split(' ', 1)[0] in mod.split('|')   # mod may name several modules: 'A|B'
 mine = lambda ls, mod: [l for l in ls if ismod(l, mod)]
 for fx, mod, want in CASES:

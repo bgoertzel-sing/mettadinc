@@ -51,6 +51,25 @@ rat = val
 RSET = {'Empty': frozenset(), 'UOnly': frozenset('u'), 'VOnly': frozenset('v'), 'Both': frozenset('uv')}
 RSYM = {v: k for k, v in RSET.items()}
 
+WX_DKINDS = ('Carrier', 'Map', 'Tolerance', 'MethodSystem', 'Transfer', 'Derive')
+def wx_syms(x):
+    if isinstance(x, str): yield x
+    elif isinstance(x, list):
+        for y in x: yield from wx_syms(y)
+def wx_import_closure(hname, home, names, form):
+    # WX-TRANSFER D4, written independently of api.c: Only names, plus the home closure of Only-named MethodSystem/Transfer/Derive;
+    # a closure dependency (not in Only) that the importer declares differently is renamed <Home>__<name>, an identical one is reused.
+    hd = {e[1]: e for e in home if head(e) in WX_DKINDS}
+    own = {e[1]: e for e in form[2:] if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str) and head(e) in WX_DKINDS}
+    need = set(); todo = [n for n in names if n in hd and head(hd[n]) in ('MethodSystem', 'Transfer', 'Derive')]
+    while todo:
+        n = todo.pop()
+        if n in need: continue
+        need.add(n); todo += [x for x in wx_syms(hd[n][2:]) if x in hd and x not in need]
+    ren = {n: '%s__%s' % (hname, n) for n in need - names if n in own and own[n] != hd[n]}
+    def rn(x): return ren.get(x, x) if isinstance(x, str) else [rn(y) for y in x] if isinstance(x, list) else x
+    return [rn(e) for e in home if e[1] in names or (e[1] in need and (e[1] not in own or e[1] in ren))]
+
 class Mod:
     def __init__(self, form, forms):
         self.name = form[1]; self.cdecl = {}; self.maps = {}; self.impl = {}; self.derive = {}; self.tol = {}
@@ -59,7 +78,8 @@ class Mod:
             only = field(d, 'Only') if head(d) == 'Import' else None
             if only and d[1] in forms and d[1] != form[1]:
                 names = set(only[1:])
-                decls += [e for e in forms[d[1]][2:] if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str) and head(e) != 'Import' and e[1] in names]
+                home = [e for e in forms[d[1]][2:] if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str) and head(e) != 'Import']
+                decls += wx_import_closure(d[1], home, names, form)   # WX-TRANSFER D4
             else: decls.append(d)
         self.raw = {(head(d), d[1]): d for d in decls if isinstance(d, list) and len(d) > 1 and isinstance(d[1], str)}
         for d in decls:
