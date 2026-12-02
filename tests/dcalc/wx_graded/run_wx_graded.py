@@ -29,7 +29,16 @@ NEG = {  # beyond: Div into a non-value carrier stays out of the fragment
     'WGN1 (Defects Id)': ('Unsupported', 'outside the M2 fragment'),
     'WGN1 (CheckBehavioral Id (Horizon (Steps 0)))': ('Unsupported', 'outside the M2 fragment'),
 }
-for fx, exp in (('wg_pos.metta', POS), ('wg_neg.metta', NEG)):
+# review 1 F1: wg_body = wg_pos with the strength map (If/Eq/Add/Div/Rat) in Body form over GetTuple
+POSB = {k.replace('WG1 ', 'WGB1 ', 1): v for k, v in POS.items()}
+# review 1 F3: wg_eqn = wg_pos where strength is 1 when (Eq (Div p (Add p n)) (Rat 2 4)); Eq must compare normalised
+# rationals, so belief (1,1) maps to 1 and the defect is 2/3 (an unnormalised Eq gives 1/2).
+EQN = {
+    'WGQ1 (Defects Grid)': ('Checked', '(Defects (Current (Interval 2/3 2/3))'),
+    'WGQ1 (MeasureBehavioral Grid (Horizon (Steps 1)))': ('Checked', '(Defect (Interval 2/3 2/3))'),
+    'WGQ1 (CheckBehavioral Grid (Horizon (Steps 0)))': ('Refuted', '(Defect (Interval 2/3 2/3))'),
+}
+for fx, exp in (('wg_pos.metta', POS), ('wg_body.metta', POSB), ('wg_eqn.metta', EQN), ('wg_neg.metta', NEG)):
     rc, got = rows(fx, True)
     report('%s beyond: ran, %d rows' % (fx, len(exp)), rc == 0 and len(got) == len(exp), str(sorted(got)))
     for k, (st, sub) in exp.items():
@@ -39,6 +48,19 @@ for fx, exp in (('wg_pos.metta', POS), ('wg_neg.metta', NEG)):
     report('%s release: every row Unsupported (NatArith outside first release)' % fx,
            rc == 0 and len(got) == len(exp) and all(s == 'Unsupported' and 'outside the first release' in v for s, v in got.values()),
            str(got)[:300])
+_, gp = rows('wg_pos.metta', True); _, gb = rows('wg_body.metta', True)
+_m = lambda v, mod: re.sub(r'\(Digest [^)]*\)', '', v).replace('(Module %s)' % mod, '(Module X)')
+report('wg_body.metta beyond: Body-form Div answers == Cases-form wg_pos (masked)',
+       len(gp) == 3 and all(_m(gp[k][1], 'WG1') == _m(gb.get(k.replace('WG1 ', 'WGB1 ', 1), ('', 'x'))[1], 'WGB1') for k in POS), str(gb)[:300])
+# review 1 F2: Sub is a Graded-only head. In the Crisp ItemGoals module (ws_crisp) DaysLeft uses Sub and must stay
+# Unsupported in both modes, as on the MAPCALL base; the six *Memory goals (no Sub) stay Checked.
+for beyond in (True, False):
+    rc, gs = rows('ws_crisp.metta', beyond); md = 'beyond' if beyond else 'release'
+    g = gs.get('WSC1 (CheckNow DaysLeft)', ('missing', ''))
+    report('ws_crisp.metta %s: Crisp (CheckNow DaysLeft) with Sub -> Unsupported' % md, rc == 0 and g[0] == 'Unsupported', g[1])
+    if beyond:
+        mem = ['WSC1 ' + g + 'Memory' for g in ('Reply', 'Nag', 'Triage', 'ReplyNag', 'AllGoals', 'ReplyTriage')]
+        report('ws_crisp.metta beyond: the 6 Sub-free *Memory goals stay Checked', all(gs.get(k, ('missing',))[0] == 'Checked' for k in mem), str([(k, gs.get(k, ('missing',))[0]) for k in mem]))
 REL = ('WGR1 (Defects Same)', 'WGR1 (CheckBehavioral Same (Horizon (Steps 0)))')
 rc, got = rows('wg_rel.metta', True)   # Graded, no NatArith: type-form To + crisp If/Eq
 report('wg_rel.metta beyond: both rows Checked', rc == 0 and all(got.get(k, ('?',))[0] == 'Checked' for k in REL), str(got)[:300])

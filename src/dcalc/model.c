@@ -54,7 +54,12 @@ static int nat_head(const Sx *b) {
     if (b->kind != SX_LIST || !b->n || b->items[0]->kind != SX_SYM) return 0;
     const char *h = b->items[0]->text;
     return !strcmp(h, "Le") || !strcmp(h, "Lt") || !strcmp(h, "Min") || !strcmp(h, "Max") || !strcmp(h, "Quot") || !strcmp(h, "Rem")
-        || !strcmp(h, "Sub");   /* WX-GRADED: Sub, a Core primitive (registry), integer a - b as mg_eval.py; only with NatArith (beyond release) */
+;
+}
+/* WX-GRADED r2 (review 1 F2): Sub, a Core primitive (registry), integer a - b as mg_eval.py; only with NatArith
+ * (beyond release) AND Profile Graded, so Crisp modules keep their MAPCALL-base answers. */
+static int sub_head(const DcModule *m, const Sx *b) {
+    return m && !strcmp(m->profile, "Graded") && b->kind == SX_LIST && b->n == 3 && b->items[0]->kind == SX_SYM && !strcmp(b->items[0]->text, "Sub");
 }
 static int nat_failed(const Sx *v) { return v && v->kind == SX_LIST && v->n == 2 && v->items[0]->kind == SX_SYM && !strcmp(v->items[0]->text, "Failed"); }
 static int allow_bool;  /* set only by admit_bool_observe_map: (To Bool) resolves to the implicit Bool carrier */
@@ -219,7 +224,7 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
         snprintf(buf, sizeof buf, "%ld", r);
         sx_free(x); sx_free(y); return sx_sym(buf);
     }
-    if (allow_nat && nat_head(b) && b->n == 3) {   /* NatArith: doc03 s3.13 l.1170-1172 and B.1 l.4395-4398 */
+    if (allow_nat && (nat_head(b) || sub_head(logic_mod, b)) && b->n == 3) {   /* NatArith: doc03 s3.13 l.1170-1172 and B.1 l.4395-4398 */
         const char *h = b->items[0]->text;
         Sx *x = eval_body(b->items[1], e, ok), *y = eval_body(b->items[2], e, ok);
         if (*ok == 1 && nat_failed(x)) { sx_free(y); return x; }   /* a tagged failure propagates */
@@ -258,7 +263,11 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
         if (*ok != 1 || pa != 1 || pc != 1 || (a != 0 && a != 1) || (c != 0 && c != 1)) { if (*ok == 1) *ok = 0; return sx_sym("?"); }
         return sx_sym(a != c ? "1" : "0");
     }
-    if (allow_rat && sx_head_is(b, "Rat") && b->n == 3) return sx_copy(b);
+    if (allow_rat && sx_head_is(b, "Rat") && b->n == 3) {   /* WX-GRADED r2: beyond release a Rat literal is returned canonical (rat_sx), so Eq compares normalised rationals ((Rat 2 4) == (Div 1 2)) */
+        if (!dc_eval_beyond_release()) return sx_copy(b);
+        DcRat r; if (dc_sx_rat(b, &r)) { *ok = 0; return sx_sym("?"); }
+        return rat_sx(r);
+    }
     if (allow_rat && dc_eval_beyond_release() && sx_head_is(b, "Div") && b->n == 3) {   /* WX-GRADED: Div into a value carrier (Rational01) in a Graded Cases/type-form/Body map; as eval_rat_body */
         Sx *x = eval_body(b->items[1], e, ok), *y = eval_body(b->items[2], e, ok); DcRat u, v; int ovf = 0;
         int bad = *ok != 1 || dc_sx_rat(x, &u) || dc_sx_rat(y, &v); sx_free(x); sx_free(y);
@@ -760,8 +769,9 @@ static int frag_ok(const DcModule *m, const Sx *b, int logic) {   /* logic: admi
         const char *h = b->items[0]->text;
         /* If/Eq/And/Or/Not at any arity: a malformed arity is InvalidInput, a short And/Or Unsupported, when tabulated (eval_logic) */
         if (!(!strcmp(h, "Tuple") || ((!strcmp(h, "Add") || !strcmp(h, "Mul")) && b->n == 3) || (m->neural && !strcmp(h, "Xor") && b->n == 3)
-              || (m->natarith && nat_head(b) && b->n == 3) || (m->natarith && !strcmp(h, "If") && b->n == 4)
+              || (m->natarith && (nat_head(b) || sub_head(m, b)) && b->n == 3) || (m->natarith && !strcmp(h, "If") && b->n == 4)
               || (logic && logic_profile(m) && logic_head(b))
+              || (logic && graded_beyond(m) && (!strcmp(h, "Div") || !strcmp(h, "Rat")) && b->n == 3)   /* WX-GRADED r2 (review 1 F1): Div (and Rat literals) in Graded Body maps, beyond release; evaluated only into a value carrier (allow_rat) */
               || (b->n == 2 && (dc_find_map(m, h) >= 0 || table_decl(m, h))) || call_decl(m, b) || (logic && sx_head_is(b, "GetTuple") && b->n == 3))) return 0;   /* WX-MAPCALL: a call to a map admitted earlier */
         for (size_t i = 1; i < b->n; i++) if (!frag_ok(m, b->items[i], logic)) return 0;
         return 1;
@@ -1057,12 +1067,12 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
         Env e = {0}; e.var[0] = body_var(body); e.n = 1;
         for (size_t i = 0; i < F->n; i++) {
             int ok = 1; e.val[0] = F->elems[i];
-            allow_xor = m->neural; allow_nat = m->natarith; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_xor = 0; allow_nat = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
+            allow_xor = m->neural; allow_nat = m->natarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
             char *xs = sx_print(F->elems[i]);
             if (ok == 2) { fail(err, es, "[M0] Map %s: Body uses an operator outside the M0 fragment on %s", nm, xs); snprintf(pending_why, sizeof pending_why, "%s", err + 5); }
             else if (ok == 3) fail(err, es, "Map %s: Body on %s: integer overflow or out-of-range literal in Add/Mul", nm, xs);
             else if (ok != 1) fail(err, es, "Map %s: Body has no value on %s, so the map is not total on carrier %s", nm, xs, F->name);
-            int b = ok == 1 ? dc_carrier_index(T, v) : -1;
+            int b = ok == 1 ? ((graded_beyond(m) && T->value) ? dc_value_add(T, v) : dc_carrier_index(T, v)) : -1;   /* WX-GRADED r2 (review 1 F1): a value carrier takes the canonical rational, as the Cases path (l.1036) */
             if (ok == 1 && b < 0 && nat_failed(v)) {   /* t-2026-11-27-mettadinc-engine-limits-unsupported: spec l.1858-1860 + doc03 B.1 define the tagged failure value; no carrier can hold it yet, an engine limit */
                 char *vs = sx_print(v); fail(err, es, "[M0] Map %s: Body on %s gives the tagged failure value %s, which the engine cannot yet hold in carrier %s", nm, xs, vs, T->name); free(vs);
                 snprintf(pending_why, sizeof pending_why, "%s", err + 5);
