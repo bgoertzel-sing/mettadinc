@@ -1,0 +1,36 @@
+;; t-2026-12-02-mettadinc-wx-mon: imported and Product monitor contexts, a non-finite context, Shiryaev-Roberts.
+;; MonHome.Two = {a, b}; nul is Bernoulli 1/4 in a and 1/2 in b, alt is 1/2: chi2(a) = 1/3, chi2(b) = 0.
+;; SR on Hot (eight ones), Up factor 2, Same factor 1, R_0 = 0, R_n = (1 + R_{n-1}) L_n:
+;; mean R = 3/2, 4, 17/2, 17, 67/2 -> MeanTimeToFalseAlarm 17 fires at step 4 with statistic 17.
+(DC.Module MonHome
+  (Profile Stochastic)
+  (Use Decisions Laws Families Monitors)
+  (Carrier Two (Of Symbol) (Enum a b))
+  (Map nul (From Two) (To (Law Nat)) (Body ($u) (Coin (If (Eq $u a) (Rat 1 4) (Rat 1 2)))))
+  (Map alt (From Two) (To (Law Nat)) (Body ($u) (Coin (Rat 1 2)))))
+(DC.Module MonWx
+  (Profile Stochastic)
+  (Use Decisions Laws Families Monitors)
+  (Import MonHome (Only Two nul alt))
+  (Carrier One  (Of Symbol) (Enum one))
+  (Carrier Side (Of Symbol) (Enum u v))
+  (Carrier Pair (Of (Tuple Symbol Symbol)) (Product Two Side))
+  (Carrier Many (Of Nat) (All Nat))
+  (Map lo (From One) (To (Law Nat)) (Body ($u) (Coin (Rat 1 4))))
+  (Map hi (From One) (To (Law Nat)) (Body ($u) (Coin (Rat 1 2))))
+  (Map plo (From Pair) (To (Law Nat)) (Body ($p) (Coin (Rat 1 4))))
+  (Map phi (From Pair) (To (Law Nat)) (Body ($p) (Coin (Rat 1 2))))
+  (Map nlo (From Many) (To (Law Nat)) (Body ($n) (Coin (Rat 1 4))))
+  (Monitor Imp   (Context Two)  (Null (nul)) (Alternative (alt)) (Columns (observation "x")))
+  (Monitor Prod  (Context Pair) (Null (plo)) (Alternative (phi)) (Columns (observation "x")))
+  (Monitor Inf   (Context Many) (Null (nlo)) (Alternative (nlo)) (Columns (observation "x")))
+  (Monitor Up    (Context One)  (Null (lo))  (Alternative (hi))  (Columns (observation "x")))
+  (Monitor Same  (Context One)  (Null (lo))  (Alternative (lo))  (Columns (observation "x")))
+  (Stream Hot  (Source "streams/hot.json")  (Digest "sha256:329ae55366ee77dcb37a2f661572ec64be8664c469dad27b391375cd1f5fa221")  (Provenance "fixture: eight ones")))
+!(dc.run MonWx (CheckMonitor Imp))
+!(dc.run MonWx (CheckMonitor Prod))
+!(dc.run MonWx (CheckMonitor Inf))
+!(dc.run MonWx (Detect Up Same (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 17)))
+!(dc.run MonWx (Detect Up Same (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 18)))
+!(dc.run MonWx (Detect Up Same (On Hot) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 17)))
+!(dc.run MonWx (Detect Up Same (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 0)))
