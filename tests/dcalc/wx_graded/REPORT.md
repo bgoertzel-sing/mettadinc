@@ -2,9 +2,9 @@
 
 ## Summary
 
-The task was to let the checker answer worked-example rows whose stop was a Graded-profile condition (C-LOGIC-GRADED / C-DIV-CASES): Graded If/Le/Add/Quot and Div/Rat in map Bodies, with Sub allowed only under Graded, all beyond release mode only. Release output does not change.
+The task was to let the checker answer worked-example rows whose stop was a Graded-profile condition (C-LOGIC-GRADED / C-DIV-CASES): Graded If/Le/Add/Quot and Div/Rat in map Bodies, with Sub allowed only under Graded, all in beyond mode only. Release output does not change (0 of 297 release outputs differ).
 
-Result: of the 47 target rows, 16 are now answered (all in ex1 BeliefMemory) and 0 diverge from the documents. 7 match the document's status word, 7 give a value where the document gives no status word, and 2 have no stated status. The other 31 still stop, and each has a named cause: 18 ex1 GentleMemory rows stop at `Import BeliefMemory (Only ...)` (import support, C-IMPORT, is Later in the survey and not part of this order); 3 ex1 rows (6, 20, 21) use forms the document marks PROPOSED and return InvalidInput; ex1 row 13 leaves the 64-bit exact rational range; the 9 mg rows stop at non-Graded forms outside this order (type-form Cases operators, Encode to Bool, AbstractionMap, CheckInterpretation, and Machines that depend on these). Open for the reviewer: whether Import support for GentleMemory (18 rows) should be the next task.
+Result: of the 47 target rows, 16 are now answered (all in ex1 BeliefMemory) and 0 diverge from the documents. 7 match the document's status word, 7 give a value where the document gives no status word, and 2 have no stated status. The other 31 still stop, and each has a named cause: 18 ex1 GentleMemory rows stop at `Import BeliefMemory (Only ...)` (cross-module Import is not admitted and is not part of this order; the wx-survey classed these rows by their first, Graded stop and has no class for cross-module Import; see the section on why the 18 GentleMemory rows stop); 3 ex1 rows (6, 20, 21) use forms the document marks PROPOSED and return InvalidInput; ex1 row 13 leaves the 64-bit exact rational range; the 9 mg rows stop at non-Graded forms outside this order (type-form Cases operators outside M0 in days-left, Encode to Bool in nag-cap3, AbstractionMap ToDeadline, Representations Cap3 and AntiAsNag with no detail recorded, and the Machines DaysGoal, NagByDeadline and AntiNagGoal that depend on these). Open for the reviewer: whether Import support for GentleMemory (18 rows) should be the next task.
 
 ## 47-row accounting
 
@@ -12,14 +12,16 @@ Result: of the 47 target rows, 16 are now answered (all in ex1 BeliefMemory) and
 |---|---|
 | answered, matches doc status | 7 (ex1 1, 3, 5, 8, 14, 15, 16) |
 | answered, doc gives value only | 7 (ex1 2, 9, 10, 11, 17, 18, 19) |
-| answered, doc status not stated | 2 (ex1 4, 12) |
+| answered, doc status not stated | 2 (ex1 4, 12; row 12 measures defect 1 at Steps 6, which fits the doc l.764 "refuted at length six") |
 | InvalidInput (PROPOSED syntax) | 3 (ex1 6, 20, 21) |
 | Unsupported, Import not admitted | 18 (ex1 22-38, 43) |
 | Unsupported, 64-bit rational range | 1 (ex1 13) |
 | Unsupported, non-Graded mg forms | 9 (mg 56, 57, 60, 61, 62, 65, 66, 67, 69) |
 | total | 47 |
 
-Divergence = an answered row whose status differs from the document's status word: 0. InvalidInput rows are not answered and are listed above, not counted as divergences.
+Why the 18 GentleMemory rows stop at the Import: see the section "Why the 18 GentleMemory rows stop" below.
+
+Divergence = an answered row whose status differs from the document's status word: 0. InvalidInput rows are not answered and are listed above, not counted as divergences (the document gives Checked for rows 6, 20 and 21, but they use forms it marks PROPOSED, which the grammar does not admit).
 
 ### Per-row table
 
@@ -81,6 +83,8 @@ answered = Checked + Refuted. divergence = an answered row whose status differs 
 
 | doc | mode | rows | answered before -> after | Unsupported before -> after | InvalidInput before -> after | divergence before -> after |
 |---|---|---|---|---|---|---|
+| ex1 | release | 61 | 0 -> 0 | 61 -> 61 | 0 -> 0 | 0 -> 0 |
+| ex1 | beyond | 61 | 0 -> 16 | 61 -> 42 | 0 -> 3 | 0 -> 0 |
 | ex2 | release | 15 | 5 -> 5 | 9 -> 9 | 0 -> 0 | 0 -> 0 |
 | ex2 | beyond | 15 | 5 -> 5 | 9 -> 9 | 0 -> 0 | 0 -> 0 |
 | ex3 | release | 32 | 0 -> 0 | 32 -> 32 | 0 -> 0 | 0 -> 0 |
@@ -89,12 +93,14 @@ answered = Checked + Refuted. divergence = an answered row whose status differs 
 | ex4 | beyond | 36 | 8 -> 8 | 28 -> 28 | 0 -> 0 | 0 -> 0 |
 | ls | release | 37 | 0 -> 0 | 35 -> 35 | 2 -> 2 | 0 -> 0 |
 | ls | beyond | 37 | 1 -> 1 | 28 -> 28 | 2 -> 2 | 0 -> 0 |
+| mg | release | 92 | 7 -> 7 | 85 -> 85 | 0 -> 0 | 0 -> 0 |
+| mg | beyond | 92 | 29 -> 29 | 61 -> 61 | 0 -> 0 | 0 -> 0 |
 | wx | release | 33 | 0 -> 0 | 33 -> 33 | 0 -> 0 | 0 -> 0 |
 | wx | beyond | 33 | 3 -> 3 | 20 -> 20 | 0 -> 0 | 0 -> 0 |
 
 ### Byte-diff listing
 
-Every tracked .metta under docs/e0 and tests (294 files x 2 modes = 588 runs per side). Ref = WX-MAPCALL build (dcalc_ref_f3, 39656e7); new = this branch final build. Pinned backend. 15 outputs differ, all in beyond mode; release mode is byte-identical for all 294 files.
+Main run (bd_r9): every tracked .metta under docs/e0 and tests at that time (294 files x 2 modes = 588 runs per side). Ref = WX-MAPCALL build (dcalc_ref_f3, 39656e7); new = this branch final build. Pinned backend. 15 outputs differ, all in beyond mode; release mode is byte-identical for all 294 files.
 
 | file | mode | lines changed | rows whose status changed | note |
 |---|---|---|---|---|
@@ -106,6 +112,8 @@ Every tracked .metta under docs/e0 and tests (294 files x 2 modes = 588 runs per
 | tests/dcalc/wx_graded/fixtures/wb_pos.metta | beyond | 6 | 3 | new WX-GRADED fixture; ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/wb_rel.metta | beyond | 4 | 2 | new WX-GRADED fixture; ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/wb_rel2.metta | beyond | 2 | 1 | new WX-GRADED fixture; ref build refuses it |
+| tests/dcalc/wx_graded/fixtures/wg_body.metta | beyond | 6 | 3 | new WX-GRADED fixture (review 1 F1); ref build refuses it |
+| tests/dcalc/wx_graded/fixtures/wg_eqn.metta | beyond | 6 | 3 | new WX-GRADED fixture (review 1 F3); ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/wg_neg.metta | beyond | 4 | 0 | new WX-GRADED fixture; ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/wg_pos.metta | beyond | 6 | 3 | new WX-GRADED fixture; ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/wg_rel.metta | beyond | 4 | 2 | new WX-GRADED fixture; ref build refuses it |
@@ -114,4 +122,15 @@ Every tracked .metta under docs/e0 and tests (294 files x 2 modes = 588 runs per
 | tests/dcalc/wx_graded/fixtures/wo_neg.metta | beyond | 2 | 1 | new WX-GRADED fixture; ref build refuses it |
 | tests/dcalc/wx_graded/fixtures/ws_neg.metta | beyond | 2 | 1 | new WX-GRADED fixture; ref build refuses it |
 
-New fixture wg_body.metta (review 1 F1) is not in the ref list; run_wx_graded.py checks it against wg_pos (masked).
+The three fixtures added after that run (wg_body, wg_eqn, ws_crisp; commit b68a138) were byte-diffed separately with the same ref and new builds (no src/dcalc file changed in between): 6 runs, 2 differ (wg_body and wg_eqn, beyond only; listed above), ws_crisp is identical in both modes (Crisp Sub stays refused, as intended). Total: 297 files x 2 modes = 594 runs per side, 17 outputs differ, all in beyond mode; release mode is byte-identical for all 297 files.
+
+## Why the 18 GentleMemory rows stop
+
+Each of these rows reports "Representation X is outside the M2 fragment" with no reason suffix. The cause chain is in the admission code. GentleMemory declares `(Import BeliefMemory (Only Count Belief Status ... add-pos add-neg ... tv-grid-20 ...))`. Lowering returns -2 (not admitted) for the Import form. `src/dcalc/model.c` (admission loop, l.1593-1598, "imported names come from another module: outside M0") then puts every name in the Only list into the module's skipped list. `Machine Report (States Belief)` and the local representations (RoundedTV20, Grid10x7, ...) use those imported names, so they are skipped too, and the request stop names the representation. The root cause is therefore that Import is not admitted, and Graded support does not change that. The wx-survey classed these 18 rows C-LOGIC-GRADED (17 also C-PROFILE-SPLIT;C-DIV-CASES) by their first stop. Now that Graded is handled, the next stop is the Import. The survey has no class for cross-module Import (its only Import class is C-IMPORT-INLINER, for ex3).
+
+## Tests and gates
+
+- `tests/dcalc/wx_graded/run_wx_graded.py` (run-all step `wx_graded`): 13 fixtures in `tests/dcalc/wx_graded/fixtures/` (wb_*, wg_*, wl_*, wo_*, ws_*), each run through the real CLI in both modes. Result on run-all v2: 58 PASS lines, 0 FAIL, all 13 fixtures.
+- `tests/dcalc/wx_graded/run_wx_graded_mutants.py` (run-all step `wx_graded_mutants`): 1 unpatched control plus 17 source mutants (eq_unnormalised_rat, div_rounds_to_float, if_logic_swapped, if_lazy_swapped, eq_negated, not_identity, and_as_or, or_as_and, le_as_lt, lt_as_le, min_as_max, max_as_min, quot_rounds_up, rem_off_by_one, sub_operands_swapped, body_div_not_admitted, sub_not_gated_on_graded). The unpatched control must pass every fixture. Each mutant must make run_wx_graded exit non-zero, with FAIL lines in every fixture named for that mutant. Result on run-all v2: PASS (control clean, 17 of 17 mutants killed; 305 s).
+- Full run-all (`tools/dcalc-run-all.sh`, pinned CaDiCaL/cake_lpr backend, one run under a lock) on 44b8ba9 (later commits change REPORT.md only): PASS (dcalc-run-all PASS, rc=0, 59 steps, no step exited non-zero; cetta_smoke rebuilt the CeTTa cache in 581 s).
+- Base: this branch stacks on the WX-MAPCALL branch head 39656e7, which is not merged to main yet (main is 6f57cda, the merge-base). Review or merge WX-MAPCALL first, or read this diff against 39656e7.
