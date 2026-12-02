@@ -20,7 +20,8 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          ('skill_hive.metta', 'SkillHive|SkillHiveOriented|TickLibrary', ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted']),
          (os.path.join(HERE, 'fixtures', 'holo3.metta'), 'Holo3', ['Checked', 'Checked']),   # review-1 F3: (phi, iota^-1) in G
          (os.path.join(HERE, 'fixtures', 'iw2.metta'), 'Iw2', ['Checked', 'Checked']),   # review-2 F4: Def 10.2 intertwining on method parts only
-         (os.path.join(HERE, 'fixtures', 'kof_hyp.metta'), 'KofHyp', ['Unsupported', 'Unsupported', 'Unsupported', 'Checked']))   # review-2 F5: Prop 10.4 hypotheses
+         (os.path.join(HERE, 'fixtures', 'kof_hyp.metta'), 'KofHyp', ['Unsupported', 'Unsupported', 'Unsupported', 'Checked']),   # review-2 F5: Prop 10.4 hypotheses
+         (os.path.join(HERE, 'fixtures', 'within_er.metta'), 'WithinER', ['Checked', 'Refuted', 'Refuted', 'Refuted', 'Checked', 'InvalidInput']))   # WX-TRANSFER: (Within d) <= boundary, tight/absent bound, Within premise in ComposeTransfers, refuted premise
 ismod = lambda l, mod: l.split(' ', 1)[0] in mod.split('|')   # mod may name several modules: 'A|B'
 mine = lambda ls, mod: [l for l in ls if ismod(l, mod)]
 for fx, mod, want in CASES:
@@ -143,4 +144,10 @@ _sc = [l.split('(Status ', 1)[1].split(')', 1)[0] for l in _oc.splitlines() if '
 report('neg5 control: identities recorded gives definite verdicts (no Unknown), so Unknown is due to the unmeasured identities', len(_sc) == 3 and 'Unknown' not in _sc and all(x in ('Checked', 'Refuted') for x in _sc), str(_sc))
 _r5 = subprocess.run([DCALC, _n5], capture_output=True, text=True, timeout=60).stdout
 report('neg5 release mode: Fork is beyond-release only (no Unknown/Checked from release)', 'Unknown' not in _r5 and '(Status Checked)' not in _r5, _r5[:120])
+# WX-TRANSFER Do3: an invalid (negative) or duplicate (Within d) is InvalidInput in both modes (admission), never Checked
+_wb = os.path.join(HERE, 'fixtures', 'within_bad.metta')
+for _md in ([], ['--beyond-release']):
+    _ow = subprocess.run([DCALC] + _md + [_wb], capture_output=True, text=True, timeout=60).stdout
+    _sw = [l.split('(Status ', 1)[1].split(')', 1)[0] for l in _ow.splitlines() if '(Status ' in l]
+    report('within_bad %s: negative and duplicate Within -> InvalidInput x2' % ('beyond' if _md else 'release'), _sw == ['InvalidInput'] * 2, str(_sw))
 print('m6_gates: %s' % ('PASS' if not fails else 'FAIL (%d)' % fails)); sys.exit(1 if fails else 0)
