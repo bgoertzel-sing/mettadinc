@@ -21,7 +21,9 @@ MUTANTS = [
     ('factor_inverted', 'ops_mon.c', 'E[j] = dc_q_mul(sr ? dc_q_add(one, E[j], &ovf) : E[j], dc_q_div(a1, n0, &ovf), &ovf);', 'E[j] = dc_q_mul(sr ? dc_q_add(one, E[j], &ovf) : E[j], dc_q_div(n0, a1, &ovf), &ovf);'),
     ('union_threshold_not_k', 'ops_mon.c', 'mix ? dc_q_div(one, L, &ovf) : dc_q_div(kk, L, &ovf);', 'mix ? dc_q_div(one, L, &ovf) : dc_q_div(one, L, &ovf);'),
     ('mixture_sum_not_average', 'ops_mon.c', 'stat = dc_q_div(stat, kk, &ovf);', 'stat = dc_q_div(stat, one, &ovf);'),
-    ('scheme_not_checked', 'ops_mon.c', 'if (!sr && sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))', 'if (0 && !sr && sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))'),
+    # wx-mon: scheme_not_checked retired: the registry enum (Ville|ShiryaevRoberts) refuses any other Scheme at admission,
+    # so the ops_mon Scheme check is unreachable (equivalent mutant); replaced by the SR name test
+    ('sr_not_recognised', 'ops_mon.c', '!strcmp(sc->text, "ShiryaevRoberts");', '!strcmp(sc->text, "ShiryaevRobertz");'),
     # monitors-followups item 1: the Estimand must depend on the request (a constant one is caught)
     ('estimand_constant', 'ops_mon.c', 'sx_push(det, dc_form("Estimand", sx_str(estm), NULL));', 'sx_push(det, dc_form("Estimand", sx_str("constant"), NULL));'),
     # monitors-followups item 2: Union with no firing reports the largest-at-end monitor, not the first
@@ -29,6 +31,12 @@ MUTANTS = [
     # admission and dispatch
     ('not_dispatched', 'ops_dispatch.c', 'm->monitors && !m->profile_unsupported[0]) return dc_req_monitors(r, q, h);', '0 && m->monitors && !m->profile_unsupported[0]) return dc_req_monitors(r, q, h);'),
     ('not_admitted', 'admit.c', '"NatArith", "Laws", "Monitors", NULL };', '"NatArith", "Laws", NULL };'),
+    # t-2026-12-02-mettadinc-wx-mon: context binding, Shiryaev-Roberts threshold/start/restart, non-finite context
+    ('ctx_binding_first', 'ops_mon.c', 'while (cj < D[j].nc && !sx_equal(D[j].ctx[cj], cx)) cj++;', 'while (0 && cj < D[j].nc && !sx_equal(D[j].ctx[cj], cx)) cj++;'),
+    ('sr_threshold_plus_one', 'ops_mon.c', 'DcQ thr = sr ? dc_q((int64_t)srA, 1, &ovf)', 'DcQ thr = sr ? dc_q((int64_t)srA + 1, 1, &ovf)'),
+    ('sr_r0_one', 'ops_mon.c', 'E[j] = sr ? dc_q(0, 1, &ovf) : one;', 'E[j] = sr ? one : one;'),
+    ('sr_no_restart', 'ops_mon.c', 'sr ? dc_q_add(one, E[j], &ovf) : E[j]', 'sr ? E[j] : E[j]'),
+    ('nonfinite_ctx_accepted', 'ops_mon.c', 'mn_why(c, imp || car, imp ?', 'mn_why(c, 0 && (imp || car), imp ?'),
 ]
 fails = 0
 def report(name, ok, det=''):

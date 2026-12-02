@@ -34,3 +34,4 @@
 !(dc.run MonWx (Detect Up Same (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 18)))
 !(dc.run MonWx (Detect Up Same (On Hot) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 17)))
 !(dc.run MonWx (Detect Up Same (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 0)))
+!(dc.run MonWx (Detect Up (On Hot) (Level (Rat 1 10)) (Scheme Page)))

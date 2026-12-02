@@ -61,6 +61,7 @@ WX = [
  ('Detect SR MeanTimeToFalseAlarm 18 fires at step 5 (no reset: 67/2)', ['(Status Estimated)', '(Fired Mixture) (Step 5)', '(Statistic (Rat 67 2))', '(Threshold 18)']),
  ('Detect SR without Combine Mixture is InvalidInput', ['(Status InvalidInput)', 'ShiryaevRoberts needs Combine Mixture and MeanTimeToFalseAlarm']),
  ('Detect SR MeanTimeToFalseAlarm 0 is InvalidInput', ['(Status InvalidInput)', 'MeanTimeToFalseAlarm must be a positive natural number']),
+ ('Detect Scheme Page is refused at admission (registry enum Ville|ShiryaevRoberts)', ['(Status InvalidInput)', 'Detect Scheme: expected one of Ville|ShiryaevRoberts, found Page']),
 ]
 rc, out = run(os.path.join(FIX, 'mon_wx.metta'))
 report('wx-mon: dcalc exit 0, %d requests' % len(WX), rc == 0 and len(out) == len(WX), (rc, len(out)))
@@ -68,7 +69,7 @@ for i, (nm, frags) in enumerate(WX):
     got = out[i] if i < len(out) else ''
     report('wx-mon: ' + nm, has(got, *frags), got)
 rc, out = run(os.path.join(FIX, 'mon_wx.metta'), beyond=False)
-report('wx-mon release: every request Unsupported', len(out) == len(WX) and all('(Status Unsupported)' in l for l in out), out[:1])
+report('wx-mon release: every request Unsupported except Scheme Page (admission InvalidInput)', len(out) == len(WX) and all('(Status Unsupported)' in l for l in out[:-1]) and '(Status InvalidInput)' in out[-1], out[-1:])
 # wx-mon Do4: Shiryaev-Roberts (doc06 wx_registry_patch, ls_eval.detect): R_0 = 0, R_n = (1 + R_{n-1}) L_n, Mixture
 # averages the monitors' R, alarm when the average >= MeanTimeToFalseAlarm.  Up on Hot: L = 2, R = 2, 6, 14, 30;
 # Up on Cold: L = 2 then 2/3, R stays 2; Up Same on Hot: Same has L = 1, R = 1, 2, 3, 4, average 3/2, 4, 17/2, 17.
