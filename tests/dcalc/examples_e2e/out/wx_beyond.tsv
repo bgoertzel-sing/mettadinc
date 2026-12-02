@@ -22,7 +22,7 @@ WMTMReceipts	(CheckMonitor MissTenth)	Checked
 WMTMReceipts	(CheckMonitor MissFifth)	Checked	
 WMTMReceipts	(CheckMonitor MissTwoFifths)	Checked	
 WMTMReceipts	(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Level (Rat 1 100)) (Combine Mixture))	Estimated	
-WMTMReceipts	(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 100000))	Unsupported	Detect: Scheme ShiryaevRoberts is outside the executed Monitors fragment (doc03 s6.11 Detect: Ville's inequality, e-processes from the first observation)
+WMTMReceipts	(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 100000))	Estimated	
 WMTMReceipts	"(EstimateRate (On RepliesBefore) (Column ""stale"") (Equals 1) (Level (Rat 1 100)))"	Estimated	
 WMTMReceipts	"(EstimateRate (On AuditAfterAlarm) (Column ""missed"") (Equals 1) (Level (Rat 1 100)))"	Estimated	
 WMTMReceipts	"(EstimateRate (On AuditV2) (Column ""missed"") (Equals 1) (Level (Rat 1 100)))"	Estimated	

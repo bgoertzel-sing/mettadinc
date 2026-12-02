@@ -27,7 +27,7 @@ Columns: the document's answer (with its source), our answer in release and in -
 | wx | 21 | WMTMReceipts | `(CheckMonitor MissFifth)` | Checked | doc06 Table 7 | Unsupported | Checked | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | match |  |
 | wx | 22 | WMTMReceipts | `(CheckMonitor MissTwoFifths)` | Checked | doc06 Table 7 | Unsupported | Checked | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | match |  |
 | wx | 23 | WMTMReceipts | `(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Level (Rat 1 100)) (Combine Mixture))` | Estimated (Ville: no alarm in 916 receipts) | doc06 Table 7 | Unsupported | Estimated | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | match |  |
-| wx | 24 | WMTMReceipts | `(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 100000))` | Estimated (ShiryaevRoberts: first alarm at receipt 399) | doc06 Table 7 | Unsupported | Unsupported | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | GAP: Scheme ShiryaevRoberts is PROPOSED (wx patch), outside doc03 s6.11 Ville detection; Unsupported, not InvalidInput | Detect: Scheme ShiryaevRoberts is outside the executed Monitors fragment (doc03 s6.11 Detect: Ville's inequality, e-processes from the first observation) |
+| wx | 24 | WMTMReceipts | `(Detect MissTenth MissFifth MissTwoFifths (On Replies) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 100000))` | Estimated (ShiryaevRoberts: first alarm at receipt 399) | doc06 Table 7 | Unsupported | Estimated | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | match |  |
 | wx | 25 | WMTMReceipts | `(EstimateRate (On RepliesBefore) (Column "stale") (Equals 1) (Level (Rat 1 100)))` | Estimated (5/362, [0.0009, 0.0565]) | doc06 Table 7 | Unsupported | Estimated | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | match |  |
 | wx | 26 | WMTMReceipts | `(EstimateRate (On AuditAfterAlarm) (Column "missed") (Equals 1) (Level (Rat 1 100)))` | Estimated (5/15, [0.0512, 0.7525]) | doc06 Table 7 | Unsupported | Estimated | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | match |  |
 | wx | 27 | WMTMReceipts | `(EstimateRate (On AuditV2) (Column "missed") (Equals 1) (Level (Rat 1 100)))` | Estimated (17/59, [0.1144, 0.5202]) | doc06 Table 7 | Unsupported | Estimated | GATED: stochastic profile outside the first release (doc03 s2.6: first release covers deterministic dynamics) | match |  |
@@ -40,7 +40,6 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 ## Class totals (mode, class): count
 
-- beyond GAP: 1
 - beyond GATED: 19
-- beyond match: 13
+- beyond match: 14
 - release GATED: 33

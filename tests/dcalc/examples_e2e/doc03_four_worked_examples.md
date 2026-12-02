@@ -141,21 +141,21 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex4 | 27 | NewsLeak | `(CheckTrace MergeLeak)` | Refuted | doc03 Table 19 | Unsupported | Refuted | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
 | ex4 | 28 | NewsLeak | `(CheckBehavioral MergeLeak)` | Refuted | doc03 Table 19 | Unsupported | Refuted | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
 | ex4 | 29 | NewsLeak | `DeskLinear` | Checked | doc03 Table 19 | Unsupported | Checked | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
-| ex4 | 30 | ShiftMonitors | `(CheckMonitor Markouts)` | Checked | doc03 Table 19 | Unsupported | Unsupported | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | GAP: Monitors fragment needs a declared Enum context carrier (imported or derived context carrier); Unsupported, not InvalidInput | Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment |
-| ex4 | 31 | ShiftMonitors | `(CheckMonitor Fills)` | Checked | doc03 Table 19 | Unsupported | Unsupported | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | GAP: Monitors fragment needs a declared Enum context carrier (imported or derived context carrier); Unsupported, not InvalidInput | Monitor Fills: the context carrier Posted is not an enumerated carrier; only (Enum ..) contexts are executed |
-| ex4 | 32 | ShiftMonitors | `(CheckMonitor FillsToxic)` | Checked | doc03 Table 19 | Unsupported | Unsupported | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | GAP: Monitors fragment needs a declared Enum context carrier (imported or derived context carrier); Unsupported, not InvalidInput | Monitor FillsToxic: the context carrier Posted is not an enumerated carrier; only (Enum ..) contexts are executed |
-| ex4 | 33 | ShiftMonitors | `(CheckMonitor MarkoutsBuyers)` | Checked | doc03 Table 19 | Unsupported | Unsupported | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | GAP: Monitors fragment needs a declared Enum context carrier (imported or derived context carrier); Unsupported, not InvalidInput | Monitor MarkoutsBuyers: the context carrier One is imported; imported carriers are outside the Monitors fragment |
-| ex4 | 34 | ShiftMonitors | `(Detect Markouts Fills (On ToxicTape) (Level (Rat 1 100)))` | Estimated | doc03 Table 19 | Unsupported | Unsupported | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | GAP: Monitors fragment needs a declared Enum context carrier (imported or derived context carrier); Unsupported, not InvalidInput | Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment |
-| ex4 | 35 | ShiftMonitors | `(Detect Markouts Fills (On BuyersTape) (Level (Rat 1 100)))` | Estimated | doc03 Table 19 | Unsupported | Unsupported | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | GAP: Monitors fragment needs a declared Enum context carrier (imported or derived context carrier); Unsupported, not InvalidInput | Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment |
-| ex4 | 36 | ShiftMonitors | `(Detect Markouts Fills (On CalmTape) (Level (Rat 1 100)))` | Estimated | doc03 Table 19 | Unsupported | Unsupported | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | GAP: Monitors fragment needs a declared Enum context carrier (imported or derived context carrier); Unsupported, not InvalidInput | Monitor Markouts: the context carrier One is imported; imported carriers are outside the Monitors fragment |
+| ex4 | 30 | ShiftMonitors | `(CheckMonitor Markouts)` | Checked | doc03 Table 19 | Unsupported | Checked | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
+| ex4 | 31 | ShiftMonitors | `(CheckMonitor Fills)` | Checked | doc03 Table 19 | Unsupported | Checked | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
+| ex4 | 32 | ShiftMonitors | `(CheckMonitor FillsToxic)` | Checked | doc03 Table 19 | Unsupported | Checked | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
+| ex4 | 33 | ShiftMonitors | `(CheckMonitor MarkoutsBuyers)` | Checked | doc03 Table 19 | Unsupported | Checked | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
+| ex4 | 34 | ShiftMonitors | `(Detect Markouts Fills (On ToxicTape) (Level (Rat 1 100)))` | Estimated | doc03 Table 19 | Unsupported | Estimated | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
+| ex4 | 35 | ShiftMonitors | `(Detect Markouts Fills (On BuyersTape) (Level (Rat 1 100)))` | Estimated | doc03 Table 19 | Unsupported | Estimated | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
+| ex4 | 36 | ShiftMonitors | `(Detect Markouts Fills (On CalmTape) (Level (Rat 1 100)))` | Estimated | doc03 Table 19 | Unsupported | Estimated | match: doc03 s2.6 says ex4 is a M4 target, Unsupported in the first release | match |  |
 
 ## Class totals (mode, class): count
 
-- beyond GAP: 107
+- beyond GAP: 100
 - beyond GATED: 3
 - beyond UNCLASSIFIED: 6
 - beyond VALUE: 7
-- beyond match: 21
+- beyond match: 28
 - release GAP: 9
 - release GATED: 61
 - release match: 74
