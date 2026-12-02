@@ -26,6 +26,8 @@
 #include "laws.h"
 #include "maprules.h"
 #include "qrat.h"
+#include "api.h"
+#include "binding.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -208,6 +210,10 @@ static int mn_resolve(MonCtx *c, const char *nm, MonDef *d) {
     const Sx *cx = mn_arg1(d->decl, "Context"), *nu = mn_arg1(d->decl, "Null"), *al = mn_arg1(d->decl, "Alternative"), *co = mn_field(d->decl, "Columns");
     if (!cx || cx->kind == SX_LIST || !nu || !al || !co) { mn_why(c, 0, "Monitor %s needs the fields Context, Null, Alternative and Columns%s", nm, ""); return -1; }
     const Sx *car = mn_decl(c->m, "Carrier", cx->text), *en = car ? mn_field(car, "Enum") : NULL;
+    if (!en && !car && dc_eval_beyond_release()) {   /* WX-MON Do1: (Import M (Only .. ctx ..)) of a same-file Enum carrier */
+        const Sx *ic = dc_universe_decl(mn_src(c->m), "Carrier", cx->text);
+        if (ic && mn_field(ic, "Enum")) { car = ic; en = mn_field(ic, "Enum"); }
+    }
     if (!en) {
         int imp = dc_name_imported(mn_src(c->m), cx->text);
         mn_why(c, imp || car, imp ? "Monitor %s: the context carrier %s is imported; imported carriers are outside the Monitors fragment"

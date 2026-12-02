@@ -18,6 +18,8 @@ typedef struct { char name[64]; char reason[320]; } DcBad;
  * resolves relative Stream sources (the fixture's directory). */
 /* Give the scanner every top-level form of the file (for Import resolution). */
 void dc_binding_set_universe(const Sx *all);
+/* The declaration (head name) that mod imports from a module of this file; NULL if none (T-MON). */
+const Sx *dc_universe_decl(const Sx *mod, const char *head, const char *name);
 int dc_binding_scan(const Sx *module, const char *basedir, DcBad *out, int max);
 
 /* 1 if req (after resolving a Derive name) breaks a binding rule; reason set. */
