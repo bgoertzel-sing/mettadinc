@@ -214,6 +214,8 @@ def tcheck(M, T, met):
     return None, best, w
 def metric(req):
     ms = [o[1] for o in req[2:] if head(o) == 'Metric']; return ms[-1] if ms else 'RewardLawTV'
+def within(req):   # WX-TRANSFER: (Within d) bound, default 0 (spec l.4731)
+    ws = [o for o in req[2:] if head(o) == 'Within']; need(len(ws) <= 1, 'more than one Within'); return Q(val(ws[0][1])) if ws else Q(0)
 def gauge(M, th, nm, S):
     gens = []
     for x in th[2:]:
@@ -295,10 +297,12 @@ def replay_transfer(M, req, res, st):
         need(val(field(con, 'Related')[1]) == rel and val(field(con, 'Unmeasured')[1]) == 0, 'Related/Unmeasured counts differ')
         return 'KernelOf construction recomputed (%d entries)' % len(got)
     if h == 'CheckTransfer':
-        T = tload(M, req[1]); met = metric(req); obs, d, w = tcheck(M, T, met)
+        T = tload(M, req[1]); met = metric(req); obs, d, w = tcheck(M, T, met); wb = within(req)
         if st == 'Checked':
-            need(obs is None and d == 0, 'Checked but defect %s / observer %s' % (d, obs)); need(rat(field(field(res, 'Value'), 'Defect')[1]) == 0, 'Value defect is not 0'); return 'exact transfer (%s)' % met
-        need(obs is not None or d > 0, 'Refuted but the transfer is exact'); W = field(ev, 'Witness')
+            need(obs is None and d <= wb, 'Checked but defect %s > bound %s / observer %s' % (d, wb, obs)); need(rat(field(field(res, 'Value'), 'Defect')[1]) == d, 'Value defect is not %s' % d)
+            if any(head(o) == 'Within' for o in req[2:]): need(rat(field(field(res, 'Value'), 'Within')[1]) == wb, 'Value Within is not %s' % wb); return 'defect %s <= %s (%s)' % (d, wb, met)
+            return 'exact transfer (%s)' % met
+        need(obs is not None or d > wb, 'Refuted but the defect %s is within %s' % (d, wb)); W = field(ev, 'Witness')
         if field(W, 'Observer'):
             b = val(field(W, 'State')[1]); o = field(W, 'Observer')[1]; need(obs is not None and o == obs[0], 'observer witness differs')
             oa = [x for x in T['a']['d'][2:] if head(x) == 'Observe' and x[1] == o][0]; ob = [x for x in T['b']['d'][2:] if head(x) == 'Observe' and x[1] == o][0]
@@ -314,10 +318,12 @@ def replay_transfer(M, req, res, st):
         g = max(max(B['r'][(b, m)] for m in B['A']) - max(B['r'][(b, T['iota'][a])] for a in T['a']['A']) for b in B['X'])
         need(rat(field(res, 'Value')[1]) == g, 'gap is %s' % g); return 'library gap recomputed'
     if h == 'ComposeTransfers':
-        need(st == 'Checked', 'ComposeTransfers replays Checked rows only'); Ts, tot = [], Q(0)
+        need(st == 'Checked', 'ComposeTransfers replays Checked rows only'); Ts, tot, mets = [], Q(0), set()
         for o in req[1:]:
             need(head(o) == 'Output' and o[2] == 'Transfer' and head(M.derive[o[1]]) == 'CheckTransfer', 'premise is not a CheckTransfer Derive')
-            p = M.derive[o[1]]; T = tload(M, p[1]); obs, d, w = tcheck(M, T, metric(p)); need(obs is None and d == 0, 'premise %s is not exact' % p[1]); Ts.append(T); tot += d
+            p = M.derive[o[1]]; T = tload(M, p[1]); obs, d, w = tcheck(M, T, metric(p)); need(obs is None and d <= within(p), 'premise %s is not Checked' % p[1]); Ts.append(T); tot += d
+            if d: mets.add(metric(p))   # WX-TRANSFER D3: a defect-0 premise counts under every metric (doc03 l.2106-2108)
+        need(len(mets) <= 1, 'non-exact premises use different metrics')
         need(all(Ts[k]['bn'] == Ts[k + 1]['an'] for k in range(len(Ts) - 1)), 'transfers do not chain')
         V = field(field(res, 'Value'), 'Transfer'); ph, io = {}, {}
         for x in Ts[-1]['b']['X']:
