@@ -1,0 +1,26 @@
+;; WX-GRADED: Graded Body maps WITHOUT NatArith. Release must not lower them (beyond-release only);
+;; beyond-release must answer WBR1 exactly like the literal-rows twin WBR1C.
+(DC.Module WBR1
+  (Profile Graded)
+  (Carrier S (Of Symbol) (Enum a b c))
+  (Carrier Flag (Of Symbol) (Enum yes no))
+  (Map step (From S) (To S) (Body ($s) (If (Eq $s a) b (If (Eq $s b) c a))))
+  (Map obs (From S) (To Flag) (Body ($s) (If (Not (Eq $s c)) yes no)))
+  (Map code (From S) (To Flag) (Body ($s) (If (Eq $s a) yes no)))
+  (Tolerance Sharp (On Flag) (Discrete))
+  (Machine M (States S) (Observe obs obs (Values Sharp)) (Action step step))
+  (Representation R (Of M) (Encode code)))
+!(dc.run WBR1 (Defects R))
+!(dc.run WBR1 (CheckBehavioral R (Horizon (Steps 1))))
+(DC.Module WBR1C
+  (Profile Graded)
+  (Carrier S (Of Symbol) (Enum a b c))
+  (Carrier Flag (Of Symbol) (Enum yes no))
+  (Map step (From S) (To S) (Cases (a b) (b c) (c a)))
+  (Map obs (From S) (To Flag) (Cases (a yes) (b yes) (c no)))
+  (Map code (From S) (To Flag) (Cases (a yes) (b no) (c no)))
+  (Tolerance Sharp (On Flag) (Discrete))
+  (Machine M (States S) (Observe obs obs (Values Sharp)) (Action step step))
+  (Representation R (Of M) (Encode code)))
+!(dc.run WBR1C (Defects R))
+!(dc.run WBR1C (CheckBehavioral R (Horizon (Steps 1))))

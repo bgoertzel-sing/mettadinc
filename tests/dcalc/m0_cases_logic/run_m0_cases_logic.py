@@ -123,6 +123,9 @@ for mode in ([], ['--beyond-release']):
     r = rows(os.path.join(FXD, 'logic_unsupported.metta'), mode)
     for k, why in UNS.items():
         g = r.get(k)
+        if k == 'UD (CheckNow R)' and mode:   # WX-GRADED: beyond release lowers If/Eq in Graded Cases bodies; Encode id is exact
+            report('graded %s -> Checked (WX-GRADED: If/Eq in Graded Cases, beyond only)%s' % (k, tag), g is not None and g[0] == 'Checked', g)
+            continue
         report('outside %s -> Unsupported: %s%s' % (k, why, tag), g is not None and g[0] == 'Unsupported' and why in g[1], g)
 print('%s: %d failed' % ('FAIL' if fails else 'PASS', fails))
 sys.exit(1 if fails else 0)
