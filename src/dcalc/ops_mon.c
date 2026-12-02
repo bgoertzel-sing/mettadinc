@@ -443,7 +443,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
     if (!D) return dc_unsupported(m, "Detect: out of memory");
     size_t nd = 0; Sx *res = NULL;
     int colk[MN_MAXK][4]; size_t ncol[MN_MAXK];
-    int ctxk[MN_MAXK][4], each[MN_MAXK]; size_t nctx[MN_MAXK];   /* WX-MON Do3 */
+    int ctxk[MN_MAXK][4], each[MN_MAXK]; size_t nctx[MN_MAXK], nobs[MN_MAXK] = {0};   /* WX-MON Do3; nobs: observations each monitor read */
     for (; nd < k; nd++) if (mn_resolve(&c, mon[nd], &D[nd])) { res = mn_fail(m, &c); goto out; }
     const Sx *sd = mn_decl(m, "Stream", on->text);
     if (!sd) { res = dc_invalid(m, "Detect: On %s names no declared Stream", on->text); goto out; }
@@ -518,7 +518,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
                 else if (ncol[j] == 1) o = mn_cell(s.cell[row * s.ncol + colk[j][0]]);
                 else { o = dc_form("Tuple", NULL); for (size_t t = 0; t < ncol[j]; t++) sx_push(o, mn_cell(s.cell[row * s.ncol + colk[j][t]])); }
                 DcQ n0, a1;
-                if (!each[j]) { n0 = mn_mass(&D[j].N[cj], o); a1 = mn_mass(&D[j].A[cj], o); sx_free(o); }
+                if (!each[j]) { n0 = mn_mass(&D[j].N[cj], o); a1 = mn_mass(&D[j].A[cj], o); sx_free(o); nobs[j]++; }
                 else {   /* WX-MON Do3: every item of the list cell is one observation in context cj; factors multiply */
                     const char *lc = s.cell[row * s.ncol + colk[j][0]];
                     if (lc[0] != '\x1e') { res = dc_unsupported(m, "Detect: row %zu of Stream %s: the (each ..) column of Monitor %s is not a list", row + 1, on->text, D[j].name); break; }
@@ -528,7 +528,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
                         char *qq = strchr(p, '\x1f'); if (qq) *qq = 0;
                         Sx *it = mn_cell(p);
                         n0 = dc_q_mul(n0, mn_mass(&D[j].N[cj], it), &ovf); a1 = dc_q_mul(a1, mn_mass(&D[j].A[cj], it), &ovf);
-                        sx_free(it);
+                        sx_free(it); nobs[j]++;
                         if (!qq) break;
                         p = qq + 1;
                     }
@@ -547,7 +547,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
         if (fired >= 0) {
             sx_push(det, dc_form("Fired", mix ? dc_sym("Mixture") : dc_sym(D[fired].name), NULL));
             sx_push(det, dc_form("Step", dc_int((long)fired_at), NULL));
-            sx_push(det, dc_form("Observations", dc_int((long)fired_at), NULL));
+            sx_push(det, dc_form("Observations", dc_int((long)(mix || !dc_eval_beyond_release() ? fired_at : nobs[fired])), NULL));   /* WX-MON Do3: observations the firing monitor read */
             sx_push(det, dc_form("EValue", mn_qsx(stat), NULL));
         } else {
             sx_push(det, dc_form("Fired", dc_sym("None"), NULL));
