@@ -20,8 +20,6 @@ typedef struct { char name[64]; char reason[320]; } DcBad;
 void dc_binding_set_universe(const Sx *all);
 /* The declaration (head name) that mod imports from a module of this file; NULL if none (T-MON). */
 const Sx *dc_universe_decl(const Sx *mod, const char *head, const char *name);
-const Sx *dc_universe_home(const Sx *mod, const char *name);   /* WX-MON Do2 */
-const Sx *dc_local_decl(const Sx *mod, const char *head, const char *name);   /* WX-MON Do2 */
 const Sx *dc_universe_module(const Sx *mod, const char *name);
 int dc_binding_scan(const Sx *module, const char *basedir, DcBad *out, int max);
 

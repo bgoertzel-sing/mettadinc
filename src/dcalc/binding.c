@@ -65,17 +65,6 @@ const Sx *dc_universe_decl(const Sx *mod, const char *head, const char *name) {
     }
     return NULL;
 }
-/* WX-MON Do2: the module (in this file) that mod imports name from; NULL if none */
-const Sx *dc_universe_home(const Sx *mod, const char *name) {
-    const Sx *imp = import_of(mod, name);
-    if (!imp) return NULL;
-    for (size_t i = 0; g_universe && i < g_universe->n; i++) {
-        const Sx *m = g_universe->items[i];
-        if (sx_head_is(m, "DC.Module") && m->n > 1 && sx_is_sym(m->items[1], imp->items[1]->text)) return m;
-    }
-    return NULL;
-}
-const Sx *dc_local_decl(const Sx *mod, const char *head, const char *name) { return decl_local(mod, head, name); }   /* WX-MON Do2 */
 static const char *field1(const Sx *d, const char *f) {   /* (f Sym) -> Sym */
     const Sx *x = sx_find(d, f, 2);
     return x && x->n == 2 && x->items[1]->kind == SX_SYM ? x->items[1]->text : NULL;
