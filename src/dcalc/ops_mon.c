@@ -34,10 +34,11 @@
 
 #define MN_MAXC 64
 #define MN_MAXK 8
-typedef struct { const DcModule *m; char why[480]; int unsup; } MonCtx;
+typedef struct { const DcModule *m; char why[480]; int unsup; const Sx *scope; } MonCtx;   /* scope: WX-MON Do2, defining module of an imported map body */
 typedef struct {
     const char *name; const Sx *decl; size_t nc;
     const Sx *ctx[MN_MAXC]; DcLaw N[MN_MAXC], A[MN_MAXC];
+    Sx *own;   /* WX-MON Do2: generated (Enum (Tuple ..)..) of a Product context, owned */
 } MonDef;
 
 static const Sx *mn_src(const DcModule *m) { return m->raw_source ? m->raw_source : m->source; }
@@ -117,45 +118,101 @@ static int mn_table_rules(MonCtx *c, const Sx *mp, const char *f) {
     return 0;
 }
 static Sx *mn_tables(MonCtx *c, const Sx *e);
-/* WX-MON Do1 (beyond only): a call (f p1..pk u) of (Map f (Parameters ($p1 ..)..) (Body ($u) t)) whose arguments
- * reduce to constant symbols: substitute, reduce (Switch k (c v)..) on the constant k, continue with mn_tables.
- * NULL when the call is not of that shape (the caller then refuses as before). */
-static Sx *mn_body_call(MonCtx *c, const Sx *mp, const Sx *e) {
-    const Sx *pa = mn_field(mp, "Parameters"), *bd = mn_field(mp, "Body");
+/* WX-MON Do1/Do2 (beyond only) helpers */
+static const Sx *mn_in(const Sx *mod, const char *head, const char *nm) {
+    for (size_t i = 2; mod && i < mod->n; i++) {
+        const Sx *d = mod->items[i];
+        if (sx_head_is(d, head) && d->n >= 2 && d->items[1]->kind != SX_LIST && !strcmp(d->items[1]->text, nm)) return d;
+    }
+    return NULL;
+}
+/* a Map: in the current imported-body scope, else local, else (beyond) same-file imported; *home = its module when not local */
+static const Sx *mn_mapdecl(MonCtx *c, const char *f, const Sx **home) {
+    const Sx *d;
+    *home = NULL;
+    if (c->scope && (d = mn_in(c->scope, "Map", f))) { *home = c->scope; return d; }
+    if ((d = mn_decl(c->m, "Map", f)) || !dc_eval_beyond_release()) return d;
+    const Sx *mod = dc_universe_module(mn_src(c->m), f);
+    if (mod && (d = mn_in(mod, "Map", f))) *home = mod;
+    return d;
+}
+static int mn_ground(const Sx *e) {
+    if (e->kind == SX_SYM) return !(e->text && e->text[0] == '$');
+    if (e->kind != SX_LIST) return 1;
+    for (size_t i = 0; i < e->n; i++) if (!mn_ground(e->items[i])) return 0;
+    return 1;
+}
+/* match a Cases pattern against a ground value, substituting its $variables into *t */
+static int mn_match(const Sx *p, const Sx *v, Sx **t) {
+    if (p->kind == SX_SYM && p->text && p->text[0] == '$') { Sx *u = mn_subst(*t, p->text, v); sx_free(*t); *t = u; return 1; }
+    if (p->kind == SX_LIST) {
+        if (v->kind != SX_LIST || v->n != p->n) return 0;
+        for (size_t i = 0; i < p->n; i++) if (!mn_match(p->items[i], v->items[i], t)) return 0;
+        return 1;
+    }
+    return sx_equal(p, v);
+}
+/* an argument reduced to a ground constant (closed arithmetic folded; Tuples kept); NULL otherwise */
+static Sx *mn_const_arg(MonCtx *c, const Sx *e) {
+    Sx *a = mn_tables(c, e);
+    if (!a) return NULL;
+    if (a->kind == SX_LIST && !sx_head_is(a, "Tuple")) {
+        int ok = 1, ovf = 0; Sx *v = dc_law_arith(a, &ok, &ovf);
+        if (ok == 1 && v && !ovf) { sx_free(a); a = v; } else if (v) sx_free(v);
+    }
+    if (!mn_ground(a)) { sx_free(a); return NULL; }
+    return a;
+}
+/* a call (f p1..pk u) of (Map f (Parameters ($p1 C1)..) (Body ($u) t)) or (.. (Cases (pat t)..)) on ground
+ * arguments: substitute parameters, bind u (Body) or match the first fitting Cases row, continue with
+ * mn_tables. NULL when the call is not of that shape (the caller then refuses as before). */
+static Sx *mn_body_call(MonCtx *c, const Sx *mp, const Sx *e, const Sx *home) {
+    const Sx *pa = mn_field(mp, "Parameters"), *bd = mn_field(mp, "Body"), *cs = mn_field(mp, "Cases");
     size_t np = pa ? pa->n - 1 : 0;
-    if (!bd || bd->n != 3 || bd->items[1]->kind != SX_LIST || bd->items[1]->n != 1 || bd->items[1]->items[0]->kind != SX_SYM) return NULL;
+    if (bd && (bd->n != 3 || bd->items[1]->kind != SX_LIST || bd->items[1]->n != 1 || bd->items[1]->items[0]->kind != SX_SYM)) return NULL;
+    if (!bd && !cs) return NULL;
     if (e->n != np + 2) return NULL;
-    Sx *t = sx_copy(bd->items[2]);
-    for (size_t k = 0; k <= np; k++) {
-        const char *var;
-        if (k < np) {
-            const Sx *pd = pa->items[k + 1];
-            if (pd->kind != SX_LIST || pd->n != 2 || pd->items[0]->kind != SX_SYM) { sx_free(t); return NULL; }
-            var = pd->items[0]->text;
-        } else var = bd->items[1]->items[0]->text;
-        Sx *a = mn_tables(c, e->items[k + 1]);
-        if (!a) { sx_free(t); return NULL; }
-        if (a->kind != SX_SYM || !a->text || a->text[0] == '$') { sx_free(a); sx_free(t); return NULL; }
-        Sx *u = mn_subst(t, var, a); sx_free(t); sx_free(a); t = u;
-    }
-    if (sx_head_is(t, "Switch")) {
-        if (t->n < 3 || t->items[1]->kind != SX_SYM) { sx_free(t); return NULL; }
-        for (size_t k = 2; k < t->n; k++) {
-            const Sx *row = t->items[k];
-            if (row->kind == SX_LIST && row->n == 2 && sx_equal(row->items[0], t->items[1])) {
-                Sx *r = mn_tables(c, row->items[1]); sx_free(t); return r;
-            }
+    Sx *args[16]; if (np + 1 > 16) return NULL;
+    size_t na = 0; Sx *r = NULL;
+    for (; na <= np; na++) { args[na] = mn_const_arg(c, e->items[na + 1]); if (!args[na]) goto done; }
+    for (size_t k = 1; k < (bd ? 2 : cs->n); k++) {
+        Sx *t;
+        if (bd) t = sx_copy(bd->items[2]);
+        else {
+            const Sx *row = cs->items[k];
+            if (row->kind != SX_LIST || row->n != 2) continue;
+            t = sx_copy(row->items[1]);
+            if (!mn_match(row->items[0], args[np], &t)) { sx_free(t); continue; }
         }
-        sx_free(t); return NULL;
+        for (size_t j = 0; j < np; j++) {
+            const Sx *pd = pa->items[j + 1];
+            if (pd->kind != SX_LIST || pd->n != 2 || pd->items[0]->kind != SX_SYM) { sx_free(t); goto done; }
+            Sx *u = mn_subst(t, pd->items[0]->text, args[j]); sx_free(t); t = u;
+        }
+        if (bd) { Sx *u = mn_subst(t, bd->items[1]->items[0]->text, args[np]); sx_free(t); t = u; }
+        { const Sx *sv = c->scope; if (home) c->scope = home; r = mn_tables(c, t); c->scope = sv; }
+        sx_free(t); break;
     }
-    Sx *r = mn_tables(c, t); sx_free(t); return r;
+done:
+    for (size_t j = 0; j < na; j++) sx_free(args[j]);
+    return r;
 }
 /* replace calls of Table maps on constants by their rows; any other map call: Unsupported */
 static Sx *mn_tables(MonCtx *c, const Sx *e) {
     if (e->kind != SX_LIST) return sx_copy(e);
+    if (dc_eval_beyond_release() && sx_head_is(e, "Switch") && e->n >= 3) {   /* WX-MON Do2: Switch on a constant */
+        Sx *k = mn_const_arg(c, e->items[1]);
+        if (k) {
+            for (size_t i = 2; i < e->n; i++) {
+                const Sx *row = e->items[i];
+                if (row->kind == SX_LIST && row->n == 2 && sx_equal(row->items[0], k)) { sx_free(k); return mn_tables(c, row->items[1]); }
+            }
+            sx_free(k);
+        }
+    }
     if (e->n >= 1 && e->items[0]->kind == SX_SYM) {
         const char *f = e->items[0]->text;
-        const Sx *mp = mn_decl(c->m, "Map", f);
+        const Sx *home = NULL, *mp = mn_mapdecl(c, f, &home);
         const Sx *tb = mp ? mn_field(mp, "Table") : NULL;
         if (tb && e->n == 2) {
             if (mn_table_rules(c, mp, f)) return NULL;
@@ -172,8 +229,7 @@ static Sx *mn_tables(MonCtx *c, const Sx *e) {
             free(pa); sx_free(a); return NULL;
         }
         if (dc_eval_beyond_release()) {   /* WX-MON Do1: Body map (local or same-file imported) on constants */
-            const Sx *bm = mp ? mp : dc_universe_decl(mn_src(c->m), "Map", f);
-            Sx *r = bm ? mn_body_call(c, bm, e) : NULL;
+            Sx *r = mp ? mn_body_call(c, mp, e, home) : NULL;
             if (r) return r;
         }
         if (mp || dc_name_imported(mn_src(c->m), f)) {
@@ -201,10 +257,10 @@ static Sx *mn_leaf(const Sx *e, void *ctx, int *ok) {
 /* the law of one monitor side (Null or Alternative) in context element cx */
 static int mn_side(MonCtx *c, const Sx *e, const Sx *cx, DcLaw *out) {
     char why[320] = ""; int ovf = 0;
-    Sx *t = NULL;
+    Sx *t = NULL; const Sx *home = NULL;
     if (e->kind == SX_LIST && e->n >= 1 && e->items[0]->kind == SX_SYM && !dc_law_head(e)) {
         const char *f = e->items[0]->text;
-        const Sx *mp = mn_decl(c->m, "Map", f);
+        const Sx *mp = mn_mapdecl(c, f, &home);   /* WX-MON Do2: same-file imported law map (beyond) */
         if (!mp) {
             mn_why(c, dc_name_imported(mn_src(c->m), f), dc_name_imported(mn_src(c->m), f)
                    ? "Monitors: the monitor law calls %s, which is imported; imported maps are outside the Monitors fragment%s"
@@ -232,7 +288,9 @@ static int mn_side(MonCtx *c, const Sx *e, const Sx *cx, DcLaw *out) {
     } else if (dc_law_head(e)) t = sx_copy(e);
     else { char *pe = sx_print(e); mn_why(c, 0, "Monitors: %.200s is neither a law nor a call of a map that returns a law%s", pe, ""); free(pe); return -1; }
     dc_law_init(out);
+    const Sx *sv = c->scope; if (home) c->scope = home;
     int rc = dc_law_eval(t, mn_leaf, c, out, &ovf, why, sizeof why);
+    c->scope = sv;
     sx_free(t);
     if (rc) { if (!c->why[0]) mn_why(c, 1, "Monitors: the monitor law does not evaluate in the Laws fragment: %.300s%s", why[0] ? why : (ovf ? "overflow" : "unknown"), ""); return -1; }
     DcQ s = dc_q(0, 1, &ovf);
@@ -240,7 +298,13 @@ static int mn_side(MonCtx *c, const Sx *e, const Sx *cx, DcLaw *out) {
     if (ovf || dc_mr_mass_row(s) != DC_MR_OK) { mn_why(c, 0, "Monitors: a monitor law's masses do not sum to 1%s%s", "", ""); return -1; }
     return 0;
 }
-static void mn_def_free(MonDef *d) { for (size_t i = 0; i < d->nc; i++) { dc_law_free(&d->N[i]); dc_law_free(&d->A[i]); } d->nc = 0; }
+static void mn_def_free(MonDef *d) { for (size_t i = 0; i < d->nc; i++) { dc_law_free(&d->N[i]); dc_law_free(&d->A[i]); } d->nc = 0; if (d->own) { sx_free(d->own); d->own = NULL; } }
+/* WX-MON Do2 (beyond only): the Enum field of a local or same-file imported carrier */
+static const Sx *mn_enum_of(MonCtx *c, const char *nm) {
+    const Sx *k = mn_decl(c->m, "Carrier", nm);
+    if (!k) k = dc_universe_decl(mn_src(c->m), "Carrier", nm);
+    return k ? mn_field(k, "Enum") : NULL;
+}
 /* resolve a Monitor declaration: its contexts and both laws in each; 0 ok, else c->why */
 static int mn_resolve(MonCtx *c, const char *nm, MonDef *d) {
     memset(d, 0, sizeof *d); d->name = nm;
@@ -252,6 +316,28 @@ static int mn_resolve(MonCtx *c, const char *nm, MonDef *d) {
     if (!en && !car && dc_eval_beyond_release()) {   /* WX-MON Do1: (Import M (Only .. ctx ..)) of a same-file Enum carrier */
         const Sx *ic = dc_universe_decl(mn_src(c->m), "Carrier", cx->text);
         if (ic && mn_field(ic, "Enum")) { car = ic; en = mn_field(ic, "Enum"); }
+    }
+    if (!en && car && dc_eval_beyond_release()) {   /* WX-MON Do2: (Product C1 C2 ..) of Enum carriers -> Tuple contexts */
+        const Sx *pr = mn_field(car, "Product");
+        if (pr && pr->n >= 2 && pr->n <= 5) {
+            const Sx *fe[4]; size_t tot = 1, ok = 1;
+            for (size_t i = 1; i < pr->n; i++) {
+                fe[i - 1] = pr->items[i]->kind == SX_SYM ? mn_enum_of(c, pr->items[i]->text) : NULL;
+                if (!fe[i - 1] || fe[i - 1]->n < 2) { ok = 0; break; }
+                tot *= fe[i - 1]->n - 1;
+            }
+            if (ok && tot <= MN_MAXC) {
+                size_t nf = pr->n - 1, idx[4] = {0, 0, 0, 0};
+                d->own = sx_list(); sx_push(d->own, sx_sym("Enum"));
+                for (size_t t = 0; t < tot; t++) {   /* first factor outermost */
+                    Sx *tp = dc_form("Tuple", NULL);
+                    for (size_t i = 0; i < nf; i++) sx_push(tp, sx_copy(fe[i]->items[idx[i] + 1]));
+                    sx_push(d->own, tp);
+                    for (size_t i = nf; i-- > 0;) { if (++idx[i] < fe[i]->n - 1) break; idx[i] = 0; }
+                }
+                en = d->own;
+            }
+        }
     }
     if (!en) {
         int imp = dc_name_imported(mn_src(c->m), cx->text);
