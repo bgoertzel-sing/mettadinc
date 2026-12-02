@@ -18,10 +18,10 @@ MUTANTS = [
     ('chi2_no_minus_one', 'ops_mon.c', 'x2 = dc_q_sub(x2, dc_q(1, 1, &ovf), &ovf);', 'x2 = dc_q_sub(x2, dc_q(0, 1, &ovf), &ovf);'),
     ('blind_ignores_masses', 'ops_mon.c', 'if (dc_q_cmp(mn_mass(&d.A[i], d.N[i].val[j]), d.N[i].m[j])) blind = 0;', 'if (0 && dc_q_cmp(mn_mass(&d.A[i], d.N[i].val[j]), d.N[i].m[j])) blind = 0;'),
     # Detect
-    ('factor_inverted', 'ops_mon.c', 'E[j] = dc_q_mul(E[j], dc_q_div(a1, n0, &ovf), &ovf);', 'E[j] = dc_q_mul(E[j], dc_q_div(n0, a1, &ovf), &ovf);'),
-    ('union_threshold_not_k', 'ops_mon.c', 'DcQ thr = mix ? dc_q_div(one, L, &ovf) : dc_q_div(kk, L, &ovf);', 'DcQ thr = mix ? dc_q_div(one, L, &ovf) : dc_q_div(one, L, &ovf);'),
+    ('factor_inverted', 'ops_mon.c', 'E[j] = dc_q_mul(sr ? dc_q_add(one, E[j], &ovf) : E[j], dc_q_div(a1, n0, &ovf), &ovf);', 'E[j] = dc_q_mul(sr ? dc_q_add(one, E[j], &ovf) : E[j], dc_q_div(n0, a1, &ovf), &ovf);'),
+    ('union_threshold_not_k', 'ops_mon.c', 'mix ? dc_q_div(one, L, &ovf) : dc_q_div(kk, L, &ovf);', 'mix ? dc_q_div(one, L, &ovf) : dc_q_div(one, L, &ovf);'),
     ('mixture_sum_not_average', 'ops_mon.c', 'stat = dc_q_div(stat, kk, &ovf);', 'stat = dc_q_div(stat, one, &ovf);'),
-    ('scheme_not_checked', 'ops_mon.c', 'if (sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))', 'if (0 && sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))'),
+    ('scheme_not_checked', 'ops_mon.c', 'if (!sr && sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))', 'if (0 && !sr && sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))'),
     # monitors-followups item 1: the Estimand must depend on the request (a constant one is caught)
     ('estimand_constant', 'ops_mon.c', 'sx_push(det, dc_form("Estimand", sx_str(estm), NULL));', 'sx_push(det, dc_form("Estimand", sx_str("constant"), NULL));'),
     # monitors-followups item 2: Union with no firing reports the largest-at-end monitor, not the first

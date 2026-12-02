@@ -51,6 +51,23 @@ report('callmap: CheckMonitor Callmap evaluates the map call (= Up)', len(out) =
 report('callmap: Detect Callmap fires on Hot (= Up)', len(out) == 2 and has(out[1], '(Status Estimated)', '(Fired Callmap) (Step 4) (Observations 4) (EValue 16) (Threshold 10)'), out[1:2])
 rc, out = run(os.path.join(FIX, 'mon_neg.metta'))
 report('negative: undeclared Context carrier is InvalidInput', len(out) == 1 and has(out[0], '(Status InvalidInput)', 'undeclared name Missing'), out)
+# wx-mon Do4: Shiryaev-Roberts (doc06 wx_registry_patch, ls_eval.detect): R_0 = 0, R_n = (1 + R_{n-1}) L_n, Mixture
+# averages the monitors' R, alarm when the average >= MeanTimeToFalseAlarm.  Up on Hot: L = 2, R = 2, 6, 14, 30;
+# Up on Cold: L = 2 then 2/3, R stays 2; Up Same on Hot: Same has L = 1, R = 1, 2, 3, 4, average 3/2, 4, 17/2, 17.
+rc, out = run(os.path.join(FIX, 'mon_sr.metta'))
+SR = [
+ ('SR Up on Hot, MTTFA 14 fires at 3 (R = 2, 6, 14)', ['(Status Estimated)', '(Fired Mixture) (Step 3) (Observations 3) (Statistic 14) (Threshold 14)', '(Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 14)']),
+ ('SR Up on Hot, MTTFA 15 fires at 4 (R = 30)', ['(Status Estimated)', '(Fired Mixture) (Step 4) (Observations 4) (Statistic 30) (Threshold 15)']),
+ ('SR Up on Cold never fires (R stays 2)', ['(Status Estimated)', '(Fired None) (Step None) (Observations 6) (Statistic 2)', '(Largest 2)', '(Threshold 14)']),
+ ('SR Up Same on Hot, Mixture average 17 at 4', ['(Status Estimated)', '(Fired Mixture) (Step 4) (Observations 4) (Statistic 17) (Threshold 10)']),
+ ('SR with Combine Union is InvalidInput', ['(Status InvalidInput)', 'ShiryaevRoberts needs Combine Mixture and MeanTimeToFalseAlarm']),
+ ('SR with MeanTimeToFalseAlarm 0 is InvalidInput', ['(Status InvalidInput)', 'MeanTimeToFalseAlarm must be a positive natural number']),
+ ('SR with MeanTimeToFalseAlarm (Rat 1 2) is InvalidInput', ['(Status InvalidInput)', 'expected a natural number']),
+]
+report('sr: dcalc exit 0, %d requests' % len(SR), rc == 0 and len(out) == len(SR), (rc, len(out)))
+for i, (nm, frags) in enumerate(SR):
+    got = out[i] if i < len(out) else ''
+    report('sr: ' + nm, has(got, *frags), got)
 # ---- release mode: Monitors stays outside the first release
 rc, out = run(os.path.join(FIX, 'mon_values.metta'), beyond=False)
 report('release: every request Unsupported (not admitted in release 1)', len(out) == len(WANT) and all('(Status Unsupported)' in l for l in out), out[:1])
