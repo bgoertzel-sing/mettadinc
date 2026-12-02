@@ -27,7 +27,8 @@ WANT = [
  ('Detect Up never fires on Cold', ['(Status Estimated)', '(Fired None) (Step None) (Observations 6) (EValue (Rat 64 243)) (Largest 2) (LargestAt 1) (Threshold 10)']),
  ('Detect Up Same, Union k/Level = 20', ['(Status Estimated)', '(Fired Up) (Step 5) (Observations 5) (EValue 32) (Threshold 20)', '(Combine Union)']),
  ('Detect Up Same, Mixture (32+1)/2 >= 10', ['(Status Estimated)', '(Fired Mixture) (Step 5) (Observations 5) (EValue (Rat 33 2)) (Threshold 10)', '(Estimand "whether stream Hot follows the null laws of monitors Up, Same (Mixture', '(Combine Mixture)']),
- ('Detect Scheme ShiryaevRoberts', ['(Status Unsupported)', 'Scheme ShiryaevRoberts is outside the executed Monitors fragment']),
+ # wx-mon Do4: ShiryaevRoberts is executed in beyond mode (doc06 wx_registry_patch); it needs Combine Mixture + MeanTimeToFalseAlarm
+ ('Detect Scheme ShiryaevRoberts without Mixture/MeanTimeToFalseAlarm', ['(Status InvalidInput)', 'ShiryaevRoberts needs Combine Mixture and MeanTimeToFalseAlarm']),
  ('Detect Level 0',       ['(Status InvalidInput)', 'Level must be a rational in (0,1)']),
  # monitors-followups item 2: Union, no firing: EValue is the e-value of the monitor largest at the end
  # (Same at 1, Up at 64/243), not the first monitor's
@@ -44,10 +45,10 @@ rc, out = run(os.path.join(FIX, 'mon_ctx.metta'))
 report('context: CheckMonitor Split runs both contexts', len(out) == 2 and has(out[0], '(Status Checked)', '(Blind False)', '(ChiSquare (Table (Row a (Rat 1 3)) (Row b 0)))', '(NullMean (Table (Row a 1) (Row b 1)))', '(Contexts 2)'), out[:1])
 report('context: CheckMonitor Flat is blind in both contexts', len(out) == 2 and has(out[1], '(Status Checked)', '(Blind True)', '(ChiSquare (Table (Row a 0) (Row b 0)))', '(Contexts 2)'), out[1:2])
 rc, out = run(os.path.join(FIX, 'mon_unsup.metta'))
-for i, nm in enumerate(['CheckMonitor', 'Detect']):
-    got = out[i] if i < len(out) else ''
-    report('unsupported: %s Callmap answers Unsupported naming the map call' % nm,
-           has(got, '(Status Unsupported)', 'the map call (half one) inside a monitor law'), got)
+# wx-mon Do1: a Body-map call on constants inside a monitor law is evaluated in beyond mode; Callmap's laws reduce
+# to Bernoulli 1/4 vs 1/2, i.e. the same as Up (chi2 1/3; on Hot 2^4 = 16 >= 10 at step 4)
+report('callmap: CheckMonitor Callmap evaluates the map call (= Up)', len(out) == 2 and has(out[0], '(Status Checked)', '(Valid True)', '(Blind False)', '(ChiSquare (Table (Row one (Rat 1 3))))'), out[:1])
+report('callmap: Detect Callmap fires on Hot (= Up)', len(out) == 2 and has(out[1], '(Status Estimated)', '(Fired Callmap) (Step 4) (Observations 4) (EValue 16) (Threshold 10)'), out[1:2])
 rc, out = run(os.path.join(FIX, 'mon_neg.metta'))
 report('negative: undeclared Context carrier is InvalidInput', len(out) == 1 and has(out[0], '(Status InvalidInput)', 'undeclared name Missing'), out)
 # ---- release mode: Monitors stays outside the first release
@@ -69,7 +70,7 @@ DOC = [
    ('(CheckMonitor MissFifth)', ['(Status Checked)', '(ChiSquare (Table (Row one (Rat 9 19))))']),
    ('(CheckMonitor MissTwoFifths)', ['(Status Checked)', '(ChiSquare (Table (Row one (Rat 49 19))))']),
    ('(Combine Mixture)) =>', ['(Status Estimated)', '(Fired None) (Step None) (Observations 916)', '(Largest (Rat 46 57)) (LargestAt 1) (Threshold 100)']),
-   ('ShiryaevRoberts', ['(Status Unsupported)', 'Scheme ShiryaevRoberts'])]),
+   ('ShiryaevRoberts', ['(Status Estimated)', '(Fired Mixture) (Step 399)', '(Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 100000)'])]),
 ]
 for rel, checks in DOC:
     rc, out = run(os.path.join(D, rel))
