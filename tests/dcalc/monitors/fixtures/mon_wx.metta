@@ -5,6 +5,7 @@
 (DC.Module MonHome
   (Profile Stochastic)
   (Use Decisions Laws Families Monitors)
+  (Carrier Inv (Of Symbol) (Enum p q r))
   (Carrier Two (Of Symbol) (Enum a b))
   (Map nul (From Two) (To (Law Nat)) (Body ($u) (Coin (If (Eq $u a) (Rat 1 4) (Rat 1 2)))))
   (Map alt (From Two) (To (Law Nat)) (Body ($u) (Coin (Rat 1 2)))))

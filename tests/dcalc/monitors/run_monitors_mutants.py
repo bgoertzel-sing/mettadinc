@@ -32,6 +32,8 @@ MUTANTS = [
     ('not_dispatched', 'ops_dispatch.c', 'm->monitors && !m->profile_unsupported[0]) return dc_req_monitors(r, q, h);', '0 && m->monitors && !m->profile_unsupported[0]) return dc_req_monitors(r, q, h);'),
     ('not_admitted', 'admit.c', '"NatArith", "Laws", "Monitors", NULL };', '"NatArith", "Laws", NULL };'),
     # t-2026-12-02-mettadinc-wx-mon: context binding, Shiryaev-Roberts threshold/start/restart, non-finite context
+    # wx-mon review 1 F1 (the order's named mutant): an imported name bound to another carrier of the home module
+    ('ctx_binding_wrong_carrier', 'binding.c', '            return decl_local(m, head, name);\n    }\n    return NULL;\n}\nstatic const char *field1(', '            { for (size_t k = 2; k < m->n; k++) if (sx_head_is(m->items[k], head) && m->items[k]->n > 1) return m->items[k]; return NULL; }\n    }\n    return NULL;\n}\nstatic const char *field1('),
     ('ctx_binding_first', 'ops_mon.c', 'while (cj < D[j].nc && !sx_equal(D[j].ctx[cj], cx)) cj++;', 'while (0 && cj < D[j].nc && !sx_equal(D[j].ctx[cj], cx)) cj++;'),
     ('sr_threshold_plus_one', 'ops_mon.c', 'DcQ thr = sr ? dc_q((int64_t)srA, 1, &ovf)', 'DcQ thr = sr ? dc_q((int64_t)srA + 1, 1, &ovf)'),
     ('sr_r0_one', 'ops_mon.c', 'E[j] = sr ? dc_q(0, 1, &ovf) : one;', 'E[j] = sr ? one : one;'),
