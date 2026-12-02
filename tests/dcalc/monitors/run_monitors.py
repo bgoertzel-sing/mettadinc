@@ -61,6 +61,7 @@ WX = [
  ('Detect SR MeanTimeToFalseAlarm 18 fires at step 5 (no reset: 67/2)', ['(Status Estimated)', '(Fired Mixture) (Step 5)', '(Statistic (Rat 67 2))', '(Threshold 18)']),
  ('Detect SR without Combine Mixture is InvalidInput', ['(Status InvalidInput)', 'ShiryaevRoberts needs Combine Mixture and MeanTimeToFalseAlarm']),
  ('Detect SR MeanTimeToFalseAlarm 0 is InvalidInput', ['(Status InvalidInput)', 'MeanTimeToFalseAlarm must be a positive natural number']),
+ ('CheckMonitor ImpInf: imported non-finite context is refused with a precise reason (review 1 F2)', ['(Status Unsupported)', 'the imported context carrier Big is not an enumerated carrier']),
  ('Detect Scheme Page is refused at admission (registry enum Ville|ShiryaevRoberts)', ['(Status InvalidInput)', 'Detect Scheme: expected one of Ville|ShiryaevRoberts, found Page']),
 ]
 rc, out = run(os.path.join(FIX, 'mon_wx.metta'))
@@ -82,6 +83,9 @@ SR = [
  ('SR with Combine Union is InvalidInput', ['(Status InvalidInput)', 'ShiryaevRoberts needs Combine Mixture and MeanTimeToFalseAlarm']),
  ('SR with MeanTimeToFalseAlarm 0 is InvalidInput', ['(Status InvalidInput)', 'MeanTimeToFalseAlarm must be a positive natural number']),
  ('SR with MeanTimeToFalseAlarm (Rat 1 2) is InvalidInput', ['(Status InvalidInput)', 'expected a natural number']),
+ # wx-mon review 1 F3/F4
+ ('Ville with MeanTimeToFalseAlarm is InvalidInput in beyond mode', ['(Status InvalidInput)', 'MeanTimeToFalseAlarm is a field of Scheme ShiryaevRoberts']),
+ ('SR with a 20-digit MeanTimeToFalseAlarm is refused, not saturated', ['(Status InvalidInput)', 'MeanTimeToFalseAlarm 99999999999999999999 is too large']),
 ]
 report('sr: dcalc exit 0, %d requests' % len(SR), rc == 0 and len(out) == len(SR), (rc, len(out)))
 for i, (nm, frags) in enumerate(SR):
@@ -97,7 +101,7 @@ PROD = [
  ('product: Detect Pm on Ctx, Level 1/8 fires at 5 (E = 8)', ['(Status Estimated)', '(Fired Pm) (Step 5) (Observations 5) (EValue 8) (Threshold 8)']),
  ('product: Detect Pm on Ctx, Level 1/9 never fires', ['(Status Estimated)', '(Fired None) (Step None) (Observations 5) (EValue 8) (Largest 8)', '(Threshold 9)']),
  ('product: a posted context outside A x B is refused', ['(Status Unsupported)', 'row 2 of Stream Bad posts a context outside the contexts of Monitor Pm']),
- ('product: a Product with a non-Enum factor is refused', ['(Status Unsupported)', 'the context carrier Q is not an enumerated carrier']),
+ ('product: a Product with a non-Enum factor is refused', ['(Status Unsupported)', 'the context carrier Q is a Product with a factor that is not an (Enum ..) carrier']),
 ]
 report('product: dcalc exit 0, %d requests' % len(PROD), rc == 0 and len(out) == len(PROD), (rc, len(out)))
 for i, (nm, frags) in enumerate(PROD):

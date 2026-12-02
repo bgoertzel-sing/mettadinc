@@ -38,7 +38,7 @@ MUTANTS = [
     ('sr_threshold_plus_one', 'ops_mon.c', 'DcQ thr = sr ? dc_q((int64_t)srA, 1, &ovf)', 'DcQ thr = sr ? dc_q((int64_t)srA + 1, 1, &ovf)'),
     ('sr_r0_one', 'ops_mon.c', 'E[j] = sr ? dc_q(0, 1, &ovf) : one;', 'E[j] = sr ? one : one;'),
     ('sr_no_restart', 'ops_mon.c', 'sr ? dc_q_add(one, E[j], &ovf) : E[j]', 'sr ? E[j] : E[j]'),
-    ('nonfinite_ctx_accepted', 'ops_mon.c', 'mn_why(c, imp || car, imp ?', 'mn_why(c, 0 && (imp || car), imp ?'),
+    ('nonfinite_ctx_accepted', 'ops_mon.c', 'mn_why(c, imp || car, why ? why : imp ?', 'mn_why(c, 0 && (imp || car), why ? why : imp ?'),
 ]
 fails = 0
 def report(name, ok, det=''):

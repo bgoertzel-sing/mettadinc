@@ -16,3 +16,5 @@
 !(dc.run MonSR (Detect Up (On Hot) (Combine Union) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 14)))
 !(dc.run MonSR (Detect Up (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 0)))
 !(dc.run MonSR (Detect Up (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm (Rat 1 2))))
+!(dc.run MonSR (Detect Up (On Hot) (Level (Rat 1 10)) (Scheme Ville) (MeanTimeToFalseAlarm 14)))
+!(dc.run MonSR (Detect Up (On Hot) (Combine Mixture) (Scheme ShiryaevRoberts) (MeanTimeToFalseAlarm 99999999999999999999)))

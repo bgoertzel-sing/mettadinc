@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 
 #define MN_MAXC 64
 #define MN_MAXK 8
@@ -313,12 +314,14 @@ static int mn_resolve(MonCtx *c, const char *nm, MonDef *d) {
     const Sx *cx = mn_arg1(d->decl, "Context"), *nu = mn_arg1(d->decl, "Null"), *al = mn_arg1(d->decl, "Alternative"), *co = mn_field(d->decl, "Columns");
     if (!cx || cx->kind == SX_LIST || !nu || !al || !co) { mn_why(c, 0, "Monitor %s needs the fields Context, Null, Alternative and Columns%s", nm, ""); return -1; }
     const Sx *car = mn_decl(c->m, "Carrier", cx->text), *en = car ? mn_field(car, "Enum") : NULL;
+    const Sx *ic = NULL; const char *prw = NULL;   /* wx-mon r1 F2: imported carrier found; precise Product refusal (beyond only) */
     if (!en && !car && dc_eval_beyond_release()) {   /* WX-MON Do1: (Import M (Only .. ctx ..)) of a same-file Enum carrier */
-        const Sx *ic = dc_universe_decl(mn_src(c->m), "Carrier", cx->text);
+        ic = dc_universe_decl(mn_src(c->m), "Carrier", cx->text);
         if (ic && mn_field(ic, "Enum")) { car = ic; en = mn_field(ic, "Enum"); }
     }
     if (!en && car && dc_eval_beyond_release()) {   /* WX-MON Do2: (Product C1 C2 ..) of Enum carriers -> Tuple contexts */
         const Sx *pr = mn_field(car, "Product");
+        if (pr && pr->n > 5) prw = "Monitor %s: the context carrier %s is a Product of more than 4 carriers; at most 4 factors are executed";
         if (pr && pr->n >= 2 && pr->n <= 5) {
             const Sx *fe[4]; size_t tot = 1, ok = 1;
             for (size_t i = 1; i < pr->n; i++) {
@@ -326,6 +329,8 @@ static int mn_resolve(MonCtx *c, const char *nm, MonDef *d) {
                 if (!fe[i - 1] || fe[i - 1]->n < 2) { ok = 0; break; }
                 tot *= fe[i - 1]->n - 1;
             }
+            if (!ok) prw = "Monitor %s: the context carrier %s is a Product with a factor that is not an (Enum ..) carrier (a nested Product or a non-finite carrier); only Products of Enum carriers are executed";
+            else if (tot > MN_MAXC) prw = "Monitor %s: the context carrier %s is a Product with more than 64 contexts; at most 64 contexts are executed";
             if (ok && tot <= MN_MAXC) {
                 size_t nf = pr->n - 1, idx[4] = {0, 0, 0, 0};
                 d->own = sx_list(); sx_push(d->own, sx_sym("Enum"));
@@ -341,7 +346,9 @@ static int mn_resolve(MonCtx *c, const char *nm, MonDef *d) {
     }
     if (!en) {
         int imp = dc_name_imported(mn_src(c->m), cx->text);
-        mn_why(c, imp || car, imp ? "Monitor %s: the context carrier %s is imported; imported carriers are outside the Monitors fragment"
+        const char *why = prw ? prw : !ic ? NULL : mn_field(ic, "Product") ? "Monitor %s: the context carrier %s is an imported Product; only local Products of Enum carriers are executed"
+                        : "Monitor %s: the imported context carrier %s is not an enumerated carrier; only (Enum ..) contexts are executed";
+        mn_why(c, imp || car, why ? why : imp ? "Monitor %s: the context carrier %s is imported; imported carriers are outside the Monitors fragment"
                               : car ? "Monitor %s: the context carrier %s is not an enumerated carrier; only (Enum ..) contexts are executed"
                                     : "Monitor %s: Context %s names no declared Carrier", nm, cx->text);
         return -1;
@@ -433,7 +440,8 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
     if (!sr && sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))
         return dc_unsupported(m, "Detect: Scheme %s is outside the executed Monitors fragment (doc03 s6.11 Detect: Ville's inequality, e-processes from the first observation)", sc->kind == SX_LIST ? "(..)" : sc->text);
     if (!sr && mn_field(q, "MeanTimeToFalseAlarm"))
-        return dc_unsupported(m, "Detect: MeanTimeToFalseAlarm belongs to Scheme ShiryaevRoberts, outside the executed Monitors fragment");
+        return dc_eval_beyond_release() ? dc_invalid(m, "Detect: MeanTimeToFalseAlarm is a field of Scheme ShiryaevRoberts; Scheme Ville takes (Level p)")   /* wx-mon r1 F3 */
+                                        : dc_unsupported(m, "Detect: MeanTimeToFalseAlarm belongs to Scheme ShiryaevRoberts, outside the executed Monitors fragment");
     if (!on || on->kind == SX_LIST) return dc_invalid(m, "Detect: field On must name a Stream");
     if (!lv && !sr) return dc_invalid(m, "Detect: (Level p) is required with Scheme Ville");
     DcRat lr; if (!lv) { lr.n = 1; lr.d = 2; } else if (dc_sx_rat(lv, &lr) || lr.n <= 0 || lr.n >= lr.d) return dc_invalid(m, "Detect: Level must be a rational in (0,1)");
@@ -443,7 +451,8 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
     if (sr) {   /* WX-MON Do4 (beyond only): doc06 wx_registry_patch Detect, Scheme ShiryaevRoberts: needs Combine Mixture + MeanTimeToFalseAlarm */
         const Sx *ma = mn_arg1(q, "MeanTimeToFalseAlarm"); char *e = NULL;
         if (!mix || !ma || ma->kind == SX_LIST) return dc_invalid(m, "Detect: ShiryaevRoberts needs Combine Mixture and MeanTimeToFalseAlarm");
-        srA = strtol(ma->text, &e, 10);
+        errno = 0; srA = strtol(ma->text, &e, 10);
+        if (e && !*e && errno == ERANGE) return dc_invalid(m, "Detect: MeanTimeToFalseAlarm %s is too large (at most 9223372036854775807)", ma->text);   /* wx-mon r1 F4 */
         if (!e || *e || srA <= 0) return dc_invalid(m, "Detect: MeanTimeToFalseAlarm must be a positive natural number");
     }
     /* resolve every monitor (laws first: an Unsupported law answers before any data is read) */
