@@ -429,15 +429,23 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
     }
     if (!k) return dc_invalid(m, "Detect: expected (Detect Monitor.. (On Stream) (Level p))");
     const Sx *on = mn_arg1(q, "On"), *lv = mn_arg1(q, "Level"), *cb = mn_arg1(q, "Combine"), *sc = mn_arg1(q, "Scheme");
-    if (sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))
+    int sr = dc_eval_beyond_release() && sc && sc->kind != SX_LIST && !strcmp(sc->text, "ShiryaevRoberts");   /* WX-MON Do4 */
+    if (!sr && sc && (sc->kind == SX_LIST || strcmp(sc->text, "Ville")))
         return dc_unsupported(m, "Detect: Scheme %s is outside the executed Monitors fragment (doc03 s6.11 Detect: Ville's inequality, e-processes from the first observation)", sc->kind == SX_LIST ? "(..)" : sc->text);
-    if (mn_field(q, "MeanTimeToFalseAlarm"))
+    if (!sr && mn_field(q, "MeanTimeToFalseAlarm"))
         return dc_unsupported(m, "Detect: MeanTimeToFalseAlarm belongs to Scheme ShiryaevRoberts, outside the executed Monitors fragment");
     if (!on || on->kind == SX_LIST) return dc_invalid(m, "Detect: field On must name a Stream");
-    if (!lv) return dc_invalid(m, "Detect: (Level p) is required with Scheme Ville");
-    DcRat lr; if (dc_sx_rat(lv, &lr) || lr.n <= 0 || lr.n >= lr.d) return dc_invalid(m, "Detect: Level must be a rational in (0,1)");
+    if (!lv && !sr) return dc_invalid(m, "Detect: (Level p) is required with Scheme Ville");
+    DcRat lr; if (!lv) { lr.n = 1; lr.d = 2; } else if (dc_sx_rat(lv, &lr) || lr.n <= 0 || lr.n >= lr.d) return dc_invalid(m, "Detect: Level must be a rational in (0,1)");
     int mix = 0;
     if (cb) { if (cb->kind == SX_LIST || (strcmp(cb->text, "Union") && strcmp(cb->text, "Mixture"))) return dc_invalid(m, "Detect: Combine must be Union or Mixture"); mix = !strcmp(cb->text, "Mixture"); }
+    long srA = 0;
+    if (sr) {   /* WX-MON Do4 (beyond only): doc06 wx_registry_patch Detect, Scheme ShiryaevRoberts: needs Combine Mixture + MeanTimeToFalseAlarm */
+        const Sx *ma = mn_arg1(q, "MeanTimeToFalseAlarm"); char *e = NULL;
+        if (!mix || !ma || ma->kind == SX_LIST) return dc_invalid(m, "Detect: ShiryaevRoberts needs Combine Mixture and MeanTimeToFalseAlarm");
+        srA = strtol(ma->text, &e, 10);
+        if (!e || *e || srA <= 0) return dc_invalid(m, "Detect: MeanTimeToFalseAlarm must be a positive natural number");
+    }
     /* resolve every monitor (laws first: an Unsupported law answers before any data is read) */
     MonDef *D = calloc(k, sizeof *D);
     if (!D) return dc_unsupported(m, "Detect: out of memory");
@@ -499,9 +507,9 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
     {
         int ovf = 0;
         DcQ L = dc_q_from_rat(lr), one = dc_q(1, 1, &ovf), kk = dc_q((int64_t)k, 1, &ovf);
-        DcQ thr = mix ? dc_q_div(one, L, &ovf) : dc_q_div(kk, L, &ovf);
+        DcQ thr = sr ? dc_q((int64_t)srA, 1, &ovf) : mix ? dc_q_div(one, L, &ovf) : dc_q_div(kk, L, &ovf);
         DcQ E[MN_MAXK], best = dc_q(0, 1, &ovf); size_t bestat = 0, fired_at = 0; int fired = -1;
-        for (size_t j = 0; j < k; j++) E[j] = one;
+        for (size_t j = 0; j < k; j++) E[j] = sr ? dc_q(0, 1, &ovf) : one;   /* SR: R_0 = 0 */
         DcQ stat = one;
         for (size_t row = 0; row < s.nrows && fired < 0; row++) {
             for (size_t j = 0; j < k; j++) {
@@ -534,7 +542,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
                     }
                 }
                 if (dc_q_sign(n0) == 0) { res = dc_unsupported(m, "Detect: row %zu of Stream %s is outside the support of the null law of Monitor %s; an e-value outside the null support is not executed", row + 1, on->text, D[j].name); break; }
-                E[j] = dc_q_mul(E[j], dc_q_div(a1, n0, &ovf), &ovf);
+                E[j] = dc_q_mul(sr ? dc_q_add(one, E[j], &ovf) : E[j], dc_q_div(a1, n0, &ovf), &ovf);   /* SR: R_n = (1 + R_{n-1}) L_n */
             }
             if (res) break;
             if (mix) { stat = dc_q(0, 1, &ovf); for (size_t j = 0; j < k; j++) stat = dc_q_add(stat, E[j], &ovf); stat = dc_q_div(stat, kk, &ovf); if (dc_q_cmp(stat, best) > 0) { best = stat; bestat = row + 1; } if (dc_q_cmp(stat, thr) >= 0) { fired = 0; fired_at = row + 1; } }
@@ -548,7 +556,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
             sx_push(det, dc_form("Fired", mix ? dc_sym("Mixture") : dc_sym(D[fired].name), NULL));
             sx_push(det, dc_form("Step", dc_int((long)fired_at), NULL));
             sx_push(det, dc_form("Observations", dc_int((long)(mix || !dc_eval_beyond_release() ? fired_at : nobs[fired])), NULL));   /* WX-MON Do3: observations the firing monitor read */
-            sx_push(det, dc_form("EValue", mn_qsx(stat), NULL));
+            sx_push(det, dc_form(sr ? "Statistic" : "EValue", mn_qsx(stat), NULL));
         } else {
             sx_push(det, dc_form("Fired", dc_sym("None"), NULL));
             sx_push(det, dc_form("Step", dc_sym("None"), NULL));
@@ -557,7 +565,7 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
              * largest at the end (doc03 gives no definition; this matches Largest/LargestAt); ties: first listed */
                 size_t endj = 0;
                 for (size_t j = 1; j < k; j++) if (dc_q_cmp(E[j], E[endj]) > 0) endj = j;
-                sx_push(det, dc_form("EValue", mn_qsx(mix ? stat : E[endj]), NULL));
+                sx_push(det, dc_form(sr ? "Statistic" : "EValue", mn_qsx(mix ? stat : E[endj]), NULL));
             }
             sx_push(det, dc_form("Largest", mn_qsx(best), NULL));
             sx_push(det, dc_form("LargestAt", dc_int((long)bestat), NULL));
@@ -567,15 +575,16 @@ static Sx *mn_detect(DcRun *r, const Sx *q) {
             char estm[1024]; size_t o = 0;
             o += (size_t)snprintf(estm, sizeof estm, "whether stream %s follows the null law%s of monitor%s", on->text, k > 1 ? "s" : "", k > 1 ? "s" : "");
             for (size_t j = 0; j < k && o < sizeof estm; j++) o += (size_t)snprintf(estm + o, sizeof estm - o, "%s %s", j ? "," : "", D[j].name);
-            if (o < sizeof estm) snprintf(estm + o, sizeof estm - o, " (%s), each observation given the context posted before it", mix ? "Mixture: their average e-process" : "Union: each monitor's own e-process");
+            if (o < sizeof estm) snprintf(estm + o, sizeof estm - o, " (%s), each observation given the context posted before it", sr ? "Mixture: the average of their Shiryaev-Roberts statistics R_n = (1 + R_{n-1}) L_n" : mix ? "Mixture: their average e-process" : "Union: each monitor's own e-process");
             sx_push(det, dc_form("Estimand", sx_str(estm), NULL));
         }
-        sx_push(det, dc_form("Scheme", dc_sym("Ville"), NULL));
-        sx_push(det, dc_form("Procedure", dc_form("LikelihoodRatioEProcess", dc_form("Combine", dc_sym(mix ? "Mixture" : "Union"), NULL), dc_form("Level", sx_copy(lv), NULL), NULL), NULL));
+        sx_push(det, dc_form("Scheme", dc_sym(sr ? "ShiryaevRoberts" : "Ville"), NULL));
+        if (sr) sx_push(det, dc_form("MeanTimeToFalseAlarm", dc_int(srA), NULL));
+        sx_push(det, dc_form("Procedure", dc_form(sr ? "ShiryaevRobertsMixture" : "LikelihoodRatioEProcess", dc_form("Combine", dc_sym(mix ? "Mixture" : "Union"), NULL), (sr ? dc_form("MeanTimeToFalseAlarm", dc_int(srA), NULL) : dc_form("Level", sx_copy(lv), NULL)), NULL), NULL));
         sx_push(det, dc_form("Assumptions", sx_str("under the null, each observation follows the monitor's null law given the context posted before it"), NULL));
         Sx *val = dc_form("Value", det, NULL);
         Sx *ev = dc_form("Evidence", dc_form("Stream", dc_sym(on->text), sx_str(dig), NULL), dc_form("Rows", dc_int((long)rows), NULL),
-                         dc_form("Combine", dc_sym(mix ? "Mixture" : "Union"), NULL), dc_form("Level", sx_copy(lv), NULL), NULL);
+                         dc_form("Combine", dc_sym(mix ? "Mixture" : "Union"), NULL), (sr ? dc_form("MeanTimeToFalseAlarm", dc_int(srA), NULL) : dc_form("Level", sx_copy(lv), NULL)), NULL);
         DcScope scp = { "Monitors", -1, "1", NULL };
         res = dc_envelope_scoped(m, VERDICT_HOLDS, 1, dc_form("Claim", sx_copy(q), NULL),
                                  dc_form("Subject", dc_form("Stream", dc_sym(on->text), NULL), NULL), val, ev, NULL, &scp);
