@@ -21,13 +21,13 @@ SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported
 SkillShare	SkillRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
 SkillShare	UpRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
 SkillShareDock	(CheckTransfer CAold)	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	CheckTransfer: the (Within d) tolerance option is not implemented (library Transfers)
+SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
 SkillShareDock	(CheckTransfer CAnew)	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
 SkillShareDock	(CheckTransferHive StaleGauge)	Unsupported	CheckTransferHive StaleGauge: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
 SkillShareDock	(CheckTransferHive OldLibrary)	Unsupported	CheckTransferHive OldLibrary: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
 SkillShareDock	(CheckTransferHive Docking)	Unsupported	CheckTransferHive Docking: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
 SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-PalletBay	(CheckTransfer ACp)	Unsupported	CheckTransfer: A names no declared MethodSystem (imported via Only; the import inliner copies only Carrier/Map/Tolerance)
-PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	CheckTransfer: the (Within d) tolerance option is not implemented (library Transfers)
-PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	Unsupported	CheckTransfer: the (Within d) tolerance option is not implemented (library Transfers)
-PalletBay	AtoCp	Unsupported	ComposeTransfers: ABchecked is an imported Derive; the import inliner copies only Carrier/Map/Tolerance (libraries Transfers, Contracts)
+PalletBay	(CheckTransfer ACp)	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+PalletBay	AtoCp	Unsupported	ComposeTransfers: premise Derive ABchecked is Unsupported
