@@ -81,6 +81,13 @@ static Sx *m6_ren(const Sx *x, const char **from, char (*to)[256], int nr) {
     if (x->kind != SX_LIST) return sx_copy(x);
     Sx *l = sx_list(); for (size_t i = 0; i < x->n; i++) sx_push(l, m6_ren(x->items[i], from, to, nr)); return l;
 }
+/* wx-transfer review 1 F1: does x mention the symbol n anywhere? */
+static int m6_mentions(const Sx *x, const char *n) {
+    if (x->kind == SX_SYM) return sx_is_sym(x, n);
+    if (x->kind != SX_LIST) return 0;
+    for (size_t i = 0; i < x->n; i++) if (m6_mentions(x->items[i], n)) return 1;
+    return 0;
+}
 static int m6_declared(const Sx *raw, const char *n) {
     for (size_t q = 2; q < raw->n; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], n)) return 1;
     return 0;
@@ -106,12 +113,24 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
         char need[M6_ND] = {0}, skip[M6_ND] = {0}; const char *from[M6_NR]; char to[M6_NR][256]; int nr = 0, bad = 0;   /* WX-TRANSFER D4 */
         for (size_t k = 2; k < src->n && k < M6_ND; k++) { const Sx *e = src->items[k];
             if (m6_seed(e) && m6_in_only(only, e->items[1]->text)) { need[k] = 1; for (size_t i = 2; i < e->n; i++) m6_mark(src, e->items[i], need); } }
-        for (size_t k = 2; k < src->n && k < M6_ND && !bad; k++) {
+        /* wx-transfer review 1 F1: an importer declaration with the same name is reused only when its text equals
+         * the home one AND every home declaration it mentions is itself reused or copied under its home name
+         * (deep closure equality, as a fixpoint); otherwise the home declaration is copied under a fresh name. */
+        char conf[M6_ND] = {0};
+        for (size_t k = 2; k < src->n && k < M6_ND; k++) {
             const Sx *e = src->items[k], *rd = NULL;
             if (!need[k] || m6_in_only(only, e->items[1]->text)) continue;
             for (size_t q = 2; q < raw->n && !rd; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], e->items[1]->text)) rd = raw->items[q];
             if (!rd) continue;
-            if (sx_equal(rd, e)) { skip[k] = 1; continue; }
+            conf[k] = 1; if (sx_equal(rd, e)) skip[k] = 1;
+        }
+        for (int ch = 1; ch; ) { ch = 0;
+            for (size_t k = 2; k < src->n && k < M6_ND; k++) if (skip[k])
+                for (size_t j = 2; j < src->n && j < M6_ND && skip[k]; j++) if (j != k && conf[j] && !skip[j])
+                    for (size_t i = 2; i < src->items[k]->n; i++) if (m6_mentions(src->items[k]->items[i], src->items[j]->items[1]->text)) { skip[k] = 0; ch = 1; break; } }
+        for (size_t k = 2; k < src->n && k < M6_ND && !bad; k++) {
+            const Sx *e = src->items[k];
+            if (!conf[k] || skip[k]) continue;
             if (nr == M6_NR) { bad = 1; break; }
             from[nr] = e->items[1]->text; snprintf(to[nr], sizeof to[nr], "%s__%s", src->items[1]->text, e->items[1]->text);
             if (m6_declared(raw, to[nr])) { bad = 1; break; }

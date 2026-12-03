@@ -58,7 +58,8 @@ def wx_syms(x):
         for y in x: yield from wx_syms(y)
 def wx_import_closure(hname, home, names, form):
     # WX-TRANSFER D4, written independently of api.c: Only names, plus the home closure of Only-named MethodSystem/Transfer/Derive;
-    # a closure dependency (not in Only) that the importer declares differently is renamed <Home>__<name>, an identical one is reused.
+    # a closure dependency (not in Only) that the importer declares differently is renamed <Home>__<name>, an identical one is reused
+    # only when nothing it mentions is renamed (deep closure equality, review 1 F1).
     hd = {e[1]: e for e in home if head(e) in WX_DKINDS}
     own = {e[1]: e for e in form[2:] if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str) and head(e) in WX_DKINDS}
     need = set(); todo = [n for n in names if n in hd and head(hd[n]) in ('MethodSystem', 'Transfer', 'Derive')]
@@ -67,6 +68,13 @@ def wx_import_closure(hname, home, names, form):
         if n in need: continue
         need.add(n); todo += [x for x in wx_syms(hd[n][2:]) if x in hd and x not in need]
     ren = {n: '%s__%s' % (hname, n) for n in need - names if n in own and own[n] != hd[n]}
+    # review 1 F1: an identical importer declaration is reused only if no home name it mentions is renamed (grow to a fixpoint)
+    grew = True
+    while grew:
+        grew = False
+        for n in sorted(need - names - set(ren)):
+            if n in own and any(x in ren for x in wx_syms(hd[n][2:])):
+                ren[n] = '%s__%s' % (hname, n); grew = True
     def rn(x): return ren.get(x, x) if isinstance(x, str) else [rn(y) for y in x] if isinstance(x, list) else x
     return [rn(e) for e in home if e[1] in names or (e[1] in need and (e[1] not in own or e[1] in ren))]
 

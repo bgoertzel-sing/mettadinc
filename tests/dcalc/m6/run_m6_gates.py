@@ -22,7 +22,8 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          (os.path.join(HERE, 'fixtures', 'iw2.metta'), 'Iw2', ['Checked', 'Checked']),   # review-2 F4: Def 10.2 intertwining on method parts only
          (os.path.join(HERE, 'fixtures', 'kof_hyp.metta'), 'KofHyp', ['Unsupported', 'Unsupported', 'Unsupported', 'Checked']),   # review-2 F5: Prop 10.4 hypotheses
          (os.path.join(HERE, 'fixtures', 'within_er.metta'), 'WithinER', ['Checked', 'Refuted', 'Refuted', 'Refuted', 'Checked', 'InvalidInput']),   # WX-TRANSFER: (Within d) <= boundary, tight/absent bound, Within premise in ComposeTransfers, refuted premise
-         (os.path.join(HERE, 'fixtures', 'inline_ms.metta'), 'InlineUse', ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked']))   # WX-TRANSFER D4: imported MethodSystem/Transfer/Derive keep their home meaning (importer's own ra -> InlineHome__ra; exact AB Refuted)
+         (os.path.join(HERE, 'fixtures', 'inline_ms.metta'), 'InlineUse', ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked']),   # WX-TRANSFER D4: imported MethodSystem/Transfer/Derive keep their home meaning (importer's own ra -> InlineHome__ra; exact AB Refuted)
+         (os.path.join(HERE, 'fixtures', 'inline_deep.metta'), 'DeepHome|DeepUse', ['InvalidInput', 'InvalidInput', 'Checked', 'Checked']))   # wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
 ismod = lambda l, mod: l.split(' ', 1)[0] in mod.split('|')   # mod may name several modules: 'A|B'
 mine = lambda ls, mod: [l for l in ls if ismod(l, mod)]
 for fx, mod, want in CASES:
@@ -151,4 +152,8 @@ for _md in ([], ['--beyond-release']):
     _ow = subprocess.run([DCALC] + _md + [_wb], capture_output=True, text=True, timeout=60).stdout
     _sw = [l.split('(Status ', 1)[1].split(')', 1)[0] for l in _ow.splitlines() if '(Status ' in l]
     report('within_bad %s: negative and duplicate Within -> InvalidInput x2' % ('beyond' if _md else 'release'), _sw == ['InvalidInput'] * 2, str(_sw))
+# wx-transfer review 1 F1: the shallow-reuse inliner's output for inline_deep (DeepUse Chain Checked, captured from fd712b7)
+# must be rejected by the independent replayer; the pre-fix replayer accepted it.
+rc, last = replay(os.path.join(HERE, 'fixtures', 'inline_deep.metta'), os.path.join(HERE, 'fixtures', 'inline_deep_shallow.out'))
+report('inline_deep shallow-reuse output (wrong Checked) rejected by replay', rc != 0, last[:70])
 print('m6_gates: %s' % ('PASS' if not fails else 'FAIL (%d)' % fails)); sys.exit(1 if fails else 0)
