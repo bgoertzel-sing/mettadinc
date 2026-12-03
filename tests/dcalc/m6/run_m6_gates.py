@@ -2,7 +2,7 @@
 """M6 gates (t-2026-11-13-mettadinc-m6): Contracts/Hives/Transfers opt-in, both modes, independent replay, tamper canaries."""
 import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-DCALC = os.path.join(ROOT, 'build/dcalc/dcalc'); OUT = os.environ.get('DCALC_OUT', os.path.join(ROOT, 'build/dcalc/out-m6')); os.makedirs(OUT, exist_ok=True)
+DCALC = os.environ.get('DCALC', os.path.join(ROOT, 'build/dcalc/dcalc')); OUT = os.environ.get('DCALC_OUT', os.path.join(ROOT, 'build/dcalc/out-m6')); os.makedirs(OUT, exist_ok=True)
 FX = os.path.join(ROOT, 'docs/e0/docs/01_language_specification/validation_package/fixtures')
 RP = os.path.join(HERE, 'replay_m6.py'); fails = 0
 def report(name, ok, detail=''):
