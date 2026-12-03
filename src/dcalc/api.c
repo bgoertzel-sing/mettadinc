@@ -49,6 +49,50 @@ static int m1_admission(const Sx *all, const char *mn, const Sx *req, char *why,
     return rc;
 }
 
+/* WX-TRANSFER D4 (t-2026-12-02-mettadinc-wx-transfer): an Only-named MethodSystem, Transfer or Derive is copied with the
+ * closure of the home declarations it refers to (spec l.1751: Import brings declarations from an immutable module, so its
+ * names keep their home meaning).  A dependency not named in Only that the importer declares differently is copied as
+ * <Home>__<name> and every reference in the copies is rewritten; an identical importer declaration is reused.  Modules
+ * with no such Only name are copied exactly as before. */
+#define M6_ND 512
+#define M6_NR 64
+static int m6_kind(const Sx *e) {
+    return (sx_head_is(e, "Carrier") || sx_head_is(e, "Map") || sx_head_is(e, "Tolerance") || sx_head_is(e, "MethodSystem")
+            || sx_head_is(e, "Transfer") || sx_head_is(e, "Derive")) && e->n >= 2 && e->items[1]->kind == SX_SYM;
+}
+static int m6_seed(const Sx *e) {
+    return (sx_head_is(e, "MethodSystem") || sx_head_is(e, "Transfer") || sx_head_is(e, "Derive")) && e->n >= 2 && e->items[1]->kind == SX_SYM;
+}
+static int m6_in_only(const Sx *only, const char *n) {
+    for (size_t j = 1; j < only->n; j++) if (sx_is_sym(only->items[j], n)) return 1;
+    return 0;
+}
+static void m6_mark(const Sx *src, const Sx *x, char *need) {
+    if (x->kind == SX_SYM) {
+        for (size_t k = 2; k < src->n && k < M6_ND; k++) { const Sx *e = src->items[k];
+            if (!need[k] && m6_kind(e) && sx_is_sym(x, e->items[1]->text)) { need[k] = 1; for (size_t i = 2; i < e->n; i++) m6_mark(src, e->items[i], need); } }
+        return;
+    }
+    if (x->kind != SX_LIST) return;
+    for (size_t i = 0; i < x->n; i++) m6_mark(src, x->items[i], need);
+}
+static Sx *m6_ren(const Sx *x, const char **from, char (*to)[256], int nr) {
+    if (x->kind == SX_SYM) { for (int i = 0; i < nr; i++) if (sx_is_sym(x, from[i])) return sx_sym(to[i]); return sx_copy(x); }
+    if (x->kind != SX_LIST) return sx_copy(x);
+    Sx *l = sx_list(); for (size_t i = 0; i < x->n; i++) sx_push(l, m6_ren(x->items[i], from, to, nr)); return l;
+}
+/* wx-transfer review 1 F1: does x mention the symbol n anywhere? */
+static int m6_mentions(const Sx *x, const char *n) {
+    if (x->kind == SX_SYM) return sx_is_sym(x, n);
+    if (x->kind != SX_LIST) return 0;
+    for (size_t i = 0; i < x->n; i++) if (m6_mentions(x->items[i], n)) return 1;
+    return 0;
+}
+static int m6_declared(const Sx *raw, const char *n) {
+    for (size_t q = 2; q < raw->n; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], n)) return 1;
+    return 0;
+}
+
 /* M6 opt-in (beyond release, (Use Contracts)): a same-file (Import M (Only n ...)) copies M's Carrier,
  * Map and Tolerance declarations named in Only into the importing module at the Import, in M's order.
  * Returns a new module form, or NULL when nothing changes. */
@@ -66,6 +110,33 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
         for (size_t k = 0; all && k < all->n; k++)
             if (sx_head_is(all->items[k], "DC.Module") && all->items[k]->n >= 2 && sx_is_sym(all->items[k]->items[1], d->items[1]->text)) { src = all->items[k]; break; }
         if (!only || !src) continue;
+        char need[M6_ND] = {0}, skip[M6_ND] = {0}; const char *from[M6_NR]; char to[M6_NR][256]; int nr = 0, bad = 0;   /* WX-TRANSFER D4 */
+        for (size_t k = 2; k < src->n && k < M6_ND; k++) { const Sx *e = src->items[k];
+            if (m6_seed(e) && m6_in_only(only, e->items[1]->text)) { need[k] = 1; for (size_t i = 2; i < e->n; i++) m6_mark(src, e->items[i], need); } }
+        /* wx-transfer review 1 F1: an importer declaration with the same name is reused only when its text equals
+         * the home one AND every home declaration it mentions is itself reused or copied under its home name
+         * (deep closure equality, as a fixpoint); otherwise the home declaration is copied under a fresh name. */
+        char conf[M6_ND] = {0};
+        for (size_t k = 2; k < src->n && k < M6_ND; k++) {
+            const Sx *e = src->items[k], *rd = NULL;
+            if (!need[k] || m6_in_only(only, e->items[1]->text)) continue;
+            for (size_t q = 2; q < raw->n && !rd; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], e->items[1]->text)) rd = raw->items[q];
+            if (!rd) continue;
+            conf[k] = 1; if (sx_equal(rd, e)) skip[k] = 1;
+        }
+        for (int ch = 1; ch; ) { ch = 0;
+            for (size_t k = 2; k < src->n && k < M6_ND; k++) if (skip[k])
+                for (size_t j = 2; j < src->n && j < M6_ND && skip[k]; j++) if (j != k && conf[j] && !skip[j])
+                    for (size_t i = 2; i < src->items[k]->n; i++) if (m6_mentions(src->items[k]->items[i], src->items[j]->items[1]->text)) { skip[k] = 0; ch = 1; break; } }
+        for (size_t k = 2; k < src->n && k < M6_ND && !bad; k++) {
+            const Sx *e = src->items[k];
+            if (!conf[k] || skip[k]) continue;
+            if (nr == M6_NR) { bad = 1; break; }
+            from[nr] = e->items[1]->text; snprintf(to[nr], sizeof to[nr], "%s__%s", src->items[1]->text, e->items[1]->text);
+            if (m6_declared(raw, to[nr])) { bad = 1; break; }
+            nr++;
+        }
+        if (bad) { memset(need, 0, sizeof need); nr = 0; }   /* cannot keep the home meaning: copy nothing extra (the request is refused as before) */
         for (size_t k = 2; k < src->n; k++) {
             const Sx *e = src->items[k];
             /* m6-rest review 2 F1: a Machine named in Only is copied too, but only when a Fork of the importing
@@ -76,8 +147,9 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
                 for (size_t q = 2; q < raw->n; q++) { const Sx *f = raw->items[q];
                     if (!sx_head_is(f, "Fork")) continue;
                     for (size_t r = 2; r < f->n; r++) if (sx_head_is(f->items[r], "Of") && f->items[r]->n == 2 && sx_is_sym(f->items[r]->items[1], e->items[1]->text)) forked = 1; }
-            if (!(sx_head_is(e, "Carrier") || sx_head_is(e, "Map") || sx_head_is(e, "Tolerance") || forked) || e->n < 2 || e->items[1]->kind != SX_SYM) continue;
-            for (size_t j = 1; j < only->n; j++) if (sx_is_sym(only->items[j], e->items[1]->text)) { sx_push(out, sx_copy(e)); any = 1; break; }
+            int cmt = (sx_head_is(e, "Carrier") || sx_head_is(e, "Map") || sx_head_is(e, "Tolerance") || forked) && e->n >= 2 && e->items[1]->kind == SX_SYM && m6_in_only(only, e->items[1]->text);
+            if (cmt) { sx_push(out, nr ? m6_ren(e, from, to, nr) : sx_copy(e)); any = 1; continue; }
+            if (k < M6_ND && need[k] && !skip[k]) { sx_push(out, m6_ren(e, from, to, nr)); any = 1; }   /* WX-TRANSFER D4 */
         }
     }
     if (!any) { sx_free(out); return NULL; }

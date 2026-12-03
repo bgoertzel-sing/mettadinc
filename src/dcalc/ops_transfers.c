@@ -79,12 +79,17 @@ static int tr_load(const DcModule *m, const Sx *tn, TrT *t, char *why, size_t wn
         TR_FAIL(-1, "Transfer %s: MethodPushforward %s must map every method of %s to a method of %s", t->name, t->iota ? t->iota : "?", t->a.name, t->b.name);
     return 0;
 }
-/* 0 = RewardLawTV, 1 = ExpectedReward, -1 invalid shape, -2 unsupported metric */
-static int tr_metric(const Sx *q, size_t from) {
+/* 0 = RewardLawTV, 1 = ExpectedReward, -1 invalid shape, -2 unsupported metric, -4 invalid Within bound.
+ * WX-TRANSFER D1: (Within d), d one nonnegative rational, sets *hw = 1 and *win = d (spec l.503-506, l.5128; doc03 l.349-356). */
+static int tr_metric(const Sx *q, size_t from, int *hw, DcRat *win) {
+    *hw = 0; *win = rq(0, 1);
     int met = 0;
     for (size_t i = from; i < q->n; i++) {
         const Sx *o = q->items[i];
-        if (sx_head_is(o, "Within") && o->n == 2) return -3;   /* lowering-unsupported: tolerance option not implemented */
+        if (sx_head_is(o, "Within")) {
+            if (o->n != 2 || *hw || dc_sx_rat(o->items[1], win) || dc_rat_cmp(*win, rq(0, 1)) < 0) return -4;
+            *hw = 1; continue;
+        }
         if (!sx_head_is(o, "Metric") || o->n != 2 || o->items[1]->kind != SX_SYM) return -1;
         if (!strcmp(o->items[1]->text, "RewardLawTV")) met = 0; else if (!strcmp(o->items[1]->text, "ExpectedReward")) met = 1; else return -2;
     }
@@ -106,10 +111,10 @@ static Sx *tr_subj(const TrT *t) { return dc_form("Subject", dc_form("Transfer",
 static Sx *tr_check(DcRun *r, const Sx *q) {
     DcModule *m = r->m; TrT t; char why[300]; int ovf = 0;
     if (q->n < 2) return dc_invalid(m, "CheckTransfer: expected (CheckTransfer T (Metric M)?)");
-    int met = tr_metric(q, 2);
+    int hw = 0; DcRat win; int met = tr_metric(q, 2, &hw, &win);
     if (met == -1) return dc_invalid(m, "CheckTransfer: options must be (Metric Name)");
     if (met == -2) return dc_unsupported(m, "CheckTransfer: only the RewardLawTV and ExpectedReward metrics are evaluated");
-    if (met == -3) return dc_unsupported(m, "CheckTransfer: the (Within d) tolerance option is not implemented (library Transfers)");   /* lowering-unsupported */
+    if (met == -4) return dc_invalid(m, "CheckTransfer: (Within d) needs one nonnegative rational bound d");
     TR_LOAD("CheckTransfer")
     const DcCarrier *XB = &m->car[t.b.xs], *MA = &m->car[t.a.ms];
     /* observers declared on the target must be preserved */
@@ -137,7 +142,8 @@ static Sx *tr_check(DcRun *r, const Sx *q) {
     }
     if (ovf) return dc_unsupported(m, "CheckTransfer %s: rational overflow", t.name);
     Sx *val = dc_form("Value", dc_form("Defect", rsx(worst), NULL), dc_form("Metric", dc_sym(METN[met]), NULL), NULL);
-    if (!worst.n)
+    if (hw) sx_push(val, dc_form("Within", rsx(win), NULL));   /* WX-TRANSFER D1: exact defect, Checked iff defect <= d */
+    if (hw ? dc_rat_cmp(worst, win) <= 0 : !worst.n)
         return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), tr_subj(&t), val,
                            dc_form("Evidence", dc_form("Pairs", dc_int((long)(XB->n * MA->n)), NULL), NULL), NULL);
     const Sx *b = XB->elems[wi], *a = MA->elems[wj], *pb = tr_apply(m, t.phi, b), *ia = tr_apply(m, t.iota, a);
@@ -189,7 +195,7 @@ static Sx *tr_gap(DcRun *r, const Sx *q) {
                        dc_form("Evidence", dc_form("WorstState", sx_copy(XB->elems[wi]), NULL), NULL), NULL);
 }
 static Sx *tr_compose(DcRun *r, const Sx *q) {
-    DcModule *m = r->m; char why[300]; TrT t[8]; int k = 0, met = -1, ovf = 0; DcRat sum = rq(0, 1);
+    DcModule *m = r->m; char why[300]; TrT t[8]; int k = 0, met = -1, met0 = -1, ovf = 0; DcRat sum = rq(0, 1);
     if (q->n < 3 || q->n > 9) return dc_invalid(m, "ComposeTransfers: expected 2 to 8 (Output Derive Transfer) premises");
     for (size_t i = 1; i < q->n; i++, k++) {
         const Sx *x = q->items[i];
@@ -205,12 +211,11 @@ static Sx *tr_compose(DcRun *r, const Sx *q) {
         const Sx *cl = kid(res, "Claim"), *rqq = cl && cl->n >= 2 ? cl->items[1] : NULL;
         if (!rqq || !sx_head_is(rqq, "CheckTransfer")) return dc_invalid(m, "ComposeTransfers: premise %s is not a CheckTransfer", x->items[1]->text);
         if (st != DC_CHECKED) return dc_invalid(m, "ComposeTransfers: premise %s is %s, not Checked (a value-pullback or refuted transfer is not accepted)", x->items[1]->text, dc_status_name(st));
-        int pm = tr_metric(rqq, 2); DcRat dv;
-        if (pm == -3) return dc_unsupported(m, "ComposeTransfers: premise %s uses the (Within d) option, not implemented (library Transfers)", x->items[1]->text);   /* lowering-unsupported */
-        if (met >= 0 && pm != met) return dc_unsupported(m, "ComposeTransfers: premises use different metrics");
-        met = pm;
+        int phw; DcRat pwin; int pm = tr_metric(rqq, 2, &phw, &pwin); DcRat dv;   /* WX-TRANSFER D2: a Checked Within premise is accepted */
         const Sx *df = kid(kid(res, "Value"), "Defect");
         if (!df || df->n != 2 || dc_sx_rat(df->items[1], &dv)) return dc_invalid(m, "ComposeTransfers: premise %s carries no (Value (Defect d))", x->items[1]->text);
+        if (met0 < 0) met0 = pm;   /* WX-TRANSFER D3 (doc03 l.2106-2108): an exact premise has defect 0 under every metric */
+        if (!dc_rat_is_zero(dv)) { if (met >= 0 && pm != met) return dc_unsupported(m, "ComposeTransfers: premises use different metrics"); met = pm; }
         sum = dc_rat_add(sum, dv, &ovf);
         int rc = tr_load(m, rqq->items[1], &t[k], why, sizeof why);
         if (rc == -2) return dc_unsupported(m, "ComposeTransfers: %s", why);   /* lowering-unsupported */
@@ -235,7 +240,7 @@ static Sx *tr_compose(DcRun *r, const Sx *q) {
     Sx *val = dc_form("Value", dc_form("Transfer", dc_form("Source", dc_sym(t[0].a.name), NULL), dc_form("Target", dc_sym(t[k - 1].b.name), NULL),
                       dc_form("StatePullback", pe, dc_form("Identity", dc_sym(idx ? "True" : "False"), NULL), NULL),
                       dc_form("MethodPushforward", ie, dc_form("Identity", dc_sym(idm ? "True" : "False"), NULL), NULL),
-                      dc_form("Defect", rsx(sum), NULL), dc_form("Metric", dc_sym(METN[met < 0 ? 0 : met]), NULL), NULL), NULL);
+                      dc_form("Defect", rsx(sum), NULL), dc_form("Metric", dc_sym(METN[met >= 0 ? met : met0 >= 0 ? met0 : 0]), NULL), NULL), NULL);
     Sx *subj = dc_form("Subject", dc_form("Composite", NULL), NULL);
     for (int s = 0; s < k; s++) sx_push(subj->items[1], dc_sym(t[s].name));
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, val, dc_form("Evidence", dc_form("Composition", dc_form("Rule", dc_sym("PolyComposition"), NULL), path, NULL), NULL), NULL);

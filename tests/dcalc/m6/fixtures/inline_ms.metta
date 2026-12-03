@@ -1,0 +1,33 @@
+;; WX-TRANSFER (t-2026-12-02-mettadinc-wx-transfer) Do3: the import inliner copies an Only-named MethodSystem, Transfer and
+;; Derive with the closure of their home dependencies (spec l.1751: names keep their home meaning). InlineUse declares its own
+;; Map ra (= rb): the home ra must be copied as InlineHome__ra; binding the importer's ra would make AB exact (wrong Checked).
+(DC.Module InlineHome
+  (Profile Crisp)
+  (Use Transfers)
+  (Carrier S (Of Symbol) (Enum s0 s1))
+  (Carrier M (Of Symbol) (Enum m0 m1))
+  (Carrier R (Of Nat) (Enum 0 1))
+  (Map ra (From (Product S M)) (To R) (Cases ((Tuple s0 m0) 0) ((Tuple s0 m1) 1) ((Tuple s1 m0) 1) ((Tuple s1 m1) 1)))
+  (Map rb (From (Product S M)) (To R) (Cases ((Tuple s0 m0) 0) ((Tuple s0 m1) 1) ((Tuple s1 m0) 1) ((Tuple s1 m1) 0)))
+  (Map id-s (From S) (To S) (Cases (s0 s0) (s1 s1)))
+  (Map id-m (From M) (To M) (Cases (m0 m0) (m1 m1)))
+  (MethodSystem A (States S) (Methods M) (Response ra))
+  (MethodSystem B (States S) (Methods M) (Response rb))
+  (Transfer AB (Source A) (Target B) (StatePullback id-s) (MethodPushforward id-m))
+  (Derive ABwithin (CheckTransfer AB (Metric ExpectedReward) (Within 1))))
+(DC.Module InlineUse
+  (Profile Crisp)
+  (Use Transfers)
+  (Import InlineHome (Only S M R A B AB ABwithin))
+  (Map ra (From (Product S M)) (To R) (Cases ((Tuple s0 m0) 0) ((Tuple s0 m1) 1) ((Tuple s1 m0) 1) ((Tuple s1 m1) 0)))
+  (Map id-s (From S) (To S) (Cases (s0 s0) (s1 s1)))
+  (Map id-m (From M) (To M) (Cases (m0 m0) (m1 m1)))
+  (MethodSystem Bl (States S) (Methods M) (Response ra))
+  (Transfer BBl (Source B) (Target Bl) (StatePullback id-s) (MethodPushforward id-m))
+  (Derive BBlexact (CheckTransfer BBl))
+  (Derive Chain (ComposeTransfers (Output ABwithin Transfer) (Output BBlexact Transfer))))
+!(dc.run InlineUse (CheckTransfer AB (Metric ExpectedReward)))
+!(dc.run InlineUse (CheckTransfer AB (Metric ExpectedReward) (Within 1)))
+!(dc.run InlineUse ABwithin)
+!(dc.run InlineUse (CheckTransfer BBl))
+!(dc.run InlineUse Chain)
