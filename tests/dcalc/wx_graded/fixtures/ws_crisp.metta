@@ -1,4 +1,4 @@
-;; WX-GRADED r2 (review 1 F2): the mg ItemGoals module (Profile Crisp, docs/e0/docs/04 memory_goals.metta l.444-569). Sub is a Graded-only head, so (CheckNow DaysLeft) stays Unsupported in beyond release (MAPCALL base answer).
+;; WX-GRADED r2 (review 1 F2): the mg ItemGoals module (Profile Crisp, docs/e0/docs/04 memory_goals.metta l.444-569). Sub was a Graded-only head here; since WX-TRANSFER-2 it is also lowered in Crisp NatArith beyond release, so (CheckNow DaysLeft) is Unsupported in release and Checked beyond (= doc04).
 (DC.Module WSC1
   (Profile Crisp)
   (Use NatArith Families)

@@ -52,12 +52,14 @@ _, gp = rows('wg_pos.metta', True); _, gb = rows('wg_body.metta', True)
 _m = lambda v, mod: re.sub(r'\(Digest [^)]*\)', '', v).replace('(Module %s)' % mod, '(Module X)')
 report('wg_body.metta beyond: Body-form Div answers == Cases-form wg_pos (masked)',
        len(gp) == 3 and all(_m(gp[k][1], 'WG1') == _m(gb.get(k.replace('WG1 ', 'WGB1 ', 1), ('', 'x'))[1], 'WGB1') for k in POS), str(gb)[:300])
-# review 1 F2: Sub is a Graded-only head. In the Crisp ItemGoals module (ws_crisp) DaysLeft uses Sub and must stay
-# Unsupported in both modes, as on the MAPCALL base; the six *Memory goals (no Sub) stay Checked.
+# review 1 F2 (WX-GRADED): Sub was a Graded-only head. WX-TRANSFER-2 (t-2026-12-04-mettadinc-wx-transfer-2-v2) also lowers it
+# in Crisp NatArith modules, beyond release only (ex3's cell maps need it). So in the Crisp ItemGoals module (ws_crisp)
+# DaysLeft stays Unsupported in release and is Checked beyond, as doc04 Table 7; the six *Memory goals (no Sub) stay Checked.
 for beyond in (True, False):
     rc, gs = rows('ws_crisp.metta', beyond); md = 'beyond' if beyond else 'release'
     g = gs.get('WSC1 (CheckNow DaysLeft)', ('missing', ''))
-    report('ws_crisp.metta %s: Crisp (CheckNow DaysLeft) with Sub -> Unsupported' % md, rc == 0 and g[0] == 'Unsupported', g[1])
+    want = 'Checked' if beyond else 'Unsupported'
+    report('ws_crisp.metta %s: Crisp (CheckNow DaysLeft) with Sub -> %s' % (md, want), rc == 0 and g[0] == want, g[1])
     if beyond:
         mem = ['WSC1 ' + g + 'Memory' for g in ('Reply', 'Nag', 'Triage', 'ReplyNag', 'AllGoals', 'ReplyTriage')]
         report('ws_crisp.metta beyond: the 6 Sub-free *Memory goals stay Checked', all(gs.get(k, ('missing',))[0] == 'Checked' for k in mem), str([(k, gs.get(k, ('missing',))[0]) for k in mem]))
