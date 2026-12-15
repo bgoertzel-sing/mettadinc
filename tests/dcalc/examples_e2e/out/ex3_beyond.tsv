@@ -1,33 +1,33 @@
 module	request	status	reason
-SkillShare	ABchecked	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	BCchecked	Unsupported	CheckTransfer: MethodSystem B: States FreeB / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShare	CAchecked	Unsupported	CheckTransfer: MethodSystem C: Response respond-C is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckTransfer CAcal)	Unsupported	CheckTransfer: MethodSystem C: Response respond-C is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	ABchecked	Checked	
+SkillShare	BCchecked	Checked	
+SkillShare	CAchecked	Checked	
+SkillShare	(CheckTransfer CAcal)	Checked	
 SkillShare	CandidatesCA	Unsupported	request FindTransfers is outside the M0 fragment
-SkillShare	(CheckTransfer NaiveAB)	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckValuePullback NaiveAB)	Unsupported	CheckValuePullback: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	RoundTrip	Unsupported	ComposeTransfers: premise Derive ABchecked is Unsupported
-SkillShare	(CheckTransferHive Strict)	Unsupported	CheckTransferHive Strict: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckTransferHive FullGauge)	Unsupported	CheckTransferHive FullGauge: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckTransferHive Copied)	Unsupported	CheckTransferHive Copied: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckTransferHive Transported)	Unsupported	CheckTransferHive Transported: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckTransferHive FromBase)	Unsupported	CheckTransferHive FromBase: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Holonomy: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	ConsensusCost: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
+SkillShare	(CheckTransfer NaiveAB)	Refuted	
+SkillShare	(CheckValuePullback NaiveAB)	Checked	
+SkillShare	RoundTrip	Checked	
+SkillShare	(CheckTransferHive Strict)	Refuted	
+SkillShare	(CheckTransferHive FullGauge)	Checked	
+SkillShare	(CheckTransferHive Copied)	Refuted	
+SkillShare	(CheckTransferHive Transported)	Checked	
+SkillShare	(CheckTransferHive FromBase)	Unsupported	CheckTransferHive FromBase: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED)
+SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	CheckKernelCoherence: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Holonomy: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	ConsensusCost: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only)
+SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only)
+SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only)
 SkillShare	SkillRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
 SkillShare	UpRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
-SkillShareDock	(CheckTransfer CAold)	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShareDock	(CheckTransfer CAnew)	Unsupported	CheckTransfer: MethodSystem C: States FreeC / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShareDock	(CheckTransferHive StaleGauge)	Unsupported	CheckTransferHive StaleGauge: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShareDock	(CheckTransferHive OldLibrary)	Unsupported	CheckTransferHive OldLibrary: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShareDock	(CheckTransferHive Docking)	Unsupported	CheckTransferHive Docking: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Unsupported	CheckKernelCoherence: MethodSystem A: States FreeA / Methods Dir is a carrier outside the transfer table engine fragment (libraries: Transfers Hives NatArith)
-PalletBay	(CheckTransfer ACp)	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	Unsupported	CheckTransfer: MethodSystem A: Response respond-A is a Body map; the transfer table engine reads only Cases and Table response maps
-PalletBay	AtoCp	Unsupported	ComposeTransfers: premise Derive ABchecked is Unsupported
+SkillShareDock	(CheckTransfer CAold)	Refuted	
+SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	Checked	
+SkillShareDock	(CheckTransfer CAnew)	Checked	
+SkillShareDock	(CheckTransferHive StaleGauge)	Refuted	
+SkillShareDock	(CheckTransferHive OldLibrary)	Refuted	
+SkillShareDock	(CheckTransferHive Docking)	Checked	
+SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Unsupported	CheckKernelCoherence: KernelOf Docking: graded member tolerance (crisp 0/1 degrees only)
+PalletBay	(CheckTransfer ACp)	Refuted	
+PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	Checked	
+PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	Refuted	
+PalletBay	AtoCp	Checked	
