@@ -1,0 +1,80 @@
+# WX-TRANSFER-2 (t-2026-12-04-mettadinc-wx-transfer-2-v2): Body-map responses, Free*/Dir carriers, Only-name duplicate check
+
+Base: mettadinc main 045b740 (PR #75). All changes are beyond release only; release-mode answers are unchanged (byte-diff below).
+
+## What changed (src/dcalc)
+- ops_transfers.c
+  - A Body Response map is tabulated on States x Methods (`tr_tab_body`). Its From must be `(Product States Methods)`, written inline or as a declared Product carrier. A Product over other carriers, or one missing a factor, is InvalidInput. A type-form or other From is Unsupported. Tables are cached per module digest.
+  - A map value that the literal rows do not give is evaluated by `dc_eval_map_at` and memoised. This covers a Cases row with a pattern, e.g. ex3's `((Tuple $r $c) (Tuple $c (Sub 4 $r)))`, and a Body map, used as StatePullback, MethodPushforward, Symmetry or observer. A fragment limit met there (`tr_frag`) turns the request into Unsupported with that reason. It never yields a verdict and never yields InvalidInput.
+  - `(Gauge Member Sym1 Sym2 ...)`: each symmetry generates the gauge group. Before, this was a wrong InvalidInput on doc03's FullGauge/StaleGauge.
+  - `(GaugeFrom ...)` is refused as Unsupported. doc03 marks it PROPOSED, and before this change it was silently ignored.
+- model.c
+  - `Sub` is lowered in Crisp modules with NatArith, beyond release (it was Graded only). Needed by ex3's dihedral cell maps.
+  - `(Product C1 .. Ck)` is accepted as the domain of a called map.
+  - Called Body maps read Crisp logic (If/Eq/And/Or/Not/GetTuple) inside a Subset Body predicate (beyond only) and inside the transfer engine's evaluations. Outside them, Crisp Body maps keep their WX-MAPCALL fragment.
+  - New: `dc_eval_body_map` and `dc_eval_map_at`.
+- api.c
+  - The import inliner's closure is seeded by every Only name, not only MethodSystem/Transfer/Derive. An imported `Grid` brings `Coord`, and `FreeA` brings its predicate.
+  - Do 3: a module that imports a name via Only and also declares it is InvalidInput (`m6_only_redeclared`).
+
+## Choices the order left open (decided by its criteria)
+- **Sub in Crisp + NatArith (beyond).** ex3's carriers FreeB/FreeC and every cell map stop on `Sub` otherwise (Do 1: row 2, and the
+  maps behind all rows). Sub is a Core primitive in the registry; it was lowered only for Graded (WX-GRADED kept Crisp answers
+  byte-identical in that task). Release mode is unaffected (allow_nat needs --beyond-release).
+- **Crisp logic in called Body maps, only inside Subset Body predicates and the transfer engine.** ex3's `progress`, `docking` and
+  PalletBay's `blocked` are Body maps with If/Eq/Or/Lt called from a predicate or response. Outside these two places Crisp Body
+  maps keep the WX-MAPCALL fragment, so no other answer moves for this reason.
+- **Only closure for every Only name.** SkillShareDock imports `Grid` without `Coord`; with the closure limited to
+  MethodSystem/Transfer/Derive, Grid and every Free* carrier were skipped (Do 1: rows 22-28). Spec l.1751: imported names keep their
+  home meaning, which for a Product carrier includes its factors.
+- **(Gauge M S1 S2 ...)** and **GaugeFrom**: needed so no ex3 row gets a wrong answer once its carriers are admitted (FullGauge was
+  InvalidInput, FromBase would have been Refuted by ignoring GaugeFrom; the document says Checked for both).
+- **Soundness rule for evaluated maps:** any fragment limit met while evaluating a map in a transfer request makes the request
+  Unsupported (`tr_frag`), whatever the remaining values would conclude.
+
+## Results
+- Do 1 (main 045b740, beyond): all 32 ex3 rows Unsupported; first refusals in `step1_ex3_first_refusals.tsv`:
+  19 Body response (C-BODY-RESP), 7 import closure (C-IMPORT-CLOSURE, SkillShareDock), 3 request not implemented,
+  2 premise (ABchecked), 1 Sub in Crisp (FreeB).
+- Final (this branch, beyond), `final_ex3_accounting.tsv`: **21 of 32 answered, all equal doc03 (13 Checked, 8 Refuted), 0 divergences.**
+  Still stopped: 7 C-KERNEL-GRADED (rows 14-19, 28: KernelOf needs crisp 0/1 member degrees, ex3 rewards are 0, 1/2, 1),
+  3 C-REQ-NOT-IMPL (rows 5, 20, 21: FindTransfers/TransportSkill, the next step), 1 C-GAUGEFROM (row 13: PROPOSED GaugeFrom).
+- Per-document before/after: `before_after_e2e.txt`. Only ex3 beyond and mg beyond change. mg beyond rows 56, 62, 65, 66
+  (ItemGoals: CheckNow DaysLeft, DaysMemory, CheckAbstractionMap ToDeadline, DeadlineMemory) go Unsupported -> Checked because
+  Sub is now lowered in Crisp NatArith modules; all four equal doc04 Table 7 (62 and 66: partitions of 4 classes, as the document).
+  Every other e2e table (ex1, ex2, ex4, ls, wx, both modes; all release tables) is byte-identical.
+- Independent replay: `replay_m6.py` (own reader and evaluator) recomputes all 21 answered ex3 rows and the wx2 fixtures; ex3 is
+  now a run_m6_gates case with tamper canaries (status flips, defect edits, verdicts on unimplemented requests are rejected).
+
+## Gates and mutants (Do 4)
+- `tests/dcalc/m6/fixtures/wx2_body.metta` (10 rows): Body responses over `(Product FreeP Dir)` and over a declared Product carrier,
+  Subset carrier with a Body predicate calling a Cases map; PQ exact (Checked), PQnaive Refuted with witness, Within 1/2 Checked,
+  value pullback Refuted, multi-symmetry gauge Checked, a non-symmetry in the gauge Refuted; negatives: Product missing the Methods
+  factor (InvalidInput), type-form From (Unsupported), a response with no value (InvalidInput), an operator outside the fragment
+  (Unsupported).
+- `tests/dcalc/m6/fixtures/wx2_only_dup.metta` (4 rows): DupOk answers (control); DupMs (MethodSystem B imported and redeclared)
+  and DupMap (Map ra imported and redeclared) are InvalidInput (main 045b740 answers Refuted on both).
+- ex3 `skill_share.metta` (32 rows) is a run_m6_gates case: release all Unsupported, beyond statuses pinned, independent replay,
+  tamper canaries (including verdicts forged on FindTransfers/TransportSkill rows, which the replayer rejects).
+- Mutants (`run_wx_transfer_mutants.py`, now 3 at a time): subset_pred_negated (caught by wx2_body, skill_share),
+  product_factor_missing (wx2_body), body_resp_off_by_one (wx2_body, skill_share), dup_only_accepted (wx2_only_dup), plus the six
+  WX-TRANSFER mutants; the unpatched control passes.
+- Existing Transfers/M6 fixtures: statuses unchanged in run_m6_gates; bytes checked by the byte-diff below.
+
+## WX-GRADED gate updated (Sub in Crisp)
+WX-GRADED (b68a138, its review 1 F2) pinned Sub as Graded-only: `run_wx_graded.py` required `WSC1 (CheckNow DaysLeft)` in
+`ws_crisp.metta` (the mg ItemGoals module, Crisp) to stay Unsupported in both modes, and its mutant `sub_not_gated_on_graded`
+removed that profile test. Admitting Sub in Crisp NatArith modules (needed for ex3, above) changes the beyond answer, so:
+- the gate now expects Unsupported in release (unchanged, allow_nat is beyond-only) and Checked beyond, as doc04 Table 7 and the
+  mg rows 56/62/65/66; the six Sub-free *Memory goals still must be Checked;
+- the mutant is now `sub_not_admitted_in_crisp` (Sub back to Graded-only), killed by ws_crisp beyond;
+- the ws_crisp header comment says so. The survey notes (`examples_e2e/survey/`) and the WX-GRADED REPORT are historical and
+  were left as they are.
+This reverses an earlier reviewed scope choice, so it is called out here for the reviewer; WX-GRADED made it to keep Crisp answers
+byte-identical within that task. Sub in Crisp maps is not new to the documents: doc03 uses it in ex3's Crisp cell maps
+(l.1823-1824, 1835), and doc04 Table 7 gives answers for the ItemGoals rows.
+
+## Full suite
+`tools/dcalc-run-all.sh` on this branch (afe3ed3): PASS, 61 steps all exit 0 (2026-12-15, 09:18-10:13 UTC). An earlier run failed
+only `cetta_smoke` for an environment reason: the cetta submodule was not initialised and CPATH was unset. It passed after the
+submodule was initialised at its pinned commit 4c285a9 and the toolchain env was sourced, with no code change.
