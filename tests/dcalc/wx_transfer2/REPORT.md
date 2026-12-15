@@ -78,3 +78,13 @@ byte-identical within that task. Sub in Crisp maps is not new to the documents: 
 `tools/dcalc-run-all.sh` on this branch (afe3ed3): PASS, 61 steps all exit 0 (2026-12-15, 09:18-10:13 UTC). An earlier run failed
 only `cetta_smoke` for an environment reason: the cetta submodule was not initialised and CPATH was unset. It passed after the
 submodule was initialised at its pinned commit 4c285a9 and the toolchain env was sourced, with no code change.
+
+## Review 1 fixes (rev 2)
+- High: the Only-name duplicate check (`m6_only_redeclared`) and the inliner's rename-collision check (`m6_declared`) recognised
+  only the six heads `m6_kind` copies (Carrier, Map, Tolerance, MethodSystem, Transfer, Derive). Both now use `m6_any_decl`: any
+  head in the registry's declarations list (`dc_reg_decl`, the list admit.c's scan_module reads: Symmetry, Machine,
+  Representation, Measure, ...) named by a symbol. New fixture module `DupSym` (a Symmetry named like the imported Transfer AB)
+  answers InvalidInput; `run_m6_gates` wx2_only_dup now wants 5 rows. Mutants `dup_only_accepted` and `dup_only_m6kind`
+  (the second restores the six-head test) are both caught.
+- The run_m6_gates canary rule "at least one per row" was a total count. It now requires an applied canary on every replayable
+  row (Checked/Refuted/Unsupported); InvalidInput rows have no witness to edit. All 12 cases pass under the new rule.
