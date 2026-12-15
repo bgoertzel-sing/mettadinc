@@ -29,28 +29,32 @@ def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1
     print('%s  %s%s' % ('PASS' if ok else 'FAIL', name, '' if ok else '  :: %s' % (det,)), flush=True)
 only = set(sys.argv[1:])
-for name, fn, a, b, need in MUTANTS:
-    if only and name not in only: continue
+def one(name, fn, a, b, need):
+    """build one mutant copy and run the m6 gates on it; returns the (name, ok, detail) reports (WX-TRANSFER-2: run 3 at a time)"""
     d = os.path.join(OUT, name); shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(SRC, os.path.join(d, 'src', 'dcalc'), ignore=shutil.ignore_patterns('*.o', '*.a'))
     if a is not None:
         f = os.path.join(d, 'src', 'dcalc', fn); s = open(f).read()
-        if s.count(a) != 1: report('mutant %s: patch site in %s found exactly once' % (name, fn), False, s.count(a)); continue
+        if s.count(a) != 1: return [('mutant %s: patch site in %s found exactly once' % (name, fn), False, s.count(a))]
         open(f, 'w').write(s.replace(a, b))
     bdir = os.path.join(d, 'build')
     bd = subprocess.run(['make', '-s', 'CC=' + CC, 'BUILD=' + bdir, os.path.join(bdir, 'dcalc')], cwd=os.path.join(d, 'src', 'dcalc'),
                         capture_output=True, text=True, timeout=900)
-    if bd.returncode != 0: report('mutant %s: builds' % name, False, bd.stderr[-400:]); continue
+    if bd.returncode != 0: return [('mutant %s: builds' % name, False, bd.stderr[-400:])]
     env = dict(os.environ, DCALC=os.path.join(bdir, 'dcalc'), DCALC_OUT=os.path.join(d, 'out-m6'))
     rf = subprocess.run([sys.executable, os.path.join(ROOT, 'tests', 'dcalc', 'm6', 'run_m6_gates.py')],
                         cwd=ROOT, env=env, capture_output=True, text=True, timeout=1800)
     with open(os.path.join(d, 'run_m6_gates.out'), 'w') as fh: fh.write(rf.stdout + rf.stderr)
     lines = rf.stdout.splitlines(); nf = sum(l.startswith('FAIL') for l in lines)
     if a is None:
-        report('control (unpatched copy): run_m6_gates passes (exit %d, %d FAIL lines)' % (rf.returncode, nf), rf.returncode == 0 and nf == 0, lines[-1:])
-        continue
+        return [('control (unpatched copy): run_m6_gates passes (exit %d, %d FAIL lines)' % (rf.returncode, nf), rf.returncode == 0 and nf == 0, lines[-1:])]
     miss = [g for g in need if not any(l.startswith('FAIL') and g in l for l in lines)]
-    report('mutant %s: caught by run_m6_gates (exit %d, %d FAIL lines; required %s)' % (name, rf.returncode, nf, ', '.join(need)),
-           rf.returncode != 0 and not miss, miss or lines[-1:])
+    return [('mutant %s: caught by run_m6_gates (exit %d, %d FAIL lines; required %s)' % (name, rf.returncode, nf, ', '.join(need)),
+             rf.returncode != 0 and not miss, miss or lines[-1:])]
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=int(os.environ.get('WX_MUTANT_JOBS', '3'))) as ex:
+    futs = [ex.submit(one, *m) for m in MUTANTS if not only or m[0] in only]
+    for fu in futs:
+        for name, ok, det in fu.result(): report(name, ok, det)
 print('run_wx_transfer_mutants: %s' % ('PASS' if fails == 0 else 'FAIL (%d)' % fails))
 sys.exit(1 if fails else 0)
