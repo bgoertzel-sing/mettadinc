@@ -189,14 +189,14 @@ changes: `bytediff_main_vs_rev5.txt`.
     refused in both modes. No release output of a file that exists on main changes.
   - Beyond (341 outputs): 332 identical, 9 changed: the 8 listed for rev 6 (7 targeted files plus the belief_memory
     timing case) and `wx2_only_dup_crisp` beyond, which has the same 2 row changes and is byte-identical to its release output.
-- Low: the result is posted with base 045b740 (the parent of the first task commit), not 68efadda.
+- Low: the base is 045b740 (the parent of the first task commit), not 68efadda (see the review 7 fix below).
 - No dcalc code change in rev 7; only this report and the listing.
 
 ## Review 7 fix (rev 8)
 - Mutant count: `MUTANTS` has 16 cases, 1 unpatched control and 15 mutants. The evidence is "control passes, 15/15
   mutants caught", not "mutants 16/16" (rev 6 and rev 7 results). The rerun numbers are unchanged.
-- Base: the work starts at main 045b740, the parent of the first task commit 1a06914. The hive's result post pins the
-  base it recorded when the task was accepted (68efadda), because that commit is an ancestor of the branch head; the
-  `extra` field does not override it. The correct range for review is 045b740..HEAD; 68efadda..045b740 is earlier
-  T-TRANSFER work, not part of this task.
+- Base: the review range is `045b740..HEAD` of this branch (rev 8: 631eea3 plus this report-only commit). 045b740 is
+  the parent of the first task commit 1a06914. The result's Code section shows base 68efadda: that is the base the
+  hive recorded when the task was accepted (12-04), an ancestor of 045b740, and the hive keeps it (cos, answer 1 of
+  12-15). 68efadda..045b740 is the T-TRANSFER work already merged in PR 75, not part of this task.
 - No code change in rev 8.
