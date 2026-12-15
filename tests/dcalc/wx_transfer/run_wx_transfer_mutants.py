@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """t-2026-12-02-mettadinc-wx-transfer Do3: one source mutant per WX-TRANSFER site must fail run_m6_gates.py.
 Each mutant patches exactly one site of src/dcalc/<file> in a scratch copy under build/wx_transfer_mutants/<name>,
-builds it, and runs the m6 gates (within_er, inline_ms, inline_deep) against that binary; the FAIL lines must name the fixture."""
+builds it, and runs the m6 gates (within_er, inline_ms, inline_deep; WX-TRANSFER-2: wx2_body, wx2_only_dup, skill_share) against that binary; the FAIL lines must name the fixture."""
 import os, sys, shutil, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 SRC = os.path.join(ROOT, 'src', 'dcalc'); OUT = os.path.join(ROOT, 'build', 'wx_transfer_mutants'); CC = os.environ.get('CC', 'gcc')
@@ -16,6 +16,13 @@ MUTANTS = [
     ('inliner_field_dropped', 'api.c', 'if (k < M6_ND && need[k] && !skip[k]) { sx_push(out, m6_ren(e, from, to, nr)); any = 1; }',
      'if (k < M6_ND && need[k] && !skip[k]) { Sx *c = m6_ren(e, from, to, nr); if (c->n > 2) { sx_free(c->items[c->n - 1]); c->n--; } sx_push(out, c); any = 1; }', ['inline_ms']),
     ('within_field_dropped', 'ops_transfers.c', '    if (hw) sx_push(val, dc_form("Within", rsx(win), NULL));', '    ;', ['within_er']),
+    # WX-TRANSFER-2 (t-2026-12-04-mettadinc-wx-transfer-2-v2) Do4: Subset predicate negated, Product response domain missing a
+    # factor accepted, Body response tabulated one state off, duplicate Only-name accepted
+    ('subset_pred_negated', 'model.c', 'if (b) { in[i] = 1; t++; }', 'if (!b) { in[i] = 1; t++; }', ['wx2_body', 'skill_share']),
+    ('product_factor_missing', 'ops_transfers.c', 'if (dom->n != 3 || !sx_is_sym(dom->items[1], xn) || !sx_is_sym(dom->items[2], mn)) {',
+     'if (dom->n < 2 || !sx_is_sym(dom->items[1], xn)) {', ['wx2_body']),
+    ('body_resp_off_by_one', 'ops_transfers.c', 'sx_free(arg); tab[i * nm + j] = v;', 'sx_free(arg); tab[((i + 1) % nx) * nm + j] = v;', ['wx2_body', 'skill_share']),
+    ('dup_only_accepted', 'api.c', 'else if (g_beyond && m6_only_redeclared(raw, why, sizeof why))', 'else if (0 && m6_only_redeclared(raw, why, sizeof why))', ['wx2_only_dup']),
 ]
 fails = 0
 def report(name, ok, det=''):

@@ -83,6 +83,10 @@ static int tr_tab_body(const DcModule *m, TrSys *s, const Sx *rd, char *why, siz
     const char *xn = m->car[s->xs].name, *mn = m->car[s->ms].name;
     for (size_t i = 0; i < tr_ntabs; i++)
         if (!strcmp(tr_tabs[i].digest, m->digest) && !strcmp(tr_tabs[i].map, s->resp) && tr_tabs[i].xs == s->xs && tr_tabs[i].ms == s->ms) { s->tab = tr_tabs[i].tab; return 0; }
+    if (dom && dom->kind == SX_SYM) {   /* a declared Product carrier, (Carrier PD (Of T) (Product X M)), names the same domain */
+        const Sx *cd = decl(m, "Carrier", dom->text), *pr = cd ? kid(cd, "Product") : NULL;
+        if (pr) dom = pr;
+    }
     if (!dom || !sx_head_is(dom, "Product")) {
         char *ds = dom ? sx_print(dom) : NULL;
         snprintf(why, wn, "MethodSystem %s: Body response %s is declared on %s; the transfer table engine tabulates Body responses only on (Product %s %s)", s->name, s->resp, ds ? ds : "no From", xn, mn);

@@ -23,7 +23,17 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          (os.path.join(HERE, 'fixtures', 'kof_hyp.metta'), 'KofHyp', ['Unsupported', 'Unsupported', 'Unsupported', 'Checked']),   # review-2 F5: Prop 10.4 hypotheses
          (os.path.join(HERE, 'fixtures', 'within_er.metta'), 'WithinER', ['Checked', 'Refuted', 'Refuted', 'Refuted', 'Checked', 'InvalidInput']),   # WX-TRANSFER: (Within d) <= boundary, tight/absent bound, Within premise in ComposeTransfers, refuted premise
          (os.path.join(HERE, 'fixtures', 'inline_ms.metta'), 'InlineUse', ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked']),   # WX-TRANSFER D4: imported MethodSystem/Transfer/Derive keep their home meaning (importer's own ra -> InlineHome__ra; exact AB Refuted)
-         (os.path.join(HERE, 'fixtures', 'inline_deep.metta'), 'DeepHome|DeepUse', ['InvalidInput', 'InvalidInput', 'Checked', 'Checked']))   # wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
+         (os.path.join(HERE, 'fixtures', 'inline_deep.metta'), 'DeepHome|DeepUse', ['InvalidInput', 'InvalidInput', 'Checked', 'Checked']),
+         # WX-TRANSFER-2: Body responses on Subset/Product carriers (exact, refuted, Within, value pullback, multi-symmetry gauge,
+         # a non-symmetry in the gauge; Product missing a factor, type-form From, no value, operator outside the fragment)
+         (os.path.join(HERE, 'fixtures', 'wx2_body.metta'), 'Wx2Body', ['Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Refuted', 'InvalidInput', 'Unsupported', 'InvalidInput', 'Unsupported']),
+         # WX-TRANSFER-2 Do3 (wx-transfer review 2 F1): an Only-imported name that the module also declares is InvalidInput
+         (os.path.join(HERE, 'fixtures', 'wx2_only_dup.metta'), 'DupOk|DupMs|DupMap', ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput']),
+         # WX-TRANSFER-2: Ben's doc03 Example 3 module, unedited; every answered row equals doc03 Tables 12-14 and is replayed
+         (os.path.join(ROOT, 'docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta'), 'SkillShare|SkillShareDock|PalletBay',
+          ['Checked', 'Checked', 'Checked', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Unsupported',
+           'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported',
+           'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Refuted', 'Checked']))   # wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
 ismod = lambda l, mod: l.split(' ', 1)[0] in mod.split('|')   # mod may name several modules: 'A|B'
 mine = lambda ls, mod: [l for l in ls if ismod(l, mod)]
 for fx, mod, want in CASES:
