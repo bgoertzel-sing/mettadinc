@@ -42,6 +42,12 @@ Base: mettadinc main 045b740 (PR #75). All changes are beyond release only; rele
 - Per-document before/after: `before_after_e2e.txt`. Only ex3 beyond and mg beyond change. mg beyond rows 56, 62, 65, 66
   (ItemGoals: CheckNow DaysLeft, DaysMemory, CheckAbstractionMap ToDeadline, DeadlineMemory) go Unsupported -> Checked because
   Sub is now lowered in Crisp NatArith modules; all four equal doc04 Table 7 (62 and 66: partitions of 4 classes, as the document).
+  mg beyond row 57 (ItemGoals `(CheckNow NagForDays)`) stays Unsupported (doc04 expects Refuted, not reached in this step), but
+  its reason text changes for the same cause. Base: `Machine DaysGoal: Map days-left: Cases row 0 of a type-form map uses an
+  operator outside the M0 fragment ...` (the Sub in days-left). With Sub lowered in Crisp NatArith that obstacle is gone, so the
+  check reaches the next one: `Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port`. Keeping the old
+  text would report as unsupported a form this step admits in beyond mode (rows 56/62/65/66 answer through it), so the row is listed here as an
+  intended change caused by the same form; the status word is unchanged. No other mg row changes (git diff of mg_beyond.tsv vs base 045b740: rows 56, 57, 62, 65, 66 only).
   Every other e2e table (ex1, ex2, ex4, ls, wx, both modes; all release tables) is byte-identical.
 - Independent replay: `replay_m6.py` (own reader and evaluator) recomputes all 21 answered ex3 rows and the wx2 fixtures; ex3 is
   now a run_m6_gates case with tamper canaries (status flips, defect edits, verdicts on unimplemented requests are rejected).
@@ -75,7 +81,7 @@ byte-identical within that task. Sub in Crisp maps is not new to the documents: 
 (l.1823-1824, 1835), and doc04 Table 7 gives answers for the ItemGoals rows.
 
 ## Full suite
-`tools/dcalc-run-all.sh` on this branch (afe3ed3): PASS, 61 steps all exit 0 (2026-12-15, 09:18-10:13 UTC). An earlier run failed
+`tools/dcalc-run-all.sh` on the final code head 68ee6f9 (rev 2, after the review 1 fixes): PASS (`dcalc-run-all: PASS`), all 60 timed steps exit 0, 61 sections counting the final resources table, the same count as the rev 1 run (2026-12-15, 12:02-13:11 UTC). Earlier run on afe3ed3 (rev 1): PASS, 61 steps all exit 0 (2026-12-15, 09:18-10:13 UTC). An earlier run failed
 only `cetta_smoke` for an environment reason: the cetta submodule was not initialised and CPATH was unset. It passed after the
 submodule was initialised at its pinned commit 4c285a9 and the toolchain env was sourced, with no code change.
 
