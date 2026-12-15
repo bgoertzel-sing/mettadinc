@@ -25,6 +25,7 @@ MUTANTS = [
     ('dup_only_accepted', 'api.c', 'else if (g_beyond && m6_only_redeclared(raw, why, sizeof why))', 'else if (0 && m6_only_redeclared(raw, why, sizeof why))', ['wx2_only_dup']),
     # review 1 (high): the check must see every declaration head, not only the six the inliner copies
     ('dup_only_m6kind', 'api.c', 'if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', 'if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', ['wx2_only_dup']),
+    ('dup_hid_m6kind', 'api.c', 'for (size_t q = 2; q < raw->n && !rd; q++) if (m6_any_decl(raw->items[q])', 'for (size_t q = 2; q < raw->n && !rd; q++) if (m6_kind(raw->items[q])', ['wx2_only_dup']),
 ]
 fails = 0
 def report(name, ok, det=''):

@@ -34,8 +34,19 @@
   (Use Transfers)
   (Import DupHome (Only S M R id-s id-m A B AB))
   (Symmetry AB (Of A) (States id-s) (Methods id-m)))
+;; DupHid (review 1): a local declaration (here a Symmetry) named like a home declaration that the import copies but
+;; Only does not name (the Map id-s that AB needs) renames the copy (DupHome__id-s), so the module never holds two
+;; declarations of id-s; answers like DupOk.
+(DC.Module DupHid
+  (Profile Crisp)
+  (Use Transfers)
+  (Import DupHome (Only S M R A B AB))
+  (Map ls (From S) (To S) (Cases (s0 s0) (s1 s1)))
+  (Map lm (From M) (To M) (Cases (m0 m0) (m1 m1)))
+  (Symmetry id-s (Of A) (States ls) (Methods lm)))
 !(dc.run DupOk (CheckTransfer AB))
 !(dc.run DupOk (CheckTransfer AB (Metric ExpectedReward)))
 !(dc.run DupMs (CheckTransfer AB))
 !(dc.run DupMap (CheckTransfer AB))
 !(dc.run DupSym (CheckTransfer AB))
+!(dc.run DupHid (CheckTransfer AB))

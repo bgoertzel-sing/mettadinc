@@ -86,5 +86,11 @@ submodule was initialised at its pinned commit 4c285a9 and the toolchain env was
   Representation, Measure, ...) named by a symbol. New fixture module `DupSym` (a Symmetry named like the imported Transfer AB)
   answers InvalidInput; `run_m6_gates` wx2_only_dup now wants 5 rows. Mutants `dup_only_accepted` and `dup_only_m6kind`
   (the second restores the six-head test) are both caught.
+- Same gap, one step further: the inliner's rename check (a home declaration that the import copies without Only naming it,
+  whose name the module also uses) still tested only the six heads, so a local Symmetry id-s next to a copied Map id-s left two
+  declarations of id-s in the inlined module (a plain module with both is InvalidInput "duplicate declaration"). It now uses
+  `m6_any_decl` too and renames the copy (DupHome__id-s). Lookups are head-qualified, so statuses do not change; fixture module
+  `DupHid` answers Refuted like DupOk, and a run_m6_gates check pins its binding digest (renamed b0308909..; the old inliner gave
+  eebd2d31..). Mutant `dup_hid_m6kind` restores the six-head test there and is caught.
 - The run_m6_gates canary rule "at least one per row" was a total count. It now requires an applied canary on every replayable
   row (Checked/Refuted/Unsupported); InvalidInput rows have no witness to edit. All 12 cases pass under the new rule.

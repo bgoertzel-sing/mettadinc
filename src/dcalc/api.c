@@ -154,7 +154,8 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
         for (size_t k = 2; k < src->n && k < M6_ND; k++) {
             const Sx *e = src->items[k], *rd = NULL;
             if (!need[k] || m6_in_only(only, e->items[1]->text)) continue;
-            for (size_t q = 2; q < raw->n && !rd; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], e->items[1]->text)) rd = raw->items[q];
+            /* review 1: any local declaration head takes the name (else the inlined module would hold two declarations of it) */
+            for (size_t q = 2; q < raw->n && !rd; q++) if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], e->items[1]->text)) rd = raw->items[q];
             if (!rd) continue;
             conf[k] = 1; if (sx_equal(rd, e)) skip[k] = 1;
         }
