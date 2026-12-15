@@ -23,6 +23,8 @@ MUTANTS = [
      'if (dom->n < 2 || !sx_is_sym(dom->items[1], xn)) {', ['wx2_body']),
     ('body_resp_off_by_one', 'ops_transfers.c', 'sx_free(arg); tab[i * nm + j] = v;', 'sx_free(arg); tab[((i + 1) % nx) * nm + j] = v;', ['wx2_body', 'skill_share']),
     ('dup_only_accepted', 'api.c', 'else if (g_beyond && m6_only_redeclared(raw, why, sizeof why))', 'else if (0 && m6_only_redeclared(raw, why, sizeof why))', ['wx2_only_dup']),
+    # review 1 (high): the check must see every declaration head, not only the six the inliner copies
+    ('dup_only_m6kind', 'api.c', 'if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', 'if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', ['wx2_only_dup']),
 ]
 fails = 0
 def report(name, ok, det=''):

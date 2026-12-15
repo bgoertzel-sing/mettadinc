@@ -28,7 +28,7 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          # a non-symmetry in the gauge; Product missing a factor, type-form From, no value, operator outside the fragment)
          (os.path.join(HERE, 'fixtures', 'wx2_body.metta'), 'Wx2Body', ['Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Refuted', 'InvalidInput', 'Unsupported', 'InvalidInput', 'Unsupported']),
          # WX-TRANSFER-2 Do3 (wx-transfer review 2 F1): an Only-imported name that the module also declares is InvalidInput
-         (os.path.join(HERE, 'fixtures', 'wx2_only_dup.metta'), 'DupOk|DupMs|DupMap', ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput']),
+         (os.path.join(HERE, 'fixtures', 'wx2_only_dup.metta'), 'DupOk|DupMs|DupMap|DupSym', ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput', 'InvalidInput']),
          # WX-TRANSFER-2: Ben's doc03 Example 3 module, unedited; every answered row equals doc03 Tables 12-14 and is replayed
          (os.path.join(ROOT, 'docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta'), 'SkillShare|SkillShareDock|PalletBay',
           ['Checked', 'Checked', 'Checked', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Unsupported',
@@ -69,7 +69,10 @@ for fx, mod, want in CASES:
         if nl == full[i]: continue   # edit not applicable to this row shape
         t = list(full); t[i] = nl; tp = os.path.join(OUT, '%s_canary%d.out' % (base, k)); open(tp, 'w').write('\n'.join(t) + '\n')
         rc, last = replay(f, tp); report('%s canary %d (%s, row %d) rejected' % (base, k, nm, idx.index(i) + 1), rc != 0, last[:60])
-    report('%s canaries: at least one per row' % base, sum(1 for nm, i, nl in edits if nl != full[i]) >= len(idx), '%d applied' % sum(1 for nm, i, nl in edits if nl != full[i]))
+    # WX-TRANSFER-2 review 1: per row, not a total count -- every replayable row (Checked/Refuted/Unsupported) needs an
+    # applied canary; InvalidInput rows have no witness to edit (the old total-count test passed only by coincidence)
+    _need = [i for i in idx if st(full[i]) in ('Checked', 'Refuted', 'Unsupported')]; _cov = {i for nm, i, nl in edits if nl != full[i]}
+    report('%s canaries: at least one per row' % base, all(i in _cov for i in _need), '%d of %d replayable rows covered, %d applied' % (sum(1 for i in _need if i in _cov), len(_need), len(_cov and [1 for nm, i, nl in edits if nl != full[i]])))
 # negative gates (MILESTONES.md M6, negative tests 1-8; review-1 F2): mutants of skill_hive built at run time
 SH = os.path.join(FX, 'skill_hive.metta'); _s = open(SH).read(); _i = _s.index('!(dc.run SkillHive'); SH_BODY, SH_REQS = _s[:_i], _s[_i:]
 def neg(name, body, reqs):

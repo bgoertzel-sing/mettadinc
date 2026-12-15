@@ -4,6 +4,7 @@
 #include "binding.h"
 #include "admit.h"
 #include "families.h"
+#include "registry.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -85,13 +86,20 @@ static int m6_mentions(const Sx *x, const char *n) {
     for (size_t i = 0; i < x->n; i++) if (m6_mentions(x->items[i], n)) return 1;
     return 0;
 }
+/* WX-TRANSFER-2 review 1 (high): does module form item e declare a name?  Any head in the registry's "declarations"
+ * section (the list admit.c's scan_module reads: Symmetry, Machine, Representation, Measure, ... as well as the six
+ * heads m6_kind copies), named by a symbol. */
+static int m6_any_decl(const Sx *e) {
+    return e->kind == SX_LIST && e->n >= 2 && e->items[0]->kind == SX_SYM && dc_reg_decl(e->items[0]->text)
+           && e->items[1]->kind == SX_SYM;
+}
 static int m6_declared(const Sx *raw, const char *n) {
-    for (size_t q = 2; q < raw->n; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], n)) return 1;
+    for (size_t q = 2; q < raw->n; q++) if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], n)) return 1;
     return 0;
 }
 
 /* WX-TRANSFER-2 (wx-transfer review 2 F1): a module that imports a name via (Import M (Only .. n ..)) and also
- * declares n (a Carrier, Map, Tolerance, MethodSystem, Transfer or Derive named n) is InvalidInput: the inliner
+ * declares n (any declaration head named n: Carrier, Map, Symmetry, Machine, ...; review 1) is InvalidInput: the inliner
  * would put two declarations of n in one module and a request would read whichever comes first.  Checked where the
  * inliner runs (beyond release, (Use Contracts) or (Use Transfers)); 1 with why set, else 0. */
 static int m6_only_redeclared(const Sx *raw, char *why, size_t wn) {
@@ -106,7 +114,7 @@ static int m6_only_redeclared(const Sx *raw, char *why, size_t wn) {
             for (size_t j = 1; j < d->items[k]->n; j++) {
                 const Sx *nm = d->items[k]->items[j];
                 if (nm->kind != SX_SYM) continue;
-                for (size_t q = 2; q < raw->n; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text)) {
+                for (size_t q = 2; q < raw->n; q++) if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text)) {
                     snprintf(why, wn, "Import %s: Only names %s, which this module also declares (%s %s); an imported name must not be redeclared",
                              d->items[1]->text, nm->text, raw->items[q]->items[0]->text, nm->text);
                     return 1;
