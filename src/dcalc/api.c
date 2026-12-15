@@ -100,13 +100,10 @@ static int m6_declared(const Sx *raw, const char *n) {
 
 /* WX-TRANSFER-2 (wx-transfer review 2 F1): a module that imports a name via (Import M (Only .. n ..)) and also
  * declares n (any declaration head named n: Carrier, Map, Symmetry, Machine, ...; review 1) is InvalidInput: the inliner
- * would put two declarations of n in one module and a request would read whichever comes first.  Checked where the
- * inliner runs (beyond release, (Use Contracts) or (Use Transfers)); 1 with why set, else 0. */
+ * would put two declarations of n in one module and a request would read whichever comes first.  Checked for
+ * every module in both modes, whatever its Use list (review 5: a plain Crisp module that imports S via Only and declares
+ * its own Carrier S answered Checked); 1 with why set, else 0. */
 static int m6_only_redeclared(const Sx *raw, char *why, size_t wn) {
-    int uses = 0;
-    for (size_t i = 2; i < raw->n; i++) if (sx_head_is(raw->items[i], "Use"))
-        for (size_t k = 1; k < raw->items[i]->n; k++) if (sx_is_sym(raw->items[i]->items[k], "Contracts") || sx_is_sym(raw->items[i]->items[k], "Transfers")) uses = 1;
-    if (!uses) return 0;
     for (size_t i = 2; i < raw->n; i++) {
         const Sx *d = raw->items[i];
         if (!sx_head_is(d, "Import") || d->n < 3 || d->items[1]->kind != SX_SYM) continue;
@@ -292,7 +289,7 @@ Sx *dc_eval_request(const Sx *all, const char *basedir, const char *mn, const Sx
     Sx *res; int adm;
     if (dc_binding_request(raw, bad, nbad, req, why, sizeof why)) res = bare("InvalidInput", mn, why);
     else if ((adm = m1_admission(all, mn, req, why, sizeof why)) != 0) res = bare(adm == 1 ? "InvalidInput" : "Unsupported", mn, why);
-    else if (g_beyond && m6_only_redeclared(raw, why, sizeof why)) res = bare("InvalidInput", mn, why);   /* WX-TRANSFER-2 */
+    else if (m6_only_redeclared(raw, why, sizeof why)) res = bare("InvalidInput", mn, why);   /* WX-TRANSFER-2; review 5: every module, both modes */
     else {
         DcModule *m = calloc(1, sizeof *m); char err[512];
         Sx *inl = g_beyond ? m6_inline_imports(all, raw) : NULL;   /* M6 opt-in */

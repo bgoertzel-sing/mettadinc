@@ -22,7 +22,10 @@ MUTANTS = [
     ('product_factor_missing', 'ops_transfers.c', 'if (dom->n != 3 || !sx_is_sym(dom->items[1], xn) || !sx_is_sym(dom->items[2], mn)) {',
      'if (dom->n < 2 || !sx_is_sym(dom->items[1], xn)) {', ['wx2_body']),
     ('body_resp_off_by_one', 'ops_transfers.c', 'sx_free(arg); tab[i * nm + j] = v;', 'sx_free(arg); tab[((i + 1) % nx) * nm + j] = v;', ['wx2_body', 'skill_share']),
-    ('dup_only_accepted', 'api.c', 'else if (g_beyond && m6_only_redeclared(raw, why, sizeof why))', 'else if (0 && m6_only_redeclared(raw, why, sizeof why))', ['wx2_only_dup']),
+    ('dup_only_accepted', 'api.c', 'else if (m6_only_redeclared(raw, why, sizeof why))', 'else if (0 && m6_only_redeclared(raw, why, sizeof why))', ['wx2_only_dup']),
+    # review 5: the duplicate check limited to beyond mode, or to modules with (Use Contracts|Transfers), must be caught
+    ('dup_only_beyond_only', 'api.c', 'else if (m6_only_redeclared(raw, why, sizeof why))', 'else if (g_beyond && m6_only_redeclared(raw, why, sizeof why))', ['wx2_only_dup_crisp']),
+    ('dup_only_uses_gated', 'api.c', 'static int m6_only_redeclared(const Sx *raw, char *why, size_t wn) {\n    for', 'static int m6_only_redeclared(const Sx *raw, char *why, size_t wn) {\n    { int uses = 0; for (size_t i = 2; i < raw->n; i++) if (sx_head_is(raw->items[i], "Use")) for (size_t k = 1; k < raw->items[i]->n; k++) if (sx_is_sym(raw->items[i]->items[k], "Contracts") || sx_is_sym(raw->items[i]->items[k], "Transfers")) uses = 1; if (!uses) return 0; }\n    for', ['wx2_only_dup_crisp']),
     # review 1 (high): the check must see every declaration head, not only the six the inliner copies
     ('dup_only_m6kind', 'api.c', 'if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', 'if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', ['wx2_only_dup']),
     ('dup_hid_m6kind', 'api.c', 'for (size_t q = 2; q < raw->n && !rd; q++) if (m6_any_decl(raw->items[q])', 'for (size_t q = 2; q < raw->n && !rd; q++) if (m6_kind(raw->items[q])', ['wx2_only_dup']),

@@ -15,7 +15,8 @@ Base: mettadinc main 045b740 (PR #75). All changes are beyond release only; rele
   - New: `dc_eval_body_map` and `dc_eval_map_at`.
 - api.c
   - The import inliner's closure is seeded by every Only name, not only MethodSystem/Transfer/Derive. An imported `Grid` brings `Coord`, and `FreeA` brings its predicate.
-  - Do 3: a module that imports a name via Only and also declares it is InvalidInput (`m6_only_redeclared`).
+  - Do 3: a module that imports a name via Only and also declares it is InvalidInput (`m6_only_redeclared`), for every module in both
+    modes, whatever its Use list (rev 6, review 5).
 
 ## Choices the order left open (decided by its criteria)
 - **Sub in Crisp + NatArith (beyond).** ex3's carriers FreeB/FreeC and every cell map stop on `Sub` otherwise (Do 1: row 2, and the
@@ -147,3 +148,27 @@ changes: `bytediff_main_vs_rev5.txt`.
   - wx2_body (new fixture): main answers all 11 rows Unsupported.
   - wx2_only_dup (new fixture): DupMs, DupMap, DupSym go from Refuted to InvalidInput (duplicate Only names).
 - Against the rev 2 binary (68ee6f9), the rev 5 binary changes only wx2_body (the new POut row).
+
+## Review 5 fix (rev 6)
+- High: `m6_only_redeclared` (api.c) returned early unless the module had `(Use Contracts)` or `(Use Transfers)`, and
+  `dc_eval_request` called it only in beyond mode (`g_beyond && ...`). The reviewer's case, a plain Crisp module (no Use)
+  that imports `S` via `(Import CrispHome (Only S))` and declares its own `Carrier S`, so answered Checked in both modes.
+  Rev 6 removes both gates. Any module that imports a name via `Only` and also declares it is now refused as InvalidInput
+  in release and beyond mode, before evaluation and whatever its Use list ("Import CrispHome: Only names S, which this module
+  also declares ...").
+- New fixture `m6/fixtures/wx2_only_dup_crisp.metta` (no Use anywhere): `UseDup` (the reviewer's Carrier S case),
+  `UseDupMap` (redeclares the Only-imported Map `obs`) and the control `UseOk` (imports `T`, declares no `T`), each asking
+  `CheckNow R`. Main 045b740 answers Checked for all three in both modes. Rev 6 answers UseOk Checked and UseDup and
+  UseDupMap InvalidInput, in both modes. `run_m6_gates.py` pins both modes (2 new rows): 240 PASS, 0 FAIL.
+- Mutants: `dup_only_accepted` is retargeted to the ungated call. Two new mutants each put one old gate back:
+  `dup_only_beyond_only` (`g_beyond &&` on the call) and `dup_only_uses_gated` (the Use Contracts/Transfers early return).
+  `wx2_only_dup_crisp` catches both. `run_wx_transfer_mutants.py`: 16 PASS lines (control and every mutant), 0 FAIL, rc 0.
+- Byte-diff against main, rev 6 (same method as Do 6; listing in `bytediff_main_vs_rev6.txt`). All 340 tracked `.metta`
+  files were run in both modes (680 outputs) with dcalc built at main 045b740 and at rev 6, with the toolchain and
+  proof-backend env sourced. Release mode: all 340 outputs are byte-identical to main, so removing the beyond-only gate
+  changes no existing release answer. Beyond mode: 8 differ. Seven are the rev 5 set with the same status changes,
+  row by row. The eighth is ex1 belief_memory: main hit the 300 s per-file cap (TIMEOUT) and rev 6 finished. Run again without the cap (same env, 317 s), main gives output byte-identical to rev 6, so this
+  is timing only, not an answer change.
+  Against rev 5 (c71ca14), the only changed output is that same belief_memory file. Both runs use the same set of
+  tracked files, so the new fixture is not in the listing. It was run separately with both binaries: main gives Checked x3
+  in both modes, and rev 6 gives the rows pinned above.

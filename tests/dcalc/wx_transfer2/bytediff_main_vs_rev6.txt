@@ -1,0 +1,36 @@
+# Rev 6 byte-diff: every tracked .metta (git ls-files '*.metta', 340 files) x {release, beyond-release}
+# before = dcalc built at main 045b740 (bd_main5), after = this branch rev 6 (bd_r6); same files; toolchain env + prooftools.env sourced for both
+# tool: tests/dcalc/m0_like/metta_bytediff.py run/compare (exit code + stdout + stderr per file and mode, 300 s cap per file)
+
+CHANGED docs__e0__docs__03_four_worked_examples__validation_bundles__ex1_belief_memory__belief_memory.metta.beyond
+CHANGED docs__e0__docs__03_four_worked_examples__validation_bundles__ex3_skill_share__skill_share.metta.beyond
+CHANGED docs__e0__docs__04_omega_memory_goals_part1__validation_bundle__memory_goals.metta.beyond
+CHANGED docs__e0__docs__05_live_memory_part2__validation_bundle__memory_goals.metta.beyond
+CHANGED docs__e0__docs__06_wmtm_worked_example__validation_bundle__memory_goals.metta.beyond
+CHANGED tests__dcalc__m6__fixtures__wx2_body.metta.beyond
+CHANGED tests__dcalc__m6__fixtures__wx2_only_dup.metta.beyond
+CHANGED tests__dcalc__wx_graded__fixtures__ws_crisp.metta.beyond
+compared 680 outputs: 8 changed, 0 only before, 0 only after
+
+# status changes per changed output (row, before, after)
+03_four_worked_examples__validation_bundles__ex1_belief_memory__belief_memory.metta.beyond before TIMEOUT (300 s cap); after 61 rows, statuses ['Checked', 'InvalidInput', 'Refuted', 'Unsupported']
+03_four_worked_examples__validation_bundles__ex3_skill_share__skill_share.metta.beyond rows 32/32; status changes: [(1, 'Unsupported', 'Checked'), (2, 'Unsupported', 'Checked'), (3, 'Unsupported', 'Checked'), (4, 'Unsupported', 'Checked'), (6, 'Unsupported', 'Refuted'), (7, 'Unsupported', 'Checked'), (8, 'Unsupported', 'Checked'), (9, 'Unsupported', 'Refuted'), (10, 'Unsupported', 'Checked'), (11, 'Unsupported', 'Refuted'), (12, 'Unsupported', 'Checked'), (22, 'Unsupported', 'Refuted'), (23, 'Unsupported', 'Checked'), (24, 'Unsupported', 'Checked'), (25, 'Unsupported', 'Refuted'), (26, 'Unsupported', 'Refuted'), (27, 'Unsupported', 'Checked'), (29, 'Unsupported', 'Refuted'), (30, 'Unsupported', 'Checked'), (31, 'Unsupported', 'Refuted'), (32, 'Unsupported', 'Checked')]
+04_omega_memory_goals_part1__validation_bundle__memory_goals.metta.beyond rows 92/92; status changes: [(56, 'Unsupported', 'Checked'), (62, 'Unsupported', 'Checked'), (65, 'Unsupported', 'Checked'), (66, 'Unsupported', 'Checked')]
+05_live_memory_part2__validation_bundle__memory_goals.metta.beyond rows 92/92; status changes: [(56, 'Unsupported', 'Checked'), (62, 'Unsupported', 'Checked'), (65, 'Unsupported', 'Checked'), (66, 'Unsupported', 'Checked')]
+06_wmtm_worked_example__validation_bundle__memory_goals.metta.beyond rows 92/92; status changes: [(56, 'Unsupported', 'Checked'), (62, 'Unsupported', 'Checked'), (65, 'Unsupported', 'Checked'), (66, 'Unsupported', 'Checked')]
+tests__dcalc__m6__fixtures__wx2_body.metta.beyond rows 11/11; status changes: [(1, 'Unsupported', 'Checked'), (2, 'Unsupported', 'Refuted'), (3, 'Unsupported', 'Checked'), (4, 'Unsupported', 'Refuted'), (5, 'Unsupported', 'Checked'), (6, 'Unsupported', 'Refuted'), (7, 'Unsupported', 'InvalidInput'), (9, 'Unsupported', 'InvalidInput'), (11, 'Unsupported', 'InvalidInput')]
+tests__dcalc__m6__fixtures__wx2_only_dup.metta.beyond rows 6/6; status changes: [(3, 'Refuted', 'InvalidInput'), (4, 'Refuted', 'InvalidInput'), (5, 'Refuted', 'InvalidInput')]
+tests__dcalc__wx_graded__fixtures__ws_crisp.metta.beyond rows 56/56; status changes: [(7, 'Unsupported', 'Checked'), (13, 'Unsupported', 'Checked'), (16, 'Unsupported', 'Checked'), (17, 'Unsupported', 'Checked'), (35, 'Unsupported', 'Checked'), (41, 'Unsupported', 'Checked'), (44, 'Unsupported', 'Checked'), (45, 'Unsupported', 'Checked')]
+
+# rev 5 (c71ca14) vs rev 6, same 680 outputs
+CHANGED docs__e0__docs__03_four_worked_examples__validation_bundles__ex1_belief_memory__belief_memory.metta.beyond
+compared 680 outputs: 1 changed, 0 only before, 0 only after
+
+# new fixture tests/dcalc/m6/fixtures/wx2_only_dup_crisp.metta (untracked when the runs above were made), run separately
+main release: UseOk=Checked UseDup=Checked UseDupMap=Checked 
+main beyond: UseOk=Checked UseDup=Checked UseDupMap=Checked 
+r6 release: UseOk=Checked UseDup=InvalidInput UseDupMap=InvalidInput 
+r6 beyond: UseOk=Checked UseDup=InvalidInput UseDupMap=InvalidInput 
+
+# belief_memory beyond: main TIMEOUT at the 300 s cap (bd_main5 and bd_r5); rev 6 finished in ~275 s. main rerun without the cap
+# (same env, 317 s): output byte-identical to rev 6 -> timing only, no answer change.

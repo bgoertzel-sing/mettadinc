@@ -79,6 +79,14 @@ for fx, mod, want in CASES:
 # b0308909.. = renamed (one id-s); the pre-fix inliner, which kept both, gave eebd2d31..
 _dh = [l for l in open(os.path.join(OUT, 'wx2_only_dup.out')).read().splitlines() if l.startswith('DupHid (CheckTransfer AB) => ')]
 report('wx2_only_dup DupHid: copied id-s renamed, not a second declaration (digest)', len(_dh) == 1 and 'b0308909eb5b544d5b350b7f60425b92dc995d6f8e1e41d7066864c09dec3be4' in _dh[0], _dh[0][60:200] if _dh else 'no row')
+# WX-TRANSFER-2 review 5 (high): the Only-name duplicate check is not limited to beyond mode or to (Use Contracts|Transfers)
+# modules: plain Crisp UseDup / UseDupMap are InvalidInput in BOTH modes; the control UseOk (imports T, declares no T) is Checked.
+_fc = os.path.join(HERE, 'fixtures', 'wx2_only_dup_crisp.metta')
+for _mode in ([], ['--beyond-release']):
+    _r = subprocess.run([DCALC] + _mode + [_fc], capture_output=True, text=True, timeout=120); _got = [(l.split(' ', 1)[0], st(l)) for l in rows(_r.stdout)]
+    if _mode: open(os.path.join(OUT, 'wx2_only_dup_crisp.out'), 'w').write(_r.stdout)
+    report('wx2_only_dup_crisp %s mode: UseOk Checked, UseDup and UseDupMap InvalidInput (no Use, any mode)' % ('beyond' if _mode else 'release'),
+           _got == [('UseOk', 'Checked'), ('UseDup', 'InvalidInput'), ('UseDupMap', 'InvalidInput')], str(_got))
 # negative gates (MILESTONES.md M6, negative tests 1-8; review-1 F2): mutants of skill_hive built at run time
 SH = os.path.join(FX, 'skill_hive.metta'); _s = open(SH).read(); _i = _s.index('!(dc.run SkillHive'); SH_BODY, SH_REQS = _s[:_i], _s[_i:]
 def neg(name, body, reqs):
