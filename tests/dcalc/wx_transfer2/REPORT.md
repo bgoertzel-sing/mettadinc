@@ -39,7 +39,7 @@ Base: mettadinc main 045b740 (PR #75). All changes are beyond release only; rele
 - Final (this branch, beyond), `final_ex3_accounting.tsv`: **21 of 32 answered, all equal doc03 (13 Checked, 8 Refuted), 0 divergences.**
   Still stopped: 7 C-KERNEL-GRADED (rows 14-19, 28: KernelOf needs crisp 0/1 member degrees, ex3 rewards are 0, 1/2, 1),
   3 C-REQ-NOT-IMPL (rows 5, 20, 21: FindTransfers/TransportSkill, the next step), 1 C-GAUGEFROM (row 13: PROPOSED GaugeFrom).
-- Per-document before/after: `before_after_e2e.txt`. Only ex3 beyond and mg beyond change. mg beyond rows 56, 62, 65, 66
+- Per-document before/after: `before_after_e2e.txt` (rev 4: value answers compared by class count, 0 DIFFERS; see Review 3 fix). Only ex3 beyond and mg beyond change. mg beyond rows 56, 62, 65, 66
   (ItemGoals: CheckNow DaysLeft, DaysMemory, CheckAbstractionMap ToDeadline, DeadlineMemory) go Unsupported -> Checked because
   Sub is now lowered in Crisp NatArith modules; all four equal doc04 Table 7 (62 and 66: partitions of 4 classes, as the document).
   mg beyond row 57 (ItemGoals `(CheckNow NagForDays)`) stays Unsupported (doc04 expects Refuted, not reached in this step), but
@@ -100,3 +100,21 @@ submodule was initialised at its pinned commit 4c285a9 and the toolchain env was
   eebd2d31..). Mutant `dup_hid_m6kind` restores the six-head test there and is caught.
 - The run_m6_gates canary rule "at least one per row" was a total count. It now requires an applied canary on every replayable
   row (Checked/Refuted/Unsupported); InvalidInput rows have no witness to edit. All 12 cases pass under the new rule.
+
+## Review 3 fix (rev 4)
+Review 3 found that `before_after.py` compared only the status word with the first word of the document's answer, so
+`before_after_e2e.txt` marked mg beyond rows 62 (`DaysMemory`) and 66 (`DeadlineMemory`) as `DIFFERS FROM DOCUMENT`: doc04
+gives a value (`value: 4 classes`), dcalc answers `Checked`. Both answers were right (a Partition of 4 blocks); the
+accounting was wrong.
+- `run_e2e.py` has a new option `--raw DIR` that also saves each run's full dcalc stdout as `DIR/<doc>_<mode>.out`. The
+  tables it writes are unchanged.
+- `before_after.py` takes that directory as an optional third argument. When the document answer is `value: N classes` and
+  dcalc answers Checked/Refuted, it counts the top-level `(Block ...)` forms in the answer's `(Partition ...)` and says
+  `equals document` only if the count is N, else `DIFFERS FROM DOCUMENT` with both numbers. Other value answers (no class
+  count) are labelled `VALUE (not compared)`, as `make_tables.py` does. A final tally line counts the labels.
+- Regenerated `before_after_e2e.txt` (base tables = `examples_e2e/out` at 045b740; after = this branch, run_e2e with the
+  pinned proof backend, `--raw`): 34 changed rows, 25 `equals document`, 9 `not answered`, 0 `DIFFERS`. Rows 62 and 66
+  read `equals document (value: 4 classes; dcalc Checked, Partition of 4 blocks)`.
+- Canary: with one Block removed from the DaysMemory answer in a copy of the raw output, row 62 reads
+  `DIFFERS FROM DOCUMENT (document 4 classes; dcalc Checked, Partition of 3 blocks)` and the tally shows DIFFERS 1.
+- No dcalc code change; the e2e tables from this run are byte-identical to the committed `examples_e2e/out`.

@@ -31,18 +31,22 @@ def run(dc, d, mod, libs, beyond):
         if m:
             r = REASON.search(l)
             rows.append((m.group(1), m.group(2), m.group(3), r.group(1) if r else ''))
-    return cmd, p.returncode, rows
+    return cmd, p.returncode, rows, p.stdout
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dcalc', default=os.path.join(ROOT, 'build/dcalc/dcalc'))
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'))
+    ap.add_argument('--raw', default='', help='also write each run\'s full dcalc stdout to RAW/<tag>.out (for value checks)')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     dc = os.path.abspath(a.dcalc)
     for rid, doc, d, mod, libs in RUNS:
         for beyond in (0, 1):
-            cmd, rc, rows = run(dc, d, mod, libs, beyond)
+            cmd, rc, rows, raw = run(dc, d, mod, libs, beyond)
             tag = '%s_%s' % (rid, 'beyond' if beyond else 'release')
+            if a.raw:
+                os.makedirs(a.raw, exist_ok=True)
+                with open(os.path.join(a.raw, tag + '.out'), 'w') as fh: fh.write(raw)
             with open(os.path.join(a.out, tag + '.tsv'), 'w', newline='') as fh:
                 w = csv.writer(fh, delimiter='\t'); w.writerow(['module', 'request', 'status', 'reason'])
                 w.writerows(rows)

@@ -15,7 +15,7 @@
 | wx | release | Unsupported 33 | Unsupported 33 |
 | wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
 
-changed rows (doc, mode, row, module, request, before, after, document, new reason):
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
 ex3	beyond	1	SkillShare	ABchecked	Unsupported	Checked	Checked		equals document
 ex3	beyond	2	SkillShare	BCchecked	Unsupported	Checked	Checked		equals document
 ex3	beyond	3	SkillShare	CAchecked	Unsupported	Checked	Checked		equals document
@@ -47,6 +47,8 @@ ex3	beyond	31	PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 
 ex3	beyond	32	PalletBay	AtoCp	Unsupported	Checked	Checked		equals document
 mg	beyond	56	ItemGoals	(CheckNow DaysLeft)	Unsupported	Checked	Checked		equals document
 mg	beyond	57	ItemGoals	(CheckNow NagForDays)	Unsupported	Unsupported	Refuted	CheckNow: Representation NagForDays is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe p	not answered
-mg	beyond	62	ItemGoals	DaysMemory	Unsupported	Checked	value: 4 classes (no status word)		DIFFERS FROM DOCUMENT
+mg	beyond	62	ItemGoals	DaysMemory	Unsupported	Checked	value: 4 classes (no status word)		equals document (value: 4 classes; dcalc Checked, Partition of 4 blocks)
 mg	beyond	65	ItemGoals	(CheckAbstractionMap ToDeadline)	Unsupported	Checked	Checked		equals document
-mg	beyond	66	ItemGoals	DeadlineMemory	Unsupported	Checked	value: 4 classes (no status word)		DIFFERS FROM DOCUMENT
+mg	beyond	66	ItemGoals	DeadlineMemory	Unsupported	Checked	value: 4 classes (no status word)		equals document (value: 4 classes; dcalc Checked, Partition of 4 blocks)
+
+changed rows: 34; equals document 25, not answered 9
