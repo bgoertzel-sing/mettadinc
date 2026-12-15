@@ -136,7 +136,9 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
         char need[M6_ND] = {0}, skip[M6_ND] = {0}; const char *from[M6_NR]; char to[M6_NR][256]; int nr = 0, bad = 0;   /* WX-TRANSFER D4 */
         for (size_t k = 2; k < src->n && k < M6_ND; k++) { const Sx *e = src->items[k];
             if (m6_kind(e) && m6_in_only(only, e->items[1]->text)) {   /* WX-TRANSFER-2: every Only name seeds the closure (an imported Grid needs Coord, FreeA its predicate) */
-                need[k] = 1; for (size_t i = 2; i < e->n; i++) m6_mark(src, e->items[i], need); } }
+                int map = sx_head_is(e, "Map");   /* an Only-named Map seeds through its From and body, not its (To C): evaluating it never needs C,
+                                                     so imports that worked before copy nothing new (M6 fixtures byte-identical) */
+                need[k] = 1; for (size_t i = 2; i < e->n; i++) if (!(map && sx_head_is(e->items[i], "To"))) m6_mark(src, e->items[i], need); } }
         /* wx-transfer review 1 F1: an importer declaration with the same name is reused only when its text equals
          * the home one AND every home declaration it mentions is itself reused or copied under its home name
          * (deep closure equality, as a fixpoint); otherwise the home declaration is copied under a fresh name. */

@@ -62,7 +62,10 @@ def wx_import_closure(hname, home, names, form):
     # only when nothing it mentions is renamed (deep closure equality, review 1 F1).
     hd = {e[1]: e for e in home if head(e) in WX_DKINDS}
     own = {e[1]: e for e in form[2:] if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str) and head(e) in WX_DKINDS}
-    need = set(); todo = [n for n in names if n in hd]   # WX-TRANSFER-2: every Only name seeds the closure (Grid needs Coord)
+    need = set(); todo = []
+    for n in names:   # WX-TRANSFER-2: every Only name seeds the closure (Grid needs Coord); an Only Map not through its (To C)
+        if n in hd:
+            need.add(n); todo += [x for f in hd[n][2:] if not (head(hd[n]) == 'Map' and head(f) == 'To') for x in wx_syms(f) if x in hd]
     while todo:
         n = todo.pop()
         if n in need: continue
