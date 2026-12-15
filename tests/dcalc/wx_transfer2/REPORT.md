@@ -1,6 +1,6 @@
 # WX-TRANSFER-2 (t-2026-12-04-mettadinc-wx-transfer-2-v2): Body-map responses, Free*/Dir carriers, Only-name duplicate check
 
-Base: mettadinc main 045b740 (PR #75). All changes are beyond release only; release-mode answers are unchanged (byte-diff below).
+Base: mettadinc main 045b740 (PR #75). Byte-diff against main over all 341 tracked `.metta` files, both modes (rev 7, `bytediff_main_vs_rev7.txt`): every release output of a file that exists on main is byte-identical; the one release change is the new fixture `wx2_only_dup_crisp` (2 rows, Checked to InvalidInput), from the Only-name duplicate check that rev 6 applies in both modes.
 
 ## What changed (src/dcalc)
 - ops_transfers.c
@@ -163,7 +163,7 @@ changes: `bytediff_main_vs_rev5.txt`.
 - Mutants: `dup_only_accepted` is retargeted to the ungated call. Two new mutants each put one old gate back:
   `dup_only_beyond_only` (`g_beyond &&` on the call) and `dup_only_uses_gated` (the Use Contracts/Transfers early return).
   `wx2_only_dup_crisp` catches both. `run_wx_transfer_mutants.py`: 16 PASS lines (control and every mutant), 0 FAIL, rc 0.
-- Byte-diff against main, rev 6 (same method as Do 6; listing in `bytediff_main_vs_rev6.txt`). All 340 tracked `.metta`
+- Byte-diff against main, rev 6 (same method as Do 6; listing was `bytediff_main_vs_rev6.txt`, replaced in rev 7 by `bytediff_main_vs_rev7.txt`). All 340 tracked `.metta`
   files were run in both modes (680 outputs) with dcalc built at main 045b740 and at rev 6, with the toolchain and
   proof-backend env sourced. Release mode: all 340 outputs are byte-identical to main, so removing the beyond-only gate
   changes no existing release answer. Beyond mode: 8 differ. Seven are the rev 5 set with the same status changes,
@@ -172,3 +172,21 @@ changes: `bytediff_main_vs_rev5.txt`.
   Against rev 5 (c71ca14), the only changed output is that same belief_memory file. Both runs use the same set of
   tracked files, so the new fixture is not in the listing. It was run separately with both binaries: main gives Checked x3
   in both modes, and rev 6 gives the rows pinned above.
+- Correction (review 6): the rev 6 claim "Release mode: all 340 outputs are byte-identical" left out the new fixture,
+  whose release output does change, and its separate check compared statuses only. See the rev 7 section.
+
+## Review 6 fix (rev 7)
+- Medium (Do 6 / A3): the byte-diff now covers every tracked `.metta` at 64b71a3: 341 files x 2 modes = 682 outputs,
+  compared byte for byte (exit code, stdout, stderr) between dcalc built at main 045b740 and this branch. Listing:
+  `bytediff_main_vs_rev7.txt` (replaces `bytediff_main_vs_rev6.txt`, which covered 340 files). The 340 older files reuse
+  the rev 6 runs; `wx2_only_dup_crisp.metta` was run with both binaries through the same run body as
+  `metta_bytediff.py run` (same cwd, args, 300 s cap, output format).
+  Result: 10 of 682 outputs differ, 0 only on one side.
+  - Release (341 outputs): 340 byte-identical. 1 changed: `wx2_only_dup_crisp` release, 2 rows. UseDup and UseDupMap go
+    from Checked to InvalidInput ("Import CrispHome: Only names S / obs, which this module also declares ..."); UseOk is
+    byte-identical. This is the release-mode change review 5 asked for: a module that redeclares an Only-imported name is
+    refused in both modes. No release output of a file that exists on main changes.
+  - Beyond (341 outputs): 332 identical, 9 changed: the 8 listed for rev 6 (7 targeted files plus the belief_memory
+    timing case) and `wx2_only_dup_crisp` beyond, which has the same 2 row changes and is byte-identical to its release output.
+- Low: the result is posted with base 045b740 (the parent of the first task commit), not 68efadda.
+- No dcalc code change in rev 7; only this report and the listing.
