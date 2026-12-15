@@ -50,7 +50,13 @@
   (Transfer PHole (Source P) (Target Hole) (StatePullback same-cell) (MethodPushforward same-dir))
   (Map respond-xor (From (Product FreeP Dir)) (To Reward) (Body ($ym) (If (Xor True False) 1 0)))   ; an operator outside the fragment
   (MethodSystem XorS (States FreeP) (Methods Dir) (Response respond-xor))
-  (Transfer PXor (Source P) (Target XorS) (StatePullback same-cell) (MethodPushforward same-dir)))
+  (Transfer PXor (Source P) (Target XorS) (StatePullback same-cell) (MethodPushforward same-dir))
+  ;; review 4: both responses give 5, outside their To carrier Reward: no value, never a Checked
+  (Map respond-out-a (From (Product FreeP Dir)) (To Reward) (Body ($ym) 5))
+  (Map respond-out-b (From (Product FreeP Dir)) (To Reward) (Body ($ym) 5))
+  (MethodSystem OutA (States FreeP) (Methods Dir) (Response respond-out-a))
+  (MethodSystem OutB (States FreeP) (Methods Dir) (Response respond-out-b))
+  (Transfer POut (Source OutA) (Target OutB) (StatePullback same-cell) (MethodPushforward same-dir)))
 
 !(dc.run Wx2Body (CheckTransfer PQ))
 !(dc.run Wx2Body (CheckTransfer PQnaive))
@@ -62,3 +68,4 @@
 !(dc.run Wx2Body (CheckTransfer PTyped))
 !(dc.run Wx2Body (CheckTransfer PHole))
 !(dc.run Wx2Body (CheckTransfer PXor))
+!(dc.run Wx2Body (CheckTransfer POut))

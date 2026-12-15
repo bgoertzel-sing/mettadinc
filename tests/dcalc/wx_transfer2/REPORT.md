@@ -65,7 +65,7 @@ Base: mettadinc main 045b740 (PR #75). All changes are beyond release only; rele
 - Mutants (`run_wx_transfer_mutants.py`, now 3 at a time): subset_pred_negated (caught by wx2_body, skill_share),
   product_factor_missing (wx2_body), body_resp_off_by_one (wx2_body, skill_share), dup_only_accepted (wx2_only_dup), plus the six
   WX-TRANSFER mutants; the unpatched control passes.
-- Existing Transfers/M6 fixtures: statuses unchanged in run_m6_gates; bytes checked by the byte-diff below.
+- Existing Transfers/M6 fixtures: statuses unchanged in run_m6_gates; bytes: see "Byte-diff against main (Do 6)" below.
 
 ## WX-GRADED gate updated (Sub in Crisp)
 WX-GRADED (b68a138, its review 1 F2) pinned Sub as Graded-only: `run_wx_graded.py` required `WSC1 (CheckNow DaysLeft)` in
@@ -118,3 +118,32 @@ accounting was wrong.
 - Canary: with one Block removed from the DaysMemory answer in a copy of the raw output, row 62 reads
   `DIFFERS FROM DOCUMENT (document 4 classes; dcalc Checked, Partition of 3 blocks)` and the tally shows DIFFERS 1.
 - No dcalc code change; the e2e tables from this run are byte-identical to the committed `examples_e2e/out`.
+
+## Review 4 fixes (rev 5)
+- High: `dc_eval_body_map` (model.c) returned any evaluated value, so the transfer table engine could tabulate a Body
+  response outside its `To` carrier. It now checks the codomain as a called map does (WX-MAPCALL, model.c `in_dom`): a value
+  outside `To` is no value (status InvalidInput, reason "respond-out-a gives 5, outside its To carrier Reward, so it has no
+  value"). A `To` whose values the engine cannot check gives 2 (outside the fragment, Unsupported), never Checked. A declared
+  Enum carrier that admission keeps out of `m->car` (Reward lists `(Rat 1 2)` without Use Contracts) is checked against
+  its listed elements, with rationals compared canonically.
+- New wx2_body row `POut`: OutA and OutB both answer 5 on every cell, outside Reward. Before the fix this was a wrong
+  `Checked`; now it is InvalidInput in beyond mode and Unsupported in release. run_m6_gates pins it (11 rows).
+- New mutant `body_codomain_unchecked` (the check disabled) is caught by wx2_body. All 15 mutant lines PASS, control
+  included (`run_wx_transfer_mutants.py`, rc 0). `run_m6_gates.py`: PASS.
+
+## Byte-diff against main (Do 6)
+Every tracked `.metta` (340 files) was run in both modes (680 outputs) with dcalc built at main 045b740 and with this
+branch (rev 5), using the same files, and compared byte for byte (exit code, stdout, stderr). Full list and per-row status
+changes: `bytediff_main_vs_rev5.txt`.
+- Release mode: all 340 outputs are byte-identical to main.
+- Beyond mode: 333 are identical; 7 differ, all in rows this order targets. No row goes from Checked to Refuted or back.
+  - ex3 skill_share: 21 rows go from Unsupported to an answer (13 Checked, 8 Refuted); 11 stay Unsupported (the
+    documented refusals).
+  - memory_goals (doc04, doc05, doc06 bundles, the same module): rows 56, 62, 65, 66 go from Unsupported to Checked
+    (Sub in Crisp NatArith, doc04 Table 7).
+  - ws_crisp (WX-GRADED fixture): 8 rows go from Unsupported to Checked. These are 4 queries, each run twice in the file:
+    CheckNow DaysLeft, DaysMemory, CheckAbstractionMap ToDeadline, DeadlineMemory. This is the Sub-in-Crisp admission;
+    see the WX-GRADED section.
+  - wx2_body (new fixture): main answers all 11 rows Unsupported.
+  - wx2_only_dup (new fixture): DupMs, DupMap, DupSym go from Refuted to InvalidInput (duplicate Only names).
+- Against the rev 2 binary (68ee6f9), the rev 5 binary changes only wx2_body (the new POut row).

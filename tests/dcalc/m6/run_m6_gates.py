@@ -26,7 +26,7 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          (os.path.join(HERE, 'fixtures', 'inline_deep.metta'), 'DeepHome|DeepUse', ['InvalidInput', 'InvalidInput', 'Checked', 'Checked']),
          # WX-TRANSFER-2: Body responses on Subset/Product carriers (exact, refuted, Within, value pullback, multi-symmetry gauge,
          # a non-symmetry in the gauge; Product missing a factor, type-form From, no value, operator outside the fragment)
-         (os.path.join(HERE, 'fixtures', 'wx2_body.metta'), 'Wx2Body', ['Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Refuted', 'InvalidInput', 'Unsupported', 'InvalidInput', 'Unsupported']),
+         (os.path.join(HERE, 'fixtures', 'wx2_body.metta'), 'Wx2Body', ['Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Refuted', 'InvalidInput', 'Unsupported', 'InvalidInput', 'Unsupported', 'InvalidInput']),
          # WX-TRANSFER-2 Do3 (wx-transfer review 2 F1): an Only-imported name that the module also declares is InvalidInput
          (os.path.join(HERE, 'fixtures', 'wx2_only_dup.metta'), 'DupOk|DupMs|DupMap|DupSym|DupHid', ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'Refuted']),
          # WX-TRANSFER-2: Ben's doc03 Example 3 module, unedited; every answered row equals doc03 Tables 12-14 and is replayed

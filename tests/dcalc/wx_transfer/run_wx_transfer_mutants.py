@@ -26,6 +26,8 @@ MUTANTS = [
     # review 1 (high): the check must see every declaration head, not only the six the inliner copies
     ('dup_only_m6kind', 'api.c', 'if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', 'if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text))', ['wx2_only_dup']),
     ('dup_hid_m6kind', 'api.c', 'for (size_t q = 2; q < raw->n && !rd; q++) if (m6_any_decl(raw->items[q])', 'for (size_t q = 2; q < raw->n && !rd; q++) if (m6_kind(raw->items[q])', ['wx2_only_dup']),
+    # review 4 (high): a Body response value outside its To carrier is no value (never a Checked)
+    ('body_codomain_unchecked', 'model.c', '    if (k != 1) {\n        char *xs = sx_print(v), *ts', '    if (0) {\n        char *xs = sx_print(v), *ts', ['wx2_body']),
 ]
 fails = 0
 def report(name, ok, det=''):

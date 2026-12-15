@@ -1647,6 +1647,20 @@ int dc_eval_body_map(const DcModule *m, const char *map, const Sx *arg, Sx **out
     if (ok == 4 || (ok == 2 && logic_why[0])) { if (why && wn) snprintf(why, wn, "%s", logic_why); sx_free(v); return ok; }
     if (ok == 1 && nat_failed(v)) ok = 2;   /* a tagged failure value is not a response value */
     if (ok != 1) { if (why && wn) snprintf(why, wn, "%s", call_why); sx_free(v); return ok == 1 ? 0 : ok; }
+    /* review 4: the codomain, as for a called map (WX-MAPCALL): a value outside the To carrier is no value; a To this
+     * engine cannot check values against is outside the fragment (never a Checked on an unchecked codomain) */
+    const Sx *to = decl_field(d, "To"); int k = to && to->n == 2 ? in_dom(m, to->items[1], v) : -1;
+    const Sx *cd = k < 0 && to && to->n == 2 && to->items[1]->kind == SX_SYM ? find_decl(m, "Carrier", to->items[1]->text) : NULL;
+    if (cd && cd->n >= 4 && sx_head_is(cd->items[cd->n - 1], "Enum")) {   /* a declared Enum carrier kept out of m->car (e.g. Rat elements without Use Contracts): its listed values, rationals compared canonically */
+        const Sx *en = cd->items[cd->n - 1]; DcRat rv, re; int vr = dc_sx_rat(v, &rv) == 0; k = 0;
+        for (size_t i = 1; i < en->n && !k; i++) k = sx_equal(en->items[i], v) || (vr && dc_sx_rat(en->items[i], &re) == 0 && re.n == rv.n && re.d == rv.d);
+    }
+    if (k != 1) {
+        char *xs = sx_print(v), *ts = to && to->n == 2 ? sx_print(to->items[1]) : NULL;
+        if (why && wn) { if (k == 0) snprintf(why, wn, "%s gives %s, outside its To carrier %s, so it has no value", map, xs, ts);
+                         else snprintf(why, wn, "the To of %s (%s) is not a declared carrier or a type whose values the engine checks", map, ts ? ts : "missing"); }
+        free(xs); free(ts); sx_free(v); return k == 0 ? 0 : 2;
+    }
     *out = v; return 1;
 }
 /* WX-TRANSFER-2: the value of the call (map arg) as a map body reads it (an admitted map by its table, a declared
