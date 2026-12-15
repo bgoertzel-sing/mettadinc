@@ -471,7 +471,7 @@ def main(fx, out):
         if req0 is None and st in ('Checked', 'Refuted'):   # review-2 F5: a verdict with an empty Claim is malformed; identify the request from the line
             try: _lq = read_all(line.split(' => ', 1)[0].split(' ', 1)[1])[0]
             except Exception: _lq = None
-            if head(_lq) in ('KernelOf', 'CheckImplementation', 'ThenContracts') + HIVE_OPS + TRANSFER_OPS:
+            if head(_lq) in ('KernelOf', 'CheckImplementation', 'ThenContracts') + HIVE_OPS + TRANSFER_OPS or isinstance(_lq, str):   # WX-TRANSFER-2: a named request (ex3 CandidatesCA) too
                 rows += 1; bad += 1; print('REJECT    %s: %s verdict with an empty Claim' % (line.split(' => ')[0][:80], st)); continue
         if st in ('Checked', 'Refuted'):   # WX-TRANSFER-2: FindTransfers/TransportSkill have no handler yet; any verdict on them is forged
             try: _lq = read_all(line.split(' => ', 1)[0].split(' ', 1)[1])[0]
