@@ -162,7 +162,8 @@ changes: `bytediff_main_vs_rev5.txt`.
   UseDupMap InvalidInput, in both modes. `run_m6_gates.py` pins both modes (2 new rows): 240 PASS, 0 FAIL.
 - Mutants: `dup_only_accepted` is retargeted to the ungated call. Two new mutants each put one old gate back:
   `dup_only_beyond_only` (`g_beyond &&` on the call) and `dup_only_uses_gated` (the Use Contracts/Transfers early return).
-  `wx2_only_dup_crisp` catches both. `run_wx_transfer_mutants.py`: 16 PASS lines (control and every mutant), 0 FAIL, rc 0.
+  `wx2_only_dup_crisp` catches both. `run_wx_transfer_mutants.py`: 16 PASS lines, 0 FAIL, rc 0: the unpatched control passes and all 15 mutants
+  are caught (16 cases = 1 control + 15 mutants; corrected in rev 8, earlier results said "mutants 16/16").
 - Byte-diff against main, rev 6 (same method as Do 6; listing was `bytediff_main_vs_rev6.txt`, replaced in rev 7 by `bytediff_main_vs_rev7.txt`). All 340 tracked `.metta`
   files were run in both modes (680 outputs) with dcalc built at main 045b740 and at rev 6, with the toolchain and
   proof-backend env sourced. Release mode: all 340 outputs are byte-identical to main, so removing the beyond-only gate
@@ -190,3 +191,12 @@ changes: `bytediff_main_vs_rev5.txt`.
     timing case) and `wx2_only_dup_crisp` beyond, which has the same 2 row changes and is byte-identical to its release output.
 - Low: the result is posted with base 045b740 (the parent of the first task commit), not 68efadda.
 - No dcalc code change in rev 7; only this report and the listing.
+
+## Review 7 fix (rev 8)
+- Mutant count: `MUTANTS` has 16 cases, 1 unpatched control and 15 mutants. The evidence is "control passes, 15/15
+  mutants caught", not "mutants 16/16" (rev 6 and rev 7 results). The rerun numbers are unchanged.
+- Base: the work starts at main 045b740, the parent of the first task commit 1a06914. The hive's result post pins the
+  base it recorded when the task was accepted (68efadda), because that commit is an ancestor of the branch head; the
+  `extra` field does not override it. The correct range for review is 045b740..HEAD; 68efadda..045b740 is earlier
+  T-TRANSFER work, not part of this task.
+- No code change in rev 8.
