@@ -84,7 +84,7 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex3 | 2 | SkillShare | `BCchecked` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 3 | SkillShare | `CAchecked` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 4 | SkillShare | `(CheckTransfer CAcal)` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
-| ex3 | 5 | SkillShare | `CandidatesCA` | Checked | doc03 Table 14 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | GAP: request FindTransfers has no M0 lowering; Unsupported, not InvalidInput | request FindTransfers is outside the M0 fragment |
+| ex3 | 5 | SkillShare | `CandidatesCA` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 6 | SkillShare | `(CheckTransfer NaiveAB)` | Refuted | doc03 Table 14 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 7 | SkillShare | `(CheckValuePullback NaiveAB)` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 8 | SkillShare | `RoundTrip` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
@@ -99,8 +99,8 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex3 | 17 | SkillShare | `(CheckKernelCoherence (Output SaturatedFull Hive))` | Checked (coherent) | doc03 s5.6 l.1949 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only) |
 | ex3 | 18 | SkillShare | `(CheckKernelCoherence (Output SaturatedCopied Hive))` | Refuted (incoherent) | doc03 s5.6 l.1950 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only) |
 | ex3 | 19 | SkillShare | `(CheckKernelCoherence (Output SaturatedTransported Hive))` | Checked (coherent) | doc03 s5.6 l.1949 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only) |
-| ex3 | 20 | SkillShare | `SkillRoundTrip` | Checked | doc03 Table 14 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | GAP: request TransportSkill has no M0 lowering; Unsupported, not InvalidInput | request TransportSkill is outside the M0 fragment |
-| ex3 | 21 | SkillShare | `UpRoundTrip` | Checked | doc03 Table 14 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | GAP: request TransportSkill has no M0 lowering; Unsupported, not InvalidInput | request TransportSkill is outside the M0 fragment |
+| ex3 | 20 | SkillShare | `SkillRoundTrip` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
+| ex3 | 21 | SkillShare | `UpRoundTrip` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 22 | SkillShareDock | `(CheckTransfer CAold)` | Refuted | doc03 Table 12 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 23 | SkillShareDock | `(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))` | Checked | doc03 Table 12 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 24 | SkillShareDock | `(CheckTransfer CAnew)` | Checked | doc03 Table 12 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
@@ -151,11 +151,11 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 ## Class totals (mode, class): count
 
-- beyond GAP: 71
+- beyond GAP: 68
 - beyond GATED: 3
 - beyond UNCLASSIFIED: 14
 - beyond VALUE: 7
-- beyond match: 49
+- beyond match: 52
 - release GAP: 9
 - release GATED: 61
 - release match: 74

@@ -1,0 +1,23 @@
+| document | mode | before (start ac43a03) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 12, InvalidInput 3, Refuted 4, Unsupported 42 | Checked 12, InvalidInput 3, Refuted 4, Unsupported 42 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 13, Refuted 8, Unsupported 11 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 9, Estimated 3, Refuted 3, Unsupported 21 | Checked 9, Estimated 3, Refuted 3, Unsupported 21 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 25, Estimated 2, Refuted 8, Unsupported 57 | Checked 25, Estimated 2, Refuted 8, Unsupported 57 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex3	beyond	5	SkillShare	CandidatesCA	Unsupported	Checked	Checked		equals document
+ex3	beyond	20	SkillShare	SkillRoundTrip	Unsupported	Checked	Checked		equals document
+ex3	beyond	21	SkillShare	UpRoundTrip	Unsupported	Checked	Checked		equals document
+
+changed rows: 3; equals document 3
