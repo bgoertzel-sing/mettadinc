@@ -28,11 +28,13 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          # a non-symmetry in the gauge; Product missing a factor, type-form From, no value, operator outside the fragment)
          (os.path.join(HERE, 'fixtures', 'wx2_body.metta'), 'Wx2Body', ['Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Refuted', 'InvalidInput', 'Unsupported', 'InvalidInput', 'Unsupported', 'InvalidInput']),
          # WX-TRANSFER-2 Do3 (wx-transfer review 2 F1): an Only-imported name that the module also declares is InvalidInput
+         # WX-FINDTRANSFERS (t-2026-12-16-mettadinc-wx-findtransfers) Do3: FindTransfers / TransportSkill positives and negatives
+         (os.path.join(HERE, 'fixtures', 'wxf_find.metta'), 'WxfFind', ['Checked'] * 7 + ['InvalidInput'] * 4 + ['Unsupported']),
          (os.path.join(HERE, 'fixtures', 'wx2_only_dup.metta'), 'DupOk|DupMs|DupMap|DupSym|DupHid', ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'Refuted']),
          # WX-TRANSFER-2: Ben's doc03 Example 3 module, unedited; every answered row equals doc03 Tables 12-14 and is replayed
          (os.path.join(ROOT, 'docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta'), 'SkillShare|SkillShareDock|PalletBay',
-          ['Checked', 'Checked', 'Checked', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Unsupported',
-           'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported',
+          ['Checked', 'Checked', 'Checked', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Unsupported',
+           'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Checked', 'Checked',   # WX-FINDTRANSFERS: rows 5, 20, 21 (doc03 Table 14)
            'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Refuted', 'Checked']))   # wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
 ismod = lambda l, mod: l.split(' ', 1)[0] in mod.split('|')   # mod may name several modules: 'A|B'
 mine = lambda ls, mod: [l for l in ls if ismod(l, mod)]
