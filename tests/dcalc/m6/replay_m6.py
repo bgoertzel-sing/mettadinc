@@ -442,10 +442,12 @@ def replay_transport(M, req, res, st):
     need(field(TS, 'Source')[1] == Ts[0]['an'] and field(TS, 'Target')[1] == Ts[-1]['bn'], 'source/target differ')
     need(ents(field(TS, 'Entries')) == own, 'transported skill table differs')
     same = field(A['d'], 'States') == field(B['d'], 'States') and field(A['d'], 'Methods') == field(B['d'], 'Methods'); C = field(V, 'Changed')
-    need(bool(C) == same, 'Changed listed iff the carriers coincide')
+    need(bool(C) == same and bool(field(V, 'SameStateReward')) == same, 'Changed/SameStateReward listed iff the carriers coincide')
     if same:
         ch = [y for y in B['X'] if own[y] != P[y]]
         need([val(v) for v in field(C, 'States')[1:]] == ch and val(field(C, 'Count')[1]) == len(ch) and val(field(C, 'Of')[1]) == len(B['X']), 'changed states differ (own %d)' % len(ch))
+        R = field(V, 'SameStateReward'); rd = [y for y in B['X'] if B['r'][(y, own[y])] != A['r'][(y, P[y])]]
+        need(R is not None and [val(v) for v in field(R, 'States')[1:]] == rd and val(field(R, 'Differs')[1]) == len(rd) and val(field(R, 'Of')[1]) == len(B['X']), 'same-state reward comparison differs (own %d)' % len(rd))
     return 'TransportSkill recomputed (%d states)' % len(own)
 def replay_transfer(M, req, res, st):
     h = head(req); ev = field(res, 'Evidence')

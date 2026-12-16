@@ -636,7 +636,9 @@ static Sx *tr_kernelof(DcRun *r, const Sx *q) {
  *     Derive; the transfer must be exact (defect 0).  pi : X_S -> M_S.  The transported skill is
  *     pi'(y) = iota(pi(phi y)) for every target state y; Checked iff r_T(y, pi'(y)) = r_S(phi y, pi(phi y)) at every y
  *     (checked state by state here, not assumed from the premise).  When source and target share their carriers the
- *     result also lists the states where pi' differs from pi (doc03 s5.8: 5 of 21 for greedy-A, 21 for always-up). */
+ *     result also lists the states where pi' differs from pi (doc03 s5.8: 5 of 21 for greedy-A, 21 for always-up) and,
+ *     as a comparison that is not certified (doc03 s5.12), the states where r_T(y, pi'(y)) differs from r_S(y, pi(y))
+ *     (Table 14: none for greedy-A, 12 for always-up). */
 /* defect of candidate (phi, iota) from S to T: 0 ok, 1 not a transfer (witness in *w), <0 fragment/invalid (why) */
 static int tr_cand(const DcModule *m, TrT *t, int met, DcRat *worst, Sx **w, char *why, size_t wn) {
     const DcCarrier *XB = &m->car[t->b.xs], *MA = &m->car[t->a.ms]; int ovf = 0;
@@ -754,23 +756,29 @@ static Sx *tr_transport(DcRun *r, const Sx *q) {
     const char *pi = q->items[2]->text;
     if (!decl(m, "Map", pi)) return dc_invalid(m, "TransportSkill: %s names no declared Map (the skill)", pi);
     const DcCarrier *XT = &m->car[t.b.xs]; int same = t.a.xs == t.b.xs && t.a.ms == t.b.ms;
-    Sx *tab = dc_form("Entries", NULL), *chg = dc_form("States", NULL); long nchg = 0;
+    Sx *tab = dc_form("Entries", NULL), *chg = dc_form("States", NULL), *rchg = dc_form("States", NULL); long nchg = 0, nrchg = 0;
     for (size_t i = 0; i < XT->n; i++) {
         const Sx *y = XT->elems[i], *py = ents_p ? tr_entry(ents_p, y) : tr_apply(m, t.phi, y);
         const Sx *s = in_car(m, t.a.xs, py) ? tr_apply(m, pi, py) : NULL;
-        if (!py || !in_car(m, t.a.xs, py)) { sx_free(tab); sx_free(chg); return dc_invalid(m, "TransportSkill: the transfer's state pullback has no source state at a target state"); }
-        if (!in_car(m, t.a.ms, s)) { char *ps = sx_print(py); Sx *e = dc_invalid(m, "TransportSkill: skill %s has no method of %s at state %s", pi, t.a.name, ps); free(ps); sx_free(tab); sx_free(chg); return e; }
+        if (!py || !in_car(m, t.a.xs, py)) { sx_free(tab); sx_free(chg); sx_free(rchg); return dc_invalid(m, "TransportSkill: the transfer's state pullback has no source state at a target state"); }
+        if (!in_car(m, t.a.ms, s)) { char *ps = sx_print(py); Sx *e = dc_invalid(m, "TransportSkill: skill %s has no method of %s at state %s", pi, t.a.name, ps); free(ps); sx_free(tab); sx_free(chg); sx_free(rchg); return e; }
         const Sx *ns = ents_i ? tr_entry(ents_i, s) : tr_apply(m, t.iota, s);
-        if (!in_car(m, t.b.ms, ns)) { sx_free(tab); sx_free(chg); return dc_invalid(m, "TransportSkill: the transfer's method pushforward has no target method at a skill value"); }
+        if (!in_car(m, t.b.ms, ns)) { sx_free(tab); sx_free(chg); sx_free(rchg); return dc_invalid(m, "TransportSkill: the transfer's method pushforward has no target method at a skill value"); }
         const Sx *rs = tr_resp(m, &t.a, py, s), *rt = tr_resp(m, &t.b, y, ns); DcRat d; int ovf = 0;
         if (!rs || !rt || tr_dist(0, rs, rt, &d, &ovf) || d.n) {   /* the certified equality fails: never Checked */
-            char *ys = sx_print(y); Sx *e = dc_invalid(m, "TransportSkill: the transported skill does not earn the pulled-back response at %s; the transfer is not exact there", ys); free(ys); sx_free(tab); sx_free(chg); return e; }
+            char *ys = sx_print(y); Sx *e = dc_invalid(m, "TransportSkill: the transported skill does not earn the pulled-back response at %s; the transfer is not exact there", ys); free(ys); sx_free(tab); sx_free(chg); sx_free(rchg); return e; }
         sx_push(tab, dc_form("Map", sx_copy(y), sx_copy(ns), NULL));
-        if (same) { const Sx *o = tr_apply(m, pi, y); if (!sx_equal(o, ns)) { sx_push(chg, sx_copy(y)); nchg++; } }
+        if (same) {
+            const Sx *o = tr_apply(m, pi, y); if (!sx_equal(o, ns)) { sx_push(chg, sx_copy(y)); nchg++; }
+            const Sx *ro = in_car(m, t.a.ms, o) ? tr_resp(m, &t.a, y, o) : NULL; DcRat e; int ov2 = 0;   /* same-state reward: a comparison, not certified (doc03 s5.12) */
+            if (!ro || tr_dist(0, ro, rt, &e, &ov2) || e.n) { sx_push(rchg, sx_copy(y)); nrchg++; }
+        }
     }
     Sx *val = dc_form("Value", dc_form("TransportedSkill", dc_form("Source", dc_sym(t.a.name), NULL), dc_form("Target", dc_sym(t.b.name), NULL), tab, NULL), NULL);
-    if (same) sx_push(val, dc_form("Changed", dc_form("Comparison", dc_sym(pi), NULL), dc_form("Count", dc_int(nchg), NULL), dc_form("Of", dc_int((long)XT->n), NULL), chg, NULL));
-    else sx_free(chg);
+    if (same) {
+        sx_push(val, dc_form("Changed", dc_form("Comparison", dc_sym(pi), NULL), dc_form("Count", dc_int(nchg), NULL), dc_form("Of", dc_int((long)XT->n), NULL), chg, NULL));
+        sx_push(val, dc_form("SameStateReward", dc_form("Comparison", dc_sym(pi), NULL), dc_form("Differs", dc_int(nrchg), NULL), dc_form("Of", dc_int((long)XT->n), NULL), rchg, NULL));
+    } else { sx_free(chg); sx_free(rchg); }
     Sx *subj = dc_form("Subject", dc_form("Skill", dc_sym(pi), NULL), dc_form("Via", dc_sym(via), NULL), dc_form("Source", dc_sym(t.a.name), NULL), dc_form("Target", dc_sym(t.b.name), NULL), NULL);
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, val,
                        dc_form("Evidence", dc_form("Certified", dc_form("Rule", dc_sym("PulledBackResponse"), NULL), dc_form("States", dc_int((long)XT->n), NULL), NULL), NULL), NULL);
