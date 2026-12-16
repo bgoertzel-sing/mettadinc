@@ -1,0 +1,15 @@
+row	request	doc_answer	start_status	final_status	verdict	final_reason_or_cause
+48	(CheckNow Counts)	Checked	Unsupported	Checked	equals document	
+49	(CheckUpdates Counts)	Refuted	Unsupported	Refuted	equals document	
+50	(MeasureBehavioral Counts)	Checked	Unsupported	Unsupported	not answered	C-BEH-MERGE: behavioral claims on a machine with Merge ports are outside the M2 graded engine (ops_graded.c); the document reads merges as translations x -> x|c (ex1_oracle.py), a semantics the engine does not have yet
+51	(CheckImplementation AddMerge (Grade 1 (Rat 6 35)))	Checked	Unsupported	Checked	equals document	
+52	(CheckImplementation AddMerge (Grade 1 (Rat 1 6)))	Refuted	Unsupported	Refuted	equals document	
+53	(CheckImplementation MaxMerge (Grade 1 (Rat 1 6)))	Refuted (inferred: max-merge worst error 6/35 > 1/6)	Unsupported	Refuted	equals document	
+54	(CheckImplementation ThreeWay (Grade 1 0))	Refuted	Unsupported	Unsupported	not answered	C-PRODUCT-BOUND: Carrier Triple = (Product Receipts Receipts Receipts) has 64^3 = 262144 elements, above the 4096-element Product bound (model.c admit_carrier), so Forks, CleanForks and fork-union are skipped
+55	(CheckImplementation ThreeWayClean (Grade 1 0))	Checked	Unsupported	Unsupported	not answered	C-PRODUCT-BOUND: Carrier Triple = (Product Receipts Receipts Receipts) has 64^3 = 262144 elements, above the 4096-element Product bound (model.c admit_carrier), so Forks, CleanForks and fork-union are skipped
+56	(CheckUpdates Compacted)	Refuted	Unsupported	Refuted	equals document	
+57	(CheckBehavioral Compacted (Within (Rat 1 10)))	Refuted	Unsupported	Unsupported	not answered	C-BEH-MERGE: behavioral claims on a machine with Merge ports are outside the M2 graded engine (ops_graded.c); the document reads merges as translations x -> x|c (ex1_oracle.py), a semantics the engine does not have yet
+58	(CheckUpdates CompactedSettled)	Checked	Unsupported	Checked	equals document	
+59	(MeasureBehavioral CompactedSettled)	Checked	Unsupported	Checked	equals document	
+60	(CheckImplementation CompactMerge (Grade 1 0))	Refuted	Unsupported	Refuted	equals document	
+61	(CheckImplementation CompactMergeSettled (Grade 1 0))	Checked	Unsupported	Checked	equals document	
