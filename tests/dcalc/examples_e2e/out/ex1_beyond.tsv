@@ -5,7 +5,7 @@ BeliefMemory	(CheckUpdates StatusOnly)	Refuted
 BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 0)))	Checked	
 BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 1)))	Refuted	
 BeliefMemory	Staged2	InvalidInput	Refine: field 2 is not (Preserve Encoding), (Until Stable) or (Under Law)
-BeliefMemory	Staged2Machine	Unsupported	InduceExact: the (Output D Representation) form is evaluated only on a (Use Hyperseed) module (M7); libraries: Core
+BeliefMemory	Staged2Machine	InvalidInput	InduceExact: Output projects only from Checked results (Derive Staged2 is InvalidInput)
 BeliefMemory	(Defects RoundedTV20)	Checked	
 BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Checked	
 BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 2)))	Checked	
@@ -37,9 +37,9 @@ GentleMemory	BestGrid	Unsupported	WeakestWithin: Machine Report is outside the M
 GentleMemory	Fewest	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
 GentleMemory	WeakestGreedy	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
 GentleMemory	FewestDiscounted	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
-GentleMemory	ColdStore	Unsupported	InduceApprox: a bare Representation name (RoundedTV20) is not evaluated; only (Output D Representation) is (library Core/M2)
-GentleMemory	ColdStoreGrid	Unsupported	InduceApprox: a bare Representation name (Grid10x7) is not evaluated; only (Output D Representation) is (library Core/M2)
-GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	Unsupported	InduceApprox: a bare Representation name (RoundedTV20) is not evaluated; only (Output D Representation) is (library Core/M2)
+GentleMemory	ColdStore	Unsupported	InduceApprox: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	ColdStoreGrid	Unsupported	InduceApprox: Representation Grid10x7 is outside the M2 fragment
+GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	Unsupported	InduceApprox: Representation RoundedTV20 is outside the M2 fragment
 GentleMemory	ColdStoreBest	Unsupported	InduceApprox: premise Derive Fewest is outside the M2 fragment
 GentleMemory	FewestCenters	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
 GentleMemory	ColdStoreCenters	Unsupported	InduceApprox: premise Derive FewestCenters is outside the M2 fragment

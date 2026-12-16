@@ -1,0 +1,24 @@
+| document | mode | before (start b3098f5) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 17, InvalidInput 3, Refuted 9, Unsupported 32 | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 9, Estimated 3, Refuted 3, Unsupported 21 | Checked 9, Estimated 3, Refuted 3, Unsupported 21 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 25, Estimated 2, Refuted 8, Unsupported 57 | Checked 25, Estimated 2, Refuted 8, Unsupported 57 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex1	beyond	7	BeliefMemory	Staged2Machine	Unsupported	InvalidInput	Refuted	InduceExact: Output projects only from Checked results (Derive Staged2 is InvalidInput)	DIFFERS FROM DOCUMENT
+ex1	beyond	39	GentleMemory	ColdStore	Unsupported	Unsupported	Checked	InduceApprox: Representation RoundedTV20 is outside the M2 fragment	not answered
+ex1	beyond	40	GentleMemory	ColdStoreGrid	Unsupported	Unsupported	not stated (cold store on Grid10x7; no status sentence)	InduceApprox: Representation Grid10x7 is outside the M2 fragment	not answered
+ex1	beyond	41	GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	Unsupported	Unsupported	Checked	InduceApprox: Representation RoundedTV20 is outside the M2 fragment	not answered
+
+changed rows: 4; DIFFERS FROM DOCUMENT 1, not answered 3
