@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""t-2026-12-16-mettadinc-wx-sym gates (T-SYM).  Runs build/dcalc/dcalc (or $DCALC) on the fixtures below, beyond
+release and in release, and checks each request's status plus result fragments (or, for refusals, a reason fragment).
+  fixtures/sym_now_wide.metta -- CheckNow wider than SYM_NOW_ENUM_MAXW = 12 bits: projection encodings (Gather,
+  Slice of distinct state bits) are answered up to SYM_NOW_PROJ_MAXW = 30 bits; a Checked answer carries an LRAT
+  proof checked by cake_lpr, a Refuted one a replayed witness whose least pair agrees with the 12-bit enumeration
+  path; non-projections, wider projections and wide CheckBehavioral are Unsupported with the limit named.
+Prints PASS/FAIL per check; exit 1 on any FAIL."""
+import os, re, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+DC = os.path.abspath(os.environ.get('DCALC', os.path.join(ROOT, 'build', 'dcalc', 'dcalc')))
+PROOF = '(Proof (Solver cadical-3.0.1) (Format LRAT) (Checker cake_lpr-033aad5)'
+NOTPROJ = 'an encoding wider than 12 bits that is not a projection of distinct state bits is outside this step of M3'
+# fixture -> [(claim, status, [fragments that must occur])]; same answers in both modes
+GATES = {'sym_now_wide.metta': [
+    ('(CheckNow InLo)', 'Checked', ['(Holds (Fibers 8192))', PROOF, '(Replayed True)']),
+    ('(CheckNow OutLo)', 'Refuted', ['(Witness (Pair 0 16384) (Word) (Observe o))', '(Replayed True)']),
+    ('(CheckNow OutLo12)', 'Refuted', ['(Witness (Pair 0 16384) (Word) (Observe o))', '(Replayed True)']),
+    ('(CheckNow OutHi)', 'Checked', ['(Holds (Fibers 8192))', PROOF, '(Replayed True)']),
+    ('(CheckNow InDup)', 'Unsupported', ['CheckNow: ' + NOTPROJ]),
+    ('(CheckNow InMix)', 'Unsupported', ['CheckNow: ' + NOTPROJ]),
+    ('(CheckNow Big31)', 'Unsupported', ['a projection encoding wider than 30 bits is outside this step of M3 (SYM_NOW_PROJ_MAXW)']),
+    ('(CheckNow Big30)', 'Checked', ['(Holds (Fibers 1073741824))', PROOF, '(Replayed True)']),
+    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside this step of M3'])]}
+fails = 0
+def report(name, ok, det=''):
+    global fails; fails += 0 if ok else 1
+    print('%s  %s%s' % ('PASS' if ok else 'FAIL', name, '' if ok else '  :: ' + det[:300]), flush=True)
+def run(fx, beyond):
+    p = subprocess.run([DC] + (['--beyond-release'] if beyond else []) + [fx], cwd=os.path.join(HERE, 'fixtures'),
+                       capture_output=True, text=True, timeout=600)
+    out = {}
+    for l in p.stdout.splitlines():
+        if ' => ' in l:
+            k, v = l.split(' => ', 1); out[k.split(' ', 1)[1] if ' ' in k else k] = v
+    return out
+for fx, rows in GATES.items():
+    for beyond in (True, False):
+        mode = 'beyond' if beyond else 'release'; out = run(fx, beyond)
+        report('%s %s: %d results' % (fx, mode, len(rows)), len(out) == len(rows), 'got %d' % len(out))
+        for claim, st, frags in rows:
+            line = out.get(claim, ''); m = re.search(r'\(Status (\w+)\)', line)
+            got = m.group(1) if m else None
+            miss = [f for f in frags if f not in line]
+            report('%s %s %s -> %s' % (fx, mode, claim, st), got == st and not miss, 'status %s, missing %s' % (got, miss))
+            if st == 'Checked': report('%s %s %s: no Conditional' % (fx, mode, claim), 'Conditional' not in line and 'TrustedBackend' not in line, line)
+sys.exit(1 if fails else 0)

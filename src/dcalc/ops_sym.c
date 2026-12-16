@@ -91,6 +91,12 @@ static int sym_term(SymCtx *c, const Sx *t, SymVal *o) {
         int i; if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0 || arg_idx(c, t->items[2], a.w, &i)) return rc < -1 ? rc : -1;
         o->w = 1; o->b[0] = a.b[i]; return 0;
     }
+    if (!strcmp(h, "Gather") && n >= 3) {   /* (Gather x i1 ... ik): bit j of the result is bit i_j of x */
+        if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0) return rc < -1 ? rc : -1;
+        if (n - 2 > SYM_MAXW) return sterr(c->err, c->es, "Gather: more indices than the widest word", t);
+        for (size_t k = 2; k < n; k++) { int i; if (arg_idx(c, t->items[k], a.w, &i)) return -1; o->b[k - 2] = a.b[i]; }
+        o->w = (int)(n - 2); return 0;
+    }
     if (!strcmp(h, "Slice") && n == 4) {
         int i, j; if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0 || arg_idx(c, t->items[2], a.w, &i) || arg_idx(c, t->items[3], a.w, &j)) return rc < -1 ? rc : -1;
         if (j < i) return sterr(c->err, c->es, "Slice: empty range", t);
@@ -221,6 +227,9 @@ static int sym_ceval(const Sx *t, const char *var, uint64_t x, int W, uint64_t *
     const char *h = t->items[0]->text; size_t n = t->n;
 #define EV(k, vv, ww) if (sym_ceval(t->items[k], var, x, W, &vv, &ww)) return -1
     if (!strcmp(h, "BitAt") && n == 3) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || i >= (uint64_t)wa) return -1; *v = (a >> i) & 1; *w = 1; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= 64) { EV(1, a, wa); if (wa < 0) return -1; uint64_t r = 0;
+        for (size_t k = 2; k < n; k++) { if (!lit_of(t->items[k], &i) || i >= (uint64_t)wa) return -1; r |= ((a >> i) & 1) << (k - 2); }
+        *v = r; *w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || !lit_of(t->items[3], &j) || j < i || j >= (uint64_t)wa) return -1;
         *w = (int)(j - i + 1); *v = (a >> i) & cmask(*w); return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || !lit_of(t->items[3], &j) || i >= (uint64_t)wa || j >= (uint64_t)wa) return -1;
@@ -325,6 +334,8 @@ static int cnf_term(CCtx *x, const Sx *t, CVal *o) {
 #define CT(k, v) if (cnf_term(x, t->items[k], &v)) return -1
 #define IX(k, v, lim) (lit_of(t->items[k], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w)) return -1; o->w = 1; o->b[0] = a.b[i]; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { CT(1, a); if (a.w < 0) return -1;
+        for (size_t k = 2; k < n; k++) { if (!IX(k, i, a.w)) return -1; o->b[k - 2] = a.b[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w) || !IX(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t k = i; k <= j; k++) o->b[k - i] = a.b[k]; return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w) || !IX(3, j, a.w)) return -1;
@@ -1105,6 +1116,11 @@ static Sx *sym_req_partition(DcModule *m, const SymMod *S, const Sx *q) {
 #define SYM_MAXCL 256
 #define SYM_MAXT 64
 #define SYM_MAXWD 8
+/* CheckNow/CheckBehavioral enumerate the fibers of the encoding up to this width (2^12 fibers).  Wider
+ * CheckNow encodings are answered only when each code bit is one state bit (a projection), by
+ * quantifying the other state bits, up to SYM_NOW_PROJ_MAXW (fiber count kept in an int). */
+#define SYM_NOW_ENUM_MAXW 12
+#define SYM_NOW_PROJ_MAXW 30
 typedef struct { int nw, word[SYM_MAXWD], port, bit; DcBdd f; } STest;
 
 static int sym_split(DcBddMgr *bm, DcBdd *cl, int *ncl, DcBdd f) {   /* 1 split, 0 none, -1 overflow */
@@ -1256,6 +1272,8 @@ static int lin_term(const Sx *t, const char *var, int W, LVal *o) {
 #define LT(k, v) if (lin_term(t->items[k], var, W, &v)) return -1
 #define LX(k, v, lim) (lit_of(t->items[k], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w)) return -1; o->w = 1; o->row[0] = a.row[i]; o->c[0] = a.c[i]; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { LT(1, a); if (a.w < 0) return -1;
+        for (size_t k = 2; k < n; k++) { if (!LX(k, i, a.w)) return -1; o->row[k - 2] = a.row[i]; o->c[k - 2] = a.c[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w) || !LX(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t q = i; q <= j; q++) { o->row[q - i] = a.row[q]; o->c[q - i] = a.c[q]; } return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w) || !LX(3, j, a.w)) return -1;
@@ -1350,6 +1368,8 @@ static int sup_term(const Sx *t, const char *var, int W, MVal *o) {
 #define ST(q, v) if (sup_term(t->items[q], var, W, &v)) return -1
 #define SX_(q, v, lim) (lit_of(t->items[q], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w)) return -1; o->w = 1; o->m[0] = a.m[i]; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { ST(1, a); if (a.w < 0) return -1;
+        for (size_t k = 2; k < n; k++) { if (!SX_(k, i, a.w)) return -1; o->m[k - 2] = a.m[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w) || !SX_(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t q = i; q <= j; q++) o->m[q - i] = a.m[q]; return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w) || !SX_(3, j, a.w)) return -1;
@@ -1533,7 +1553,9 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
     if (S->car[M->states].reach) return dc_unsupported(m, "%s: a machine on a reach carrier is outside this step of M3", h);
     if (S->car[S->map[ei].from].width != S->car[M->states].width) return dc_invalid(m, "Representation %s: encode map is not on the machine states", rn);
     int ew = S->car[S->map[ei].to].width;
-    if (ew > 12) return dc_unsupported(m, "%s: an encoding wider than 12 bits is outside this step of M3", h);
+    int wide = ew > SYM_NOW_ENUM_MAXW;   /* fibers enumerated up to this width; wider: projection encodings only (CheckNow) */
+    if (wide && beh) return dc_unsupported(m, "%s: an encoding wider than 12 bits is outside this step of M3", h);
+    if (wide && ew > SYM_NOW_PROJ_MAXW) return dc_unsupported(m, "%s: a projection encoding wider than %d bits is outside this step of M3 (SYM_NOW_PROJ_MAXW)", h, SYM_NOW_PROJ_MAXW);
     SymEnv E; if (senv_init(&E, S->car[M->states].width)) return dc_unsupported(m, "%s: out of memory", h);
     DcBddMgr *bm = E.bm; SymVal enc, av[SYM_MAXP], ob[SYM_MAXP]; static STest T[SYM_MAXT]; DcBdd cl[SYM_MAXCL]; int nt = 0, ncl = 1, rc = 0;
     { int r = sym_apply(bm, S, ei, E.xv, &enc, err, sizeof err); if (!r) r = mach_acts(&E, S, M, av, err, sizeof err);
@@ -1544,7 +1566,7 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
     if (rc == -3) { dc_bdd_free(bm); return dc_unsupported(m, "%s: %s", h, err); }   /* outside the symbolic fragment */
     if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm); return dc_unsupported(m, "%s: class, test or BDD limit reached", h); }
     int found = 0, port = 0, word[SYM_MAXWD], nw = 0, nfib = 0; uint64_t x = 0, y = 0;
-    for (uint64_t c = 0; c < ((uint64_t)1 << ew) && !found; c++) {
+    for (uint64_t c = 0; !wide && c < ((uint64_t)1 << ew) && !found; c++) {
         DcBdd F = 1; uint64_t rep, w;
         for (int k = 0; k < ew; k++) F = dc_bdd_and(bm, F, ((c >> k) & 1) ? enc.b[k] : dc_bdd_not(bm, enc.b[k]));
         if (!dc_bdd_min_word(bm, F, &rep)) continue;
@@ -1563,6 +1585,34 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
                     found = 1; x = rep; y = w; port = T[t].port; nw = T[t].nw; memcpy(word, T[t].word, (size_t)nw * sizeof(int)); break;
                 }
             }
+        }
+    }
+    if (wide) {   /* CheckNow, projection encoding: every code bit is one state bit (Gather, Slice) */
+        int pv[SYM_MAXW], W = S->car[M->states].width; unsigned char used[SYM_MAXW] = {0};
+        for (int k = 0; k < ew; k++) {
+            pv[k] = -1; for (int v = 0; v < W; v++) if (enc.b[k] == E.xv[v]) pv[k] = v;
+            if (pv[k] < 0 || used[pv[k]]) { dc_bdd_free(bm); return dc_unsupported(m, "%s: an encoding wider than 12 bits that is not a projection of distinct state bits is outside this step of M3", h); }
+            used[pv[k]] = 1;
+        }
+        /* N(code) = some observation bit takes both values on the fiber: (exists free. o) and (exists free. not o) */
+        DcBdd N = 0;
+        for (int p = 0; p < M->nobs; p++) for (int k = 0; k < ob[p].w; k++) {
+            DcBdd e1 = ob[p].b[k], e0 = dc_bdd_not(bm, ob[p].b[k]);
+            for (int v = 0; v < W; v++) if (!used[v]) { e1 = dc_bdd_exists(bm, e1, v); e0 = dc_bdd_exists(bm, e0, v); }
+            N = dc_bdd_or(bm, N, dc_bdd_and(bm, e1, e0));
+        }
+        if (N == 0) nfib = 1 << ew;   /* every fiber of a projection is non-empty and constant */
+        else {   /* least code c in N (bit ew-1 most significant), then the enumeration path's choice on fiber c */
+            uint64_t c = 0, rep, w; DcBdd G = N, F = 1;
+            for (int k = ew - 1; k >= 0; k--) { DcBdd g0 = dc_bdd_restrict(bm, G, pv[k], 0); if (g0 != 0) G = g0; else { G = dc_bdd_restrict(bm, G, pv[k], 1); c |= (uint64_t)1 << k; } }
+            for (int k = 0; k < ew; k++) F = dc_bdd_and(bm, F, ((c >> k) & 1) ? enc.b[k] : dc_bdd_not(bm, enc.b[k]));
+            nfib = (int)c + 1;
+            if (dc_bdd_min_word(bm, F, &rep))
+                for (int p = 0; p < M->nobs && !found; p++) for (int k = 0; k < ob[p].w; k++) {
+                    DcBdd d = dc_bdd_eval(bm, ob[p].b[k], rep) ? dc_bdd_not(bm, ob[p].b[k]) : ob[p].b[k];
+                    if (dc_bdd_min_word(bm, dc_bdd_and(bm, F, d), &w)) { found = 1; x = rep; y = w; port = p; nw = 0; break; }
+                }
+            if (!found && !dc_bdd_failed(bm)) { dc_bdd_free(bm); return dc_unsupported(m, "%s: internal check failed (no separating observation on the least non-constant fiber)", h); }
         }
     }
     int failed = dc_bdd_failed(bm); size_t nodes = dc_bdd_nodes(bm); dc_bdd_free(bm);
