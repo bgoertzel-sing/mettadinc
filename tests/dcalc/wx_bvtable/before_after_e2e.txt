@@ -1,4 +1,4 @@
-| document | mode | before (start ac43a03) | after (this branch) |
+| document | mode | before (start d7a4361) | after (this branch) |
 |---|---|---|---|
 | ex1 | release | Unsupported 61 | Unsupported 61 |
 | ex1 | beyond | Checked 12, InvalidInput 3, Refuted 4, Unsupported 42 | Checked 17, InvalidInput 3, Refuted 9, Unsupported 32 |

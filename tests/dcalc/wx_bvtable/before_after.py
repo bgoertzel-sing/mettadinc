@@ -49,7 +49,7 @@ def compare(doc, mode, mod, req, st, expd):
             return 'DIFFERS FROM DOCUMENT (document %s classes; dcalc %s, Partition of %s blocks)' % (m.group(1), st, k)
         return 'VALUE (not compared): the document gives a value, not a status word; dcalc answers %s' % st
     return 'DIFFERS FROM DOCUMENT'
-print('| document | mode | before (start ac43a03) | after (this branch) |'); print('|---|---|---|---|')
+print('| document | mode | before (start d7a4361) | after (this branch) |'); print('|---|---|---|---|')
 changed = []
 for doc in ('ex1', 'ex2', 'ex3', 'ex4', 'mg', 'ls', 'wx'):
     for mode in ('release', 'beyond'):
