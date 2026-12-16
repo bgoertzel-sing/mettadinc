@@ -8,6 +8,7 @@
  * g < 1 (Prop 4.16(1)), Unbounded at g = 1. */
 #include "graded.h"
 #include "ops_run.h"
+#include "api.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,6 +22,17 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
     /* T-SMALL (ours): (InduceApprox R) naming a declared Representation directly induces on R's classes:
      * the states of R's machine with equal codes under R's Encode map (the carrier partition of R). */
     int bare = -1; const char *dn, *mn; int mi; const Sx *part = NULL; const Sx *pr = NULL;
+    if (o->kind == SX_SYM && !dc_eval_beyond_release()) {
+        /* release mode keeps the M2 lowering refusal: a bare Representation name is evaluated beyond release only */
+        int known = 0;
+        for (size_t i = 2; m->source && i < m->source->n; i++) {
+            const Sx *x = m->source->items[i];
+            if (sx_head_is(x, "Representation") && x->n >= 2 && sx_is_sym(x->items[1], o->text)) { known = 1; break; }
+        }
+        if (known || dc_name_imported(m->source, o->text))
+            return dc_unsupported(m, "InduceApprox: a bare Representation name (%s) is not evaluated; only (Output D Representation) is (library Core/M2)", o->text);
+        return dc_invalid(m, "InduceApprox: field 1 expects (Output D Representation)");
+    }
     if (o->kind == SX_SYM) {
         const char *nm = o->text; bare = dc_find_repr(m, nm);
         if (bare < 0) {
