@@ -3,7 +3,7 @@ SkillShare	ABchecked	Checked
 SkillShare	BCchecked	Checked	
 SkillShare	CAchecked	Checked	
 SkillShare	(CheckTransfer CAcal)	Checked	
-SkillShare	CandidatesCA	Unsupported	request FindTransfers is outside the M0 fragment
+SkillShare	CandidatesCA	Checked	
 SkillShare	(CheckTransfer NaiveAB)	Refuted	
 SkillShare	(CheckValuePullback NaiveAB)	Checked	
 SkillShare	RoundTrip	Checked	
@@ -18,8 +18,8 @@ SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	ConsensusCost: 
 SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only)
 SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only)
 SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only)
-SkillShare	SkillRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
-SkillShare	UpRoundTrip	Unsupported	request TransportSkill is outside the M0 fragment
+SkillShare	SkillRoundTrip	Checked	
+SkillShare	UpRoundTrip	Checked	
 SkillShareDock	(CheckTransfer CAold)	Refuted	
 SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	Checked	
 SkillShareDock	(CheckTransfer CAnew)	Checked	
