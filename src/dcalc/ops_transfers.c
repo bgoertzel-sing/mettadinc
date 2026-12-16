@@ -622,6 +622,159 @@ static Sx *tr_kernelof(DcRun *r, const Sx *q) {
                      dc_form("Related", dc_int(ones), NULL), dc_form("Unmeasured", dc_int(unm), NULL), NULL), NULL);
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, val, ev, NULL);
 }
+/* ---- WX-FINDTRANSFERS (t-2026-12-16-mettadinc-wx-findtransfers; doc03 s5.5, s5.8, s5.12-5.13; registry entries
+ * FindTransfers and TransportSkill).  Beyond release only, on the transfer table engine: carriers and responses must be
+ * finite and enumerated (tr_sys), and every map value is read from a Table/Cases row or evaluated by tr_apply; a value
+ * outside the engine fragment makes the whole request Unsupported (tr_frag), never a partial answer.  Result shapes are
+ * ours (Candidate/Excluded, TransportedSkill/Changed).
+ *   (FindTransfers S T (Candidates (phi iota)...) [(Within d)] [(Metric M)]): every candidate is checked as the
+ *     Transfer (Source S) (Target T) (StatePullback phi) (MethodPushforward iota) would be by CheckTransfer: total maps,
+ *     observers of T preserved, defect <= d (default 0).  Checked, listing the exact candidates with their count; each
+ *     other candidate is listed under Excluded with one defect certificate (the CheckTransfer witness).  An empty
+ *     result is Checked with Count 0, not Refuted: doc03 gives a search no refutation reading.
+ *   (TransportSkill X pi): X is a Transfer name, or (Output D Transfer) for a Checked CheckTransfer or ComposeTransfers
+ *     Derive; the transfer must be exact (defect 0).  pi : X_S -> M_S.  The transported skill is
+ *     pi'(y) = iota(pi(phi y)) for every target state y; Checked iff r_T(y, pi'(y)) = r_S(phi y, pi(phi y)) at every y
+ *     (checked state by state here, not assumed from the premise).  When source and target share their carriers the
+ *     result also lists the states where pi' differs from pi (doc03 s5.8: 5 of 21 for greedy-A, 21 for always-up). */
+/* defect of candidate (phi, iota) from S to T: 0 ok, 1 not a transfer (witness in *w), <0 fragment/invalid (why) */
+static int tr_cand(const DcModule *m, TrT *t, int met, DcRat *worst, Sx **w, char *why, size_t wn) {
+    const DcCarrier *XB = &m->car[t->b.xs], *MA = &m->car[t->a.ms]; int ovf = 0;
+    *w = NULL; *worst = rq(0, 1);
+    for (size_t i = 0; i < XB->n; i++) { const Sx *pb = tr_apply(m, t->phi, XB->elems[i]);
+        if (!in_car(m, t->a.xs, pb)) { if (tr_frag[0]) TR_FAIL(-1, "x");
+            *w = dc_form("NotTotal", dc_form("StatePullback", dc_sym(t->phi), NULL), dc_form("State", sx_copy(XB->elems[i]), NULL), NULL); return 1; } }
+    for (size_t j = 0; j < MA->n; j++) { const Sx *ia = tr_apply(m, t->iota, MA->elems[j]);
+        if (!in_car(m, t->b.ms, ia)) { if (tr_frag[0]) TR_FAIL(-1, "x");
+            *w = dc_form("NotTotal", dc_form("MethodPushforward", dc_sym(t->iota), NULL), dc_form("Method", sx_copy(MA->elems[j]), NULL), NULL); return 1; } }
+    for (size_t k = 2; k < t->b.d->n; k++) {
+        const Sx *o = t->b.d->items[k], *oa = NULL;
+        if (!sx_head_is(o, "Observe")) continue;
+        if (o->n != 3 || o->items[1]->kind != SX_SYM || o->items[2]->kind != SX_SYM) TR_FAIL(-1, "MethodSystem %s: expected (Observe name Map)", t->b.name);
+        for (size_t j = 2; j < t->a.d->n && !oa; j++) if (sx_head_is(t->a.d->items[j], "Observe") && t->a.d->items[j]->n == 3 && sx_equal(t->a.d->items[j]->items[1], o->items[1])) oa = t->a.d->items[j];
+        if (!oa) TR_FAIL(-1, "observer %s of %s is not declared on %s", o->items[1]->text, t->b.name, t->a.name);
+        for (size_t i = 0; i < XB->n; i++) {
+            const Sx *b = XB->elems[i], *pb = tr_apply(m, t->phi, b), *vb = tr_apply(m, o->items[2]->text, b), *va = tr_apply(m, oa->items[2]->text, pb);
+            if (!va || !vb) TR_FAIL(-1, "observer %s has no value at some state", o->items[1]->text);
+            if (!sx_equal(va, vb)) { *w = dc_form("Witness", dc_form("Observer", sx_copy(o->items[1]), NULL), dc_form("State", sx_copy(b), NULL), dc_form("Pulled", sx_copy(pb), NULL),
+                                                  dc_form("Source", sx_copy(va), NULL), dc_form("Target", sx_copy(vb), NULL), NULL); return 1; }
+        }
+    }
+    size_t wi = 0, wj = 0;
+    for (size_t i = 0; i < XB->n; i++) for (size_t j = 0; j < MA->n; j++) {
+        const Sx *b = XB->elems[i], *a = MA->elems[j], *pb = tr_apply(m, t->phi, b), *ia = tr_apply(m, t->iota, a), *ra = tr_resp(m, &t->a, pb, a), *rb = tr_resp(m, &t->b, b, ia); DcRat d;
+        if (!ra || !rb) TR_FAIL(-1, "a response has no value at some (state, method)");
+        if (tr_dist(met, ra, rb, &d, &ovf)) TR_FAIL(-2, "ExpectedReward needs rational responses");
+        if (dc_rat_cmp(d, *worst) > 0) { *worst = d; wi = i; wj = j; }
+    }
+    if (ovf) TR_FAIL(-2, "rational overflow");
+    if (worst->n) {
+        const Sx *b = XB->elems[wi], *a = MA->elems[wj], *pb = tr_apply(m, t->phi, b), *ia = tr_apply(m, t->iota, a);
+        *w = dc_form("Witness", dc_form("State", sx_copy(b), NULL), dc_form("Method", sx_copy(a), NULL), dc_form("Pushed", sx_copy(ia), NULL),
+                     dc_form("SourceResponse", sx_copy(tr_resp(m, &t->a, pb, a)), NULL), dc_form("TargetResponse", sx_copy(tr_resp(m, &t->b, b, ia)), NULL),
+                     dc_form("Defect", rsx(*worst), NULL), NULL);
+    }
+    return 0;
+}
+static Sx *tr_find(DcRun *r, const Sx *q) {
+    DcModule *m = r->m; char why[300]; TrT t; int hw = 0; DcRat win;
+    if (q->n < 4 || q->items[1]->kind != SX_SYM || q->items[2]->kind != SX_SYM || !sx_head_is(q->items[3], "Candidates") || q->items[3]->n < 2)
+        return dc_invalid(m, "FindTransfers: expected (FindTransfers Source Target (Candidates (StatePullback MethodPushforward)...) (Within d)? (Metric M)?)");
+    int met = tr_metric(q, 4, &hw, &win);
+    if (met == -1) return dc_invalid(m, "FindTransfers: options must be (Within d) or (Metric Name)");
+    if (met == -2) return dc_unsupported(m, "FindTransfers: only the RewardLawTV and ExpectedReward metrics are evaluated");
+    if (met == -4) return dc_invalid(m, "FindTransfers: (Within d) needs one nonnegative rational bound d");
+    memset(&t, 0, sizeof t);
+    int rc = tr_sys(m, q->items[1]->text, &t.a, why, sizeof why); if (!rc) rc = tr_sys(m, q->items[2]->text, &t.b, why, sizeof why);
+    if (rc == -2) return dc_unsupported(m, "FindTransfers: %s", why);
+    if (rc) return dc_invalid(m, "FindTransfers: %s", why);
+    const Sx *cs = q->items[3];
+    Sx *found = dc_form("Candidates", NULL), *excl = dc_form("Excluded", NULL); long nf = 0;
+    for (size_t c = 1; c < cs->n; c++) {
+        const Sx *p = cs->items[c];
+        if (p->kind != SX_LIST || p->n != 2 || p->items[0]->kind != SX_SYM || p->items[1]->kind != SX_SYM || !decl(m, "Map", p->items[0]->text) || !decl(m, "Map", p->items[1]->text)) {
+            sx_free(found); sx_free(excl); return dc_invalid(m, "FindTransfers: candidate %zu must be (StatePullback MethodPushforward), two declared Map names", c); }
+        t.phi = p->items[0]->text; t.iota = p->items[1]->text; t.name = t.phi;
+        DcRat d; Sx *w = NULL; int k = tr_cand(m, &t, met, &d, &w, why, sizeof why);
+        if (k < 0) { sx_free(found); sx_free(excl); sx_free(w); return k == -2 ? dc_unsupported(m, "FindTransfers: %s", why) : dc_invalid(m, "FindTransfers: %s", why); }
+        Sx *cd = dc_form("Candidate", dc_form("StatePullback", dc_sym(t.phi), NULL), dc_form("MethodPushforward", dc_sym(t.iota), NULL), NULL);
+        if (!k && (hw ? dc_rat_cmp(d, win) <= 0 : !d.n)) { sx_push(cd, dc_form("Defect", rsx(d), NULL)); sx_push(found, cd); nf++; sx_free(w); }
+        else { sx_push(cd, w); sx_push(excl, cd); }
+    }
+    Sx *val = dc_form("Value", found, dc_form("Count", dc_int(nf), NULL), dc_form("Of", dc_int((long)(cs->n - 1)), NULL), dc_form("Metric", dc_sym(METN[met]), NULL), NULL);
+    if (hw) sx_push(val, dc_form("Within", rsx(win), NULL));
+    Sx *subj = dc_form("Subject", dc_form("Source", dc_sym(t.a.name), NULL), dc_form("Target", dc_sym(t.b.name), NULL), NULL);
+    return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, val, dc_form("Evidence", excl, dc_form("Pairs", dc_int((long)(m->car[t.b.xs].n * m->car[t.a.ms].n)), NULL), NULL), NULL);
+}
+static const Sx *tr_entry(const Sx *ents, const Sx *k) {   /* (Entries (Map k v)...) lookup */
+    for (size_t i = 1; ents && i < ents->n; i++) { const Sx *e = ents->items[i]; if (sx_head_is(e, "Map") && e->n == 3 && sx_equal(e->items[1], k)) return e->items[2]; }
+    return NULL;
+}
+static Sx *tr_transport(DcRun *r, const Sx *q) {
+    DcModule *m = r->m; char why[300]; TrT t; memset(&t, 0, sizeof t);
+    if (q->n != 3 || q->items[2]->kind != SX_SYM) return dc_invalid(m, "TransportSkill: expected (TransportSkill Transfer|(Output D Transfer) SkillMap)");
+    const Sx *x = q->items[1], *ents_p = NULL, *ents_i = NULL; const char *via = NULL;
+    if (x->kind == SX_SYM) {   /* a declared Transfer: checked here (exact, RewardLawTV) */
+        int rc = tr_load(m, x, &t, why, sizeof why);
+        if (rc == -2) return dc_unsupported(m, "TransportSkill: %s", why);
+        if (rc) return dc_invalid(m, "TransportSkill: %s", why);
+        DcRat d; Sx *w = NULL; int k = tr_cand(m, &t, 0, &d, &w, why, sizeof why); sx_free(w);
+        if (k < 0) return k == -2 ? dc_unsupported(m, "TransportSkill: %s", why) : dc_invalid(m, "TransportSkill: %s", why);
+        if (k || d.n) return dc_invalid(m, "TransportSkill: Transfer %s is not exact (CheckTransfer %s is not Checked with defect 0); a skill is transported along a checked transfer only", t.name, t.name);
+        via = t.name;
+    } else {
+        if (!sx_head_is(x, "Output") || x->n != 3 || x->items[1]->kind != SX_SYM || !sx_is_sym(x->items[2], "Transfer")) return dc_invalid(m, "TransportSkill: the transfer must be a Transfer name or (Output D Transfer)");
+        int dv = dc_find_derive(m, x->items[1]->text);
+        if (dv < 0) return dc_name_imported(m->source, x->items[1]->text) ? dc_unsupported(m, "TransportSkill: %s is an imported Derive; the import inliner copies only Carrier/Map/Tolerance", x->items[1]->text)
+                                                                          : dc_invalid(m, "TransportSkill: %s names no declared Derive", x->items[1]->text);
+        const Sx *res = dc_run_derive(r, dv);
+        if (!res) return dc_invalid(m, "TransportSkill: Derive %s: cyclic reference", x->items[1]->text);
+        DcStatus st = dc_result_status(res);
+        if (st == DC_UNSUPPORTED) return dc_unsupported(m, "TransportSkill: premise Derive %s is Unsupported", x->items[1]->text);
+        const Sx *cl = kid(res, "Claim"), *rqq = cl && cl->n >= 2 ? cl->items[1] : NULL, *v = kid(res, "Value"), *df = NULL; DcRat dd;
+        if (!rqq || !(sx_head_is(rqq, "CheckTransfer") || sx_head_is(rqq, "ComposeTransfers"))) return dc_invalid(m, "TransportSkill: premise %s is not a CheckTransfer or ComposeTransfers", x->items[1]->text);
+        if (st != DC_CHECKED) return dc_invalid(m, "TransportSkill: premise %s is %s, not Checked", x->items[1]->text, dc_status_name(st));
+        const Sx *ct = sx_head_is(rqq, "ComposeTransfers") ? kid(v, "Transfer") : NULL;
+        df = kid(ct ? ct : v, "Defect");
+        if (!df || df->n != 2 || dc_sx_rat(df->items[1], &dd)) return dc_invalid(m, "TransportSkill: premise %s carries no (Defect d)", x->items[1]->text);
+        if (dd.n) return dc_unsupported(m, "TransportSkill: premise %s has defect %ld/%ld; the certified equality needs an exact transfer (defect 0)", x->items[1]->text, (long)dd.n, (long)dd.d);
+        int rc;
+        if (!ct) {
+            rc = tr_load(m, rqq->items[1], &t, why, sizeof why);
+        } else {
+            ents_p = kid(kid(ct, "StatePullback"), "Entries"); ents_i = kid(kid(ct, "MethodPushforward"), "Entries");
+            const char *sn = arg1(ct, "Source"), *tn = arg1(ct, "Target");
+            if (!ents_p || !ents_i || !sn || !tn) return dc_invalid(m, "TransportSkill: premise %s carries no composite transfer", x->items[1]->text);
+            rc = tr_sys(m, sn, &t.a, why, sizeof why); if (!rc) rc = tr_sys(m, tn, &t.b, why, sizeof why);
+        }
+        if (rc == -2) return dc_unsupported(m, "TransportSkill: %s", why);
+        if (rc) return dc_invalid(m, "TransportSkill: %s", why);
+        via = x->items[1]->text;
+    }
+    const char *pi = q->items[2]->text;
+    if (!decl(m, "Map", pi)) return dc_invalid(m, "TransportSkill: %s names no declared Map (the skill)", pi);
+    const DcCarrier *XT = &m->car[t.b.xs]; int same = t.a.xs == t.b.xs && t.a.ms == t.b.ms;
+    Sx *tab = dc_form("Entries", NULL), *chg = dc_form("States", NULL); long nchg = 0;
+    for (size_t i = 0; i < XT->n; i++) {
+        const Sx *y = XT->elems[i], *py = ents_p ? tr_entry(ents_p, y) : tr_apply(m, t.phi, y);
+        const Sx *s = in_car(m, t.a.xs, py) ? tr_apply(m, pi, py) : NULL;
+        if (!py || !in_car(m, t.a.xs, py)) { sx_free(tab); sx_free(chg); return dc_invalid(m, "TransportSkill: the transfer's state pullback has no source state at a target state"); }
+        if (!in_car(m, t.a.ms, s)) { char *ps = sx_print(py); Sx *e = dc_invalid(m, "TransportSkill: skill %s has no method of %s at state %s", pi, t.a.name, ps); free(ps); sx_free(tab); sx_free(chg); return e; }
+        const Sx *ns = ents_i ? tr_entry(ents_i, s) : tr_apply(m, t.iota, s);
+        if (!in_car(m, t.b.ms, ns)) { sx_free(tab); sx_free(chg); return dc_invalid(m, "TransportSkill: the transfer's method pushforward has no target method at a skill value"); }
+        const Sx *rs = tr_resp(m, &t.a, py, s), *rt = tr_resp(m, &t.b, y, ns); DcRat d; int ovf = 0;
+        if (!rs || !rt || tr_dist(0, rs, rt, &d, &ovf) || d.n) {   /* the certified equality fails: never Checked */
+            char *ys = sx_print(y); Sx *e = dc_invalid(m, "TransportSkill: the transported skill does not earn the pulled-back response at %s; the transfer is not exact there", ys); free(ys); sx_free(tab); sx_free(chg); return e; }
+        sx_push(tab, dc_form("Map", sx_copy(y), sx_copy(ns), NULL));
+        if (same) { const Sx *o = tr_apply(m, pi, y); if (!sx_equal(o, ns)) { sx_push(chg, sx_copy(y)); nchg++; } }
+    }
+    Sx *val = dc_form("Value", dc_form("TransportedSkill", dc_form("Source", dc_sym(t.a.name), NULL), dc_form("Target", dc_sym(t.b.name), NULL), tab, NULL), NULL);
+    if (same) sx_push(val, dc_form("Changed", dc_form("Comparison", dc_sym(pi), NULL), dc_form("Count", dc_int(nchg), NULL), dc_form("Of", dc_int((long)XT->n), NULL), chg, NULL));
+    else sx_free(chg);
+    Sx *subj = dc_form("Subject", dc_form("Skill", dc_sym(pi), NULL), dc_form("Via", dc_sym(via), NULL), dc_form("Source", dc_sym(t.a.name), NULL), dc_form("Target", dc_sym(t.b.name), NULL), NULL);
+    return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, val,
+                       dc_form("Evidence", dc_form("Certified", dc_form("Rule", dc_sym("PulledBackResponse"), NULL), dc_form("States", dc_int((long)XT->n), NULL), NULL), NULL), NULL);
+}
 static Sx *tr_req(DcRun *r, const Sx *q, const char *h);
 /* WX-TRANSFER-2: a request during which a map evaluation met a fragment limit (tr_frag) answers Unsupported with that
  * reason, whatever the engine concluded from the remaining values (no definitive answer from partial tables). */
@@ -640,5 +793,7 @@ static Sx *tr_req(DcRun *r, const Sx *q, const char *h) {
     if (!strcmp(h, "CheckValuePullback")) return tr_vpb(r, q);
     if (!strcmp(h, "LibraryGap")) return tr_gap(r, q);
     if (!strcmp(h, "ComposeTransfers")) return tr_compose(r, q);
+    if (!strcmp(h, "FindTransfers")) return tr_find(r, q);   /* WX-FINDTRANSFERS */
+    if (!strcmp(h, "TransportSkill")) return tr_transport(r, q);
     return dc_unsupported(r->m, "%s is not evaluated yet in the M6 Transfers subset", h);
 }

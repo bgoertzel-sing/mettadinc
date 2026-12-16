@@ -266,7 +266,7 @@ def replay_hive(M, req, res, st):
     raise AssertionError('no hive rule for %s' % h)
 
 # ---- M6 Transfers (spec 10.2/10.4), own semantics ----
-TRANSFER_OPS = ('CheckTransfer', 'CheckValuePullback', 'LibraryGap', 'ComposeTransfers', 'CheckTransferHive', 'KernelOf')
+TRANSFER_OPS = ('CheckTransfer', 'CheckValuePullback', 'LibraryGap', 'ComposeTransfers', 'CheckTransferHive', 'KernelOf', 'FindTransfers', 'TransportSkill')   # WX-FINDTRANSFERS: the last two
 class LMap(dict):   # WX-TRANSFER-2: a map read as a table, evaluated on demand (pattern rows, Body maps)
     def __init__(self, M, name): super().__init__(); self.M, self.name = M, name
     def __missing__(self, k): v = self.M.app(self.name, k); self[k] = v; return v
@@ -367,8 +367,90 @@ def kernel_of(M, kreq):
     car = {n: S[n]['X'] for n in mem}; nodes = [(n, x) for n in mem for x in car[n]]; wt = {(n, x): Q(1, len(mem)) / len(car[n]) for n, x in nodes}
     need(all((a, b) in H for a in nodes for b in nodes), 'derived kernel not fully measured')
     return mem, car, nodes, wt, H
+# ---- WX-FINDTRANSFERS (t-2026-12-16-mettadinc-wx-findtransfers): FindTransfers and TransportSkill, recomputed
+def wxf_tr(M, an, bn, phi, iota):
+    return dict(name=phi, a=msys(M, an), b=msys(M, bn), an=an, bn=bn, phi=cases(M, phi), iota=cases(M, iota))
+def wxf_total(T):
+    """None if phi maps every target state into the source states and iota every source method into the target methods"""
+    for b in T['b']['X']:
+        try: v = T['phi'][b]
+        except (ValueError, KeyError): v = None
+        if v not in T['a']['X']: return ('State', b)
+    for a in T['a']['A']:
+        try: v = T['iota'][a]
+        except (ValueError, KeyError): v = None
+        if v not in T['b']['A']: return ('Method', a)
+    return None
+def wxf_exact(M, T, met, wb):
+    """(exact?, defect or None, total-failure, observer-failure, worst pair)"""
+    nt = wxf_total(T)
+    if nt: return False, None, nt, None, None
+    obs, d, w = tcheck(M, T, met)
+    return obs is None and d <= wb, d, None, obs, w
+def replay_find(M, req, res, st):
+    need(st == 'Checked', 'FindTransfers answers Checked only (an empty search is Checked with Count 0)')
+    S, Tn, cs = req[1], req[2], req[3]; need(head(cs) == 'Candidates', 'no Candidates'); met, wb = metric(req), within(req)
+    want, excl = [], {}
+    for p in cs[1:]:
+        T = wxf_tr(M, S, Tn, p[0], p[1]); ok, d, nt, obs, w = wxf_exact(M, T, met, wb)
+        if ok: want.append((p[0], p[1], d))
+        else: excl[(p[0], p[1])] = (T, d, nt, obs)
+    V = field(res, 'Value'); got = [(field(c, 'StatePullback')[1], field(c, 'MethodPushforward')[1], rat(field(c, 'Defect')[1])) for c in field(V, 'Candidates')[1:]]
+    need(got == want, 'candidate list differs (own: %s)' % [w[:2] for w in want])
+    need(val(field(V, 'Count')[1]) == len(want) and val(field(V, 'Of')[1]) == len(cs) - 1, 'Count/Of differ')
+    E = field(field(res, 'Evidence'), 'Excluded'); gx = {}
+    for c in E[1:]: gx[(field(c, 'StatePullback')[1], field(c, 'MethodPushforward')[1])] = c
+    need(set(gx) == set(excl), 'excluded set differs')
+    for k, c in gx.items():
+        T, d, nt, obs = excl[k]; W = field(c, 'Witness'); N = field(c, 'NotTotal')
+        if N:
+            need(nt is not None, '%s %s: NotTotal but the maps are total' % k)
+            for kk, mp, dom in (('State', 'phi', T['a']['X']), ('Method', 'iota', T['b']['A'])):
+                if field(N, kk):
+                    e = val(field(N, kk)[1])
+                    try: v = T[mp][e]
+                    except (ValueError, KeyError): v = None
+                    need(v not in dom, '%s %s: NotTotal witness is mapped inside' % k)
+            continue
+        need(nt is None and W is not None, '%s %s: no witness' % k)
+        if field(W, 'Observer'): need(obs is not None and field(W, 'Observer')[1] == obs[0], 'observer witness differs'); continue
+        b, a = val(field(W, 'State')[1]), val(field(W, 'Method')[1])
+        dd = tdist(met, T['a']['r'][(T['phi'][b], a)], T['b']['r'][(b, T['iota'][a])])
+        need(dd == d and rat(field(W, 'Defect')[1]) == d and d > wb, '%s %s: witness defect is not the maximum %s' % (k[0], k[1], d))
+    return 'FindTransfers recomputed (%d of %d exact)' % (len(want), len(cs) - 1)
+def replay_transport(M, req, res, st):
+    need(st == 'Checked', 'TransportSkill answers Checked only')
+    x, pi = req[1], req[2]
+    if isinstance(x, str): Ts = [tload(M, x)]; ps = [[ 'CheckTransfer', x]]
+    else:
+        need(head(x) == 'Output' and x[2] == 'Transfer', 'transfer is not (Output D Transfer)'); p = M.derive[x[1]]
+        if head(p) == 'CheckTransfer': ps = [p]
+        else: need(head(p) == 'ComposeTransfers', 'premise is neither CheckTransfer nor ComposeTransfers'); ps = [M.derive[o[1]] for o in p[1:]]
+        for q in ps: need(head(q) == 'CheckTransfer', 'composite premise is not a CheckTransfer')
+        Ts = [tload(M, q[1]) for q in ps]
+    for T, q in zip(Ts, ps):
+        ok, d, nt, obs, w = wxf_exact(M, T, metric(q), within(q)); need(ok and d == 0, 'transfer %s is not exact' % T['name'])
+    need(all(Ts[k]['bn'] == Ts[k + 1]['an'] for k in range(len(Ts) - 1)), 'transfers do not chain')
+    A, B = Ts[0]['a'], Ts[-1]['b']; P = cases(M, pi); own = {}
+    for y in B['X']:
+        z = y
+        for T in reversed(Ts): z = T['phi'][z]
+        s = P[z]; need(s in A['A'], 'skill value outside the source methods'); ns = s
+        for T in Ts: ns = T['iota'][ns]
+        need(B['r'][(y, ns)] == A['r'][(z, s)], 'certified equality fails at %s' % (y,)); own[y] = ns
+    V = field(res, 'Value'); TS = field(V, 'TransportedSkill')
+    need(field(TS, 'Source')[1] == Ts[0]['an'] and field(TS, 'Target')[1] == Ts[-1]['bn'], 'source/target differ')
+    need(ents(field(TS, 'Entries')) == own, 'transported skill table differs')
+    same = field(A['d'], 'States') == field(B['d'], 'States') and field(A['d'], 'Methods') == field(B['d'], 'Methods'); C = field(V, 'Changed')
+    need(bool(C) == same, 'Changed listed iff the carriers coincide')
+    if same:
+        ch = [y for y in B['X'] if own[y] != P[y]]
+        need([val(v) for v in field(C, 'States')[1:]] == ch and val(field(C, 'Count')[1]) == len(ch) and val(field(C, 'Of')[1]) == len(B['X']), 'changed states differ (own %d)' % len(ch))
+    return 'TransportSkill recomputed (%d states)' % len(own)
 def replay_transfer(M, req, res, st):
     h = head(req); ev = field(res, 'Evidence')
+    if h == 'FindTransfers': return replay_find(M, req, res, st)
+    if h == 'TransportSkill': return replay_transport(M, req, res, st)
     if h == 'KernelOf':   # review-1 F4: the construction certificate is recomputed entry by entry
         need(st == 'Checked', 'KernelOf replays Checked rows only')
         mem, car, nodes, wt, H = kernel_of(M, req)
@@ -476,13 +558,6 @@ def main(fx, out):
             except Exception: _lq = None
             if head(_lq) in ('KernelOf', 'CheckImplementation', 'ThenContracts') + HIVE_OPS + TRANSFER_OPS or isinstance(_lq, str):   # WX-TRANSFER-2: a named request (ex3 CandidatesCA) too
                 rows += 1; bad += 1; print('REJECT    %s: %s verdict with an empty Claim' % (line.split(' => ')[0][:80], st)); continue
-        if st in ('Checked', 'Refuted'):   # WX-TRANSFER-2: FindTransfers/TransportSkill have no handler yet; any verdict on them is forged
-            try: _lq = read_all(line.split(' => ', 1)[0].split(' ', 1)[1])[0]
-            except Exception: _lq = None
-            _m = fm.get(line.split(' ', 1)[0])
-            _dv = [d[2] for d in (_m[2:] if _m else []) if head(d) == 'Derive' and len(d) > 2 and d[1] == _lq] if isinstance(_lq, str) else []
-            if head(_dv[0] if _dv else _lq) in ('FindTransfers', 'TransportSkill'):
-                rows += 1; bad += 1; print('REJECT    %s: %s on a request with no handler' % (line.split(' => ')[0][:80], st)); continue
         if st in ('Checked', 'Refuted') and head(req0) == 'KernelOf' and (not rep or rep[1] != 'True'):   # review-2 F5: a KernelOf verdict must carry a replayable construction
             rows += 1; bad += 1; print('REJECT    %s: KernelOf %s without Replayed True' % (line.split(' => ')[0][:80], st)); continue
         if st not in ('Checked', 'Refuted') or not rep or rep[1] != 'True': continue
