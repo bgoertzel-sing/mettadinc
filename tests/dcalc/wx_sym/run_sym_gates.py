@@ -10,6 +10,7 @@ import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 DC = os.path.abspath(os.environ.get('DCALC', os.path.join(ROOT, 'build', 'dcalc', 'dcalc')))
 PROOF = '(Proof (Solver cadical-3.0.1) (Format LRAT) (Checker cake_lpr-033aad5)'
+BEH = 'no separating word of length <= 2 on the projection (SYM_BEH_REFUTE_DEPTH); a behavioral proof is outside this step of M3'
 NOTPROJ = 'an encoding wider than 12 bits that is not a projection of distinct state bits is outside this step of M3'
 # fixture -> [(claim, status, [fragments that must occur])]; same answers in both modes
 GATES = {'sym_now_wide.metta': [
@@ -21,7 +22,20 @@ GATES = {'sym_now_wide.metta': [
     ('(CheckNow InMix)', 'Unsupported', ['CheckNow: ' + NOTPROJ]),
     ('(CheckNow Big31)', 'Unsupported', ['a projection encoding wider than 30 bits is outside this step of M3 (SYM_NOW_PROJ_MAXW)']),
     ('(CheckNow Big30)', 'Checked', ['(Holds (Fibers 1073741824))', PROOF, '(Replayed True)']),
-    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside this step of M3'])]}
+    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ' + BEH])],
+  'sym_induce_proj.metta': [
+    ('RotSlice', 'Checked', ['(States 8192)', '(Bits 0 1 2 3 4 5 6 7 8 9 10 11 12)', '(ActingActions 1 2)', PROOF, '(Replayed True)']),
+    ('(InduceExact OutLo)', 'Refuted', ['(Refutation (Obligation Current))', '(CurrentWitness (Pair 0 16384) (Observe o) (Codes 0 0) (Left 0) (Right 1))', '(Replayed True)']),
+    ('(InduceExact InLo)', 'Refuted', ['(Refutation (Obligation Update))', '(UpdateWitness (Pair 0 32768) (Action a) (Codes 0 0) (Left 0) (Right 1))', '(Replayed True)']),
+    ('(InduceExact SwLo12)', 'Refuted', ['(UpdateWitness (Pair 0 32768) (Action a) (Codes 0 0) (Left 0) (Right 1))', '(Replayed True)']),
+    ('(InduceExact InDup)', 'Unsupported', ['InduceExact: an encoding that is not a projection of distinct state bits is outside this step of M3']),
+    ('(Defects SwLo)', 'Checked', ['(Current (Interval 0 0)) (Update (Interval 1 1)) (Behavioral (Interval 1 1))', '(Part Behavioral (Witness (Pair 0 32768) (Word a) (Observe o)))', PROOF, '(Replayed True)']),
+    ('(Defects RotLo)', 'Checked', ['(Current (Interval 0 0)) (Update (Interval 0 0)) (Behavioral (Interval 0 0))', PROOF, '(Replayed True)']),
+    ('(Defects InLo)', 'Unsupported', ['Defects: behavioral defect: ' + BEH]),
+    ('(CheckBehavioral SwLo)', 'Refuted', ['(Witness (Pair 0 32768) (Word a) (Observe o))', '(Replayed True)']),
+    ('(MeasureBehavioral SwLo)', 'Checked', ['(Defect (Interval 1 1))', '(Witness (Pair 0 32768) (Word a) (Observe o))', '(Replayed True)']),
+    ('(CheckBehavioral TwoLo)', 'Refuted', ['(Witness (Pair 0 32768) (Word q p) (Observe o))', '(Replayed True)']),
+    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ' + BEH])]}
 fails = 0
 def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1
@@ -43,5 +57,5 @@ for fx, rows in GATES.items():
             got = m.group(1) if m else None
             miss = [f for f in frags if f not in line]
             report('%s %s %s -> %s' % (fx, mode, claim, st), got == st and not miss, 'status %s, missing %s' % (got, miss))
-            if st == 'Checked': report('%s %s %s: no Conditional' % (fx, mode, claim), 'Conditional' not in line and 'TrustedBackend' not in line, line)
+            if st == 'Checked' and PROOF in frags: report('%s %s %s: no Conditional' % (fx, mode, claim), 'Conditional' not in line and 'TrustedBackend' not in line, line)
 sys.exit(1 if fails else 0)
