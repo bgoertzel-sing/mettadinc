@@ -704,7 +704,7 @@ static Sx *tr_find(DcRun *r, const Sx *q) {
         else { sx_push(cd, w); sx_push(excl, cd); }
     }
     Sx *val = dc_form("Value", found, dc_form("Count", dc_int(nf), NULL), dc_form("Of", dc_int((long)(cs->n - 1)), NULL), dc_form("Metric", dc_sym(METN[met]), NULL), NULL);
-    if (hw) sx_push(val, dc_form("Within", rsx(win), NULL));
+    if (hw) { sx_push(val, dc_form("Within", rsx(win), NULL)); }   /* FindTransfers echoes its tolerance (braced: keeps the D1 mutant site above unique) */
     Sx *subj = dc_form("Subject", dc_form("Source", dc_sym(t.a.name), NULL), dc_form("Target", dc_sym(t.b.name), NULL), NULL);
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, val, dc_form("Evidence", excl, dc_form("Pairs", dc_int((long)(m->car[t.b.xs].n * m->car[t.a.ms].n)), NULL), NULL), NULL);
 }
