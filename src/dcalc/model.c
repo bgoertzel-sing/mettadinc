@@ -540,9 +540,9 @@ static int admit_subset(DcModule *m, DcCarrier *c, const char *nm, const Sx *bod
             if (!match(row->items[0], P->elems[i], &e)) continue;
             }
             if (hit) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s: input %s matches more than one case", nm, pn, x); free(x); free(in); return -1; }
-            hit = 1; logic_on(m); body_logic = bodyp && dc_eval_beyond_release();   /* WX-TRANSFER-2: Body maps a Body predicate calls (PalletBay blocked) read Crisp logic too, beyond release only */
+            hit = 1; bv_why[0] = 0; logic_on(m); body_logic = bodyp && dc_eval_beyond_release();   /* WX-TRANSFER-2: Body maps a Body predicate calls (PalletBay blocked) read Crisp logic too, beyond release only */
             Sx *v = eval_body(bodyp ? cs->items[2] : row->items[1], &e, &ok); body_logic = 0; logic_off();
-            if (ok == 4) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s on %s: %s", nm, pn, x, logic_why); free(x); sx_free(v); free(in); return -1; }
+            if (ok == 4) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s on %s: %s", nm, pn, x, logic_why[0] ? logic_why : bv_why);   /* T-BVTABLE: or the BitVectors reason */ free(x); sx_free(v); free(in); return -1; }
             if (ok == 2 && logic_why[0]) { sx_free(v); free(in); fail(err, es, "[M0] Carrier %s: Subset predicate %s: %s", nm, pn, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
             if (ok == 2 || ok == 3) { sx_free(v); free(in); return fail(err, es, "[M0] Carrier %s: Subset predicate %s uses an operator outside the M0 fragment", nm, pn); }
             int b = ok == 1 && sx_is_sym(v, "True") ? 1 : ok == 1 && sx_is_sym(v, "False") ? 0 : -1; sx_free(v);
@@ -1160,11 +1160,12 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
         if (body_check(m, nm, body, err, es)) { free(mp->table); return -1; }
         Env e = {0}; e.var[0] = body_var(body); e.n = 1;
         for (size_t i = 0; i < F->n; i++) {
-            int ok = 1; e.val[0] = F->elems[i];
+            int ok = 1; e.val[0] = F->elems[i]; bv_why[0] = 0;
             allow_xor = m->neural; allow_nat = m->natarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
             char *xs = sx_print(F->elems[i]);
             if (ok == 2) { fail(err, es, "[M0] Map %s: Body uses an operator outside the M0 fragment on %s", nm, xs); snprintf(pending_why, sizeof pending_why, "%s", err + 5); }
             else if (ok == 3) fail(err, es, "Map %s: Body on %s: integer overflow or out-of-range literal in Add/Mul", nm, xs);
+            else if (ok == 4 && bv_why[0]) fail(err, es, "Map %s: Body on %s: %s", nm, xs, bv_why);   /* T-BVTABLE: the BitVectors reason */
             else if (ok != 1) fail(err, es, "Map %s: Body has no value on %s, so the map is not total on carrier %s", nm, xs, F->name);
             int b = ok == 1 ? ((graded_beyond(m) && T->value) ? dc_value_add(T, v) : dc_carrier_index(T, v)) : -1;   /* WX-GRADED r2 (review 1 F1): a value carrier takes the canonical rational, as the Cases path (l.1036) */
             if (ok == 1 && b < 0 && nat_failed(v)) {   /* t-2026-11-27-mettadinc-engine-limits-unsupported: spec l.1858-1860 + doc03 B.1 define the tagged failure value; no carrier can hold it yet, an engine limit */
