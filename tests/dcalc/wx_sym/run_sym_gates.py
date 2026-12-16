@@ -35,7 +35,12 @@ GATES = {'sym_now_wide.metta': [
     ('(CheckBehavioral SwLo)', 'Refuted', ['(Witness (Pair 0 32768) (Word a) (Observe o))', '(Replayed True)']),
     ('(MeasureBehavioral SwLo)', 'Checked', ['(Defect (Interval 1 1))', '(Witness (Pair 0 32768) (Word a) (Observe o))', '(Replayed True)']),
     ('(CheckBehavioral TwoLo)', 'Refuted', ['(Witness (Pair 0 32768) (Word q p) (Observe o))', '(Replayed True)']),
-    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ' + BEH])]}
+    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ' + BEH])],
+  'sym_cone.metta': [
+    ('RingQ', 'Checked', ['(Classes 1024) (Rounds 9) (ConeConfigurations 1024)', '(Cone 0 1 2 3 4 5 6 7 8 9)', '(SelfCheck Stable)', PROOF, '(Replayed True)']),
+    ('LiveQ', 'Checked', ['(Classes 10) (Rounds 8) (ConeConfigurations 1024) (ReachableConeConfigurations 10)', '(SelfCheck Stable)', PROOF, '(Replayed True)']),
+    ('LeakQ', 'Unsupported', ['the reach machine Ring2 does not preserve the observation cone']),
+    ('WideQ', 'Unsupported', ['the observation cone has 20 state bits; cones wider than SYM_CONE_ENUM_MAXW = 18 bits are not enumerated'])]}
 fails = 0
 def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1
