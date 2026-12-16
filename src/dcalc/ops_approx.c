@@ -18,33 +18,46 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
     DcModule *m = run->m;
     if (q->n < 2) return dc_invalid(m, "InduceApprox: expected (InduceApprox (Output D Representation) ...)");
     const Sx *o = q->items[1];
-    if (!sx_head_is(o, "Output") || o->n != 3 || o->items[1]->kind != SX_SYM || !sx_is_sym(o->items[2], "Representation"))
-    {   /* lowering-unsupported: (InduceApprox R) naming a declared (or imported) Representation directly is a
-         * well-formed doc form the M2 engine does not evaluate (it projects only (Output D Representation)). */
-        int known = 0;
-        for (size_t i = 2; o->kind == SX_SYM && m->source && i < m->source->n; i++) {
-            const Sx *x = m->source->items[i];
-            if (sx_head_is(x, "Representation") && x->n >= 2 && sx_is_sym(x->items[1], o->text)) { known = 1; break; }
+    /* T-SMALL (ours): (InduceApprox R) naming a declared Representation directly induces on R's classes:
+     * the states of R's machine with equal codes under R's Encode map (the carrier partition of R). */
+    int bare = -1; const char *dn, *mn; int mi; const Sx *part = NULL; const Sx *pr = NULL;
+    if (o->kind == SX_SYM) {
+        const char *nm = o->text; bare = dc_find_repr(m, nm);
+        if (bare < 0) {
+            if (dc_declared_unsupported(m, nm))
+                return dc_skip_why(m, nm)[0] ? dc_unsupported(m, "InduceApprox: Representation %s is outside the M2 fragment: %s", nm, dc_skip_why(m, nm))
+                                             : dc_unsupported(m, "InduceApprox: Representation %s is outside the M2 fragment", nm);
+            if (dc_find_machine(m, nm) >= 0) return dc_invalid(m, "InduceApprox: %s is a Machine, not a Representation; field 1 expects a Representation name or (Output D Representation)", nm);
+            if (dc_find_derive(m, nm) >= 0) return dc_invalid(m, "InduceApprox: %s is a Derive, not a Representation; write (Output %s Representation)", nm, nm);
+            if (dc_find_map(m, nm) >= 0) return dc_invalid(m, "InduceApprox: %s is a Map, not a Representation; field 1 expects a Representation name or (Output D Representation)", nm);
+            if (dc_name_imported(m->source, nm)) return dc_unsupported(m, "InduceApprox: %s is imported but is not an admitted Representation of this module", nm);
+            return dc_invalid(m, "InduceApprox: field 1 names no declared Representation (%s)", nm);
         }
-        if (o->kind == SX_SYM && (known || dc_name_imported(m->source, o->text)))
-            return dc_unsupported(m, "InduceApprox: a bare Representation name (%s) is not evaluated; only (Output D Representation) is (library Core/M2)", o->text);
-        return dc_invalid(m, "InduceApprox: field 1 expects (Output D Representation)");
-    }
-    const char *dn = o->items[1]->text; int d = dc_find_derive(m, dn);
+        const DcRepr *R = &m->rep[bare];
+        if (R->codes != DC_CODES_EXACT || R->tol >= 0)
+            return dc_unsupported(m, "InduceApprox: Representation %s compares codes up to a tolerance; its classes are not code-equality classes (M2 induces only on exact codes)", nm);
+        dn = nm; mi = R->machine; mn = m->mach[mi].name;
+        if (R->encode < 0 || m->map[R->encode].from != m->mach[mi].states)
+            return dc_invalid(m, "InduceApprox: Representation %s: Encode map is not from the states of %s", nm, mn);
+    } else {
+    if (!sx_head_is(o, "Output") || o->n != 3 || o->items[1]->kind != SX_SYM || !sx_is_sym(o->items[2], "Representation"))
+        return dc_invalid(m, "InduceApprox: field 1 expects a Representation name or (Output D Representation)");
+    dn = o->items[1]->text; int d = dc_find_derive(m, dn);
     if (d < 0) return dc_invalid(m, "InduceApprox: names no declared Derive (%s)", dn);
-    const Sx *pr = dc_run_derive(run, d);
+    pr = dc_run_derive(run, d);
     if (!pr) return dc_invalid(m, "InduceApprox: Derive %s: cyclic reference", dn);
     DcStatus st = dc_result_status(pr);
     if (st == DC_UNSUPPORTED) return dc_unsupported(m, "InduceApprox: premise Derive %s is outside the M2 fragment", dn);
     if (st != DC_CHECKED) return dc_invalid(m, "InduceApprox: Output projects only from Checked results (Derive %s is %s)", dn, dc_status_name(st));
     const Sx *val = sx_find(pr, "Value", 1), *pv = val && val->n == 2 ? val->items[1] : NULL;
-    const Sx *part = pv ? sx_find(pv, "Partition", 1) : NULL;
+    part = pv ? sx_find(pv, "Partition", 1) : NULL;
     if (!part) return dc_invalid(m, "InduceApprox: Derive %s has no Representation output", dn);
     const Sx *subj0 = sx_find(sx_find(pr, "Binding", 1), "Subject", 1);
     const Sx *mrow = subj0 ? sx_find(subj0, "Machine", 1) : NULL;
     if (!mrow || mrow->n != 2 || mrow->items[1]->kind != SX_SYM) return dc_invalid(m, "InduceApprox: Binding of Derive %s names no machine", dn);
-    const char *mn = mrow->items[1]->text; int mi = dc_find_machine(m, mn);
+    mn = mrow->items[1]->text; mi = dc_find_machine(m, mn);
     if (mi < 0) return dc_invalid(m, "InduceApprox: Binding mismatch: Derive %s names no admitted machine (%s)", dn, mn);
+    }
     int sel = 0, chmap = -1, hw = 0; DcRat g = {1, 1}, within = {0, 1}; char gtxt[48] = "", wtxt[48] = "0";
     for (size_t i = 2; i < q->n; i++) {
         const Sx *f = q->items[i];
@@ -64,7 +77,11 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
     if (sel == 2 && (m->map[chmap].from != v.states || m->map[chmap].to != v.states)) { dc_view_free(&v); return dc_invalid(m, "InduceApprox: section map %s is not from and to the states of %s", m->map[chmap].name, mn); }
     int *cls = malloc((n ? n : 1) * sizeof *cls), k = 0, bad = 0;
     for (size_t i = 0; i < n; i++) cls[i] = -1;
-    for (size_t b = 1; b < part->n && !bad; b++, k++) {
+    if (bare >= 0) {   /* classes of R: equal codes, numbered in first-occurrence (declaration) order */
+        const int *t = m->map[m->rep[bare].encode].table;
+        for (size_t x = 0; x < n; x++) { if (cls[x] >= 0) continue; cls[x] = k; for (size_t y = x + 1; y < n; y++) if (t[y] == t[x]) cls[y] = k; k++; }
+    }
+    for (size_t b = 1; part && b < part->n && !bad; b++, k++) {
         const Sx *B = part->items[b]; if (!sx_head_is(B, "Block") || B->n < 2) { bad = 1; break; }
         for (size_t j = 1; j < B->n; j++) { int i = dc_carrier_index(S, B->items[j]); if (i < 0 || cls[i] >= 0) { bad = 1; break; } cls[i] = k; }
     }
@@ -133,7 +150,7 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
     DcVerdict vd = hw && dc_rat_cmp(defect, within) > 0 ? VERDICT_FAILS : VERDICT_HOLDS;
     Sx *res = dc_envelope_scoped(m, vd, agree, dc_claim_of(q, "Literal"),
-        dc_form("Subject", dc_form("Partition", dc_sym(dn), NULL), dc_form("Machine", dc_sym(mn), NULL), NULL),
+        dc_form("Subject", dc_form(bare >= 0 ? "Representation" : "Partition", dc_sym(dn), NULL), dc_form("Machine", dc_sym(mn), NULL), NULL),
         dc_form("Value", valx, NULL), ev, NULL, &sc);
     dc_result_bind_models(res, mn, slot >= 0 ? m->der[slot].name : "?");
     return res;
