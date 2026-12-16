@@ -20,10 +20,10 @@ static const Sx *kid(const Sx *x, const char *h) {
     return NULL;
 }
 static const char *ct_sym(const Sx *d, const char *h) { const Sx *k = kid(d, h); return k && k->n == 2 && k->items[1]->kind == SX_SYM ? k->items[1]->text : NULL; }
-typedef struct { const char *name; int ideal, actual, audit, tin, tout, rid_unmeasured; const char *fork, *fork_mach, *fork_label; } CtImpl;   /* rid_unmeasured: the Fork it is Over has Shared Unmeasured (M6-rest merge model) */
+typedef struct { const char *name; int ideal, actual, audit, tin, tout, rid_unmeasured, isub, asub; const char *fork, *fork_mach, *fork_label; } CtImpl;   /* rid_unmeasured: the Fork it is Over has Shared Unmeasured (M6-rest merge model) */
 /* M6: distance between two carrier values under a tolerance: Trivial 0, Discrete 0/1 by structure,
  * OneMinusAbsoluteDifference |p - q| on rational values. Returns nonzero if not evaluable. */
-static int ct_tol_ok(DcTolKind k) { return k == DC_TOL_TRIVIAL || k == DC_TOL_DISCRETE || k == DC_TOL_ONE_MINUS_ABS; }
+static int ct_tol_ok(DcTolKind k) { return k == DC_TOL_TRIVIAL || k == DC_TOL_DISCRETE || k == DC_TOL_ONE_MINUS_ABS || k == DC_TOL_MEET; }   /* T-BVTABLE: Meet (beyond release) */
 static int ct_dist(const DcModule *m, int tol, const Sx *x, const Sx *y, DcRat *d, int *ovf) {
     DcRat a, b; d->n = 0; d->d = 1;
     if (!x || !y) return 1;
@@ -31,6 +31,10 @@ static int ct_dist(const DcModule *m, int tol, const Sx *x, const Sx *y, DcRat *
     case DC_TOL_TRIVIAL: return 0;
     case DC_TOL_DISCRETE: if (!sx_equal(x, y)) d->n = 1; return 0;
     case DC_TOL_ONE_MINUS_ABS: if (dc_sx_rat(x, &a) || dc_sx_rat(y, &b)) return 1; *d = dc_rat_min((DcRat){1, 1}, dc_rat_abs(dc_rat_sub(a, b, ovf))); return 0;  /* spec l.686-694: min(1, |p - q|) */
+    case DC_TOL_MEET: {   /* T-BVTABLE (ours): the tabulated distance of the two values' elements of the On carrier */
+        const DcCarrier *C = &m->car[m->tol[tol].on]; int i = dc_carrier_index(C, x), j = dc_carrier_index(C, y);
+        if (i < 0 || j < 0) return 1;
+        *d = m->tol[tol].table[(size_t)i * C->n + j]; return 0; }
     default: return 1;
     }
 }
@@ -46,6 +50,7 @@ static int ct_same_car(const DcModule *m, int a, int b) {
     for (size_t i = 0; i < m->car[a].n; i++) if (!sx_equal(m->car[a].elems[i], m->car[b].elems[i])) return 0;
     return 1;
 }
+static int ct_sub_of(const DcModule *m, int from, int audit) { const DcCarrier *A = &m->car[audit]; return A->reach_parent && A->sub_idx && ct_same_car(m, from, A->reach_parent - 1); }
 static int ct_load(const DcModule *m, const char *name, CtImpl *c, char *why, size_t wn) {
     const Sx *d = NULL;
     for (size_t i = 2; m->source && i < m->source->n; i++)
@@ -53,6 +58,10 @@ static int ct_load(const DcModule *m, const char *name, CtImpl *c, char *why, si
     if (!d) { snprintf(why, wn, "names no declared Implementation (%s)", name); return -1; }
     const char *ia = ct_sym(d, "Ideal"), *aa = ct_sym(d, "Actual"), *au = ct_sym(d, "Audit"), *di = ct_sym(d, "InputDistance"), *dout = ct_sym(d, "OutputDistance");
     if (!ia || !aa || !au || !di || !dout) { snprintf(why, wn, "Implementation %s needs Ideal, Actual, Audit, InputDistance and OutputDistance", name); return -1; }
+    /* T-BVTABLE review-1 F1: (Pairs P) restricts the claim to the pairs of relation P (doc04 l.2270-2289).  The
+     * table engine audits all pairs of Audit and does not evaluate a pair restriction, so a Refuted witness could
+     * lie outside P.  Refuse precisely instead of answering a claim the Implementation does not make. */
+    if (kid(d, "Pairs")) { const char *pr = ct_sym(d, "Pairs"); snprintf(why, wn, "Implementation %s: (Pairs %s) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)", name, pr ? pr : "?"); return -2; }
     /* M6-rest merge model (ours, m6rest registry patch; replaces the M6 ReceiptIdentities flag).  Spec 3.4 and
      * Sec. 10.5 (l.2964-2967, 3018): reconciling forks needs a merge and a correspondence saying which distinctions
      * the forks share.  (Fork F (Of Machine) (Merge label) (Shared Measured|Unmeasured)) names a Merge port of a
@@ -111,7 +120,11 @@ static int ct_load(const DcModule *m, const char *name, CtImpl *c, char *why, si
     if (c->audit < 0) { snprintf(why, wn, "Implementation %s: Audit names no declared Carrier", name); return -1; }
     if (c->tin < 0 || c->tout < 0) { snprintf(why, wn, "Implementation %s: a distance names no declared Tolerance", name); return -1; }
     if (!ct_tol_ok(m->tol[c->tin].kind) || !ct_tol_ok(m->tol[c->tout].kind)) { snprintf(why, wn, "Implementation %s: only OneMinusAbsoluteDifference, Discrete and Trivial distances are evaluated", name); return -2; }
-    if (!ct_same_car(m, m->map[c->ideal].from, c->audit) || !ct_same_car(m, m->map[c->actual].from, c->audit)) { snprintf(why, wn, "Implementation %s: Ideal and Actual must map from the Audit carrier", name); return -1; }
+    /* T-BVTABLE (ours): an Audit carrier that is a Subset (or Reach) of the maps' From carrier audits the maps on its elements
+     * (doc03 s3.10 CompactMergeSettled, Audit SettledForks = (Subset ForkPair same-old) with maps From ForkPair) */
+    c->isub = !ct_same_car(m, m->map[c->ideal].from, c->audit) && ct_sub_of(m, m->map[c->ideal].from, c->audit);
+    c->asub = !ct_same_car(m, m->map[c->actual].from, c->audit) && ct_sub_of(m, m->map[c->actual].from, c->audit);
+    if ((!c->isub && !ct_same_car(m, m->map[c->ideal].from, c->audit)) || (!c->asub && !ct_same_car(m, m->map[c->actual].from, c->audit))) { snprintf(why, wn, "Implementation %s: Ideal and Actual must map from the Audit carrier", name); return -1; }
     return 0;
 }
 static int ct_val(const DcModule *m, int car, int i, DcRat *v) { return i < 0 || (size_t)i >= m->car[car].n || dc_sx_rat(m->car[car].elems[i], v); }
@@ -135,7 +148,7 @@ static Sx *ct_check(DcRun *r, const Sx *q) {
     for (size_t i = 0; i < n; i++) for (size_t j = 0; j < n; j++) {
         DcRat din, dout;
         const Sx *xa = ct_el(m, c.audit, (int)i), *xb = ct_el(m, c.audit, (int)j);
-        if (ct_dist(m, c.tin, xa, xb, &din, &ovf) || ct_dist(m, c.tout, ct_img(m, c.actual, (int)i), ct_img(m, c.ideal, (int)j), &dout, &ovf)) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: a value has no distance under the declared tolerance", c.name); }
+        if (ct_dist(m, c.tin, xa, xb, &din, &ovf) || ct_dist(m, c.tout, ct_img(m, c.actual, c.asub ? m->car[c.audit].sub_idx[i] : (int)i), ct_img(m, c.ideal, c.isub ? m->car[c.audit].sub_idx[j] : (int)j), &dout, &ovf)) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: a value has no distance under the declared tolerance", c.name); }
         DcRat bound = dc_rat_add(dc_rat_mul(L, din, &ovf), eta, &ovf);
         if (ovf) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: rational overflow", c.name); }
         if (dc_rat_cmp(dout, bound) > 0) {
@@ -181,7 +194,7 @@ static Sx *ct_then(DcRun *r, const Sx *q) {
     if (c[0].tout != c[1].tin) return dc_invalid(m, "ThenContracts: %s's OutputDistance is not %s's InputDistance", c[0].name, c[1].name);
     for (size_t i = 0; i < m->car[c[0].audit].n; i++) for (int w = 0; w < 2; w++) {
         DcRat v, y; int found = 0;
-        if (ct_out(m, w ? c[0].actual : c[0].ideal, (int)i, &v)) return dc_unsupported(m, "ThenContracts: a value of %s is not rational", c[0].name);
+        if (ct_out(m, w ? c[0].actual : c[0].ideal, (w ? c[0].asub : c[0].isub) ? m->car[c[0].audit].sub_idx[i] : (int)i, &v))   /* T-BVTABLE: Subset audit */ return dc_unsupported(m, "ThenContracts: a value of %s is not rational", c[0].name);
         for (size_t j = 0; j < m->car[c[1].audit].n && !found; j++) found = !ct_val(m, c[1].audit, (int)j, &y) && !dc_rat_cmp(v, y);
         if (!found) return dc_invalid(m, "ThenContracts: a value %s's %s produces lies outside %s's Audit carrier", c[0].name, w ? "Actual" : "Ideal", c[1].name);
     }

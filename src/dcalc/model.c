@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <stdint.h>
 
 static int fail(char *err, size_t n, const char *fmt, ...) {
     va_list ap; va_start(ap, fmt); vsnprintf(err, n, fmt, ap); va_end(ap); return -1;
@@ -171,6 +172,73 @@ static int logic_profile(const DcModule *m) { return !strcmp(m->profile, "Crisp"
 static int graded_beyond(const DcModule *m) { return !strcmp(m->profile, "Graded") && dc_eval_beyond_release(); }   /* WX-GRADED: widenings for Graded beyond release only, never Crisp */
 static void logic_on(const DcModule *m) { allow_logic = logic_profile(m); logic_mod = m; call_mod = m; logic_why[0] = 0; }   /* around eval_body only */
 static void logic_off(void) { allow_logic = 0; logic_mod = NULL; call_mod = NULL; }
+/* ---- T-BVTABLE (ours, beyond release; andy 2026-12-02): the BitVectors fragment on the table engine ----
+ * A value of (BitVector w) is the symbol #b followed by w binary digits, most significant bit first (SMT-LIB
+ * style).  Bit i, as SetBit and Slice index it, has weight 2^i: it is the last-but-i digit.  This is the
+ * reading of Ben's reference evaluator (doc03 ex1 bundle, metta_eval.py: carrier (BitVector n) (All) =
+ * range(2^n); SetBit (w & ~(1<<i)) | (v<<i); Slice (w >> lo) & (2^(hi-lo+1) - 1), both ends inclusive;
+ * PopCount the number of 1 bits; BitOr/BitAnd/BitXor bitwise; IsZero w == 0) and of the symbolic engine
+ * (ops_sym.c widen: bit i = (k >> i) & 1).  doc03 s3.13 (l.1173) adds BitOr, BitAnd, BitXor and PopCount to
+ * BitVectors.  What those sources leave undefined is refused with a reason, never guessed: an operand that
+ * is not a BitVector value, a bit index or Slice range outside the width, a SetBit value other than 0 or 1,
+ * and BitOr/BitAnd/BitXor or Eq on operands of different widths. */
+static char bv_why[200];   /* the reason when a BitVectors operator sets *ok to 4; "" otherwise */
+static Sx *bv_sym(int w, uint64_t k) {
+    char b[72]; b[0] = '#'; b[1] = 'b';
+    for (int i = 0; i < w; i++) b[2 + i] = (k >> (w - 1 - i)) & 1 ? '1' : '0';
+    b[2 + w] = 0; return sx_sym(b);
+}
+static int bv_of(const Sx *x, int *w, uint64_t *k) {
+    if (!x || x->kind != SX_SYM || x->text[0] != '#' || x->text[1] != 'b') return 0;
+    size_t n = strlen(x->text) - 2; uint64_t v = 0;
+    if (n < 1 || n > 63) return 0;
+    for (size_t i = 0; i < n; i++) { char c = x->text[2 + i]; if (c != '0' && c != '1') return 0; v = v << 1 | (uint64_t)(c == '1'); }
+    *w = (int)n; *k = v; return 1;
+}
+static uint64_t bv_mask(int w) { return w >= 64 ? ~(uint64_t)0 : (((uint64_t)1 << w) - 1); }
+static int bv_head(const Sx *b) {
+    if (b->kind != SX_LIST || !b->n || b->items[0]->kind != SX_SYM) return 0;
+    const char *h = b->items[0]->text; size_t n = b->n;
+    return ((!strcmp(h, "SetBit") || !strcmp(h, "Slice")) && n == 4) || ((!strcmp(h, "PopCount") || !strcmp(h, "IsZero")) && n == 2)
+        || ((!strcmp(h, "BitOr") || !strcmp(h, "BitAnd") || !strcmp(h, "BitXor")) && n == 3);
+}
+static const DcModule *bv_mod(void) { const DcModule *m = logic_mod ? logic_mod : call_mod; return m && m->bitvectors ? m : NULL; }
+static void bv_bad(int *ok, const char *fmt, ...) {
+    if (*ok != 1) return;
+    va_list ap; va_start(ap, fmt); vsnprintf(bv_why, sizeof bv_why, fmt, ap); va_end(ap); *ok = 4;
+}
+static Sx *eval_bv(const Sx *b, const Env *e, int *ok) {
+    const char *h = b->items[0]->text; int w, w2; uint64_t k, k2; long i = -1, j = -1;
+    Sx *x = eval_body(b->items[1], e, ok);
+    if (*ok != 1) return x;
+    if (!bv_of(x, &w, &k)) { char *s = sx_print(x); bv_bad(ok, "(%s ...): operand 1 gives %s, which is not a BitVector value", h, s); free(s); sx_free(x); return sx_sym("?"); }
+    sx_free(x);
+    if (!strcmp(h, "PopCount")) { char buf[8]; snprintf(buf, sizeof buf, "%d", __builtin_popcountll(k)); return sx_sym(buf); }
+    if (!strcmp(h, "IsZero")) return sx_sym(k == 0 ? "True" : "False");
+    if (!strcmp(h, "SetBit") || !strcmp(h, "Slice")) {
+        Sx *y = eval_body(b->items[2], e, ok), *z = eval_body(b->items[3], e, ok);
+        int py = *ok == 1 ? parse_int(y, &i) : 0, pz = *ok == 1 ? parse_int(z, &j) : 0;
+        char *ys = sx_print(y), *zs = sx_print(z); sx_free(y); sx_free(z);
+        Sx *r = NULL;
+        if (*ok != 1) ;
+        else if (!strcmp(h, "SetBit")) {
+            if (py != 1 || i < 0 || i >= w) bv_bad(ok, "(SetBit v i b): bit index %s is not a bit position of a (BitVector %d), 0 to %d", ys, w, w - 1);
+            else if (pz != 1 || (j != 0 && j != 1)) bv_bad(ok, "(SetBit v i b): bit value %s is not 0 or 1", zs);
+            else r = bv_sym(w, (k & ~((uint64_t)1 << i)) | ((uint64_t)j << i));
+        } else {
+            if (py != 1 || pz != 1 || i < 0 || j < i || j >= w) bv_bad(ok, "(Slice v lo hi): range %s to %s is not 0 <= lo <= hi < %d on a (BitVector %d)", ys, zs, w, w);
+            else r = bv_sym((int)(j - i + 1), (k >> i) & bv_mask((int)(j - i + 1)));
+        }
+        free(ys); free(zs);
+        return r ? r : sx_sym("?");
+    }
+    Sx *y = eval_body(b->items[2], e, ok);   /* BitOr, BitAnd, BitXor */
+    if (*ok != 1) return y;
+    if (!bv_of(y, &w2, &k2)) { char *s = sx_print(y); bv_bad(ok, "(%s ...): operand 2 gives %s, which is not a BitVector value", h, s); free(s); sx_free(y); return sx_sym("?"); }
+    sx_free(y);
+    if (w != w2) { bv_bad(ok, "(%s a b): operands of widths %d and %d; the BitVectors operators are defined on equal widths only", h, w, w2); return sx_sym("?"); }
+    return bv_sym(w, !strcmp(h, "BitOr") ? (k | k2) : !strcmp(h, "BitAnd") ? (k & k2) : (k ^ k2));
+}
 static int bool_of(const Sx *v) { return sx_is_sym(v, "True") ? 1 : sx_is_sym(v, "False") ? 0 : -1; }
 static int parse_int(const Sx *x, long *out);
 /* WX-GRADED: in a Graded NatArith module a tagged (Failed ...) operand propagates (as the NatArith lazy If does);
@@ -184,6 +252,8 @@ static Sx *eval_logic(const Sx *b, const Env *e, int *ok) {
         if (*ok != 1) { sx_free(x); sx_free(y); return sx_sym("?"); }
         if (graded_nat() && nat_failed(x)) { sx_free(y); return x; }
         if (graded_nat() && nat_failed(y)) { sx_free(x); return y; }
+        { int wa, wb; uint64_t ka, kb;   /* T-BVTABLE: Eq on BitVector values of different widths is undefined */
+          if (bv_of(x, &wa, &ka) && bv_of(y, &wb, &kb) && wa != wb) { logic_bad(ok, 4, "(Eq a b): BitVector operands of widths %d and %d; Eq on BitVectors is defined on equal widths only", wa, wb); sx_free(x); sx_free(y); return sx_sym("?"); } }
         int eq = logic_eq(x, y);
         sx_free(x); sx_free(y); return sx_sym(eq ? "True" : "False");
     }
@@ -286,6 +356,7 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
         if (ovf) { *ok = 0; return sx_sym("?"); }
         return rat_sx(r);
     }
+    if (bv_head(b) && bv_mod()) return eval_bv(b, e, ok);   /* T-BVTABLE (ours, beyond release) */
     if (allow_logic && logic_head(b)) return eval_logic(b, e, ok);
     if (logic_mod && logic_head(b)) { logic_bad(ok, 2, "(%s ...) in a Cases body is lowered only in a Crisp module, not in profile %s", b->items[0]->text, logic_mod->profile); return sx_sym("?"); }
     if (call_mod && b->n == 2 && b->items[0]->kind == SX_SYM) {   /* WX-MAPCALL: (F a), F a map admitted before this one */
@@ -455,7 +526,7 @@ static int admit_subset(DcModule *m, DcCarrier *c, const char *nm, const Sx *bod
     if (!sx_head_is(fr, "From") || fr->n != 2 || !(sx_is_sym(fr->items[1], m->car[pi].name) || (ptype && sx_equal(fr->items[1], ptype))))
         return fail(err, es, "Carrier %s: Subset predicate %s does not start at carrier %s or its type", nm, pn, m->car[pi].name);
     if (!sx_head_is(to, "To") || to->n != 2 || !sx_is_sym(to->items[1], "Bool")) return fail(err, es, "Carrier %s: Subset predicate %s must map to Bool", nm, pn);
-    int bodyp = sx_head_is(cs, "Body") && !strcmp(m->profile, "Crisp") && body_var(cs) && cs->n == 3;   /* WX-MAPCALL: a Crisp Body predicate, evaluated like a Cases body */
+    int bodyp = sx_head_is(cs, "Body") && (!strcmp(m->profile, "Crisp") || graded_beyond(m)) && body_var(cs) && cs->n == 3;   /* WX-MAPCALL: a Crisp Body predicate, evaluated like a Cases body; T-BVTABLE (ours): also Graded beyond release, as WX-GRADED Body maps */
     if (!sx_head_is(cs, "Cases") && !bodyp) return fail(err, es, "[M0] Carrier %s: Subset predicate %s: only Cases predicates are in the M0 fragment", nm, pn);
     const DcCarrier *P = &m->car[pi]; size_t n = P->n, t = 0;
     int *in = calloc(n ? n : 1, sizeof(int));
@@ -469,9 +540,9 @@ static int admit_subset(DcModule *m, DcCarrier *c, const char *nm, const Sx *bod
             if (!match(row->items[0], P->elems[i], &e)) continue;
             }
             if (hit) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s: input %s matches more than one case", nm, pn, x); free(x); free(in); return -1; }
-            hit = 1; logic_on(m); body_logic = bodyp && dc_eval_beyond_release();   /* WX-TRANSFER-2: Body maps a Body predicate calls (PalletBay blocked) read Crisp logic too, beyond release only */
+            hit = 1; bv_why[0] = 0; logic_on(m); body_logic = bodyp && dc_eval_beyond_release();   /* WX-TRANSFER-2: Body maps a Body predicate calls (PalletBay blocked) read Crisp logic too, beyond release only */
             Sx *v = eval_body(bodyp ? cs->items[2] : row->items[1], &e, &ok); body_logic = 0; logic_off();
-            if (ok == 4) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s on %s: %s", nm, pn, x, logic_why); free(x); sx_free(v); free(in); return -1; }
+            if (ok == 4) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s on %s: %s", nm, pn, x, logic_why[0] ? logic_why : bv_why);   /* T-BVTABLE: or the BitVectors reason */ free(x); sx_free(v); free(in); return -1; }
             if (ok == 2 && logic_why[0]) { sx_free(v); free(in); fail(err, es, "[M0] Carrier %s: Subset predicate %s: %s", nm, pn, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
             if (ok == 2 || ok == 3) { sx_free(v); free(in); return fail(err, es, "[M0] Carrier %s: Subset predicate %s uses an operator outside the M0 fragment", nm, pn); }
             int b = ok == 1 && sx_is_sym(v, "True") ? 1 : ok == 1 && sx_is_sym(v, "False") ? 0 : -1; sx_free(v);
@@ -550,6 +621,18 @@ static int admit_carrier(DcModule *m, const Sx *d, char *err, size_t es) {
             for (size_t i = 0; i < k; i++) sx_push(tu, sx_copy(m->car[idx[i]].elems[digit[i]]));
             c->elems[t] = tu;
         }
+    } else if (sx_head_is(body, "All") && body->n == 1 && m->bitvectors) {   /* T-BVTABLE (ours, beyond release): (Of (BitVector n)) (All) */
+        const Sx *of = d->items[2], *ty = sx_head_is(of, "Of") && of->n == 2 ? of->items[1] : NULL; long w = 0;
+        if (!ty || !sx_head_is(ty, "BitVector") || ty->n != 2 || parse_int(ty->items[1], &w) != 1)
+            return fail(err, es, "[M0] Carrier %s: (All) is enumerated on the table engine only for (Of (BitVector n))", nm);
+        if (w < 1) return fail(err, es, "Carrier %s: (BitVector %ld) needs a width of at least 1", nm, w);
+        if (w > DC_BV_TABLE_MAX_BITS) {   /* refused, never truncated */
+            fail(err, es, "[M0] Carrier %s: (BitVector %ld) (All) has 2^%ld elements, above the table engine bound of 2^%d = %d elements (T-BVTABLE), so it is not enumerated",
+                 nm, w, w, DC_BV_TABLE_MAX_BITS, 1 << DC_BV_TABLE_MAX_BITS);
+            snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1;
+        }
+        c->n = (size_t)1 << w; c->elems = calloc(c->n, sizeof(Sx *)); c->bvw = (int)w;
+        for (size_t k = 0; k < c->n; k++) c->elems[k] = bv_sym((int)w, (uint64_t)k);   /* element k is the vector with value k */
     } else return fail(err, es, "[M0] Carrier %s: only Enum and Product carriers are in the M0 fragment", nm);
     m->ncar++; return 0;
 }
@@ -782,6 +865,7 @@ static int frag_ok(const DcModule *m, const Sx *b, int logic) {   /* logic: admi
               || (m->natarith && (nat_head(b) || sub_head(m, b)) && b->n == 3) || (m->natarith && !strcmp(h, "If") && b->n == 4)
               || (logic && logic_profile(m) && logic_head(b))
               || (logic && graded_beyond(m) && (!strcmp(h, "Div") || !strcmp(h, "Rat")) && b->n == 3)   /* WX-GRADED r2 (review 1 F1): Div (and Rat literals) in Graded Body maps, beyond release; evaluated only into a value carrier (allow_rat) */
+              || (m->bitvectors && bv_head(b))   /* T-BVTABLE (ours): SetBit Slice PopCount BitOr BitAnd BitXor IsZero, beyond release */
               || (b->n == 2 && (dc_find_map(m, h) >= 0 || table_decl(m, h))) || call_decl(m, b) || (logic && sx_head_is(b, "GetTuple") && b->n == 3))) return 0;   /* WX-MAPCALL: a call to a map admitted earlier */
         for (size_t i = 1; i < b->n; i++) if (!frag_ok(m, b->items[i], logic)) return 0;
         return 1;
@@ -1076,11 +1160,12 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
         if (body_check(m, nm, body, err, es)) { free(mp->table); return -1; }
         Env e = {0}; e.var[0] = body_var(body); e.n = 1;
         for (size_t i = 0; i < F->n; i++) {
-            int ok = 1; e.val[0] = F->elems[i];
+            int ok = 1; e.val[0] = F->elems[i]; bv_why[0] = 0;
             allow_xor = m->neural; allow_nat = m->natarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
             char *xs = sx_print(F->elems[i]);
             if (ok == 2) { fail(err, es, "[M0] Map %s: Body uses an operator outside the M0 fragment on %s", nm, xs); snprintf(pending_why, sizeof pending_why, "%s", err + 5); }
             else if (ok == 3) fail(err, es, "Map %s: Body on %s: integer overflow or out-of-range literal in Add/Mul", nm, xs);
+            else if (ok == 4 && bv_why[0]) fail(err, es, "Map %s: Body on %s: %s", nm, xs, bv_why);   /* T-BVTABLE: the BitVectors reason */
             else if (ok != 1) fail(err, es, "Map %s: Body has no value on %s, so the map is not total on carrier %s", nm, xs, F->name);
             int b = ok == 1 ? ((graded_beyond(m) && T->value) ? dc_value_add(T, v) : dc_carrier_index(T, v)) : -1;   /* WX-GRADED r2 (review 1 F1): a value carrier takes the canonical rational, as the Cases path (l.1036) */
             if (ok == 1 && b < 0 && nat_failed(v)) {   /* t-2026-11-27-mettadinc-engine-limits-unsupported: spec l.1858-1860 + doc03 B.1 define the tagged failure value; no carrier can hold it yet, an engine limit */
@@ -1430,6 +1515,7 @@ DcRat dc_tol_dist(const DcModule *m, int tol, int i, int j, int *ovf) {
         if (dc_sx_rat(c->elems[i], &a) || dc_sx_rat(c->elems[j], &b)) { *ovf = 1; return z; }
         return dc_rat_min(one, dc_rat_abs(dc_rat_sub(a, b, ovf))); }  /* spec l.686-694: d = min(1, |p - q|) */
     case DC_TOL_SYM_TABLE: return dc_rat_sub(one, t->table[(size_t)i * m->car[t->on].n + j], ovf);
+    case DC_TOL_MEET: return t->table[(size_t)i * m->car[t->on].n + j];   /* T-BVTABLE: distances, tabulated at admission */
     }
     return z;
 }
@@ -1443,6 +1529,7 @@ static int admit_tol(DcModule *m, const Sx *d, char *err, size_t es) {
     else if (sx_head_is(body, "Discrete") && body->n == 1) kind = DC_TOL_DISCRETE;
     else if (sx_head_is(body, "OneMinusAbsoluteDifference") && body->n == 1) kind = DC_TOL_ONE_MINUS_ABS;
     else if (sx_head_is(body, "SymmetricTable") && body->n >= 2) kind = DC_TOL_SYM_TABLE;
+    else if (sx_head_is(body, "Meet") && body->n >= 2 && dc_eval_beyond_release()) kind = DC_TOL_MEET;   /* T-BVTABLE (ours) */
     else return -2;
     if (dc_find_tol(m, nm) >= 0) return fail(err, es, "Tolerance %s: duplicate name", nm);
     if (m->ntol >= 16) return fail(err, es, "Tolerance %s: too many", nm);
@@ -1473,6 +1560,30 @@ static int admit_tol(DcModule *m, const Sx *d, char *err, size_t es) {
             if (a == b) tab[a * n + b] = diag; else if (!set[a * n + b]) bad = 2;
         free(set);
         if (bad) { free(tab); return fail(err, es, bad == 2 ? "Tolerance %s: SymmetricTable misses a pair" : "Tolerance %s: malformed SymmetricTable entry", nm); }
+    }
+    if (kind == DC_TOL_MEET) {   /* T-BVTABLE (ours): d(x, y) = max over components of the component distance */
+        size_t n = m->car[c].n; int ovf = 0; tab = calloc(n ? n * n : 1, sizeof *tab);
+        if (!tab) return fail(err, es, "Tolerance %s: out of memory", nm);
+        for (size_t a = 0; a < n * n; a++) tab[a] = (DcRat){0, 1};
+        for (size_t k = 1; k < body->n; k++) {
+            const Sx *u = body->items[k]; int mi = -1, ti = -1;
+            if (sx_head_is(u, "Pullback") && u->n == 3 && name_ok(u->items[1]) && name_ok(u->items[2])) {
+                mi = dc_find_map(m, u->items[1]->text); ti = dc_find_tol(m, u->items[2]->text);
+                if (mi < 0) { free(tab); return fail(err, es, "Tolerance %s: Meet component %zu: (Pullback f T) names no declared map f (%s)", nm, k, u->items[1]->text); }
+                if (ti < 0) { free(tab); return fail(err, es, "Tolerance %s: Meet component %zu: (Pullback f T) names no declared tolerance T (%s)", nm, k, u->items[2]->text); }
+                if (m->map[mi].from != c) { free(tab); return fail(err, es, "Tolerance %s: Meet component %zu: map %s does not start at carrier %s", nm, k, u->items[1]->text, m->car[c].name); }
+                if (m->tol[ti].on != m->map[mi].to) { free(tab); return fail(err, es, "Tolerance %s: Meet component %zu: tolerance %s is not on carrier %s, where map %s ends", nm, k, u->items[2]->text, m->car[m->map[mi].to].name, u->items[1]->text); }
+            } else if (name_ok(u) && (ti = dc_find_tol(m, u->text)) >= 0) {
+                if (m->tol[ti].on != c) { free(tab); return fail(err, es, "Tolerance %s: Meet component %zu: tolerance %s is not on carrier %s", nm, k, u->text, m->car[c].name); }
+            } else if (name_ok(u) && dc_is_skipped(m, u->text)) { free(tab); return fail(err, es, "Tolerance %s: Meet component %zu names a declaration outside the fragment (%s)", nm, k, u->text); }
+            else { free(tab); return fail(err, es, "[M0] Tolerance %s: Meet component %zu is outside the table engine fragment, which admits (Pullback map tolerance) and tolerance names", nm, k); }
+            for (size_t a = 0; a < n; a++) for (size_t b = 0; b < n; b++) {
+                int ia = mi >= 0 ? m->map[mi].table[a] : (int)a, ib = mi >= 0 ? m->map[mi].table[b] : (int)b;
+                DcRat v = dc_tol_dist(m, ti, ia, ib, &ovf);
+                if (dc_rat_cmp(v, tab[a * n + b]) > 0) tab[a * n + b] = v;
+            }
+        }
+        if (ovf) { free(tab); return fail(err, es, "[M0] Tolerance %s: a distance left the 64-bit exact range", nm); }
     }
     DcTol *t = &m->tol[m->ntol++]; memset(t, 0, sizeof *t); snprintf(t->name, sizeof t->name, "%s", nm);
     t->on = c; t->kind = kind; t->trivial = kind == DC_TOL_TRIVIAL; t->table = tab;

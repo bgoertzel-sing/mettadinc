@@ -1,0 +1,39 @@
+| document | mode | before (start d7a4361) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 12, InvalidInput 3, Refuted 4, Unsupported 42 | Checked 17, InvalidInput 3, Refuted 9, Unsupported 32 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 9, Estimated 3, Refuted 3, Unsupported 21 | Checked 9, Estimated 3, Refuted 3, Unsupported 21 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 25, Estimated 2, Refuted 8, Unsupported 57 | Checked 25, Estimated 2, Refuted 8, Unsupported 57 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex1	beyond	48	ReceiptLedger	(CheckNow Counts)	Unsupported	Checked	Checked		equals document
+ex1	beyond	49	ReceiptLedger	(CheckUpdates Counts)	Unsupported	Refuted	Refuted		equals document
+ex1	beyond	50	ReceiptLedger	(MeasureBehavioral Counts)	Unsupported	Unsupported	Checked	MeasureBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment	not answered
+ex1	beyond	51	ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 6 35)))	Unsupported	Checked	Checked		equals document
+ex1	beyond	52	ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 1 6)))	Unsupported	Refuted	Refuted	an audited pair violates the affine bound	equals document
+ex1	beyond	53	ReceiptLedger	(CheckImplementation MaxMerge (Grade 1 (Rat 1 6)))	Unsupported	Refuted	Refuted (inferred: max-merge worst error 6/35 > 1/6)	an audited pair violates the affine bound	equals document
+ex1	beyond	56	ReceiptLedger	(CheckUpdates Compacted)	Unsupported	Refuted	Refuted		equals document
+ex1	beyond	57	ReceiptLedger	(CheckBehavioral Compacted (Within (Rat 1 10)))	Unsupported	Unsupported	Refuted	CheckBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment	not answered
+ex1	beyond	58	ReceiptLedger	(CheckUpdates CompactedSettled)	Unsupported	Checked	Checked		equals document
+ex1	beyond	59	ReceiptLedger	(MeasureBehavioral CompactedSettled)	Unsupported	Checked	Checked		equals document
+ex1	beyond	60	ReceiptLedger	(CheckImplementation CompactMerge (Grade 1 0))	Unsupported	Refuted	Refuted	an audited pair violates the affine bound	equals document
+ex1	beyond	61	ReceiptLedger	(CheckImplementation CompactMergeSettled (Grade 1 0))	Unsupported	Checked	Checked		equals document
+mg	beyond	83	MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	Unsupported	Refuted	CheckImplementation: Implementation OrderSwapFloor: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine doe	not answered
+mg	beyond	84	MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	Unsupported	Checked	CheckImplementation: Implementation OrderSwapDamped: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine do	not answered
+mg	beyond	85	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	Unsupported	Checked (inferred: least eta 1/2 on settled states)	CheckImplementation: Implementation OrderSwapSettled: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine d	not answered
+mg	beyond	86	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	Unsupported	Refuted (inferred: least eta 1/2 > 1/4)	CheckImplementation: Implementation OrderSwapSettled: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine d	not answered
+mg	beyond	87	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	Unsupported	Checked (inferred: least eta 3/4)	CheckImplementation: Implementation NearBoundaryFloor: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine 	not answered
+mg	beyond	88	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	Unsupported	Refuted	CheckImplementation: Implementation NearBoundaryFloor: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine 	not answered
+mg	beyond	89	MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	Unsupported	Checked (inferred: least eta 5/8)	CheckImplementation: Implementation NearBoundaryDamped: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine	not answered
+
+changed rows: 19; equals document 10, not answered 9

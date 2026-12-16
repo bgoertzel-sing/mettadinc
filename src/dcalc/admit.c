@@ -420,6 +420,15 @@ static void check_value(Ctx *c, const Sx *val, const char *typ, const char *what
 
 /* ------------------------------------------------------------ part 3: expressions and requests */
 /* known_atom */
+/* T-BVTABLE (ours, beyond release): in a module that uses BitVectors, #b followed by 1 to 63 binary digits is a
+ * BitVector literal, the notation the table engine prints its BitVector values in (most significant bit first). */
+int dc_eval_beyond_release(void);
+static int bv_literal(const DcAModule *m, const char *a) {
+    if (a[0] != '#' || a[1] != 'b' || !a[2] || strlen(a + 2) > 63 || !dc_eval_beyond_release()) return 0;
+    for (const char *p = a + 2; *p; p++) if (*p != '0' && *p != '1') return 0;
+    for (size_t i = 0; i < m->libraries.n; i++) if (!strcmp(m->libraries.v[i], "BitVectors")) return 1;
+    return 0;
+}
 static int known_atom(Ctx *c, const Sx *x) {
     char b[512];
     if (x->kind == SX_STR || is_num(x)) return 1;
@@ -427,6 +436,7 @@ static int known_atom(Ctx *c, const Sx *x) {
     if (a[0] == '$') return 1;
     DcAModule *m = c->m;
     if (find_decl(m, a) || dc_ss_has(&m->elements, a) || dc_ss_has(&m->labels, a) || dc_ss_has(&m->fields, a)) return 1;
+    if (bv_literal(m, a)) return 1;
     static const char *const keys[] = { "constants", "builtin_types", "primitives", "type_constructors", 0 };
     for (int i = 0; keys[i]; i++) if (lib_has(m, keys[i], a)) return 1;
     return dc_reg_request(a) || dc_reg_decl(a) || dc_reg_result_type(a);

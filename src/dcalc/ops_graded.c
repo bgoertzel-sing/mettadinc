@@ -4,6 +4,7 @@
  * (graded.h) and the result replays only when they agree and the certificates check. */
 #include "graded.h"
 #include "ops_run.h"
+#include "api.h"   /* T-BVTABLE: dc_eval_beyond_release */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -237,8 +238,12 @@ Sx *dc_req_graded(DcRun *run, const Sx *q, const char *h) {
     }
     if (m->mach[m->rep[ri].machine].nmerge && (is_def || k == GK_BEH || k == GK_TRACE))
         return dc_unsupported(m, "%s: behavioral claims on a machine with Merge ports are outside the M2 fragment", h);
-    if (m->mach[m->rep[ri].machine].nmerge && m->car[m->mach[m->rep[ri].machine].states].n > 32)
-        return dc_unsupported(m, "%s: merge congruence over more than 32 states is outside the M2 table engine", h);
+    /* T-BVTABLE (ours, beyond release): merge congruence up to 64 states (64^4 = 2^24 quadruples per Merge port), the
+     * size of a (BitVector 6) ledger; CheckNow evaluates no Merge port, so the bound applies to CheckUpdates only.
+     * Release keeps 32 states for every claim. */
+    size_t mcap = dc_eval_beyond_release() ? 64 : 32;
+    if (m->mach[m->rep[ri].machine].nmerge && m->car[m->mach[m->rep[ri].machine].states].n > mcap && !(dc_eval_beyond_release() && k == GK_NOW))
+        return dc_unsupported(m, "%s: merge congruence over more than %zu states is outside the M2 table engine", h, mcap);
     GCtx c;
     if (gctx_init(&c, m, ri, &o)) { gctx_free(&c); return dc_unsupported(m, "%s: a rational left the 64-bit exact range", h); }
     if (k == GK_TRACE)
