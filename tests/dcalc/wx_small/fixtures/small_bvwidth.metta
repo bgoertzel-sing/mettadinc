@@ -1,0 +1,23 @@
+;; T-SMALL Do 4b gate fixture (ours, t-2026-12-16-mettadinc-wx-small): a BitVectors width mismatch inside a Cases row
+;; (BitOr) and an Eq width mismatch in a Body or Cases map are refused naming the BitVectors width reason, not with
+;; an empty reason or only "not total".  Graded modules, then the Crisp Cases row.
+(DC.Module SwCasesWidth (Profile Graded) (Use BitVectors Contracts)
+  (Carrier W (Of (BitVector 4)) (All)) (Tolerance SameW (On W) (Discrete))
+  (Map f (From W) (To W) (Cases ($w (BitOr $w (Slice $w 0 1)))))
+  (Implementation i (Ideal f) (Actual f) (Audit W) (InputDistance SameW) (OutputDistance SameW)))
+!(dc.run SwCasesWidth (CheckImplementation i (Grade 1 0)))
+(DC.Module SwBodyEq (Profile Graded) (Use BitVectors Contracts)
+  (Carrier W (Of (BitVector 4)) (All)) (Carrier B (Of Bool) (Enum True False)) (Tolerance SameW (On W) (Discrete)) (Tolerance SameB (On B) (Discrete))
+  (Map f (From W) (To B) (Body ($w) (Eq $w (Slice $w 0 1))))
+  (Implementation i (Ideal f) (Actual f) (Audit W) (InputDistance SameW) (OutputDistance SameB)))
+!(dc.run SwBodyEq (CheckImplementation i (Grade 1 0)))
+(DC.Module SwCasesEq (Profile Graded) (Use BitVectors Contracts)
+  (Carrier W (Of (BitVector 4)) (All)) (Carrier B (Of Bool) (Enum True False)) (Tolerance SameW (On W) (Discrete)) (Tolerance SameB (On B) (Discrete))
+  (Map f (From W) (To B) (Cases ($w (Eq $w (Slice $w 0 1)))))
+  (Implementation i (Ideal f) (Actual f) (Audit W) (InputDistance SameW) (OutputDistance SameB)))
+!(dc.run SwCasesEq (CheckImplementation i (Grade 1 0)))
+(DC.Module SwCrispCasesWidth (Profile Crisp) (Use BitVectors Contracts)
+  (Carrier W (Of (BitVector 4)) (All)) (Tolerance SameW (On W) (Discrete))
+  (Map f (From W) (To W) (Cases ($w (BitOr $w (Slice $w 0 1)))))
+  (Implementation i (Ideal f) (Actual f) (Audit W) (InputDistance SameW) (OutputDistance SameW)))
+!(dc.run SwCrispCasesWidth (CheckImplementation i (Grade 1 0)))
