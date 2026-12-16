@@ -66,6 +66,10 @@ def classify(rid, mode, st, reason, doc):
         return 'GAP: transfer-engine limit (MethodSystem States/Methods carrier outside the transfer table engine fragment); Unsupported, not InvalidInput'
     if st == 'Unsupported' and 'outside the contract table engine fragment' in reason:
         return 'GAP: contract-engine limit (Ideal/Actual Map outside the contract table engine fragment); Unsupported, not InvalidInput'
+    # t-2026-12-16-mettadinc-wx-small Do 4a: wx-bvtable review 1 F1 refuses an Implementation with (Pairs P) (ops_contracts.c:64);
+    # mg 83-89 land here, so name it instead of UNCLASSIFIED
+    if st == 'Unsupported' and re.search(r'\(Pairs \S+\) restricts the claim to a pair relation, which the table engine does not evaluate', reason):
+        return 'GAP: contract-engine limit (an Implementation with (Pairs P) restricts the claim to a pair relation; the table engine audits all pairs, so it refuses); Unsupported, not InvalidInput'
     if st == 'Unsupported' and 'tolerance option is not implemented' in reason:
         return 'GAP: (Within d) tolerance option not implemented in the transfer engine; Unsupported, not InvalidInput'
     if st == 'Unsupported' and reason.startswith('Families:') and 'not a declared map with a Body' in reason:

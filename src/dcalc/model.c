@@ -1013,8 +1013,9 @@ static int typed_map_on(DcModule *m, const char *nm, int dom, int tgt, char *err
         }
         if (dc_mr_missing(&ov, (int)i)) { char *xs = sx_print(D->elems[i]); fail(err, es, "Map %s: not total on carrier %s; no value for %s", nm, D->name, xs); free(xs); free(tab); free(hitb); return -1; }
         if (bvar) snprintf(lab, sizeof lab, "Body"); else snprintf(lab, sizeof lab, "row %zu", hit - 1);
-        int ok = 1; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); Sx *v = cases || bvar ? eval_body(out, &e, &ok) : sx_copy(out); allow_xor = 0; allow_nat = 0; logic_off();
-        if (ok == 4) { char *xs = sx_print(D->elems[i]); fail(err, es, "Map %s: %s%s on %s: %s", nm, bvar ? "" : "Cases ", lab, xs, logic_why); free(xs); sx_free(v); free(tab); free(hitb); return -1; }
+        int ok = 1; bv_why[0] = 0; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); Sx *v = cases || bvar ? eval_body(out, &e, &ok) : sx_copy(out); allow_xor = 0; allow_nat = 0; logic_off();
+        if (ok == 4) { char *xs = sx_print(D->elems[i]); fail(err, es, "Map %s: %s%s on %s: %s", nm, bvar ? "" : "Cases ", lab, xs, logic_why[0] ? logic_why : bv_why);   /* wx-small Do 4b: or the BitVectors reason */
+        free(xs); sx_free(v); free(tab); free(hitb); return -1; }
         if (ok == 2 && logic_why[0]) { sx_free(v); free(tab); free(hitb); fail(err, es, "[M0] Map %s: %s%s: %s", nm, bvar ? "" : "Cases ", lab, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
         if (ok == 2) { sx_free(v); free(tab); free(hitb); fail(err, es, "[M0] Map %s: %s%s uses an operator outside the M0 fragment", nm, bvar ? "" : "Cases ", lab); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
         if (ok == 3) { sx_free(v); free(tab); free(hitb); return fail(err, es, "Map %s: %s%s: integer overflow or out-of-range literal in Add/Mul", nm, bvar ? "" : "Cases ", lab); }
@@ -1126,8 +1127,9 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
                 const Sx *row = body->items[j]; Env e = {0}; int ok = 1;
                 if (row->kind != SX_LIST || row->n != 2) { free(mp->table); return fail(err, es, "Map %s: Cases row %zu is not a pair", nm, j - 1); }
                 if (!match(row->items[0], F->elems[i], &e)) continue;
-                allow_rat = T->value; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); call_why[0] = 0; Sx *v = eval_body(row->items[1], &e, &ok); allow_rat = 0; allow_xor = 0; allow_nat = 0; logic_off();
-                if (ok == 4) { char *xs = sx_print(F->elems[i]); fail(err, es, "Map %s: Cases row %zu on %s: %s", nm, j - 1, xs, logic_why); free(xs); sx_free(v); free(mp->table); return -1; }
+                allow_rat = T->value; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); call_why[0] = 0; bv_why[0] = 0; Sx *v = eval_body(row->items[1], &e, &ok); allow_rat = 0; allow_xor = 0; allow_nat = 0; logic_off();
+                if (ok == 4) { char *xs = sx_print(F->elems[i]); fail(err, es, "Map %s: Cases row %zu on %s: %s", nm, j - 1, xs, logic_why[0] ? logic_why : bv_why);   /* wx-small Do 4b: or the BitVectors reason */
+                free(xs); sx_free(v); free(mp->table); return -1; }
                 if (ok == 2 && logic_why[0]) { sx_free(v); free(mp->table); fail(err, es, "[M0] Map %s: Cases row %zu: %s", nm, j - 1, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
                 if (ok == 2) { sx_free(v); free(mp->table); return fail(err, es, "[M0] Map %s: Cases row %zu uses an operator outside the M0 fragment", nm, j - 1); }
                 if (ok == 3) { sx_free(v); free(mp->table); return fail(err, es, "Map %s: Cases row %zu: integer overflow or out-of-range literal in Add/Mul", nm, j - 1); }
@@ -1160,12 +1162,12 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
         if (body_check(m, nm, body, err, es)) { free(mp->table); return -1; }
         Env e = {0}; e.var[0] = body_var(body); e.n = 1;
         for (size_t i = 0; i < F->n; i++) {
-            int ok = 1; e.val[0] = F->elems[i]; bv_why[0] = 0;
+            int ok = 1; e.val[0] = F->elems[i]; bv_why[0] = 0; logic_why[0] = 0;   /* wx-small Do 4b: logic_on may not run below, so clear a stale Eq reason */
             allow_xor = m->neural; allow_nat = m->natarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
             char *xs = sx_print(F->elems[i]);
             if (ok == 2) { fail(err, es, "[M0] Map %s: Body uses an operator outside the M0 fragment on %s", nm, xs); snprintf(pending_why, sizeof pending_why, "%s", err + 5); }
             else if (ok == 3) fail(err, es, "Map %s: Body on %s: integer overflow or out-of-range literal in Add/Mul", nm, xs);
-            else if (ok == 4 && bv_why[0]) fail(err, es, "Map %s: Body on %s: %s", nm, xs, bv_why);   /* T-BVTABLE: the BitVectors reason */
+            else if (ok == 4 && (logic_why[0] || bv_why[0])) fail(err, es, "Map %s: Body on %s: %s", nm, xs, logic_why[0] ? logic_why : bv_why);   /* T-BVTABLE: the BitVectors reason; wx-small Do 4b: or the Eq width reason (logic_why) */
             else if (ok != 1) fail(err, es, "Map %s: Body has no value on %s, so the map is not total on carrier %s", nm, xs, F->name);
             int b = ok == 1 ? ((graded_beyond(m) && T->value) ? dc_value_add(T, v) : dc_carrier_index(T, v)) : -1;   /* WX-GRADED r2 (review 1 F1): a value carrier takes the canonical rational, as the Cases path (l.1036) */
             if (ok == 1 && b < 0 && nat_failed(v)) {   /* t-2026-11-27-mettadinc-engine-limits-unsupported: spec l.1858-1860 + doc03 B.1 define the tagged failure value; no carrier can hold it yet, an engine limit */
