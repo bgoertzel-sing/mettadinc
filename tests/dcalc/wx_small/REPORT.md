@@ -65,5 +65,5 @@ Standing checks:
 - Checksums: `git diff b3098f5..HEAD -- docs/e0` is empty, so no checksummed file changed.
 - Credit: the new code is ours (marked T-SMALL / wx-small). Expected values come from Ben's doc03 (doc_expected.tsv, unchanged).
 - No notes or chat text in the repo: only code, fixtures, tables, scripts and this REPORT.md. Lane notes and logs stay in work/tmp/wxs.
-- Full test suite run: run-all on e548301 (the code head; the report commit adds only REPORT.md and the accounting).
+- Full test suite run: run-all on e548301 (the code head; the later commits add only REPORT.md, the accounting and the review-1 byte-diff script bytediff_notimeout.py, no engine code).
 - Numbers from final runs only: e2e, before/after, accounting and run-all on e548301; byte-diff (incl. the no-timeout belief_memory rerun) and gates/mutants on the 04df0ec binary, whose code equals e548301.
