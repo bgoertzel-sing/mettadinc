@@ -1,0 +1,21 @@
+# Do 6 byte-diff: every tracked .metta (git ls-files '*.metta', 340 files) x {release, beyond-release}
+# before = dcalc built at main 045b740 (bd_main5), after = this branch rev 5 (bd_r5); same current files for both
+# tool: tests/dcalc/m0_like/metta_bytediff.py run/compare (exit code + stdout + stderr per file and mode)
+
+CHANGED docs__e0__docs__03_four_worked_examples__validation_bundles__ex3_skill_share__skill_share.metta.beyond
+CHANGED docs__e0__docs__04_omega_memory_goals_part1__validation_bundle__memory_goals.metta.beyond
+CHANGED docs__e0__docs__05_live_memory_part2__validation_bundle__memory_goals.metta.beyond
+CHANGED docs__e0__docs__06_wmtm_worked_example__validation_bundle__memory_goals.metta.beyond
+CHANGED tests__dcalc__m6__fixtures__wx2_body.metta.beyond
+CHANGED tests__dcalc__m6__fixtures__wx2_only_dup.metta.beyond
+CHANGED tests__dcalc__wx_graded__fixtures__ws_crisp.metta.beyond
+compared 680 outputs: 7 changed, 0 only before, 0 only after
+
+# status changes per changed output (row, before, after)
+03_four_worked_examples__validation_bundles__ex3_skill_share__skill_share.metta.beyond rows 32/32; status changes: [(1, 'Unsupported', 'Checked'), (2, 'Unsupported', 'Checked'), (3, 'Unsupported', 'Checked'), (4, 'Unsupported', 'Checked'), (6, 'Unsupported', 'Refuted'), (7, 'Unsupported', 'Checked'), (8, 'Unsupported', 'Checked'), (9, 'Unsupported', 'Refuted'), (10, 'Unsupported', 'Checked'), (11, 'Unsupported', 'Refuted'), (12, 'Unsupported', 'Checked'), (22, 'Unsupported', 'Refuted')]
+04_omega_memory_goals_part1__validation_bundle__memory_goals.metta.beyond rows 92/92; status changes: [(56, 'Unsupported', 'Checked'), (62, 'Unsupported', 'Checked'), (65, 'Unsupported', 'Checked'), (66, 'Unsupported', 'Checked')]
+05_live_memory_part2__validation_bundle__memory_goals.metta.beyond rows 92/92; status changes: [(56, 'Unsupported', 'Checked'), (62, 'Unsupported', 'Checked'), (65, 'Unsupported', 'Checked'), (66, 'Unsupported', 'Checked')]
+06_wmtm_worked_example__validation_bundle__memory_goals.metta.beyond rows 92/92; status changes: [(56, 'Unsupported', 'Checked'), (62, 'Unsupported', 'Checked'), (65, 'Unsupported', 'Checked'), (66, 'Unsupported', 'Checked')]
+tests__dcalc__m6__fixtures__wx2_body.metta.beyond rows 11/11; status changes: [(1, 'Unsupported', 'Checked'), (2, 'Unsupported', 'Refuted'), (3, 'Unsupported', 'Checked'), (4, 'Unsupported', 'Refuted'), (5, 'Unsupported', 'Checked'), (6, 'Unsupported', 'Refuted'), (7, 'Unsupported', 'InvalidInput'), (9, 'Unsupported', 'InvalidInput'), (11, 'Unsupported', 'InvalidInput')]
+tests__dcalc__m6__fixtures__wx2_only_dup.metta.beyond rows 6/6; status changes: [(3, 'Refuted', 'InvalidInput'), (4, 'Refuted', 'InvalidInput'), (5, 'Refuted', 'InvalidInput')]
+tests__dcalc__wx_graded__fixtures__ws_crisp.metta.beyond rows 56/56; status changes: [(7, 'Unsupported', 'Checked'), (13, 'Unsupported', 'Checked'), (16, 'Unsupported', 'Checked'), (17, 'Unsupported', 'Checked'), (35, 'Unsupported', 'Checked'), (41, 'Unsupported', 'Checked'), (44, 'Unsupported', 'Checked'), (45, 'Unsupported', 'Checked')]

@@ -16,7 +16,7 @@
  *   LibraryGap T: max over b of (max_m r_B(b, m) - max_a r_B(b, iota a)).
  *   ComposeTransfers (Output D Transfer)...: Poly composition of Checked CheckTransfer premises;
  *     phi = phi_1 o ... o phi_k, iota = iota_k o ... o iota_1, defect = sum of premise defects. */
-typedef struct { const char *name; const Sx *d; int xs, ms; const char *resp; } TrSys;
+typedef struct { const char *name; const Sx *d; int xs, ms; const char *resp; Sx *const *tab; } TrSys;   /* tab: tabulated Body response, |X|*|M| */
 typedef struct { const char *name; TrSys a, b; const char *phi, *iota; } TrT;
 
 static Sx *rsx(DcRat r) { return dc_form("Rat", dc_int((long)r.n), dc_int((long)r.d), NULL); }
@@ -32,17 +32,95 @@ static const Sx *decl(const DcModule *m, const char *head, const char *name) {
     return NULL;
 }
 /* value of a Cases/Table map at arg, or NULL */
+/* WX-TRANSFER-2: a map value the literal rows do not give (a Cases row with a pattern, such as ex3's
+ * ((Tuple $r $c) (Tuple $c (Sub 4 $r))), or a Body map) is evaluated by dc_eval_map_at and memoised for the process
+ * (still reachable).  A fragment limit met there is recorded in tr_frag: an InvalidInput this engine would then report
+ * (a map "not total") becomes Unsupported with that reason, never a definitive answer. */
+static char tr_frag[300];
+typedef struct { char *key; Sx *val; } TrMemo;
+static TrMemo *tr_memo; static size_t tr_nmemo, tr_cmemo;
+static const Sx *tr_eval_memo(const DcModule *m, const char *map, const Sx *arg) {
+    char *as = sx_print(arg); size_t kl = strlen(m->digest) + strlen(map) + strlen(as) + 3;
+    char *key = malloc(kl); snprintf(key, kl, "%s|%s|%s", m->digest, map, as); free(as);
+    for (size_t i = 0; i < tr_nmemo; i++) if (!strcmp(tr_memo[i].key, key)) { free(key); return tr_memo[i].val; }
+    Sx *v = NULL; char cw[200]; int rc = dc_eval_map_at(m, map, arg, &v, cw, sizeof cw);
+    if (rc == 2 || rc == 3) {
+        char *s = sx_print(arg);
+        if (!tr_frag[0]) snprintf(tr_frag, sizeof tr_frag, "map %s on %s %s%s%s", map, s, rc == 3 ? "overflows" : "uses an operator or a call outside the transfer table engine fragment", cw[0] ? ": " : "", cw);
+        free(s); free(key); sx_free(v); return NULL;   /* not memoised: the reason must be recorded again in a later request */
+    }
+    if (rc != 1) { sx_free(v); v = NULL; }
+    if (tr_nmemo == tr_cmemo) { tr_cmemo = tr_cmemo ? 2 * tr_cmemo : 256; tr_memo = realloc(tr_memo, tr_cmemo * sizeof *tr_memo); }
+    tr_memo[tr_nmemo].key = key; tr_memo[tr_nmemo++].val = v;
+    return v;
+}
 static const Sx *tr_apply(const DcModule *m, const char *map, const Sx *arg) {
     const Sx *d = decl(m, "Map", map);
-    if (!d || d->n != 5 || !(sx_head_is(d->items[4], "Cases") || sx_head_is(d->items[4], "Table"))) return NULL;
-    for (size_t i = 1; i < d->items[4]->n; i++) { const Sx *r = d->items[4]->items[i]; if (r->kind == SX_LIST && r->n == 2 && sx_equal(r->items[0], arg)) return r->items[1]; }
+    if (!d || !arg) return NULL;
+    if (d->n == 5 && (sx_head_is(d->items[4], "Cases") || sx_head_is(d->items[4], "Table")))
+        for (size_t i = 1; i < d->items[4]->n; i++) { const Sx *r = d->items[4]->items[i]; if (r->kind == SX_LIST && r->n == 2 && sx_equal(r->items[0], arg)) return r->items[1]; }
+    if (d->n == 5 && (sx_head_is(d->items[4], "Cases") || sx_head_is(d->items[4], "Body"))) return tr_eval_memo(m, map, arg);
     return NULL;
 }
+#define dc_invalid(m, ...) (tr_frag[0] ? dc_unsupported((m), "%s", tr_frag) : dc_invalid((m), __VA_ARGS__))
 static const Sx *tr_resp(const DcModule *m, const TrSys *s, const Sx *x, const Sx *a) {
+    if (s->tab) {   /* WX-TRANSFER-2: a Body response, tabulated on States x Methods by tr_sys */
+        int i = x ? dc_carrier_index(&m->car[s->xs], x) : -1, j = a ? dc_carrier_index(&m->car[s->ms], a) : -1;
+        return i < 0 || j < 0 ? NULL : s->tab[(size_t)i * m->car[s->ms].n + (size_t)j];
+    }
     Sx *t = dc_form("Tuple", sx_copy(x), sx_copy(a), NULL); const Sx *v = tr_apply(m, s->resp, t); sx_free(t); return v;
 }
 static int in_car(const DcModule *m, int c, const Sx *v) { for (size_t i = 0; v && i < m->car[c].n; i++) if (sx_equal(m->car[c].elems[i], v)) return 1; return 0; }
-#define TR_FAIL(rc, ...) do { snprintf(why, wn, __VA_ARGS__); return rc; } while (0)
+#define TR_FAIL(rc, ...) do { if ((rc) == -1 && tr_frag[0]) { snprintf(why, wn, "%s", tr_frag); return -2; } snprintf(why, wn, __VA_ARGS__); return rc; } while (0)
+/* WX-TRANSFER-2: tabulate a Body response r on X x M (finite: both carriers are enumerated by admission).  r must be
+ * declared (From (Product X M)) over the system's States and Methods carriers (a type-form or other From is Unsupported;
+ * a Product over other carriers, or missing a factor, is InvalidInput), and must give a value at every (x, a).  Tables
+ * are cached per module text, map and carriers for the process lifetime (still reachable, never stale: keyed by digest). */
+typedef struct { char digest[65], map[DC_MAX_NAME]; int xs, ms; size_t n; Sx **tab; } TrTab;
+static TrTab tr_tabs[32]; static size_t tr_ntabs;
+static int tr_tab_body(const DcModule *m, TrSys *s, const Sx *rd, char *why, size_t wn) {
+    const Sx *fr = kid(rd, "From"), *dom = fr && fr->n == 2 ? fr->items[1] : NULL;
+    const char *xn = m->car[s->xs].name, *mn = m->car[s->ms].name;
+    for (size_t i = 0; i < tr_ntabs; i++)
+        if (!strcmp(tr_tabs[i].digest, m->digest) && !strcmp(tr_tabs[i].map, s->resp) && tr_tabs[i].xs == s->xs && tr_tabs[i].ms == s->ms) { s->tab = tr_tabs[i].tab; return 0; }
+    if (dom && dom->kind == SX_SYM) {   /* a declared Product carrier, (Carrier PD (Of T) (Product X M)), names the same domain */
+        const Sx *cd = decl(m, "Carrier", dom->text), *pr = cd ? kid(cd, "Product") : NULL;
+        if (pr) dom = pr;
+    }
+    if (!dom || !sx_head_is(dom, "Product")) {
+        char *ds = dom ? sx_print(dom) : NULL;
+        snprintf(why, wn, "MethodSystem %s: Body response %s is declared on %s; the transfer table engine tabulates Body responses only on (Product %s %s)", s->name, s->resp, ds ? ds : "no From", xn, mn);
+        free(ds); return -2;
+    }
+    if (dom->n != 3 || !sx_is_sym(dom->items[1], xn) || !sx_is_sym(dom->items[2], mn)) {
+        char *ds = sx_print(dom);
+        snprintf(why, wn, "MethodSystem %s: Response %s is declared on %s, not on (Product %s %s), the system's States and Methods", s->name, s->resp, ds, xn, mn);
+        free(ds); return -1;
+    }
+    size_t nx = m->car[s->xs].n, nm = m->car[s->ms].n;
+    if (nx * nm > 65536) TR_FAIL(-2, "MethodSystem %s: Body response %s on %zu states x %zu methods exceeds the transfer table engine's 65536-entry tabulation limit", s->name, s->resp, nx, nm);
+    if (tr_ntabs >= sizeof tr_tabs / sizeof tr_tabs[0]) TR_FAIL(-2, "MethodSystem %s: more than 32 Body responses in one run exceed the transfer table engine's tabulation cache", s->name);
+    Sx **tab = calloc(nx && nm ? nx * nm : 1, sizeof *tab);
+    for (size_t i = 0; i < nx; i++) for (size_t j = 0; j < nm; j++) {
+        Sx *arg = dc_form("Tuple", sx_copy(m->car[s->xs].elems[i]), sx_copy(m->car[s->ms].elems[j]), NULL), *v = NULL; char cw[200];
+        int rc = dc_eval_body_map(m, s->resp, arg, &v, cw, sizeof cw);
+        if (rc != 1) {
+            char *as = sx_print(arg); sx_free(arg);
+            for (size_t k = 0; k < i * nm + j; k++) sx_free(tab[k]);
+            free(tab);
+            if (rc == 0) snprintf(why, wn, "MethodSystem %s: Body response %s has no value at %s%s%s", s->name, s->resp, as, cw[0] ? ": " : "", cw);
+            else if (rc == 3) snprintf(why, wn, "MethodSystem %s: Body response %s on %s: integer overflow or out-of-range literal", s->name, s->resp, as);
+            else if (rc == 4) snprintf(why, wn, "MethodSystem %s: Body response %s on %s: %s", s->name, s->resp, as, cw);
+            else snprintf(why, wn, "MethodSystem %s: Body response %s on %s uses an operator or a call outside the transfer table engine fragment%s%s", s->name, s->resp, as, cw[0] ? ": " : "", cw);
+            free(as); return rc == 0 || rc == 4 ? -1 : -2;
+        }
+        sx_free(arg); tab[i * nm + j] = v;
+    }
+    TrTab *c = &tr_tabs[tr_ntabs++];
+    snprintf(c->digest, sizeof c->digest, "%s", m->digest); snprintf(c->map, sizeof c->map, "%s", s->resp);
+    c->xs = s->xs; c->ms = s->ms; c->n = nx * nm; c->tab = tab; s->tab = tab;
+    return 0;
+}
 static int tr_sys(const DcModule *m, const char *nm, TrSys *s, char *why, size_t wn) {
     memset(s, 0, sizeof *s); s->d = decl(m, "MethodSystem", nm);
     if (!s->d) TR_FAIL(dc_name_imported(m->source, nm) ? -2 : -1, "%s names no declared MethodSystem%s", nm ? nm : "?", dc_name_imported(m->source, nm) ? " (imported via Only; the import inliner copies only Carrier/Map/Tolerance)" : "");
@@ -57,10 +135,9 @@ static int tr_sys(const DcModule *m, const char *nm, TrSys *s, char *why, size_t
             TR_FAIL(-2, "MethodSystem %s: States %s / Methods %s is a carrier outside the transfer table engine fragment (libraries: %s)", s->name, xn, mn, dc_module_uses(m->source, ub, sizeof ub)); }
         TR_FAIL(-1, "MethodSystem %s: expected (States Carrier) (Methods Carrier) (Response Map) over declared names", s->name);
     }
-    {   /* WX-MAPCALL: a Body response map is outside the table engine (tr_apply reads Cases/Table rows only): Unsupported, never InvalidInput */
+    {   /* WX-TRANSFER-2 (was WX-MAPCALL's Unsupported): a Body response map is tabulated on States x Methods */
         const Sx *rd = decl(m, "Map", s->resp);
-        if (rd && rd->n == 5 && sx_head_is(rd->items[4], "Body"))
-            TR_FAIL(-2, "MethodSystem %s: Response %s is a Body map; the transfer table engine reads only Cases and Table response maps", s->name, s->resp);
+        if (rd && rd->n == 5 && sx_head_is(rd->items[4], "Body")) { int rc = tr_tab_body(m, s, rd, why, wn); if (rc) return rc; }
     }
     for (size_t i = 0; i < m->car[s->xs].n; i++) for (size_t j = 0; j < m->car[s->ms].n; j++)
         if (!tr_resp(m, s, m->car[s->xs].elems[i], m->car[s->ms].elems[j])) TR_FAIL(-1, "MethodSystem %s: Response %s has no value at some (state, method)", s->name, s->resp);
@@ -265,6 +342,7 @@ static int th_tab(const DcModule *m, const char *map, int c1, int c2, int *out) 
 }
 static int th_eq(const Perm *p, const Perm *q, int ns, int na) { return !memcmp(p->s, q->s, (size_t)ns * sizeof(int)) && !memcmp(p->a, q->a, (size_t)na * sizeof(int)); }
 static int th_find(const ThMem *M, const Perm *p) { for (int i = 0; i < M->ng; i++) if (th_eq(&M->g[i], p, M->ns, M->na)) return i; return -1; }
+static int th_syms(const Sx *x) { for (size_t k = 1; k < x->n; k++) if (x->items[k]->kind != SX_SYM) return 0; return 1; }
 static int th_mi(int nm, const char *n) { for (int i = 0; n && i < nm; i++) if (!strcmp(th_m[i].sys.name, n)) return i; return -1; }
 static Sx *th_ent(const DcModule *m, int c, const int *f) {
     Sx *e = dc_form("Entries", NULL);
@@ -286,6 +364,7 @@ static Sx *tr_hive(DcRun *r, const Sx *q) {
     const Sx *d = decl(m, "TransferHive", q->items[1]->text);
     if (!d) return dc_invalid(m, "CheckTransferHive: %s names no declared TransferHive", q->items[1]->text);
     const char *hn = d->items[1]->text;
+    if (kid(d, "GaugeFrom")) return dc_unsupported(m, "CheckTransferHive %s: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED)", hn);   /* WX-TRANSFER-2: never read as if absent */
     for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Member")) {
         const Sx *x = d->items[i];
         if (x->n != 2 || x->items[1]->kind != SX_SYM) return dc_invalid(m, "CheckTransferHive %s: expected (Member MethodSystem)", hn);
@@ -303,23 +382,25 @@ static Sx *tr_hive(DcRun *r, const Sx *q) {
     if (nm < 2) return dc_invalid(m, "CheckTransferHive %s: needs at least two Members", hn);
     for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Gauge")) {
         const Sx *x = d->items[i]; int mi;
-        if (x->n != 3 || x->items[1]->kind != SX_SYM || x->items[2]->kind != SX_SYM || (mi = th_mi(nm, x->items[1]->text)) < 0)
-            return dc_invalid(m, "CheckTransferHive %s: expected (Gauge Member Symmetry) on a declared member", hn);
-        ThMem *M = &th_m[mi]; const Sx *sy = decl(m, "Symmetry", x->items[2]->text);
-        if (!sy || !arg1(sy, "Of") || strcmp(arg1(sy, "Of"), M->sys.name)) return dc_invalid(m, "CheckTransferHive %s: Symmetry %s is not declared Of %s", hn, x->items[2]->text, M->sys.name);
+        if (x->n < 3 || !th_syms(x) || (mi = th_mi(nm, x->items[1]->text)) < 0)
+            return dc_invalid(m, "CheckTransferHive %s: expected (Gauge Member Symmetry ...) on a declared member", hn);
+        ThMem *M = &th_m[mi];
+        for (size_t g = 2; g < x->n; g++) {   /* WX-TRANSFER-2: (Gauge Member Symmetry ...), doc03 FullGauge: each symmetry generates the gauge group */
+        const char *syn = x->items[g]->text; const Sx *sy = decl(m, "Symmetry", syn);
+        if (!sy || !arg1(sy, "Of") || strcmp(arg1(sy, "Of"), M->sys.name)) return dc_invalid(m, "CheckTransferHive %s: Symmetry %s is not declared Of %s", hn, syn, M->sys.name);
         if (ngen[mi] >= TH_MAXG) return dc_unsupported(m, "CheckTransferHive %s: too many gauge generators", hn);
         Perm *p = &th_gen[mi][ngen[mi]]; int seen[TH_MAXV];
         if (th_tab(m, arg1(sy, "States"), M->sys.xs, M->sys.xs, p->s) || th_tab(m, arg1(sy, "Methods"), M->sys.ms, M->sys.ms, p->a))
-            return dc_invalid(m, "CheckTransferHive %s: Symmetry %s: (States map) and (Methods map) must be total on the carriers of %s", hn, x->items[2]->text, M->sys.name);
+            return dc_invalid(m, "CheckTransferHive %s: Symmetry %s: (States map) and (Methods map) must be total on the carriers of %s", hn, syn, M->sys.name);
         memset(seen, 0, sizeof seen); for (int s = 0; s < M->ns; s++) seen[p->s[s]]++;
-        for (int s = 0; s < M->ns; s++) if (seen[s] != 1) return dc_invalid(m, "CheckTransferHive %s: Symmetry %s: States map is not a bijection", hn, x->items[2]->text);
+        for (int s = 0; s < M->ns; s++) if (seen[s] != 1) return dc_invalid(m, "CheckTransferHive %s: Symmetry %s: States map is not a bijection", hn, syn);
         memset(seen, 0, sizeof seen); for (int a = 0; a < M->na; a++) seen[p->a[a]]++;
-        for (int a = 0; a < M->na; a++) if (seen[a] != 1) return dc_invalid(m, "CheckTransferHive %s: Symmetry %s: Methods map is not a bijection", hn, x->items[2]->text);
+        for (int a = 0; a < M->na; a++) if (seen[a] != 1) return dc_invalid(m, "CheckTransferHive %s: Symmetry %s: Methods map is not a bijection", hn, syn);
         const DcCarrier *X = &m->car[M->sys.xs], *A = &m->car[M->sys.ms];
         for (int s = 0; s < M->ns; s++) for (int a = 0; a < M->na; a++)
             if (!sx_equal(tr_resp(m, &M->sys, X->elems[p->s[s]], A->elems[p->a[a]]), tr_resp(m, &M->sys, X->elems[s], A->elems[a])))
-                return th_fail(m, q, hn, dc_form("Witness", dc_form("NotASymmetry", dc_sym(x->items[2]->text), NULL), dc_form("State", sx_copy(X->elems[s]), NULL), dc_form("Method", sx_copy(A->elems[a]), NULL), NULL));
-        ngen[mi]++;
+                return th_fail(m, q, hn, dc_form("Witness", dc_form("NotASymmetry", dc_sym(syn), NULL), dc_form("State", sx_copy(X->elems[s]), NULL), dc_form("Method", sx_copy(A->elems[a]), NULL), NULL));
+        ngen[mi]++; }
     }
     for (int i = 0; i < nm; i++) {   /* gauge group = closure of the generators */
         ThMem *M = &th_m[i];
@@ -405,6 +486,7 @@ static int kd(const DcModule *m, const TrSys *A, int x, const TrSys *B, int y, c
 }
 int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars, int *nvs, int *nmo, signed char H[64][64], char *why, size_t wn) {
     static unsigned char al[TH_MAXM][TH_MAXV][TH_MAXV], cc[TH_MAXV][TH_MAXV];
+    tr_frag[0] = 0;   /* WX-TRANSFER-2: per request */
     int nm = 0, sat = 0, base[TH_MAXM], nn = 0, ngen[TH_MAXM] = {0}, rc, v, iot[TH_MAXV];
     if (!sx_head_is(req, "KernelOf") || req->n < 2 || req->items[1]->kind != SX_SYM) TR_FAIL(-1, "expected (KernelOf TransferHive (Saturate Gauge)?)");
     for (size_t i = 2; i < req->n; i++) {
@@ -415,6 +497,7 @@ int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars
     const Sx *d = decl(m, "TransferHive", req->items[1]->text);
     if (!d) TR_FAIL(-1, "KernelOf: %s names no declared TransferHive", req->items[1]->text);
     const char *hn = d->items[1]->text;
+    if (kid(d, "GaugeFrom")) TR_FAIL(-2, "KernelOf %s: (GaugeFrom ...) is not evaluated by the transfer table engine (doc03 marks it PROPOSED)", hn);   /* WX-TRANSFER-2 */
     for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Member")) {
         const Sx *x = d->items[i];
         if (x->n != 2 || x->items[1]->kind != SX_SYM) TR_FAIL(-1, "KernelOf %s: expected (Member MethodSystem)", hn);
@@ -431,19 +514,21 @@ int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars
     if (sat) {
         for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Gauge")) {
             const Sx *x = d->items[i]; int mi, seen[TH_MAXV];
-            if (x->n != 3 || x->items[1]->kind != SX_SYM || x->items[2]->kind != SX_SYM || (mi = th_mi(nm, x->items[1]->text)) < 0) TR_FAIL(-1, "KernelOf %s: expected (Gauge Member Symmetry)", hn);
-            ThMem *M = &th_m[mi]; const Sx *sy = decl(m, "Symmetry", x->items[2]->text);
-            if (!sy || !arg1(sy, "Of") || strcmp(arg1(sy, "Of"), M->sys.name)) TR_FAIL(-1, "KernelOf %s: Symmetry %s is not declared Of %s", hn, x->items[2]->text, M->sys.name);
+            if (x->n < 3 || !th_syms(x) || (mi = th_mi(nm, x->items[1]->text)) < 0) TR_FAIL(-1, "KernelOf %s: expected (Gauge Member Symmetry ...)", hn);
+            ThMem *M = &th_m[mi];
+        for (size_t g = 2; g < x->n; g++) {   /* WX-TRANSFER-2: (Gauge Member Symmetry ...), doc03 FullGauge: each symmetry generates the gauge group */
+        const char *syn = x->items[g]->text; const Sx *sy = decl(m, "Symmetry", syn);
+            if (!sy || !arg1(sy, "Of") || strcmp(arg1(sy, "Of"), M->sys.name)) TR_FAIL(-1, "KernelOf %s: Symmetry %s is not declared Of %s", hn, syn, M->sys.name);
             if (ngen[mi] >= TH_MAXG) TR_FAIL(-2, "KernelOf %s: too many gauge generators", hn);
             Perm *p = &th_gen[mi][ngen[mi]];
-            if (th_tab(m, arg1(sy, "States"), M->sys.xs, M->sys.xs, p->s) || th_tab(m, arg1(sy, "Methods"), M->sys.ms, M->sys.ms, p->a)) TR_FAIL(-1, "KernelOf %s: Symmetry %s maps are not total", hn, x->items[2]->text);
+            if (th_tab(m, arg1(sy, "States"), M->sys.xs, M->sys.xs, p->s) || th_tab(m, arg1(sy, "Methods"), M->sys.ms, M->sys.ms, p->a)) TR_FAIL(-1, "KernelOf %s: Symmetry %s maps are not total", hn, syn);
             memset(seen, 0, sizeof seen); for (int a = 0; a < M->na; a++) seen[p->a[a]]++;
-            for (int a = 0; a < M->na; a++) if (seen[a] != 1) TR_FAIL(-1, "KernelOf %s: Symmetry %s: Methods map is not a bijection", hn, x->items[2]->text);
+            for (int a = 0; a < M->na; a++) if (seen[a] != 1) TR_FAIL(-1, "KernelOf %s: Symmetry %s: Methods map is not a bijection", hn, syn);
             const DcCarrier *X = &m->car[M->sys.xs], *A = &m->car[M->sys.ms];
             for (int s = 0; s < M->ns; s++) for (int a = 0; a < M->na; a++)
                 if (!sx_equal(tr_resp(m, &M->sys, X->elems[p->s[s]], A->elems[p->a[a]]), tr_resp(m, &M->sys, X->elems[s], A->elems[a])))
-                    TR_FAIL(-1, "KernelOf %s: Symmetry %s does not preserve the response of %s", hn, x->items[2]->text, M->sys.name);
-            ngen[mi]++;
+                    TR_FAIL(-1, "KernelOf %s: Symmetry %s does not preserve the response of %s", hn, syn, M->sys.name);
+            ngen[mi]++; }
         }
         for (int i = 0; i < nm; i++) {
             ThMem *M = &th_m[i];
@@ -537,7 +622,18 @@ static Sx *tr_kernelof(DcRun *r, const Sx *q) {
                      dc_form("Related", dc_int(ones), NULL), dc_form("Unmeasured", dc_int(unm), NULL), NULL), NULL);
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, val, ev, NULL);
 }
+static Sx *tr_req(DcRun *r, const Sx *q, const char *h);
+/* WX-TRANSFER-2: a request during which a map evaluation met a fragment limit (tr_frag) answers Unsupported with that
+ * reason, whatever the engine concluded from the remaining values (no definitive answer from partial tables). */
 Sx *dc_req_transfers(DcRun *r, const Sx *q, const char *h) {
+    tr_frag[0] = 0;
+    Sx *res = tr_req(r, q, h);
+    const Sx *st = NULL;
+    for (size_t i = 1; res && res->kind == SX_LIST && i < res->n && !st; i++) if (sx_head_is(res->items[i], "Status")) st = res->items[i];
+    if (tr_frag[0] && !(st && st->n == 2 && sx_is_sym(st->items[1], "Unsupported"))) { sx_free(res); return dc_unsupported(r->m, "%s: %s", h, tr_frag); }
+    return res;
+}
+static Sx *tr_req(DcRun *r, const Sx *q, const char *h) {
     if (!strcmp(h, "KernelOf")) return tr_kernelof(r, q);
     if (!strcmp(h, "CheckTransferHive")) return tr_hive(r, q);
     if (!strcmp(h, "CheckTransfer")) return tr_check(r, q);

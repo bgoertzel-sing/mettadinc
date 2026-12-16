@@ -4,6 +4,7 @@
 #include "binding.h"
 #include "admit.h"
 #include "families.h"
+#include "registry.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,9 +61,6 @@ static int m6_kind(const Sx *e) {
     return (sx_head_is(e, "Carrier") || sx_head_is(e, "Map") || sx_head_is(e, "Tolerance") || sx_head_is(e, "MethodSystem")
             || sx_head_is(e, "Transfer") || sx_head_is(e, "Derive")) && e->n >= 2 && e->items[1]->kind == SX_SYM;
 }
-static int m6_seed(const Sx *e) {
-    return (sx_head_is(e, "MethodSystem") || sx_head_is(e, "Transfer") || sx_head_is(e, "Derive")) && e->n >= 2 && e->items[1]->kind == SX_SYM;
-}
 static int m6_in_only(const Sx *only, const char *n) {
     for (size_t j = 1; j < only->n; j++) if (sx_is_sym(only->items[j], n)) return 1;
     return 0;
@@ -88,8 +86,38 @@ static int m6_mentions(const Sx *x, const char *n) {
     for (size_t i = 0; i < x->n; i++) if (m6_mentions(x->items[i], n)) return 1;
     return 0;
 }
+/* WX-TRANSFER-2 review 1 (high): does module form item e declare a name?  Any head in the registry's "declarations"
+ * section (the list admit.c's scan_module reads: Symmetry, Machine, Representation, Measure, ... as well as the six
+ * heads m6_kind copies), named by a symbol. */
+static int m6_any_decl(const Sx *e) {
+    return e->kind == SX_LIST && e->n >= 2 && e->items[0]->kind == SX_SYM && dc_reg_decl(e->items[0]->text)
+           && e->items[1]->kind == SX_SYM;
+}
 static int m6_declared(const Sx *raw, const char *n) {
-    for (size_t q = 2; q < raw->n; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], n)) return 1;
+    for (size_t q = 2; q < raw->n; q++) if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], n)) return 1;
+    return 0;
+}
+
+/* WX-TRANSFER-2 (wx-transfer review 2 F1): a module that imports a name via (Import M (Only .. n ..)) and also
+ * declares n (any declaration head named n: Carrier, Map, Symmetry, Machine, ...; review 1) is InvalidInput: the inliner
+ * would put two declarations of n in one module and a request would read whichever comes first.  Checked for
+ * every module in both modes, whatever its Use list (review 5: a plain Crisp module that imports S via Only and declares
+ * its own Carrier S answered Checked); 1 with why set, else 0. */
+static int m6_only_redeclared(const Sx *raw, char *why, size_t wn) {
+    for (size_t i = 2; i < raw->n; i++) {
+        const Sx *d = raw->items[i];
+        if (!sx_head_is(d, "Import") || d->n < 3 || d->items[1]->kind != SX_SYM) continue;
+        for (size_t k = 2; k < d->n; k++) if (sx_head_is(d->items[k], "Only"))
+            for (size_t j = 1; j < d->items[k]->n; j++) {
+                const Sx *nm = d->items[k]->items[j];
+                if (nm->kind != SX_SYM) continue;
+                for (size_t q = 2; q < raw->n; q++) if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], nm->text)) {
+                    snprintf(why, wn, "Import %s: Only names %s, which this module also declares (%s %s); an imported name must not be redeclared",
+                             d->items[1]->text, nm->text, raw->items[q]->items[0]->text, nm->text);
+                    return 1;
+                }
+            }
+    }
     return 0;
 }
 
@@ -112,7 +140,10 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
         if (!only || !src) continue;
         char need[M6_ND] = {0}, skip[M6_ND] = {0}; const char *from[M6_NR]; char to[M6_NR][256]; int nr = 0, bad = 0;   /* WX-TRANSFER D4 */
         for (size_t k = 2; k < src->n && k < M6_ND; k++) { const Sx *e = src->items[k];
-            if (m6_seed(e) && m6_in_only(only, e->items[1]->text)) { need[k] = 1; for (size_t i = 2; i < e->n; i++) m6_mark(src, e->items[i], need); } }
+            if (m6_kind(e) && m6_in_only(only, e->items[1]->text)) {   /* WX-TRANSFER-2: every Only name seeds the closure (an imported Grid needs Coord, FreeA its predicate) */
+                int map = sx_head_is(e, "Map");   /* an Only-named Map seeds through its From and body, not its (To C): evaluating it never needs C,
+                                                     so imports that worked before copy nothing new (M6 fixtures byte-identical) */
+                need[k] = 1; for (size_t i = 2; i < e->n; i++) if (!(map && sx_head_is(e->items[i], "To"))) m6_mark(src, e->items[i], need); } }
         /* wx-transfer review 1 F1: an importer declaration with the same name is reused only when its text equals
          * the home one AND every home declaration it mentions is itself reused or copied under its home name
          * (deep closure equality, as a fixpoint); otherwise the home declaration is copied under a fresh name. */
@@ -120,7 +151,8 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
         for (size_t k = 2; k < src->n && k < M6_ND; k++) {
             const Sx *e = src->items[k], *rd = NULL;
             if (!need[k] || m6_in_only(only, e->items[1]->text)) continue;
-            for (size_t q = 2; q < raw->n && !rd; q++) if (m6_kind(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], e->items[1]->text)) rd = raw->items[q];
+            /* review 1: any local declaration head takes the name (else the inlined module would hold two declarations of it) */
+            for (size_t q = 2; q < raw->n && !rd; q++) if (m6_any_decl(raw->items[q]) && sx_is_sym(raw->items[q]->items[1], e->items[1]->text)) rd = raw->items[q];
             if (!rd) continue;
             conf[k] = 1; if (sx_equal(rd, e)) skip[k] = 1;
         }
@@ -257,6 +289,7 @@ Sx *dc_eval_request(const Sx *all, const char *basedir, const char *mn, const Sx
     Sx *res; int adm;
     if (dc_binding_request(raw, bad, nbad, req, why, sizeof why)) res = bare("InvalidInput", mn, why);
     else if ((adm = m1_admission(all, mn, req, why, sizeof why)) != 0) res = bare(adm == 1 ? "InvalidInput" : "Unsupported", mn, why);
+    else if (m6_only_redeclared(raw, why, sizeof why)) res = bare("InvalidInput", mn, why);   /* WX-TRANSFER-2; review 5: every module, both modes */
     else {
         DcModule *m = calloc(1, sizeof *m); char err[512];
         Sx *inl = g_beyond ? m6_inline_imports(all, raw) : NULL;   /* M6 opt-in */

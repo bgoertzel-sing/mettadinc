@@ -23,7 +23,17 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          (os.path.join(HERE, 'fixtures', 'kof_hyp.metta'), 'KofHyp', ['Unsupported', 'Unsupported', 'Unsupported', 'Checked']),   # review-2 F5: Prop 10.4 hypotheses
          (os.path.join(HERE, 'fixtures', 'within_er.metta'), 'WithinER', ['Checked', 'Refuted', 'Refuted', 'Refuted', 'Checked', 'InvalidInput']),   # WX-TRANSFER: (Within d) <= boundary, tight/absent bound, Within premise in ComposeTransfers, refuted premise
          (os.path.join(HERE, 'fixtures', 'inline_ms.metta'), 'InlineUse', ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked']),   # WX-TRANSFER D4: imported MethodSystem/Transfer/Derive keep their home meaning (importer's own ra -> InlineHome__ra; exact AB Refuted)
-         (os.path.join(HERE, 'fixtures', 'inline_deep.metta'), 'DeepHome|DeepUse', ['InvalidInput', 'InvalidInput', 'Checked', 'Checked']))   # wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
+         (os.path.join(HERE, 'fixtures', 'inline_deep.metta'), 'DeepHome|DeepUse', ['InvalidInput', 'InvalidInput', 'Checked', 'Checked']),
+         # WX-TRANSFER-2: Body responses on Subset/Product carriers (exact, refuted, Within, value pullback, multi-symmetry gauge,
+         # a non-symmetry in the gauge; Product missing a factor, type-form From, no value, operator outside the fragment)
+         (os.path.join(HERE, 'fixtures', 'wx2_body.metta'), 'Wx2Body', ['Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Refuted', 'InvalidInput', 'Unsupported', 'InvalidInput', 'Unsupported', 'InvalidInput']),
+         # WX-TRANSFER-2 Do3 (wx-transfer review 2 F1): an Only-imported name that the module also declares is InvalidInput
+         (os.path.join(HERE, 'fixtures', 'wx2_only_dup.metta'), 'DupOk|DupMs|DupMap|DupSym|DupHid', ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'Refuted']),
+         # WX-TRANSFER-2: Ben's doc03 Example 3 module, unedited; every answered row equals doc03 Tables 12-14 and is replayed
+         (os.path.join(ROOT, 'docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta'), 'SkillShare|SkillShareDock|PalletBay',
+          ['Checked', 'Checked', 'Checked', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Unsupported',
+           'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported',
+           'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Refuted', 'Checked']))   # wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
 ismod = lambda l, mod: l.split(' ', 1)[0] in mod.split('|')   # mod may name several modules: 'A|B'
 mine = lambda ls, mod: [l for l in ls if ismod(l, mod)]
 for fx, mod, want in CASES:
@@ -59,7 +69,24 @@ for fx, mod, want in CASES:
         if nl == full[i]: continue   # edit not applicable to this row shape
         t = list(full); t[i] = nl; tp = os.path.join(OUT, '%s_canary%d.out' % (base, k)); open(tp, 'w').write('\n'.join(t) + '\n')
         rc, last = replay(f, tp); report('%s canary %d (%s, row %d) rejected' % (base, k, nm, idx.index(i) + 1), rc != 0, last[:60])
-    report('%s canaries: at least one per row' % base, sum(1 for nm, i, nl in edits if nl != full[i]) >= len(idx), '%d applied' % sum(1 for nm, i, nl in edits if nl != full[i]))
+    # WX-TRANSFER-2 review 1: per row, not a total count -- every replayable row (Checked/Refuted/Unsupported) needs an
+    # applied canary; InvalidInput rows have no witness to edit (the old total-count test passed only by coincidence)
+    _need = [i for i in idx if st(full[i]) in ('Checked', 'Refuted', 'Unsupported')]; _cov = {i for nm, i, nl in edits if nl != full[i]}
+    report('%s canaries: at least one per row' % base, all(i in _cov for i in _need), '%d of %d replayable rows covered, %d applied' % (sum(1 for i in _need if i in _cov), len(_need), len(_cov and [1 for nm, i, nl in edits if nl != full[i]])))
+# WX-TRANSFER-2 review 1: in DupHid a local Symmetry id-s takes the name of the Map id-s that the import copies without
+# Only naming it.  Lookups are head-qualified, so the status alone cannot show whether the copy was renamed
+# (DupHome__id-s) or kept as a second declaration of id-s; the binding digest (a hash of the inlined module) can.
+# b0308909.. = renamed (one id-s); the pre-fix inliner, which kept both, gave eebd2d31..
+_dh = [l for l in open(os.path.join(OUT, 'wx2_only_dup.out')).read().splitlines() if l.startswith('DupHid (CheckTransfer AB) => ')]
+report('wx2_only_dup DupHid: copied id-s renamed, not a second declaration (digest)', len(_dh) == 1 and 'b0308909eb5b544d5b350b7f60425b92dc995d6f8e1e41d7066864c09dec3be4' in _dh[0], _dh[0][60:200] if _dh else 'no row')
+# WX-TRANSFER-2 review 5 (high): the Only-name duplicate check is not limited to beyond mode or to (Use Contracts|Transfers)
+# modules: plain Crisp UseDup / UseDupMap are InvalidInput in BOTH modes; the control UseOk (imports T, declares no T) is Checked.
+_fc = os.path.join(HERE, 'fixtures', 'wx2_only_dup_crisp.metta')
+for _mode in ([], ['--beyond-release']):
+    _r = subprocess.run([DCALC] + _mode + [_fc], capture_output=True, text=True, timeout=120); _got = [(l.split(' ', 1)[0], st(l)) for l in rows(_r.stdout)]
+    if _mode: open(os.path.join(OUT, 'wx2_only_dup_crisp.out'), 'w').write(_r.stdout)
+    report('wx2_only_dup_crisp %s mode: UseOk Checked, UseDup and UseDupMap InvalidInput (no Use, any mode)' % ('beyond' if _mode else 'release'),
+           _got == [('UseOk', 'Checked'), ('UseDup', 'InvalidInput'), ('UseDupMap', 'InvalidInput')], str(_got))
 # negative gates (MILESTONES.md M6, negative tests 1-8; review-1 F2): mutants of skill_hive built at run time
 SH = os.path.join(FX, 'skill_hive.metta'); _s = open(SH).read(); _i = _s.index('!(dc.run SkillHive'); SH_BODY, SH_REQS = _s[:_i], _s[_i:]
 def neg(name, body, reqs):

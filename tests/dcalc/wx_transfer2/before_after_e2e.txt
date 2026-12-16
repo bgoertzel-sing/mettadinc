@@ -1,0 +1,54 @@
+| document | mode | before (main 045b740) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 12, InvalidInput 3, Refuted 4, Unsupported 42 | Checked 12, InvalidInput 3, Refuted 4, Unsupported 42 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Unsupported 32 | Checked 13, Refuted 8, Unsupported 11 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 9, Estimated 3, Refuted 3, Unsupported 21 | Checked 9, Estimated 3, Refuted 3, Unsupported 21 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 21, Estimated 2, Refuted 8, Unsupported 61 | Checked 25, Estimated 2, Refuted 8, Unsupported 57 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex3	beyond	1	SkillShare	ABchecked	Unsupported	Checked	Checked		equals document
+ex3	beyond	2	SkillShare	BCchecked	Unsupported	Checked	Checked		equals document
+ex3	beyond	3	SkillShare	CAchecked	Unsupported	Checked	Checked		equals document
+ex3	beyond	4	SkillShare	(CheckTransfer CAcal)	Unsupported	Checked	Checked		equals document
+ex3	beyond	6	SkillShare	(CheckTransfer NaiveAB)	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	7	SkillShare	(CheckValuePullback NaiveAB)	Unsupported	Checked	Checked		equals document
+ex3	beyond	8	SkillShare	RoundTrip	Unsupported	Checked	Checked		equals document
+ex3	beyond	9	SkillShare	(CheckTransferHive Strict)	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	10	SkillShare	(CheckTransferHive FullGauge)	Unsupported	Checked	Checked		equals document
+ex3	beyond	11	SkillShare	(CheckTransferHive Copied)	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	12	SkillShare	(CheckTransferHive Transported)	Unsupported	Checked	Checked		equals document
+ex3	beyond	13	SkillShare	(CheckTransferHive FromBase)	Unsupported	Unsupported	Checked	CheckTransferHive FromBase: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks 	not answered
+ex3	beyond	14	SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	Unsupported	Refuted (incoherent)	CheckKernelCoherence: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)	not answered
+ex3	beyond	15	SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Unsupported	value: exceeds tolerance at 12 pairs (no status word)	Holonomy: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)	not answered
+ex3	beyond	16	SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	Unsupported	value: 4/147 (no status word)	ConsensusCost: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)	not answered
+ex3	beyond	17	SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	Unsupported	Checked (coherent)	CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only)	not answered
+ex3	beyond	18	SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	Unsupported	Refuted (incoherent)	CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only)	not answered
+ex3	beyond	19	SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	Unsupported	Checked (coherent)	CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only)	not answered
+ex3	beyond	22	SkillShareDock	(CheckTransfer CAold)	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	23	SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	Checked	Checked		equals document
+ex3	beyond	24	SkillShareDock	(CheckTransfer CAnew)	Unsupported	Checked	Checked		equals document
+ex3	beyond	25	SkillShareDock	(CheckTransferHive StaleGauge)	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	26	SkillShareDock	(CheckTransferHive OldLibrary)	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	27	SkillShareDock	(CheckTransferHive Docking)	Unsupported	Checked	Checked		equals document
+ex3	beyond	28	SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Unsupported	Unsupported	Checked	CheckKernelCoherence: KernelOf Docking: graded member tolerance (crisp 0/1 degrees only)	not answered
+ex3	beyond	29	PalletBay	(CheckTransfer ACp)	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	30	PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	Unsupported	Checked	Checked		equals document
+ex3	beyond	31	PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	Unsupported	Refuted	Refuted		equals document
+ex3	beyond	32	PalletBay	AtoCp	Unsupported	Checked	Checked		equals document
+mg	beyond	56	ItemGoals	(CheckNow DaysLeft)	Unsupported	Checked	Checked		equals document
+mg	beyond	57	ItemGoals	(CheckNow NagForDays)	Unsupported	Unsupported	Refuted	CheckNow: Representation NagForDays is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe p	not answered
+mg	beyond	62	ItemGoals	DaysMemory	Unsupported	Checked	value: 4 classes (no status word)		equals document (value: 4 classes; dcalc Checked, Partition of 4 blocks)
+mg	beyond	65	ItemGoals	(CheckAbstractionMap ToDeadline)	Unsupported	Checked	Checked		equals document
+mg	beyond	66	ItemGoals	DeadlineMemory	Unsupported	Checked	value: 4 classes (no status word)		equals document (value: 4 classes; dcalc Checked, Partition of 4 blocks)
+
+changed rows: 34; equals document 25, not answered 9

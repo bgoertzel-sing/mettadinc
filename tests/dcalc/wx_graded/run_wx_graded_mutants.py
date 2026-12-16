@@ -29,8 +29,8 @@ MUTANTS = [   # (name, original text, mutated text, fixture fragments that must 
     ('sub_operands_swapped', '__builtin_sub_overflow(a, c, &r)', '__builtin_sub_overflow(c, a, &r)', ['wl_pos.metta']),
     # review 1 F1: Div/Rat must be admitted in Graded Body maps (wg_body = wg_pos with strength as Body)
     ('body_div_not_admitted', '(!strcmp(h, "Div") || !strcmp(h, "Rat")) && b->n == 3)', '0 && b->n == 3)', ['wg_body.metta']),
-    # review 1 F2: Sub only in Profile Graded (ws_crisp = mg ItemGoals, Crisp, DaysLeft must stay Unsupported)
-    ('sub_not_gated_on_graded', 'return m && !strcmp(m->profile, "Graded") && b->kind == SX_LIST', 'return m && b->kind == SX_LIST', ['ws_crisp.metta']),
+    # review 1 F2, updated by WX-TRANSFER-2: Sub in Graded and Crisp (NatArith, beyond); ws_crisp = mg ItemGoals, Crisp, DaysLeft Checked beyond
+    ('sub_not_admitted_in_crisp', 'return m && (!strcmp(m->profile, "Graded") || !strcmp(m->profile, "Crisp")) && b->kind == SX_LIST', 'return m && !strcmp(m->profile, "Graded") && b->kind == SX_LIST', ['ws_crisp.metta']),
     # v2 review 1 F2: the NatArith failure value (Failed NonPositiveDivisor) under Graded (wg_fail GZQ/GZR/GNQ)
     ('failed_value_as_zero', 'if (c <= 0) { Sx *f = sx_list(); sx_push(f, sx_sym("Failed")); sx_push(f, sx_sym("NonPositiveDivisor")); return f; }',
      'if (c <= 0) { return sx_sym("0"); }', ['wg_fail.metta']),

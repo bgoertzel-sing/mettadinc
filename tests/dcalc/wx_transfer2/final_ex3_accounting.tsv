@@ -1,0 +1,33 @@
+row	module	request	document	status	accounting	reason
+1	SkillShare	ABchecked	Checked	Checked	answered, equals document	
+2	SkillShare	BCchecked	Checked	Checked	answered, equals document	
+3	SkillShare	CAchecked	Checked	Checked	answered, equals document	
+4	SkillShare	(CheckTransfer CAcal)	Checked	Checked	answered, equals document	
+5	SkillShare	CandidatesCA	Checked	Unsupported	stopped: C-REQ-NOT-IMPL (FindTransfers/TransportSkill, next step)	request FindTransfers is outside the M0 fragment
+6	SkillShare	(CheckTransfer NaiveAB)	Refuted	Refuted	answered, equals document	
+7	SkillShare	(CheckValuePullback NaiveAB)	Checked	Checked	answered, equals document	
+8	SkillShare	RoundTrip	Checked	Checked	answered, equals document	
+9	SkillShare	(CheckTransferHive Strict)	Refuted	Refuted	answered, equals document	
+10	SkillShare	(CheckTransferHive FullGauge)	Checked	Checked	answered, equals document	
+11	SkillShare	(CheckTransferHive Copied)	Refuted	Refuted	answered, equals document	
+12	SkillShare	(CheckTransferHive Transported)	Checked	Checked	answered, equals document	
+13	SkillShare	(CheckTransferHive FromBase)	Checked	Unsupported	stopped: C-GAUGEFROM (PROPOSED field, not evaluated)	CheckTransferHive FromBase: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED)
+14	SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Refuted (incoherent)	Unsupported	stopped: C-KERNEL-GRADED (KernelOf needs crisp 0/1 member degrees; ex3 rewards are graded)	CheckKernelCoherence: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+15	SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	value: exceeds tolerance at 12 pairs (no status word)	Unsupported	stopped: C-KERNEL-GRADED (KernelOf needs crisp 0/1 member degrees; ex3 rewards are graded)	Holonomy: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+16	SkillShare	(ConsensusCost (Output Unsaturated Hive))	value: 4/147 (no status word)	Unsupported	stopped: C-KERNEL-GRADED (KernelOf needs crisp 0/1 member degrees; ex3 rewards are graded)	ConsensusCost: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+17	SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Checked (coherent)	Unsupported	stopped: C-KERNEL-GRADED (KernelOf needs crisp 0/1 member degrees; ex3 rewards are graded)	CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only)
+18	SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Refuted (incoherent)	Unsupported	stopped: C-KERNEL-GRADED (KernelOf needs crisp 0/1 member degrees; ex3 rewards are graded)	CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only)
+19	SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Checked (coherent)	Unsupported	stopped: C-KERNEL-GRADED (KernelOf needs crisp 0/1 member degrees; ex3 rewards are graded)	CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only)
+20	SkillShare	SkillRoundTrip	Checked	Unsupported	stopped: C-REQ-NOT-IMPL (FindTransfers/TransportSkill, next step)	request TransportSkill is outside the M0 fragment
+21	SkillShare	UpRoundTrip	Checked	Unsupported	stopped: C-REQ-NOT-IMPL (FindTransfers/TransportSkill, next step)	request TransportSkill is outside the M0 fragment
+22	SkillShareDock	(CheckTransfer CAold)	Refuted	Refuted	answered, equals document	
+23	SkillShareDock	(CheckTransfer CAold (Metric ExpectedReward) (Within (Rat 1 2)))	Checked	Checked	answered, equals document	
+24	SkillShareDock	(CheckTransfer CAnew)	Checked	Checked	answered, equals document	
+25	SkillShareDock	(CheckTransferHive StaleGauge)	Refuted	Refuted	answered, equals document	
+26	SkillShareDock	(CheckTransferHive OldLibrary)	Refuted	Refuted	answered, equals document	
+27	SkillShareDock	(CheckTransferHive Docking)	Checked	Checked	answered, equals document	
+28	SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Checked	Unsupported	stopped: C-KERNEL-GRADED (KernelOf needs crisp 0/1 member degrees; ex3 rewards are graded)	CheckKernelCoherence: KernelOf Docking: graded member tolerance (crisp 0/1 degrees only)
+29	PalletBay	(CheckTransfer ACp)	Refuted	Refuted	answered, equals document	
+30	PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	Checked	Checked	answered, equals document	
+31	PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	Refuted	Refuted	answered, equals document	
+32	PalletBay	AtoCp	Checked	Checked	answered, equals document	

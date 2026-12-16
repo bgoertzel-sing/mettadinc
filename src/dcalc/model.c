@@ -58,8 +58,10 @@ static int nat_head(const Sx *b) {
 }
 /* WX-GRADED r2 (review 1 F2): Sub, a Core primitive (registry), integer a - b as mg_eval.py; only with NatArith
  * (beyond release) AND Profile Graded, so Crisp modules keep their MAPCALL-base answers. */
+/* WX-TRANSFER-2: also in a Crisp module with NatArith (beyond release only, as allow_nat/m->natarith): ex3's dihedral cell
+ * maps (Cases ((Tuple $r $c) (Tuple $c (Sub 4 $r))), doc03 l.1823-1824) and the bay's step map need it. */
 static int sub_head(const DcModule *m, const Sx *b) {
-    return m && !strcmp(m->profile, "Graded") && b->kind == SX_LIST && b->n == 3 && b->items[0]->kind == SX_SYM && !strcmp(b->items[0]->text, "Sub");
+    return m && (!strcmp(m->profile, "Graded") || !strcmp(m->profile, "Crisp")) && b->kind == SX_LIST && b->n == 3 && b->items[0]->kind == SX_SYM && !strcmp(b->items[0]->text, "Sub");
 }
 static int nat_failed(const Sx *v) { return v && v->kind == SX_LIST && v->n == 2 && v->items[0]->kind == SX_SYM && !strcmp(v->items[0]->text, "Failed"); }
 static int allow_bool;  /* set only by admit_bool_observe_map: (To Bool) resolves to the implicit Bool carrier */
@@ -99,6 +101,7 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok);
    A call (F a) looks a up by equality in the rows; no row is no value (totality), never a guess. */
 static int has_type(const Sx *v, const Sx *t);
 static int call_depth;   /* WX-MAPCALL: nesting guard for calls to declared maps */
+static int body_logic;   /* WX-TRANSFER-2: set only by dc_eval_body_map: called Body maps get the Crisp logic too */
 static char call_why[200];   /* review-1 F4: why a call to a declared map gave no value (first cause), read by the Cases tabulation */
 static const Sx *decl_field(const Sx *d, const char *h) { for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], h)) return d->items[i]; return NULL; }
 /* 1: v is in domain t; 0: it is not; -1: t names nothing this engine knows (Unsupported) */
@@ -108,6 +111,12 @@ static int in_dom(const DcModule *m, const Sx *t, const Sx *v) {
         if (q >= 0) return dc_carrier_index(&m->car[q], v) >= 0;
         if (!strcmp(t->text, "Nat") || !strcmp(t->text, "Int") || !strcmp(t->text, "Bool") || !strcmp(t->text, "Symbol")) return has_type(v, t);
         return -1;
+    }
+    if (sx_head_is(t, "Product") && t->n >= 2) {   /* WX-TRANSFER-2: (Product C1 .. Ck) of declared carriers: a Tuple, factor-wise */
+        for (size_t i = 1; i < t->n; i++) if (t->items[i]->kind != SX_SYM || dc_find_carrier(m, t->items[i]->text) < 0) return -1;
+        if (!sx_head_is(v, "Tuple") || v->n != t->n) return 0;
+        for (size_t i = 1; i < t->n; i++) if (dc_carrier_index(&m->car[dc_find_carrier(m, t->items[i]->text)], v->items[i]) < 0) return 0;
+        return 1;
     }
     return sx_head_is(t, "Tuple") ? has_type(v, t) : -1;
 }
@@ -224,7 +233,7 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
         snprintf(buf, sizeof buf, "%ld", r);
         sx_free(x); sx_free(y); return sx_sym(buf);
     }
-    if (allow_nat && (nat_head(b) || sub_head(logic_mod, b)) && b->n == 3) {   /* NatArith: doc03 s3.13 l.1170-1172 and B.1 l.4395-4398 */
+    if (allow_nat && (nat_head(b) || sub_head(logic_mod ? logic_mod : call_mod, b)) && b->n == 3) {   /* NatArith: doc03 s3.13 l.1170-1172 and B.1 l.4395-4398 */
         const char *h = b->items[0]->text;
         Sx *x = eval_body(b->items[1], e, ok), *y = eval_body(b->items[2], e, ok);
         if (*ok == 1 && nat_failed(x)) { sx_free(y); return x; }   /* a tagged failure propagates */
@@ -329,7 +338,7 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
             if (k == 0 && !call_why[0]) { char *xs = sx_print(av[np]); snprintf(call_why, sizeof call_why, "call to %s: argument %s is outside its From carrier, so the call has no value", b->items[0]->kind == SX_SYM ? b->items[0]->text : "?", xs); free(xs); } }
         if (st == 1) {
             /* WX-MAPCALL: a called Body map evaluates as it does on its own (no logic_on: NatArith lazy If, no If/Eq/GetTuple); only called Cases maps get the Crisp logic their rows were tabulated with */
-            int sl = allow_logic; allow_logic = decl_field(cd, "Body") ? 0 : logic_profile(call_mod); call_depth++;
+            int sl = allow_logic; allow_logic = decl_field(cd, "Body") && !body_logic ? 0 : logic_profile(call_mod); call_depth++;
             const Sx *bo = decl_field(cd, "Body"), *cs = decl_field(cd, "Cases");
             if (bo) {
                 const Sx *vb = bo->n == 3 && bo->items[1]->kind == SX_LIST && bo->items[1]->n == 1 && bo->items[1]->items[0]->kind == SX_SYM ? bo->items[1]->items[0] : NULL;
@@ -460,7 +469,8 @@ static int admit_subset(DcModule *m, DcCarrier *c, const char *nm, const Sx *bod
             if (!match(row->items[0], P->elems[i], &e)) continue;
             }
             if (hit) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s: input %s matches more than one case", nm, pn, x); free(x); free(in); return -1; }
-            hit = 1; logic_on(m); Sx *v = eval_body(bodyp ? cs->items[2] : row->items[1], &e, &ok); logic_off();
+            hit = 1; logic_on(m); body_logic = bodyp && dc_eval_beyond_release();   /* WX-TRANSFER-2: Body maps a Body predicate calls (PalletBay blocked) read Crisp logic too, beyond release only */
+            Sx *v = eval_body(bodyp ? cs->items[2] : row->items[1], &e, &ok); body_logic = 0; logic_off();
             if (ok == 4) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s on %s: %s", nm, pn, x, logic_why); free(x); sx_free(v); free(in); return -1; }
             if (ok == 2 && logic_why[0]) { sx_free(v); free(in); fail(err, es, "[M0] Carrier %s: Subset predicate %s: %s", nm, pn, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
             if (ok == 2 || ok == 3) { sx_free(v); free(in); return fail(err, es, "[M0] Carrier %s: Subset predicate %s uses an operator outside the M0 fragment", nm, pn); }
@@ -1618,4 +1628,55 @@ void dc_module_free(DcModule *m) {
     sx_free(m->source);
     if (m->raw_source) sx_free(m->raw_source);
     memset(m, 0, sizeof *m);
+}
+/* WX-TRANSFER-2: the value of a Crisp Body map at one argument, for the transfer table engine (ops_transfers.c), which
+ * tabulates a Body response map on States x Methods.  The body is evaluated as an admitted Crisp Body map is (call_mod
+ * set, NatArith when the module opts in, no Crisp logic at the top), so its calls to declared maps follow WX-MAPCALL.
+ * Returns 1 with *out set (caller frees), 0 no value (why says which call), 2 outside the fragment, 3 overflow,
+ * -1 not a one-variable Body map of a Crisp module. */
+int dc_eval_body_map(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn) {
+    const Sx *d = find_decl(m, "Map", map), *bo = d ? decl_field(d, "Body") : NULL;
+    *out = NULL; if (why && wn) why[0] = 0;
+    if (!bo || strcmp(m->profile, "Crisp") || !body_var(bo) || bo->n != 3 || decl_field(d, "Parameters")) return -1;
+    Env e = {0}; e.var[0] = body_var(bo); e.val[0] = arg; e.n = 1;
+    /* the response body and the Body maps it calls are read with the Crisp logic (If/Eq/And/Or/Not/GetTuple, If lazy,
+     * doc03 l.1166) that Cases bodies get; outside the transfer engine Crisp Body maps keep their WX-MAPCALL fragment */
+    int ok = 1; allow_xor = m->neural; allow_nat = m->natarith; allow_rat = 1; logic_on(m); body_logic = 1;   /* responses are rewards: Rat literals (canonical) and Div */ call_why[0] = 0;
+    Sx *v = eval_body(bo->items[2], &e, &ok);
+    allow_xor = 0; allow_nat = 0; allow_rat = 0; body_logic = 0; logic_off();
+    if (ok == 4 || (ok == 2 && logic_why[0])) { if (why && wn) snprintf(why, wn, "%s", logic_why); sx_free(v); return ok; }
+    if (ok == 1 && nat_failed(v)) ok = 2;   /* a tagged failure value is not a response value */
+    if (ok != 1) { if (why && wn) snprintf(why, wn, "%s", call_why); sx_free(v); return ok == 1 ? 0 : ok; }
+    /* review 4: the codomain, as for a called map (WX-MAPCALL): a value outside the To carrier is no value; a To this
+     * engine cannot check values against is outside the fragment (never a Checked on an unchecked codomain) */
+    const Sx *to = decl_field(d, "To"); int k = to && to->n == 2 ? in_dom(m, to->items[1], v) : -1;
+    const Sx *cd = k < 0 && to && to->n == 2 && to->items[1]->kind == SX_SYM ? find_decl(m, "Carrier", to->items[1]->text) : NULL;
+    if (cd && cd->n >= 4 && sx_head_is(cd->items[cd->n - 1], "Enum")) {   /* a declared Enum carrier kept out of m->car (e.g. Rat elements without Use Contracts): its listed values, rationals compared canonically */
+        const Sx *en = cd->items[cd->n - 1]; DcRat rv, re; int vr = dc_sx_rat(v, &rv) == 0; k = 0;
+        for (size_t i = 1; i < en->n && !k; i++) k = sx_equal(en->items[i], v) || (vr && dc_sx_rat(en->items[i], &re) == 0 && re.n == rv.n && re.d == rv.d);
+    }
+    if (k != 1) {
+        char *xs = sx_print(v), *ts = to && to->n == 2 ? sx_print(to->items[1]) : NULL;
+        if (why && wn) { if (k == 0) snprintf(why, wn, "%s gives %s, outside its To carrier %s, so it has no value", map, xs, ts);
+                         else snprintf(why, wn, "the To of %s (%s) is not a declared carrier or a type whose values the engine checks", map, ts ? ts : "missing"); }
+        free(xs); free(ts); sx_free(v); return k == 0 ? 0 : 2;
+    }
+    *out = v; return 1;
+}
+/* WX-TRANSFER-2: the value of the call (map arg) as a map body reads it (an admitted map by its table, a declared
+ * Cases/Body map by WX-MAPCALL with Crisp logic and NatArith as in dc_eval_body_map, the argument checked against
+ * its From).  Same returns as dc_eval_body_map; -1 when map names no declared map with a Cases or Body. */
+int dc_eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn) {
+    *out = NULL; if (why && wn) why[0] = 0;
+    const Sx *d = find_decl(m, "Map", map);
+    if (!d || strcmp(m->profile, "Crisp") || decl_field(d, "Parameters") || !(decl_field(d, "Body") || decl_field(d, "Cases"))) return -1;
+    Sx *call = sx_list(); sx_push(call, sx_sym(map)); sx_push(call, sx_copy(arg));
+    Env e = {0}; int ok = 1;
+    allow_xor = m->neural; allow_nat = m->natarith; allow_rat = 1; logic_on(m); body_logic = 1; call_why[0] = 0;
+    Sx *v = eval_body(call, &e, &ok);
+    allow_xor = 0; allow_nat = 0; allow_rat = 0; body_logic = 0; logic_off(); sx_free(call);
+    if (ok == 4 || (ok == 2 && logic_why[0])) { if (why && wn) snprintf(why, wn, "%s", logic_why); sx_free(v); return ok; }
+    if (ok == 1 && nat_failed(v)) ok = 2;
+    if (ok != 1) { if (why && wn) snprintf(why, wn, "%s", call_why); sx_free(v); return ok == 1 ? 0 : ok; }
+    *out = v; return 1;
 }

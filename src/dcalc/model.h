@@ -115,6 +115,8 @@ void dc_module_free(DcModule *m);
 
 int dc_find_carrier(const DcModule *m, const char *name);
 int dc_find_map(const DcModule *m, const char *name);
+int dc_eval_body_map(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn);   /* WX-TRANSFER-2 */
+int dc_eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn);    /* WX-TRANSFER-2 */
 int dc_find_machine(const DcModule *m, const char *name);
 int dc_find_repr(const DcModule *m, const char *name);
 int dc_find_abs(const DcModule *m, const char *name);

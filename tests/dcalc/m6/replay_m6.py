@@ -62,7 +62,10 @@ def wx_import_closure(hname, home, names, form):
     # only when nothing it mentions is renamed (deep closure equality, review 1 F1).
     hd = {e[1]: e for e in home if head(e) in WX_DKINDS}
     own = {e[1]: e for e in form[2:] if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str) and head(e) in WX_DKINDS}
-    need = set(); todo = [n for n in names if n in hd and head(hd[n]) in ('MethodSystem', 'Transfer', 'Derive')]
+    need = set(); todo = []
+    for n in names:   # WX-TRANSFER-2: every Only name seeds the closure (Grid needs Coord); an Only Map not through its (To C)
+        if n in hd:
+            need.add(n); todo += [x for f in hd[n][2:] if not (head(hd[n]) == 'Map' and head(f) == 'To') for x in wx_syms(f) if x in hd]
     while todo:
         n = todo.pop()
         if n in need: continue
@@ -82,6 +85,9 @@ class Mod:
     def __init__(self, form, forms):
         self.name = form[1]; self.cdecl = {}; self.maps = {}; self.impl = {}; self.derive = {}; self.tol = {}
         decls = []
+        # WX-TRANSFER-2 Do3: an Only-imported name the module also declares makes the module invalid (no verdict replays)
+        own = {e[1] for e in form[2:] if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str) and head(e) in WX_DKINDS}
+        self.dup = sorted(n for d in form[2:] if head(d) == 'Import' and field(d, 'Only') for n in field(d, 'Only')[1:] if n in own)
         for d in form[2:]:
             only = field(d, 'Only') if head(d) == 'Import' else None
             if only and d[1] in forms and d[1] != form[1]:
@@ -95,18 +101,55 @@ class Mod:
             if h == 'Carrier': self.cdecl[d[1]] = d[3]
             elif h == 'Map' and len(d) == 5:
                 if head(d[4]) == 'Body': self.maps[d[1]] = (field(d, 'From')[1], 'body', d[4][1][0], d[4][2])
-                elif head(d[4]) in ('Cases', 'Table'): self.maps[d[1]] = (field(d, 'From')[1], 'cases', {val(c[0]): val(c[1]) for c in d[4][1:]}, None)   # Table rows are (key value) like Cases
+                elif head(d[4]) in ('Cases', 'Table'):
+                    try:
+                        if any(s.startswith('$') for c in d[4][1:] for s in wx_syms(c)): raise ValueError('pattern rows')
+                        self.maps[d[1]] = (field(d, 'From')[1], 'cases', {val(c[0]): val(c[1]) for c in d[4][1:]}, None)   # Table rows are (key value) like Cases
+                    except ValueError: self.maps[d[1]] = (field(d, 'From')[1], 'rows', [(c[0], c[1]) for c in d[4][1:]], None)   # WX-TRANSFER-2: pattern rows
             elif h == 'Implementation': self.impl[d[1]] = {k: field(d, k)[1] for k in ('Ideal', 'Actual', 'Audit', 'InputDistance', 'OutputDistance')}
             elif h == 'Derive': self.derive[d[1]] = d[2]
             elif h == 'Tolerance': self.tol[d[1]] = head(d[3])
     def dom(self, c):
+        k = repr(c); memo = self.__dict__.setdefault('_dom', {})
+        if k not in memo: memo[k] = self.dom1(c)
+        return memo[k]
+    def dom1(self, c):
         if isinstance(c, str):
             b = self.cdecl[c]
             if head(b) == 'Enum': return [val(e) for e in b[1:]]
-            if head(b) == 'Product' and len(b) == 3: return [(x, y) for x in self.dom(b[1]) for y in self.dom(b[2])]
+            if head(b) == 'Product': return self.prod(b[1:])
+            if head(b) == 'Subset' and len(b) == 3: return [x for x in self.dom(b[1]) if self.app(b[2], x) == 'True']   # WX-TRANSFER-2
             raise ValueError('carrier %s not replayable' % c)
-        if head(c) == 'Product' and len(c) == 3: return [(x, y) for x in self.dom(c[1]) for y in self.dom(c[2])]
+        if head(c) == 'Product': return self.prod(c[1:])
         raise ValueError('carrier %r not replayable' % (c,))
+    def prod(self, fs):   # last factor fastest
+        out = [()]
+        for f in fs: out = [p + (y,) for p in out for y in self.dom(f)]
+        return out
+    # WX-TRANSFER-2: own reading of the Crisp map fragment ex3 uses: Cases rows with $-patterns, If (lazy), Eq, Lt, Le,
+    # Not, And, Or, Tuple, Sub, map calls; values: Fraction, tuple, symbol str ('True'/'False' for Bool)
+    def match(self, p, v, env):
+        if isinstance(p, str) and p.startswith('$'): env[p] = v; return True
+        if head(p) == 'Tuple': return isinstance(v, tuple) and len(v) == len(p) - 1 and all(self.match(q, w, env) for q, w in zip(p[1:], v))
+        return val(p) == v
+    def ev2(self, b, env):
+        if isinstance(b, str): return env[b] if b.startswith('$') else val(b)
+        op = head(b)
+        if op == 'Rat': return val(b)
+        if op == 'Tuple': return tuple(self.ev2(e, env) for e in b[1:])
+        if op == 'If' and len(b) == 4: c = self.ev2(b[1], env); return self.ev2(b[2] if c == 'True' else b[3], env) if c in ('True', 'False') else self.bad('If on %r' % (c,))
+        if op == 'Not': return {'True': 'False', 'False': 'True'}[self.ev2(b[1], env)]
+        if op in ('And', 'Or'): xs = [self.ev2(e, env) for e in b[1:]]; return 'True' if (all if op == 'And' else any)(x == 'True' for x in xs) else 'False'
+        if op in ('Eq', 'Lt', 'Le') and len(b) == 3:
+            x, y = self.ev2(b[1], env), self.ev2(b[2], env)
+            return 'True' if (x == y if op == 'Eq' else x < y if op == 'Lt' else x <= y) else 'False'
+        if op in ('Add', 'Sub', 'Mul') and len(b) == 3:
+            x, y = self.ev2(b[1], env), self.ev2(b[2], env)
+            return x + y if op == 'Add' else x - y if op == 'Sub' else x * y
+        if op == 'GetTuple' and len(b) == 3: return self.ev2(b[1], env)[int(b[2])]
+        if op in self.maps and len(b) == 2: return self.app(op, self.ev2(b[1], env))
+        self.bad('operator %r' % (op,))
+    def bad(self, m): raise ValueError(m)
     def ev(self, b, var, v):
         if b == var: return v
         if isinstance(b, str) or head(b) == 'Rat': return val(b)
@@ -122,7 +165,15 @@ class Mod:
     def app(self, f, v):
         frm, kind, a, body = self.maps[f]
         if v not in self.dom(frm): raise ValueError('%s applied outside its From carrier' % f)
-        return self.ev(body, a, v) if kind == 'body' else a[v]
+        if kind == 'rows':   # WX-TRANSFER-2
+            for p, e in a:
+                env = {}
+                if self.match(p, v, env): return self.ev2(e, env)
+            raise ValueError('%s has no row for %r' % (f, v))
+        if kind == 'body':
+            try: return self.ev(body, a, v)
+            except (ValueError, TypeError, KeyError): return self.ev2(body, {a: v})   # WX-TRANSFER-2: the Crisp fragment
+        return a[v]
     def dist(self, t, a, b):
         k = self.tol.get(t)
         if k == 'Trivial': return Q(0)
@@ -216,7 +267,13 @@ def replay_hive(M, req, res, st):
 
 # ---- M6 Transfers (spec 10.2/10.4), own semantics ----
 TRANSFER_OPS = ('CheckTransfer', 'CheckValuePullback', 'LibraryGap', 'ComposeTransfers', 'CheckTransferHive', 'KernelOf')
-def cases(M, name): mp = M.maps[name]; need(mp[1] == 'cases', 'map %s not replayable' % name); return mp[2]
+class LMap(dict):   # WX-TRANSFER-2: a map read as a table, evaluated on demand (pattern rows, Body maps)
+    def __init__(self, M, name): super().__init__(); self.M, self.name = M, name
+    def __missing__(self, k): v = self.M.app(self.name, k); self[k] = v; return v
+def cases(M, name):
+    mp = M.maps[name]
+    if mp[1] == 'cases': return mp[2]
+    return LMap(M, name)
 def msys(M, name):
     d = M.raw[('MethodSystem', name)]
     return dict(d=d, X=M.dom(field(d, 'States')[1]), A=M.dom(field(d, 'Methods')[1]), r=cases(M, field(d, 'Response')[1]))
@@ -248,7 +305,8 @@ def gauge(M, th, nm, S):
     gens = []
     for x in th[2:]:
         if head(x) == 'Gauge' and x[1] == nm:
-            sy = M.raw[('Symmetry', x[2])]; need(field(sy, 'Of')[1] == nm, 'symmetry of another system')
+          for syn in x[2:]:   # WX-TRANSFER-2: (Gauge Member Symmetry ...)
+            sy = M.raw[('Symmetry', syn)]; need(field(sy, 'Of')[1] == nm, 'symmetry of another system')
             s, a = cases(M, field(sy, 'States')[1]), cases(M, field(sy, 'Methods')[1])
             if not all(S['r'][(s[x_], a[m])] == S['r'][(x_, m)] for x_ in S['X'] for m in S['A']): return None
             gens.append((s, a))
@@ -416,8 +474,15 @@ def main(fx, out):
         if req0 is None and st in ('Checked', 'Refuted'):   # review-2 F5: a verdict with an empty Claim is malformed; identify the request from the line
             try: _lq = read_all(line.split(' => ', 1)[0].split(' ', 1)[1])[0]
             except Exception: _lq = None
-            if head(_lq) in ('KernelOf', 'CheckImplementation', 'ThenContracts') + HIVE_OPS + TRANSFER_OPS:
+            if head(_lq) in ('KernelOf', 'CheckImplementation', 'ThenContracts') + HIVE_OPS + TRANSFER_OPS or isinstance(_lq, str):   # WX-TRANSFER-2: a named request (ex3 CandidatesCA) too
                 rows += 1; bad += 1; print('REJECT    %s: %s verdict with an empty Claim' % (line.split(' => ')[0][:80], st)); continue
+        if st in ('Checked', 'Refuted'):   # WX-TRANSFER-2: FindTransfers/TransportSkill have no handler yet; any verdict on them is forged
+            try: _lq = read_all(line.split(' => ', 1)[0].split(' ', 1)[1])[0]
+            except Exception: _lq = None
+            _m = fm.get(line.split(' ', 1)[0])
+            _dv = [d[2] for d in (_m[2:] if _m else []) if head(d) == 'Derive' and len(d) > 2 and d[1] == _lq] if isinstance(_lq, str) else []
+            if head(_dv[0] if _dv else _lq) in ('FindTransfers', 'TransportSkill'):
+                rows += 1; bad += 1; print('REJECT    %s: %s on a request with no handler' % (line.split(' => ')[0][:80], st)); continue
         if st in ('Checked', 'Refuted') and head(req0) == 'KernelOf' and (not rep or rep[1] != 'True'):   # review-2 F5: a KernelOf verdict must carry a replayable construction
             rows += 1; bad += 1; print('REJECT    %s: KernelOf %s without Replayed True' % (line.split(' => ')[0][:80], st)); continue
         if st not in ('Checked', 'Refuted') or not rep or rep[1] != 'True': continue
@@ -426,6 +491,7 @@ def main(fx, out):
         rows += 1
         try:
             if mod not in mods: mods[mod] = Mod(fm[mod], fm)
+            need(not mods[mod].dup, '%s imports and redeclares %s: InvalidInput, not a verdict' % (mod, ','.join(mods[mod].dup)))
             print('ACCEPT    %s' % replay(mods[mod], req, res))
         except (AssertionError, ValueError, KeyError, IndexError, TypeError, ZeroDivisionError) as e:
             bad += 1; print('REJECT    %s: %s' % (line.split(' => ')[0][:80], e))
