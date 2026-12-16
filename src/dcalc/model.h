@@ -20,7 +20,11 @@ typedef struct {
                             Observe port of a Crisp machine (t-2026-11-23-mettadinc-m0-bool-observe); never found by name */
     int image;           /* M0 type-form To: the values a (To type) map takes, named by the printed type; grows during admission */
     Sx *type;            /* image carriers: their element type (owned); NULL otherwise */
+    int bvw;             /* T-BVTABLE (ours, beyond release): width n of a (BitVector n) (All) carrier; 0 otherwise */
 } DcCarrier;
+/* T-BVTABLE (ours): the table engine enumerates a (BitVector n) (All) carrier only for n <= this bound
+ * (2^12 = 4096 elements, the bound of Product carriers); above it the carrier is refused, never truncated. */
+#define DC_BV_TABLE_MAX_BITS 12
 
 typedef struct {
     char name[DC_MAX_NAME];
@@ -67,11 +71,14 @@ typedef struct { char name[DC_MAX_NAME]; int on; int uniform; } DcMeas;
  * Other tolerance bodies are outside M0 and are noted as unsupported. */
 /* M2 graded bodies: (Discrete), (OneMinusAbsoluteDifference) on rational
  * values, (SymmetricTable (Diagonal v) (a b (Rat p q)) ...) as a kernel. */
-typedef enum { DC_TOL_TRIVIAL = 0, DC_TOL_DISCRETE, DC_TOL_ONE_MINUS_ABS, DC_TOL_SYM_TABLE } DcTolKind;
+/* T-BVTABLE (ours, beyond release): (Meet t ...), doc03 s3.13 l.1174 "the pointwise minimum of tolerances", whose
+ * components are (Pullback map tolerance) or tolerance names; held as the n*n table of distances (the maximum of the
+ * component distances, the distance of the pointwise-minimum similarity). */
+typedef enum { DC_TOL_TRIVIAL = 0, DC_TOL_DISCRETE, DC_TOL_ONE_MINUS_ABS, DC_TOL_SYM_TABLE, DC_TOL_MEET } DcTolKind;
 typedef struct {
     char name[DC_MAX_NAME]; int on; int trivial;
     DcTolKind kind;
-    DcRat *table;        /* SYM_TABLE: n*n kernel values, row-major; else NULL */
+    DcRat *table;        /* SYM_TABLE: n*n kernel values, row-major; MEET: n*n distances, row-major; else NULL */
 } DcTol;
 
 typedef struct {
