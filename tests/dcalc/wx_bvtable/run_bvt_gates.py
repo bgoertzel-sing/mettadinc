@@ -7,7 +7,8 @@ release, and checks every request's status (and, for refusals, a reason fragment
     equals the reference table at every input), agree-or-wrong Refuted, the Meet check Checked at its exact worst
     distance and Refuted just below, the IsZero Subset audit Checked; the generated file must be fresh.
   - bvt_negative: undefined uses refused with their reason (InvalidInput), (BitVector 12) enumerated and answered,
-    (BitVector 13) refused above the bound (Unsupported), a Meet component outside the fragment Unsupported.
+    (BitVector 13) refused above the bound (Unsupported), a Meet component outside the fragment Unsupported,
+    an Implementation with (Pairs P) Unsupported with a reason naming the pair relation (review 1, F1).
   - release: nothing answered (bvt_ops InvalidInput on its #b literals, a beyond-release notation; bvt_negative Unsupported).
 Prints PASS/FAIL per check; exit 1 on any FAIL."""
 import os, re, subprocess, sys
@@ -23,7 +24,8 @@ NEG = [('BvtBadIndex', 'InvalidInput', '(SetBit v i b): bit index 4 is not a bit
        ('BvtAtBound', 'Checked', None),
        ('BvtAboveBound', 'Unsupported', None),
        ('BvtAboveBoundRep', 'Unsupported', '(BitVector 13) (All) has 2^13 elements, above the table engine bound of 2^12 = 4096 elements'),
-       ('BvtBadMeet', 'Unsupported', 'Tolerance M')]
+       ('BvtBadMeet', 'Unsupported', 'Tolerance M'),
+       ('BvtPairs', 'Unsupported', '(Pairs diag) restricts the claim to a pair relation')]
 fails = 0
 def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1

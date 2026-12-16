@@ -3,7 +3,8 @@
 Each mutant patches src/dcalc/model.c (each site found exactly once) in a scratch copy under build/bvt_mutants/<name>,
 builds it, runs run_bvt_gates.py against that binary and requires it to FAIL; the unpatched control must PASS.
 The five mutants the order requires come first; three more cover cases the survey named (SetBit on the wrong index,
-Meet as join, Slice end exclusive) and IsZero inverted."""
+Meet as join, Slice end exclusive) and IsZero inverted.  pairs_ignored (review 1, F1) patches src/dcalc/ops_contracts.c
+so that a (Pairs P) field is dropped again; a site may name its file (default model.c)."""
 import os, sys, shutil, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 SRC = os.path.join(ROOT, 'src', 'dcalc'); OUT = os.path.join(ROOT, 'build', 'bvt_mutants'); CC = os.environ.get('CC', 'gcc')
@@ -21,6 +22,7 @@ MUTANTS = [
                       ('if (dc_rat_cmp(v, tab[a * n + b]) > 0) tab[a * n + b] = v;', 'if (dc_rat_cmp(v, tab[a * n + b]) < 0) tab[a * n + b] = v;')]),
     ('slice_end_exclusive', [('else r = bv_sym((int)(j - i + 1), (k >> i) & bv_mask((int)(j - i + 1)));', 'else r = bv_sym((int)(j - i), (k >> i) & bv_mask((int)(j - i)));')]),
     ('iszero_inverted', [('if (!strcmp(h, "IsZero")) return sx_sym(k == 0 ? "True" : "False");', 'if (!strcmp(h, "IsZero")) return sx_sym(k == 0 ? "False" : "True");')]),
+    ('pairs_ignored', [('ops_contracts.c', '    if (kid(d, "Pairs")) { const char *pr', '    if (0) { const char *pr')]),   # review-1 F1
 ]
 fails = 0
 def report(name, ok, det=''):
@@ -29,11 +31,12 @@ def report(name, ok, det=''):
 def one(name, sites):
     d = os.path.join(OUT, name); shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(SRC, os.path.join(d, 'src', 'dcalc'), ignore=shutil.ignore_patterns('*.o', '*.a'))
-    f = os.path.join(d, 'src', 'dcalc', F); s = open(f).read()
-    for a, b in sites:
+    for site in sites:
+        fn, a, b = site if len(site) == 3 else (F,) + tuple(site)   # optional source file (default model.c)
+        f = os.path.join(d, 'src', 'dcalc', fn); s = open(f).read()
         if s.count(a) != 1: return False, 'patch site found %d times: %r' % (s.count(a), a[:70])
         s = s.replace(a, b)
-    open(f, 'w').write(s)
+        open(f, 'w').write(s)
     bdir = os.path.join(d, 'build')
     bd = subprocess.run(['make', '-s', 'CC=' + CC, 'BUILD=' + bdir, os.path.join(bdir, 'dcalc')], cwd=os.path.join(d, 'src', 'dcalc'),
                         capture_output=True, text=True, timeout=900)

@@ -57,3 +57,12 @@
   (Map f (From W) (To W) (Body ($w) $w))
   (Implementation i (Ideal f) (Actual f) (Audit W) (InputDistance SameW) (OutputDistance M)))
 !(dc.run BvtBadMeet (CheckImplementation i (Grade 1 0)))
+;; review-1 F1: an Implementation with (Pairs P) claims the bound only over the pairs P.  The table engine audits all
+;; pairs of Audit, so it refuses instead of answering (here Actual differs from Ideal on every pair, diagonal included).
+(DC.Module BvtPairs (Profile Graded) (Use BitVectors Contracts)
+  (Carrier W (Of (BitVector 2)) (All)) (Tolerance SameW (On W) (Discrete))
+  (Map f (From W) (To W) (Body ($w) $w))
+  (Map g (From W) (To W) (Body ($w) (SetBit $w 1 0)))
+  (Map diag (From (Tuple (BitVector 2) (BitVector 2))) (To Bool) (Cases ((Tuple $a $b) (Eq $a $b))))
+  (Implementation i (Ideal f) (Actual g) (Audit W) (InputDistance SameW) (OutputDistance SameW) (Pairs diag)))
+!(dc.run BvtPairs (CheckImplementation i (Grade 1 0)))

@@ -58,6 +58,10 @@ static int ct_load(const DcModule *m, const char *name, CtImpl *c, char *why, si
     if (!d) { snprintf(why, wn, "names no declared Implementation (%s)", name); return -1; }
     const char *ia = ct_sym(d, "Ideal"), *aa = ct_sym(d, "Actual"), *au = ct_sym(d, "Audit"), *di = ct_sym(d, "InputDistance"), *dout = ct_sym(d, "OutputDistance");
     if (!ia || !aa || !au || !di || !dout) { snprintf(why, wn, "Implementation %s needs Ideal, Actual, Audit, InputDistance and OutputDistance", name); return -1; }
+    /* T-BVTABLE review-1 F1: (Pairs P) restricts the claim to the pairs of relation P (doc04 l.2270-2289).  The
+     * table engine audits all pairs of Audit and does not evaluate a pair restriction, so a Refuted witness could
+     * lie outside P.  Refuse precisely instead of answering a claim the Implementation does not make. */
+    if (kid(d, "Pairs")) { const char *pr = ct_sym(d, "Pairs"); snprintf(why, wn, "Implementation %s: (Pairs %s) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)", name, pr ? pr : "?"); return -2; }
     /* M6-rest merge model (ours, m6rest registry patch; replaces the M6 ReceiptIdentities flag).  Spec 3.4 and
      * Sec. 10.5 (l.2964-2967, 3018): reconciling forks needs a merge and a correspondence saying which distinctions
      * the forks share.  (Fork F (Of Machine) (Merge label) (Shared Measured|Unmeasured)) names a Merge port of a
