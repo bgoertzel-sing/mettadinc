@@ -1,0 +1,38 @@
+| document | mode | before (start fd80df5) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 8, Refuted 6, Unknown 1 |
+| ex2 | beyond | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 9, Estimated 3, Refuted 3, Unsupported 21 | Checked 9, Estimated 3, Refuted 3, Unsupported 21 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 25, Estimated 2, Refuted 8, Unsupported 57 | Checked 25, Estimated 2, Refuted 8, Unsupported 57 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex2	release	7	AccessPolicyFixed	(CheckNow AssignmentsOnly)	Unsupported	Refuted	Refuted		equals document
+ex2	release	8	AccessPolicyFixed	WholeInterface	Unsupported	Checked	Checked		equals document
+ex2	release	9	AccessPolicyFixed	LiveInterface	Unsupported	Checked	Checked		equals document
+ex2	release	10	AccessPolicyFixed	BobSlice	Unsupported	Checked	Checked		equals document
+ex2	release	11	AccessPolicyFixed	(Defects BobOnly)	Unsupported	Checked	Checked		equals document
+ex2	release	12	AccessPolicyFixed	(InduceExact BobOnly)	Unsupported	Refuted	Refuted		equals document
+ex2	release	13	AccessPolicyFixed	(CheckBehavioral BobOnly)	Unsupported	Refuted	Refuted		equals document
+ex2	release	14	AccessPolicyFixed	BobQuotient	Unsupported	Checked	Checked		equals document
+ex2	release	15	AccessPolicyFixed	BobLiveQuotient	Unsupported	Checked	Checked		equals document
+ex2	beyond	7	AccessPolicyFixed	(CheckNow AssignmentsOnly)	Unsupported	Refuted	Refuted		equals document
+ex2	beyond	8	AccessPolicyFixed	WholeInterface	Unsupported	Checked	Checked		equals document
+ex2	beyond	9	AccessPolicyFixed	LiveInterface	Unsupported	Checked	Checked		equals document
+ex2	beyond	10	AccessPolicyFixed	BobSlice	Unsupported	Checked	Checked		equals document
+ex2	beyond	11	AccessPolicyFixed	(Defects BobOnly)	Unsupported	Checked	Checked		equals document
+ex2	beyond	12	AccessPolicyFixed	(InduceExact BobOnly)	Unsupported	Refuted	Refuted		equals document
+ex2	beyond	13	AccessPolicyFixed	(CheckBehavioral BobOnly)	Unsupported	Refuted	Refuted		equals document
+ex2	beyond	14	AccessPolicyFixed	BobQuotient	Unsupported	Checked	Checked		equals document
+ex2	beyond	15	AccessPolicyFixed	BobLiveQuotient	Unsupported	Checked	Checked		equals document
+
+changed rows: 18; equals document 18

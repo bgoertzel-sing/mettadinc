@@ -1,0 +1,16 @@
+idx	request	status	wall_s	maxrss_mib
+1	 AccessPolicy (CheckBlockPartition NoBreach (Of SoDWatch	Refuted	0.96	131
+2	 AccessPolicy (CheckBlockPartition ClerksOnly (Of ClerkWatch	Refuted	1.05	131
+3	 AccessPolicy (CheckBlockPartition WellFormed (Of Hygiene	Refuted	0.85	132
+4	 AccessPolicyFixed (CheckBlockPartition NoBreach (Of SoDWatch	Checked	20.58	130
+5	 AccessPolicyFixed (CheckBlockPartition ClerksOnly (Of ClerkWatch) (Budget (Unrollings 6	Unknown	0.23	66
+6	 AccessPolicyFixed (CheckBlockPartition ClerksOnlyProved (Of ClerkWatch	Checked	28.35	130
+7	 AccessPolicyFixed (CheckNow AssignmentsOnly	Refuted	0.04	8
+8	 AccessPolicyFixed WholeInterface	Checked	1.05	10
+9	 AccessPolicyFixed LiveInterface	Checked	3.86	187
+10	 AccessPolicyFixed BobSlice	Checked	4.40	632
+11	 AccessPolicyFixed (Defects BobOnly	Checked	0.07	10
+12	 AccessPolicyFixed (InduceExact BobOnly	Refuted	0.01	8
+13	 AccessPolicyFixed (CheckBehavioral BobOnly	Refuted	0.02	8
+14	 AccessPolicyFixed BobQuotient	Checked	4.52	630
+15	 AccessPolicyFixed BobLiveQuotient	Checked	1.96	633
