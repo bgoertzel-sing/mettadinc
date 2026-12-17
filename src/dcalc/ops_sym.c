@@ -1421,7 +1421,8 @@ static Sx *sym_req_minimize(DcRun *r, const SymMod *S, const Sx *q, int slot) {
     int mi = sfind_mach(S, mn);
     if (mi < 0) return dc_invalid(m, "%s: %s names no machine", h, mn);
     const SMach *M = &S->mach[mi];
-    if (S->car[M->states].reach) return sym_req_cone(r, S, q, slot, mi, "a machine on a reach carrier is outside the partition engine; ");   /* T-SYM */
+    if (S->car[M->states].reach && !dc_eval_beyond_release()) return dc_unsupported(m, "%s: a machine on a reach carrier is outside this step of M3", h);   /* release 1 unchanged (decision 2) */
+    if (S->car[M->states].reach) return sym_req_cone(r, S, q, slot, mi, "a machine on a reach carrier is outside the partition engine; ");   /* T-SYM, beyond release */
     SymEnv E; if (senv_init(&E, S->car[M->states].width)) return dc_unsupported(m, "%s: out of memory", h);
     DcBddMgr *bm = E.bm; SymVal av[SYM_MAXP], ob[SYM_MAXP];
     static STest T[SYM_MAXT]; DcBdd cl[SYM_MAXCL]; int nt = 0, ncl = 1, rc = 0; cl[0] = 1;
@@ -1429,7 +1430,8 @@ static Sx *sym_req_minimize(DcRun *r, const SymMod *S, const Sx *q, int slot) {
     rc = sym_refine(bm, S, M, av, ob, E.xv, T, &nt, cl, &ncl, err, sizeof err);
     if (rc == -2) { dc_bdd_free(bm); return dc_invalid(m, "%s: %s", h, err); }
     if (rc == -3) { dc_bdd_free(bm); return dc_unsupported(m, "%s: %s", h, err); }   /* outside the symbolic fragment */
-    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm);   /* T-SYM: past the partition engine, the observation cone */
+    if ((rc || dc_bdd_failed(bm)) && !dc_eval_beyond_release()) { dc_bdd_free(bm); return dc_unsupported(m, "%s: more than %d classes, %d tests or BDD limit", h, SYM_MAXCL, SYM_MAXT); }   /* release 1 unchanged */
+    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm);   /* T-SYM, beyond release: past the partition engine, the observation cone */
         char wy[160]; snprintf(wy, sizeof wy, "more than %d classes, %d tests or BDD limit in the partition engine; ", SYM_MAXCL, SYM_MAXT);
         return sym_req_cone(r, S, q, slot, mi, wy); }
     /* independent self-check: observation bits constant and every action maps a class into one class */
@@ -1558,6 +1560,7 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
     if (S->car[M->states].reach) return dc_unsupported(m, "%s: a machine on a reach carrier is outside this step of M3", h);
     if (S->car[S->map[ei].from].width != S->car[M->states].width) return dc_invalid(m, "Representation %s: encode map is not on the machine states", rn);
     int ew = S->car[S->map[ei].to].width;
+    if (ew > 12 && !dc_eval_beyond_release()) return dc_unsupported(m, "%s: an encoding wider than 12 bits is outside this step of M3", h);   /* release 1 unchanged (decision 2) */
     int wide = ew > SYM_NOW_ENUM_MAXW;   /* fibers enumerated up to this width; wider: projection encodings only (CheckNow) */
     if (wide && beh) return sym_req_proj(r, S, q, h, -1, "an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ");   /* T-SYM: refutation only */
     if (wide && ew > SYM_NOW_PROJ_MAXW) return dc_unsupported(m, "%s: a projection encoding wider than %d bits is outside this step of M3 (SYM_NOW_PROJ_MAXW)", h, SYM_NOW_PROJ_MAXW);
@@ -1569,7 +1572,7 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
     else for (int p = 0; p < M->nobs && !rc; p++) { int r = sym_apply(bm, S, M->obs[p].map, E.xv, &ob[p], err, sizeof err); if (r) rc = r == -2 ? -3 : -2; }
     if (rc == -2) { dc_bdd_free(bm); return dc_invalid(m, "%s: %s", h, err); }
     if (rc == -3) { dc_bdd_free(bm); return dc_unsupported(m, "%s: %s", h, err); }   /* outside the symbolic fragment */
-    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm); if (beh) return sym_req_proj(r, S, q, h, -1, "class, test or BDD limit reached in the partition; ");   /* T-SYM */
+    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm); if (beh && dc_eval_beyond_release()) return sym_req_proj(r, S, q, h, -1, "class, test or BDD limit reached in the partition; ");   /* T-SYM */
         return dc_unsupported(m, "%s: class, test or BDD limit reached", h); }
     int found = 0, port = 0, word[SYM_MAXWD], nw = 0, nfib = 0; uint64_t x = 0, y = 0;
     for (uint64_t c = 0; !wide && c < ((uint64_t)1 << ew) && !found; c++) {
@@ -2337,7 +2340,7 @@ Sx *dc_req_sym(DcRun *r, const Sx *q, const char *head, int slot) {
     if (!strcmp(head, "CheckBlockPartition")) return sym_policy(sym_req_partition(r->m, &S, q));
     if (!strcmp(head, "ClockRates") && r->m->discovery) return sym_req_clock_rates(r, &S, q);   /* M7 opt-in (F07) */
     if (!strcmp(head, "MinimizeForQueries")) return sym_policy(sym_req_minimize(r, &S, q, slot));
-    if (!strcmp(head, "InduceExact") || !strcmp(head, "Defects")) return sym_policy(sym_req_proj(r, &S, q, head, slot, NULL));   /* T-SYM: projection encodings */
+    if ((!strcmp(head, "InduceExact") || !strcmp(head, "Defects")) && dc_eval_beyond_release()) return sym_policy(sym_req_proj(r, &S, q, head, slot, NULL));   /* T-SYM: projection encodings */
     if (!strcmp(head, "CheckNow") || !strcmp(head, "CheckBehavioral") || !strcmp(head, "MeasureBehavioral")) return sym_policy(sym_req_repr(r, &S, q, head));
     return dc_unsupported(r->m, "request %s: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: %d carriers, %d maps, %d machines)", head, S.ncar, S.nmap, S.nmach);
 }
