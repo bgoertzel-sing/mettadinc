@@ -1,0 +1,12 @@
+# WX-RATARITH step 1: first refusal of ls rows 21-24 at the start commit 3cc61aa (origin/main, includes step 8 PR #81)
+# command: cd docs/e0/docs/05_live_memory_part2/validation_bundle && build/dcalc/dcalc [--beyond-release] live_memory.metta memory_goals.metta
+# row = line number of the dcalc output (1-based); doc answers from tests/dcalc/examples_e2e/doc_expected.tsv
+row	mode	doc_answer	status	reason
+21	beyond	Conditional (doc05 l.1728)	Unsupported	library RationalArith is outside the first release
+22	beyond	Conditional (doc05 l.1728)	Unsupported	library RationalArith is outside the first release
+23	beyond	Conditional (doc05 l.1736)	Unsupported	library RationalArith is outside the first release
+24	beyond	Refuted (doc05 l.1744)	Unsupported	library RationalArith is outside the first release
+21	release	Conditional (doc05 l.1728)	Unsupported	library RationalArith is outside the first release
+22	release	Conditional (doc05 l.1728)	Unsupported	library RationalArith is outside the first release
+23	release	Conditional (doc05 l.1736)	Unsupported	library RationalArith is outside the first release
+24	release	Refuted (doc05 l.1744)	Unsupported	library RationalArith is outside the first release
