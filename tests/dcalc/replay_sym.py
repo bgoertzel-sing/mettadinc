@@ -296,6 +296,8 @@ def replay(S, D, digest, req, env):
         need(S.apply(S.mach[mach]['obs'][port][1], S.run(mach, x, word)) != S.apply(S.mach[mach]['obs'][port][1], S.run(mach, y, word)), 'continuation does not separate the pair')
         return 'ok'
     if h in ('InduceExact', 'Defects'): return replay_sym_wx.replay_projection(S, req, env, st, proofs_ok)
+    if h == 'MeasureBehavioral' and st == 'Checked' and find(find(env, 'Evidence'), 'Witness'):   # refutation path: a replayed witness
+        return replay_sym_wx.replay_projection(S, req, env, st, proofs_ok)
     if h == 'MinimizeForQueries' and find(find(find(env, 'Evidence'), 'Certificate'), 'Kind') in (['Kind', 'ReadOffTests'], ['Kind', 'ConeEnumeration']):
         cert = find(find(env, 'Evidence'), 'Certificate')
         return (replay_sym_wx.replay_readoff if find(cert, 'Kind')[1] == 'ReadOffTests' else replay_sym_wx.replay_cone)(S, req[1], env, cert, proofs_ok)

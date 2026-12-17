@@ -138,6 +138,12 @@ def replay_projection(S, req, env, st, proofs_ok):
         need(int(find(v, 'States')[1]) == 1 << len(bits) and find(v, 'Encode')[1] == enc, 'States/Encode differ from the projection')
         na, nt = ints(find(cert, 'ActingActions')); need(nt == len(S.mach[mach]['act']) and 0 <= na <= nt, 'ActingActions out of range')
         spot_obligations(S, mach, enc, bits, ('Current', 'Update')); return 'ok'
+    if h == 'MeasureBehavioral' and st == 'Checked':   # review 1 note: a crisp behavioral defect of 1, attained by a replayed witness
+        v = find(find(env, 'Value'), 'DefectMeasurement'); need(v is not None and find(v, 'Kind') == ['Kind', 'Behavioral'], 'MeasureBehavioral value malformed')
+        d = ints(find(find(v, 'Defect'), 'Interval')); w = find(v, 'Witness')
+        need(d == [1, 1] and w is not None, 'MeasureBehavioral: only a defect of 1 with a witness has a replay (a defect of 0 needs a proof)')
+        need(find(evd, 'Witness') == w, 'MeasureBehavioral: the evidence witness differs from the value witness')
+        check_behavioral_witness(S, mach, enc, w); return 'ok'
     need(h == 'Defects' and st == 'Checked', 'symbolic request %s has no replay' % h)
     val = find(find(env, 'Value'), 'Defects'); parts = {p[1]: p for p in evd[1:] if isinstance(p, list) and p[0] == 'Part'}
     zero = []
@@ -158,9 +164,19 @@ def replay_readoff(S, mach, env, cert, proofs_ok):
     """discrete quotient by read-off tests: bit b of the state = observation bit after a word (or its negation)."""
     W = S.W(mach); r = find(find(env, 'Value'), 'Refinement'); K = int(find(r, 'ConeBits')[1]); ncl = int(find(r, 'Classes')[1])
     need(find(r, 'Discrete') == ['Discrete', 'True'], 'read-off certificate without Discrete True')
-    need(K == W, 'read-off quotient on a cone narrower than the carrier has no replay')
-    tests = find(cert, 'Tests')[1:]; need(sorted(int(find(t, 'Bit')[1]) for t in tests) == list(range(W)), 'read-off tests do not cover every cone bit once')
+    tests = find(cert, 'Tests')[1:]; tb = sorted(int(find(t, 'Bit')[1]) for t in tests)
+    need(len(tb) == K and len(set(tb)) == K and all(0 <= b < W for b in tb), 'read-off tests do not cover every cone bit once')
     B, X = spot(S, W); obs = dict(S.mach[mach]['obs'])
+    if K < W:   # review 1 F2: the bits outside the cone never matter, proved (ConeExact), not taken from BDD supports
+        cx = find(cert, 'ConeExact'); need(cx is not None, 'read-off quotient on a cone narrower than the carrier without a ConeExact proof')
+        need(ints(find(cx, 'Bits')) == tb, 'ConeExact bits differ from the read-off test bits')
+        prs = [x for x in cx[1:] if isinstance(x, list) and x[0] == 'Proof']; rc = reach_info(S, mach)
+        need(1 <= len(prs) <= (2 if rc else 1), 'ConeExact needs one proof (two with a reach machine), %d given' % len(prs))
+        for x in prs: proofs_ok(['ConeExact', x])
+        Y = fibre_mates(B, tb, X); Ra = S.mach[rc[0]]['act'] if rc else []
+        for p, om in S.mach[mach]['obs']: need(B.apply(om, X) == B.apply(om, Y), 'spot check: observation %s reads outside the cone' % p)
+        for l, mp in S.mach[mach]['act'] + Ra: need(proj(tb, B.apply(mp, X)) == proj(tb, B.apply(mp, Y)), 'spot check: action %s is not closed on the cone' % l)
+    else: need(tb == list(range(W)), 'read-off tests do not cover every cone bit once')
     for t in tests:
         proofs_ok(t); b = int(find(t, 'Bit')[1]); o = find(t, 'Observe'); k = int(o[2]); neg = find(t, 'Reads')[1]
         need(neg in ('Plain', 'Negated'), 'Reads must be Plain or Negated')

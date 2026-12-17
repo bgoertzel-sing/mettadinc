@@ -6,7 +6,7 @@ release and in release, and checks each request's status plus result fragments (
   proof checked by cake_lpr, a Refuted one a replayed witness whose least pair agrees with the 12-bit enumeration
   path; non-projections, wider projections and wide CheckBehavioral are Unsupported with the limit named.
 Prints PASS/FAIL per check; exit 1 on any FAIL."""
-import hashlib, os, re, subprocess, sys
+import hashlib, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 DC = os.path.abspath(os.environ.get('DCALC', os.path.join(ROOT, 'build', 'dcalc', 'dcalc')))
 PROOF = '(Proof (Solver cadical-3.0.1) (Format LRAT) (Checker cake_lpr-033aad5)'
@@ -35,7 +35,8 @@ GATES = {'sym_now_wide.metta': [
     ('(CheckBehavioral SwLo)', 'Refuted', ['(Witness (Pair 0 32768) (Word a) (Observe o))', '(Replayed True)']),
     ('(MeasureBehavioral SwLo)', 'Checked', ['(Defect (Interval 1 1))', '(Witness (Pair 0 32768) (Word a) (Observe o))', '(Replayed True)']),
     ('(CheckBehavioral TwoLo)', 'Refuted', ['(Witness (Pair 0 32768) (Word q p) (Observe o))', '(Replayed True)']),
-    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ' + BEH])],
+    ('(CheckBehavioral InLo)', 'Unsupported', ['CheckBehavioral: an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ' + BEH]),
+    ('(Defects OutLo)', 'Checked', ['(Current (Interval 1 1)) (Update (Interval 0 0)) (Behavioral (Interval 1 1))', '(Part Current (CurrentWitness (Pair 0 16384) (Observe o) (Codes 0 0) (Left 0) (Right 1)))', '(Part Update (Obligation Exact))', PROOF, '(Replayed True)'])],
   'sym_cone.metta': [
     ('RingQ', 'Checked', ['(Classes 1024) (Rounds 9) (ConeConfigurations 1024)', '(Cone 0 1 2 3 4 5 6 7 8 9)', '(SelfCheck Stable)', PROOF, '(Replayed True)']),
     ('LiveQ', 'Checked', ['(Classes 10) (Rounds 8) (ConeConfigurations 1024) (ReachableConeConfigurations 10)', '(SelfCheck Stable)', PROOF, '(Replayed True)']),
@@ -45,7 +46,15 @@ GATES = {'sym_now_wide.metta': [
     ('HalvesQ', 'Checked', ['(Discrete True) (Classes 1048576) (ConeBits 20)', '(Kind ReadOffTests)', '(Test (Bit 10) (Word s0) (Observe o 0) (Reads Plain) ' + PROOF, '(Replayed True)']),
     ('LiveQ', 'Checked', ['(Discrete True) (Classes 4) (ConeBits 20)', '(Reach (Iterations 4) (BddNodes 737) (SelfCheck Closed))', PROOF, '(Replayed True)']),
     ('SpinQ', 'Unsupported', ['the quotient is not shown discrete: an action of the reach machine moves more than SYM_IMG_MAXMOVE = 12 bits']),
+    ('NegQ', 'Unsupported', ['the quotient is not shown discrete: no read-off test for state bit 1 with words up to SYM_READOFF_DEPTH = 6'])],
+  'sym_discrete_narrow.metta': [   # review 1 F2: cone 20 bits < carrier 22 bits
+    ('HalvesQ', 'Checked', ['(Discrete True) (Classes 1048576) (ConeBits 20)', '(Kind ReadOffTests)', '(ConeExact (Bits 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19) ' + PROOF, '(Replayed True)']),
+    ('LiveQ', 'Checked', ['(Discrete True) (Classes 4) (ConeBits 20)', '(ConeExact (Bits 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19) ' + PROOF, '(Reach (Iterations 4) (BddNodes 781) (SelfCheck Closed))', '(Replayed True)']),
+    ('SpinQ', 'Unsupported', ['the quotient is not shown discrete: an action of the reach machine moves more than SYM_IMG_MAXMOVE = 12 bits']),
     ('NegQ', 'Unsupported', ['the quotient is not shown discrete: no read-off test for state bit 1 with words up to SYM_READOFF_DEPTH = 6'])]}
+# carrier width of the discrete-quotient rows (a ConeBits below it needs a ConeExact proof)
+CARRIER_W = {('sym_discrete.metta', 'HalvesQ'): 20, ('sym_discrete.metta', 'LiveQ'): 20,
+             ('sym_discrete_narrow.metta', 'HalvesQ'): 22, ('sym_discrete_narrow.metta', 'LiveQ'): 22}
 fails = 0
 def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1
@@ -72,6 +81,8 @@ def run(fx, beyond):
         if ' => ' in l:
             k, v = l.split(' => ', 1); out[k.split(' ', 1)[1] if ' ' in k else k] = v
     return out
+# review 1 note: start from an empty proof store, so no proof stored by an earlier run (or a correct build) can stand in
+for d in (STORE, STORE + '.tmp'): shutil.rmtree(d, ignore_errors=True)
 for fx, rows in GATES.items():
     for beyond in (True, False):
         mode = 'beyond' if beyond else 'release'; out = run(fx, beyond)
@@ -82,7 +93,11 @@ for fx, rows in GATES.items():
             got = m.group(1) if m else None
             miss = [f for f in frags if f not in line]
             report('%s %s %s -> %s' % (fx, mode, claim, st), got == st and not miss, 'status %s, missing %s' % (got, miss))
-            if 'ReadOffTests' in line: report('%s %s %s: one proof per read-off test' % (fx, mode, claim), line.count('(Test (Bit ') == line.count(PROOF) > 0, line[:200])
+            if 'ReadOffTests' in line:
+                nc = line.split('(ConeExact', 1)[1].count(PROOF) if '(ConeExact' in line else 0
+                report('%s %s %s: one proof per read-off test' % (fx, mode, claim), line.count('(Test (Bit ') == line.count(PROOF) - nc > 0, line[:200])
+                cb = re.search(r'\(ConeBits (\d+)\)', line); W = CARRIER_W.get((fx, claim))
+                if cb and W: report('%s %s %s: ConeBits %s of carrier %d, a ConeExact proof when narrower' % (fx, mode, claim, cb.group(1), W), int(cb.group(1)) == W or nc >= 1, line[:200])
             if st == 'Checked' and PROOF in frags: report('%s %s %s: no Conditional' % (fx, mode, claim), 'Conditional' not in line and 'TrustedBackend' not in line, line)
 print('run_sym_gates: %d fixtures, both modes: %s' % (len(GATES), 'PASS' if not fails else 'FAIL (%d)' % fails))
 sys.exit(1 if fails else 0)

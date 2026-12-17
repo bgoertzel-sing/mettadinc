@@ -1988,7 +1988,7 @@ static Sx *sym_req_proj(DcRun *r, const SymMod *S, const Sx *q, const char *h, i
     int dn = wc != NULL, du = wu != NULL, db = wb != NULL;
     if (def && (dn || du) && !db) { sx_free(claim); sx_free(subj); if (wc) sx_free(wc); if (wu) sx_free(wu);
         return dc_unsupported(m, "Defects: behavioral defect: no separating word of length <= %d on the projection (SYM_BEH_REFUTE_DEPTH); a behavioral proof is outside this step of M3", SYM_BEH_REFUTE_DEPTH); }
-    /* zero parts are proved: same code and (observation differs [, or an updated code differs]) is UNSAT */
+    /* zero parts are proved: same code and (observation differs, if Current is zero [, or an updated code differs, if Update is zero]) is UNSAT */
     Sx *ev = dc_form("Evidence", NULL), *val;
     if (ind) {
         char id[160]; snprintf(id, sizeof id, "(Output %s Machine)", slot >= 0 ? m->der[slot].name : "?");
@@ -2011,7 +2011,7 @@ static Sx *sym_req_proj(DcRun *r, const SymMod *S, const Sx *q, const char *h, i
     if (!ind && dn && du) return dc_envelope_scoped(m, VERDICT_HOLDS, rep, claim, subj, val, ev, nrep, &sc);   /* every part attained by a replayed witness */
     Cnf cn; int goal, pr = -1; char pdg[65] = "", why[160] = "proof not attempted";
     memset(&cn, 0, sizeof cn);
-    if (sym_cnf_induce(&cn, S, M, pv, ew, ind || !du, 1, &goal) == 0) pr = sym_prove(&cn, goal, pdg, why, sizeof why); else snprintf(why, sizeof why, "CNF generation failed");
+    if (sym_cnf_induce(&cn, S, M, pv, ew, ind || !du, ind || !dn, &goal) == 0) pr = sym_prove(&cn, goal, pdg, why, sizeof why); else snprintf(why, sizeof why, "CNF generation failed");
     cnf_free(&cn);
     if (pr == 0) { sx_free(val); sx_free(ev); sx_free(claim); sx_free(subj);
         return dc_unsupported(m, "%s: decision diagrams and SAT solver disagree (%s)", h, why); }
@@ -2145,10 +2145,27 @@ static Sx *sym_cone_discrete(DcModule *m, const SymMod *S, const Sx *q, int slot
         sx_push(tl, t);
     }
     if (pr == 0) { sx_free(tl); if (reach) sx_free(reach); snprintf(why, ws, "decision diagrams and SAT solver disagree on a read-off test (%s)", wy); return NULL; }
+    /* The K read-off tests bound the classes from below (2^K); when the cone is narrower than the carrier, the upper
+     * bound (the W - K bits outside the cone never matter, and a reach machine preserves the cone) is proved by the
+     * same two-copy CNF as the cone enumeration, not taken from the BDD supports. */
+    Sx *conex = NULL;
+    if (pr == 1 && K < S->car[M->states].width) {
+        int same = R && R->nact == M->nact; for (int a = 0; same && a < M->nact; a++) if (R->act[a].map != M->act[a].map) same = 0;
+        Sx *cb = dc_form("Bits", NULL); for (int j = 0; j < K; j++) sx_push(cb, dc_int(pv[j]));
+        conex = dc_form("ConeExact", cb, NULL);
+        for (int pass = 0; pass < (R && !same ? 2 : 1) && pr == 1; pass++) {
+            Cnf cn; int goal; char pdg[65] = ""; memset(&cn, 0, sizeof cn);
+            if (sym_cnf_induce(&cn, S, pass ? R : M, pv, K, 1, !pass, &goal) == 0) pr = sym_prove(&cn, goal, pdg, wy, sizeof wy); else { pr = -1; snprintf(wy, sizeof wy, "CNF generation failed"); }
+            cnf_free(&cn);
+            if (pr == 1) sx_push(conex, sym_proof_form(pdg));
+        }
+        if (pr == 0) { sx_free(conex); sx_free(tl); if (reach) sx_free(reach); snprintf(why, ws, "decision diagrams and SAT solver disagree on the cone (%s)", wy); return NULL; }
+    }
     char cb[48]; snprintf(cb, sizeof cb, "%.0f", classes);
     Sx *val = dc_form("Value", dc_form("Refinement", dc_form("Representation", dc_sym(slot >= 0 ? m->der[slot].name : "?"), NULL),
                       dc_form("Discrete", dc_sym("True"), NULL), dc_form("Classes", dc_sym(cb), NULL), dc_form("ConeBits", dc_int(K), NULL), NULL), NULL);
     Sx *cert = dc_form("Certificate", dc_form("Kind", dc_sym("ReadOffTests"), NULL), tl, NULL);
+    if (conex) sx_push(cert, conex);
     if (reach) sx_push(cert, reach);
     Sx *ev = dc_form("Evidence", cert, NULL);
     DcScope sc = { "M3-SymbolicBitVector", -1, "", NULL };

@@ -49,3 +49,5 @@
 !(dc.run SIP (MeasureBehavioral SwLo))
 !(dc.run SIP (CheckBehavioral TwoLo))
 !(dc.run SIP (CheckBehavioral InLo))
+;; review 1 F1: a Current defect with an exact Update: Defects 1, 0, 1, Checked, the proof covers Update only.
+!(dc.run SIP (Defects OutLo))

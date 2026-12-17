@@ -25,12 +25,18 @@ MUTANTS = [
     ('reach_cone_check_skipped', [(S, 'if (R && cone_of(bm, W, ob, 0, rav, R->nact, cone) != cone)', 'if (0 && R && cone_of(bm, W, ob, 0, rav, R->nact, cone) != cone)')]),
     ('reach_scope_dropped', [(S, '    } else memset(mask, 1, n);', '    }\n    memset(mask, 1, n);')]),
     ('reach_fixpoint_skipped', [(S, 'DcBdd Rch = word_bdd(E, st), fr = Rch;', 'DcBdd Rch = 1, fr = 0;')]),
-    ('proof_skipped_proj', [(S, 'if (sym_cnf_induce(&cn, S, M, pv, ew, ind || !du, 1, &goal) == 0) pr = sym_prove(&cn, goal, pdg, why, sizeof why);',
-                                'if (sym_cnf_induce(&cn, S, M, pv, ew, ind || !du, 1, &goal) == 0) pr = 1;')]),
+    ('proof_skipped_proj', [(S, 'if (sym_cnf_induce(&cn, S, M, pv, ew, ind || !du, ind || !dn, &goal) == 0) pr = sym_prove(&cn, goal, pdg, why, sizeof why);',
+                                'if (sym_cnf_induce(&cn, S, M, pv, ew, ind || !du, ind || !dn, &goal) == 0) pr = 1;')]),
     ('proof_skipped_cone', [(S, 'if (sym_cnf_induce(&cn, S, pass ? R : M, pv, K, 1, !pass, &goal) == 0) pr = sym_prove(&cn, goal, pdg, why2, sizeof why2);',
                                 'if (sym_cnf_induce(&cn, S, pass ? R : M, pv, K, 1, !pass, &goal) == 0) pr = 1;')]),
     ('proof_skipped_readoff', [(S, 'if (sym_cnf_readoff(&cn, S, M, &tests[j], pv[j], neg[j], &goal) == 0) pr = sym_prove(&cn, goal, pdg, wy, sizeof wy);',
                                    'if (sym_cnf_readoff(&cn, S, M, &tests[j], pv[j], neg[j], &goal) == 0) pr = 1;')]),
+    # review 1 F1: observations proved even when Current is attained (the false 'solver disagrees' refusal)
+    ('defects_obs_always', [(S, 'ind || !du, ind || !dn, &goal)', 'ind || !du, 1, &goal)')]),
+    # review 1 F2: the discrete quotient on a cone narrower than the carrier without (or with a faked) cone proof
+    ('discrete_cone_proof_dropped', [(S, 'if (pr == 1 && K < S->car[M->states].width) {', 'if (0) {')]),
+    ('discrete_cone_proof_skipped', [(S, 'if (sym_cnf_induce(&cn, S, pass ? R : M, pv, K, 1, !pass, &goal) == 0) pr = sym_prove(&cn, goal, pdg, wy, sizeof wy);',
+                                         'if (sym_cnf_induce(&cn, S, pass ? R : M, pv, K, 1, !pass, &goal) == 0) pr = 1;')]),
     ('beh_checked_unproved', [(S, 'if (!wb) { sx_free(claim); sx_free(subj);',
                                   'if (!wb) return dc_envelope_scoped(m, VERDICT_HOLDS, 1, claim, subj, dc_form("Value", NULL), dc_form("Evidence", NULL), NULL, &sc);\n        if (0) { sx_free(claim); sx_free(subj);')]),
 ]
