@@ -40,7 +40,12 @@ GATES = {'sym_now_wide.metta': [
     ('RingQ', 'Checked', ['(Classes 1024) (Rounds 9) (ConeConfigurations 1024)', '(Cone 0 1 2 3 4 5 6 7 8 9)', '(SelfCheck Stable)', PROOF, '(Replayed True)']),
     ('LiveQ', 'Checked', ['(Classes 10) (Rounds 8) (ConeConfigurations 1024) (ReachableConeConfigurations 10)', '(SelfCheck Stable)', PROOF, '(Replayed True)']),
     ('LeakQ', 'Unsupported', ['the reach machine Ring2 does not preserve the observation cone']),
-    ('WideQ', 'Unsupported', ['the observation cone has 20 state bits; cones wider than SYM_CONE_ENUM_MAXW = 18 bits are not enumerated'])]}
+    ('WideQ', 'Unsupported', ['the observation cone has 20 state bits; cones wider than SYM_CONE_ENUM_MAXW = 18 bits are not enumerated'])],
+  'sym_discrete.metta': [
+    ('HalvesQ', 'Checked', ['(Discrete True) (Classes 1048576) (ConeBits 20)', '(Kind ReadOffTests)', '(Test (Bit 10) (Word s0) (Observe o 0) (Reads Plain) ' + PROOF, '(Replayed True)']),
+    ('LiveQ', 'Checked', ['(Discrete True) (Classes 4) (ConeBits 20)', '(Reach (Iterations 4) (BddNodes 737) (SelfCheck Closed))', PROOF, '(Replayed True)']),
+    ('SpinQ', 'Unsupported', ['the quotient is not shown discrete: an action of the reach machine moves more than SYM_IMG_MAXMOVE = 12 bits']),
+    ('NegQ', 'Unsupported', ['the quotient is not shown discrete: no read-off test for state bit 1 with words up to SYM_READOFF_DEPTH = 6'])]}
 fails = 0
 def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1
@@ -62,5 +67,6 @@ for fx, rows in GATES.items():
             got = m.group(1) if m else None
             miss = [f for f in frags if f not in line]
             report('%s %s %s -> %s' % (fx, mode, claim, st), got == st and not miss, 'status %s, missing %s' % (got, miss))
+            if 'ReadOffTests' in line: report('%s %s %s: one proof per read-off test' % (fx, mode, claim), line.count('(Test (Bit ') == line.count(PROOF) > 0, line[:200])
             if st == 'Checked' and PROOF in frags: report('%s %s %s: no Conditional' % (fx, mode, claim), 'Conditional' not in line and 'TrustedBackend' not in line, line)
 sys.exit(1 if fails else 0)

@@ -2,6 +2,7 @@
 /* M3: symbolic carriers (BitVector words as BDD variables), term maps as
  * per-bit BDD vectors, signature refinement, cone of influence, reachability
  * with words, and symbolic block-partition admission.  Nothing is tabulated. */
+#include <math.h>
 #include "ops_internal.h"
 #include "ops_run.h"
 #include "bdd.h"
@@ -2021,6 +2022,145 @@ static Sx *sym_req_proj(DcRun *r, const SymMod *S, const Sx *q, const char *h, i
     sym_set_conditional(res, dg); return res;
 }
 
+/* ---- part 4c (T-SYM): a discrete quotient past the cone enumeration: read-off tests ----
+ * A test (word w, observation bit) reads off state bit i when obs(w(x)) = x_i (or its negation) for every word x.
+ * Tests are searched backwards (front extension g = f o a) by a beam ranked by the fewest actions after which the
+ * function can depend on x_i (a shortest-path bound over the update supports), then by its other support bits,
+ * words up to SYM_READOFF_DEPTH, beam SYM_READOFF_BEAM; the search is a heuristic, the claim is not: each test is
+ * proved by its own two-copy-free CNF (obs(w(x)) xor x_i unsatisfiable; cadical, replayed by cake_lpr).  When every
+ * cone bit is read off, the quotient is discrete on the cone: 2^K classes on all words, and on a reach carrier the
+ * number of reachable cone configurations, from a decision-diagram fixpoint (image by cofactors on the moved bits,
+ * at most SYM_IMG_MAXMOVE per action) with a closure self-check. */
+#define SYM_READOFF_DEPTH 6
+#define SYM_READOFF_BEAM 16
+#define SYM_IMG_MAXMOVE 12
+typedef struct { DcBdd f; int port, bit, nw, word[SYM_READOFF_DEPTH], score; } RTest;
+static int rt_dist[SYM_MAXW];   /* rt_dist[v]: fewest actions after which reading bit v depends on bit i */
+static int rt_score(DcBddMgr *bm, DcBdd f, int W, int i, unsigned char *sup) {
+    memset(sup, 0, (size_t)W); dc_bdd_support(bm, f, sup);
+    int dmin = 1 << 20, s = 0;
+    for (int v = 0; v < W; v++) if (sup[v]) { if (rt_dist[v] < dmin) dmin = rt_dist[v]; if (v != i) s++; }
+    if (dmin >= (1 << 20)) return -1;   /* bit i never reaches this function */
+    return dmin * 1000 + s;   /* nearest to reading bit i first, then fewest other bits */
+}
+static void rt_distances(DcBddMgr *bm, const SMach *M, const SymVal *av, int W, int i) {
+    unsigned char sup[SYM_MAXW];
+    for (int v = 0; v < W; v++) rt_dist[v] = v == i ? 0 : 1 << 20;
+    for (int it = 0, ch = 1; ch && it < W; it++) { ch = 0;
+        for (int a = 0; a < M->nact; a++) for (int v = 0; v < W; v++) {
+            memset(sup, 0, (size_t)W); dc_bdd_support(bm, av[a].b[v], sup);
+            for (int u = 0; u < W; u++) if (sup[u] && rt_dist[u] + 1 < rt_dist[v]) { rt_dist[v] = rt_dist[u] + 1; ch = 1; }
+        } }
+}
+static int rt_cmp(const void *pa, const void *pb) { const RTest *a = pa, *b = pb; return a->score != b->score ? a->score - b->score : (a->nw - b->nw); }
+static int readoff_search(SymEnv *E, const SMach *M, const SymVal *av, const SymVal *ob, int i, RTest *out, int *neg) {
+    DcBddMgr *bm = E->bm; int W = E->W, nb = 0; unsigned char sup[SYM_MAXW];
+    static RTest beam[SYM_READOFF_BEAM], cand[SYM_READOFF_BEAM * SYM_MAXP + SYM_MAXP * SYM_MAXW];
+    DcBdd xi = E->xv[i], nxi = dc_bdd_not(bm, xi); int nc = 0;
+    rt_distances(bm, M, av, W, i);
+    for (int p = 0; p < M->nobs; p++) for (int k = 0; k < ob[p].w; k++) {
+        RTest t; memset(&t, 0, sizeof t); t.f = ob[p].b[k]; t.port = p; t.bit = k;
+        if (t.f == xi || t.f == nxi) { *out = t; *neg = t.f == nxi; return 1; }
+        if ((t.score = rt_score(bm, t.f, W, i, sup)) >= 0 && nc < (int)(sizeof cand / sizeof *cand)) cand[nc++] = t;
+    }
+    for (int d = 0; ; d++) {
+        qsort(cand, (size_t)nc, sizeof *cand, rt_cmp); nb = 0;
+        for (int c = 0; c < nc && nb < SYM_READOFF_BEAM; c++) {
+            int dup = 0; for (int b = 0; b < nb; b++) if (beam[b].f == cand[c].f) dup = 1;
+            if (!dup) beam[nb++] = cand[c];
+        }
+        if (d == SYM_READOFF_DEPTH || !nb || dc_bdd_failed(bm)) return 0;
+        nc = 0;
+        for (int b = 0; b < nb; b++) for (int a = 0; a < M->nact; a++) {
+            RTest t = beam[b]; t.f = dc_bdd_compose(bm, beam[b].f, av[a].b); if (t.f == beam[b].f) continue;
+            for (int k = t.nw; k > 0; k--) { t.word[k] = t.word[k - 1]; }
+            t.word[0] = a; t.nw++;
+            if (t.f == xi || t.f == nxi) { *out = t; *neg = t.f == nxi; return 1; }
+            if ((t.score = rt_score(bm, t.f, W, i, sup)) >= 0) cand[nc++] = t;
+        }
+    }
+}
+/* CNF: obs bit after the word, xor x_i (xnor when negated); unsatisfiable = the test reads off bit i */
+static int sym_cnf_readoff(Cnf *c, const SymMod *S, const SMach *M, const RTest *t, int i, int neg, int *goal) {
+    int W = S->car[M->states].width, xv[SYM_MAXW];
+    if (cnf_init(c, W)) return -1;
+    for (int v = 0; v < W; v++) xv[v] = v + 1;
+    for (int k = 0; k < t->nw; k++) { CVal o; if (cnf_map(c, S, M->act[t->word[k]].map, xv, &o) || o.w != W) return -1; memcpy(xv, o.b, sizeof(int) * (size_t)W); }
+    CVal o; if (cnf_map(c, S, M->obs[t->port].map, xv, &o) || t->bit >= o.w) return -1;
+    *goal = cnf_xor(c, o.b[t->bit], neg ? -(i + 1) : (i + 1));
+    return c->bad ? -1 : 0;
+}
+/* image of R under a deterministic action: OR over the old values v of the moved bits of R|v and (x_j <-> a_j|v) */
+static DcBdd sym_image(DcBddMgr *bm, DcBdd R, const SymVal *a, const DcBdd *xv, int W, int *ok) {
+    int mv[SYM_MAXW], nm = 0;
+    for (int j = 0; j < W; j++) if (a->b[j] != xv[j]) mv[nm++] = j;
+    if (nm > SYM_IMG_MAXMOVE) { *ok = 0; return 0; }
+    DcBdd img = 0;
+    for (uint32_t v = 0; v < ((uint32_t)1 << nm); v++) {
+        DcBdd r = R; for (int k = 0; k < nm; k++) r = dc_bdd_restrict(bm, r, mv[k], (v >> k) & 1);
+        if (!r) continue;
+        for (int k = 0; k < nm; k++) {
+            DcBdd f = a->b[mv[k]]; for (int k2 = 0; k2 < nm; k2++) f = dc_bdd_restrict(bm, f, mv[k2], (v >> k2) & 1);
+            r = dc_bdd_and(bm, r, dc_bdd_not(bm, dc_bdd_xor(bm, xv[mv[k]], f)));
+        }
+        img = dc_bdd_or(bm, img, r);
+    }
+    return img;
+}
+static Sx *sym_cone_discrete(DcModule *m, const SymMod *S, const Sx *q, int slot, const SMach *M, SymEnv *E, const SymVal *av, const SymVal *ob,
+                             const SMach *R, const SymVal *rav, uint64_t st, const int *pv, int K, char *why, size_t ws) {
+    const char *h = "MinimizeForQueries"; DcBddMgr *bm = E->bm; int W = E->W;
+    static RTest tests[SYM_MAXW]; int neg[SYM_MAXW];
+    for (int j = 0; j < K; j++)
+        if (!readoff_search(E, M, av, ob, pv[j], &tests[j], &neg[j])) {
+            snprintf(why, ws, "no read-off test for state bit %d with words up to SYM_READOFF_DEPTH = %d (beam SYM_READOFF_BEAM = %d)", pv[j], SYM_READOFF_DEPTH, SYM_READOFF_BEAM);
+            return NULL; }
+    double classes = ldexp(1.0, K); int iters = 0;
+    Sx *reach = NULL;
+    if (R) {
+        DcBdd Rch = word_bdd(E, st), fr = Rch; int ok = 1;
+        while (fr && ok && !dc_bdd_failed(bm)) {
+            DcBdd nw = 0; for (int a = 0; a < R->nact && ok; a++) nw = dc_bdd_or(bm, nw, sym_image(bm, fr, &rav[a], E->xv, W, &ok));
+            fr = dc_bdd_and(bm, nw, dc_bdd_not(bm, Rch)); Rch = dc_bdd_or(bm, Rch, fr); iters++;
+        }
+        if (!ok) { snprintf(why, ws, "an action of the reach machine moves more than SYM_IMG_MAXMOVE = %d bits", SYM_IMG_MAXMOVE); return NULL; }
+        for (int a = 0; a < R->nact && !dc_bdd_failed(bm); a++)
+            if (dc_bdd_and(bm, sym_image(bm, Rch, &rav[a], E->xv, W, &ok), dc_bdd_not(bm, Rch))) { snprintf(why, ws, "internal check failed (reach set not closed)"); return NULL; }
+        if (dc_bdd_failed(bm)) { snprintf(why, ws, "BDD node limit reached in the reach fixpoint"); return NULL; }
+        unsigned char in[SYM_MAXW] = {0}; for (int j = 0; j < K; j++) in[pv[j]] = 1;
+        DcBdd P = Rch; for (int v = 0; v < W; v++) if (!in[v]) P = dc_bdd_exists(bm, P, v);
+        classes = dc_bdd_satcount(bm, P) / ldexp(1.0, W - K);
+        reach = dc_form("Reach", dc_form("Iterations", dc_int(iters), NULL), dc_form("BddNodes", u64sym(dc_bdd_nodes(bm)), NULL), dc_form("SelfCheck", dc_sym("Closed"), NULL), NULL);
+    }
+    if (classes > 9007199254740992.0) { if (reach) sx_free(reach); snprintf(why, ws, "more than 2^53 classes"); return NULL; }
+    Sx *tl = dc_form("Tests", NULL); int pr = 1; char wy[160] = "";
+    for (int j = 0; j < K && pr == 1; j++) {
+        Sx *wd = dc_form("Word", NULL); for (int k = 0; k < tests[j].nw; k++) sx_push(wd, dc_sym(M->act[tests[j].word[k]].name));
+        Sx *t = dc_form("Test", dc_form("Bit", dc_int(pv[j]), NULL), wd, dc_form("Observe", dc_sym(M->obs[tests[j].port].name), dc_int(tests[j].bit), NULL),
+                        dc_form("Reads", dc_sym(neg[j] ? "Negated" : "Plain"), NULL), NULL);
+        Cnf cn; int goal; char pdg[65] = ""; memset(&cn, 0, sizeof cn);
+        if (sym_cnf_readoff(&cn, S, M, &tests[j], pv[j], neg[j], &goal) == 0) pr = sym_prove(&cn, goal, pdg, wy, sizeof wy); else { pr = -1; snprintf(wy, sizeof wy, "CNF generation failed"); }
+        cnf_free(&cn);
+        if (pr == 1) sx_push(t, sym_proof_form(pdg));
+        sx_push(tl, t);
+    }
+    if (pr == 0) { sx_free(tl); if (reach) sx_free(reach); snprintf(why, ws, "decision diagrams and SAT solver disagree on a read-off test (%s)", wy); return NULL; }
+    char cb[48]; snprintf(cb, sizeof cb, "%.0f", classes);
+    Sx *val = dc_form("Value", dc_form("Refinement", dc_form("Representation", dc_sym(slot >= 0 ? m->der[slot].name : "?"), NULL),
+                      dc_form("Discrete", dc_sym("True"), NULL), dc_form("Classes", dc_sym(cb), NULL), dc_form("ConeBits", dc_int(K), NULL), NULL), NULL);
+    Sx *cert = dc_form("Certificate", dc_form("Kind", dc_sym("ReadOffTests"), NULL), tl, NULL);
+    if (reach) sx_push(cert, reach);
+    Sx *ev = dc_form("Evidence", cert, NULL);
+    DcScope sc = { "M3-SymbolicBitVector", -1, "", NULL };
+    Sx *subj = dc_form("Subject", dc_form("Machine", dc_sym(M->name), NULL), NULL), *claim = dc_form("Claim", sx_copy(q), NULL);
+    sym_res_nodes = dc_bdd_nodes(bm);
+    if (pr == 1) return dc_envelope_scoped(m, VERDICT_HOLDS, 1, claim, subj, val, ev, NULL, &sc);
+    char buf[512], dg[65]; int bl = snprintf(buf, sizeof buf, "%s|%s|%s|discrete", m->digest, h, M->name); dc_sha256_hex(buf, (size_t)bl, dg);
+    char rs[256]; snprintf(rs, sizeof rs, "decision-diagram answer; read-off tests not yet replayed by a checked proof (%s)", wy);
+    Sx *res = dc_envelope_scoped(m, VERDICT_HOLDS, 1, claim, subj, val, ev, rs, &sc);
+    sym_set_conditional(res, dg); return res;
+}
+
 /* ---- part 4b (T-SYM): MinimizeForQueries past the partition engine, on the observation cone ----
  * The cone is the least set of state bits containing the supports of the observations and closed under the
  * supports of every action's update of a cone bit (BDD supports, exact).  Two-copy CNF: words agreeing on the
@@ -2080,8 +2220,11 @@ static Sx *sym_req_cone(DcRun *r, const SymMod *S, const Sx *q, int slot, int mi
         return dc_unsupported(m, "%s: %sthe reach machine %s does not preserve the observation cone; outside this step of M3", h, why, R->name); }
     int K = 0, pv[SYM_MAXW], obw = 0; for (int i = 0; i < W; i++) if ((cone >> i) & 1) pv[K++] = i;
     for (int p = 0; p < M->nobs; p++) obw += ob[p].w;
-    if (K > SYM_CONE_ENUM_MAXW || obw > 64) { dc_bdd_free(bm);
-        return dc_unsupported(m, "%s: %sthe observation cone has %d state bits; cones wider than SYM_CONE_ENUM_MAXW = %d bits are not enumerated", h, why, K, SYM_CONE_ENUM_MAXW); }
+    if (K > SYM_CONE_ENUM_MAXW || obw > 64) {   /* past the enumeration: a discrete quotient by read-off tests, else refused */
+        char dw[256] = "";
+        Sx *dres = K > SYM_CONE_ENUM_MAXW && obw <= 64 ? sym_cone_discrete(m, S, q, slot, M, &E, av, ob, R, rav, st, pv, K, dw, sizeof dw) : NULL;
+        dc_bdd_free(bm); if (dres) return dres;
+        return dc_unsupported(m, "%s: %sthe observation cone has %d state bits; cones wider than SYM_CONE_ENUM_MAXW = %d bits are not enumerated%s%s", h, why, K, SYM_CONE_ENUM_MAXW, dw[0] ? ", and the quotient is not shown discrete: " : "", dw); }
     uint32_t n = (uint32_t)1 << K; int na = 0, nra = 0, ida[SYM_MAXP], idr[SYM_MAXP];
     for (int a = 0; a < M->nact; a++) { int mv = 0; for (int j = 0; j < K; j++) if (av[a].b[pv[j]] != E.xv[pv[j]]) mv = 1; if (mv) ida[na++] = a; }
     for (int a = 0; R && a < R->nact; a++) { int mv = 0; for (int j = 0; j < K; j++) if (rav[a].b[pv[j]] != E.xv[pv[j]]) mv = 1; if (mv) idr[nra++] = a; }
