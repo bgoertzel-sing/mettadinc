@@ -20,6 +20,7 @@
 #include "families.h"
 #include "maprules.h"
 #include "ops_internal.h"
+#include "api.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -154,6 +155,40 @@ static Sx *term_list(Fe *f, const Sx *t, const Env *e) {
         size_t np = pr ? pr->n - 1 : 0;
         if (bo->n != 3 || bo->items[1]->kind != SX_LIST || bo->items[1]->n != 1 || bo->items[1]->items[0]->kind != SX_SYM)
             return fe_fail(f, "Families: map %s: expected (Body ($x) expr)", h);
+        if (np && n - 1 == np && f->out && dc_eval_beyond_release()) {
+            /* WX-DPROC (t-2026-12-17-mettadinc-wx-dproc-lawmap; beyond release): (f p1 .. pk) with every parameter and no
+             * argument names the instance map, as doc03 writes (Kernel (step calm)) (RewardLaw (pnl calm)) and the reference
+             * evaluator reads it (metta_eval.py instance(), l.307-316).  The instance is a Body map fam-inst-N on the same
+             * From/To whose body is the elaborated body with the parameters bound; identical instances are shared.  Ours:
+             * the instance name and sharing. */
+            const Sx *fr = field(md, "From"), *to = field(md, "To");
+            if (!fr || !to) return fe_fail(f, "Families: map %s needs From and To", h);
+            Sx *av[FE_MAXV]; Env e2; e2.n = 0;
+            for (size_t i = 0; i < np; i++) {
+                const Sx *b = pr->items[i + 1], *v = b->kind == SX_LIST && b->n == 2 ? b->items[0] : NULL;
+                if (!v || v->kind != SX_SYM) { for (size_t j = 0; j < i; j++) sx_free(av[j]); return fe_fail(f, "Families: map %s: a parameter must be ($p Carrier)", h); }
+                if (!(av[i] = term(f, t->items[i + 1], e))) { for (size_t j = 0; j < i; j++) sx_free(av[j]); return NULL; }
+                const Sx *en = b->items[1]->kind == SX_SYM ? sym_enum(f, b->items[1]->text) : NULL;
+                if (!en || !in_enum(en, av[i])) {
+                    char ab[96]; { char *s2 = sx_print(av[i]); snprintf(ab, sizeof ab, "%s", s2); free(s2); }
+                    for (size_t j = 0; j <= i; j++) sx_free(av[j]);
+                    return fe_fail(f, en ? "Families: map %s: argument %s is not an element of its parameter carrier" : "Families: map %s: parameter carrier of %s is not a symbol carrier", h, ab);
+                }
+                e2.var[e2.n] = v->text; e2.val[e2.n] = av[i]; e2.n++;
+            }
+            Sx *nb = term(f, bo->items[2], &e2);
+            for (size_t i = 0; i < np; i++) sx_free(av[i]);
+            if (!nb) return NULL;
+            Sx *bd = sx_list(); sx_push(bd, sx_sym("Body")); sx_push(bd, sx_copy(bo->items[1])); sx_push(bd, nb);
+            char *bs = sx_print(bd), *ts = sx_print(to), *fs = sx_print(fr); size_t kl = strlen(bs) + strlen(ts) + strlen(fs) + 8; char *key = malloc(kl);
+            snprintf(key, kl, "B|%s|%s|%s", fs, ts, bs); free(bs); free(ts); free(fs);
+            for (int i = 0; i < f->ni; i++) if (!strcmp(f->ikey[i], key)) { free(key); sx_free(bd); char in[32]; snprintf(in, sizeof in, "fam-inst-%d", i); return sx_sym(in); }
+            if (f->ni >= FE_MAXI) { free(key); sx_free(bd); return fe_fail(f, "Families: more than %d map instances", FE_MAXI); }
+            int hit = f->ni; f->ikey[f->ni++] = key;
+            char in[32]; snprintf(in, sizeof in, "fam-inst-%d", hit);
+            sx_push(f->out, dc_form("Map", dc_sym(in), sx_copy(fr), sx_copy(to), bd, NULL));
+            return sx_sym(in);
+        }
         if (n - 1 != np + 1) return fe_fail(f, "Families: map %s applied to %zu arguments; it takes %zu parameters and the argument", h, n - 1, np);
         if (np + 1 > FE_MAXV) return fe_fail(f, "Families: map %s has too many parameters", h);
         Sx *av[FE_MAXV]; Env e2; e2.n = 0;
@@ -405,6 +440,40 @@ static void fe_table_rules(Fe *f, const Sx *d) {
     if (dc_mr_total(&mr, &miss)) { char *s = sx_print(en->items[miss + 1]); fe_invalid(f, "Map %s: not total; no value for %s", nm, s); free(s); }
     free(buf);
 }
+/* WX-DPROC (t-2026-12-17-mettadinc-wx-dproc-lawmap; beyond release, ours): an imported declaration keeps the meaning it
+ * has in its home module, as the reference evaluator reads it (metta_eval.py lookup/apply evaluate an imported map in
+ * its own module).  So the declarations of M that an imported one refers to (helpers not on the Only list, e.g. the
+ * fills, after and quoting maps behind step) come along, transitively.  A helper whose name this module also declares,
+ * differently, would change that meaning: Unsupported with the reason. */
+static void imp_syms(const Sx *x, const char **out, int *n, int max) {
+    if (x->kind == SX_SYM) { if (x->text[0] != '$' && *n < max) { for (int i = 0; i < *n; i++) if (!strcmp(out[i], x->text)) return; out[(*n)++] = x->text; } return; }
+    for (size_t i = 0; x->kind == SX_LIST && i < x->n; i++) imp_syms(x->items[i], out, n, max);
+}
+static const Sx *named(const Sx *mod, const char *nm, int skip_import) {
+    for (size_t k = 2; mod && k < mod->n; k++) { const Sx *e = mod->items[k];
+        if (skip_import && sx_head_is(e, "Import")) continue;
+        if (e->kind == SX_LIST && e->n >= 2 && sx_is_sym(e->items[1], nm) && !sx_head_is(e, "Use") && !sx_head_is(e, "Profile")) return e; }
+    return NULL;
+}
+static void imp_deps(Fe *f, const Sx *raw, const Sx *src, const Sx *imp) {
+    for (int i = 0; i < f->nd && !f->bad; i++) {
+        int mine = 0; for (size_t k = 2; k < src->n && !mine; k++) if (src->items[k] == f->d[i]) mine = 1;
+        if (!mine) continue;   /* only declarations that came from M */
+        static const char *sy[4096]; int ns = 0; imp_syms(f->d[i], sy, &ns, 4096);
+        for (int k = 0; k < ns && !f->bad; k++) {
+            if (f->d[i]->n >= 2 && sx_is_sym(f->d[i]->items[1], sy[k])) continue;   /* its own name */
+            const Sx *h = named(src, sy[k], 1); if (!h) continue;   /* not a declaration of M */
+            int have = 0; for (int j = 0; j < f->nd && !have; j++) if (f->d[j] == h) have = 1;
+            if (have) continue;
+            const Sx *loc = named(raw, sy[k], 1);
+            if (loc) { if (sx_equal(loc, h)) continue;
+                fe_fail(f, "Families: (Import %s (Only ..)): %s, which the imported %s uses, is also declared in this module", imp->items[1]->kind == SX_SYM ? imp->items[1]->text : "?", sy[k], f->d[i]->items[1]->kind == SX_SYM ? f->d[i]->items[1]->text : "?"); return; }
+            int dup = 0; for (int j = 0; j < f->nd && !dup; j++) if (f->d[j]->n >= 2 && sx_is_sym(f->d[j]->items[1], sy[k]) && !sx_head_is(f->d[j], "Use")) dup = 1;
+            if (dup) continue;
+            if (f->nd < FE_MAXD) f->d[f->nd++] = h; else { fe_fail(f, "Families: too many declarations"); return; }
+        }
+    }
+}
 int dc_families_expand(const Sx *all, const Sx *raw, Sx **out, char *why, size_t wn) {
     *out = NULL;
     if (!raw || !uses_families(raw)) return 0;
@@ -421,6 +490,7 @@ int dc_families_expand(const Sx *all, const Sx *raw, Sx **out, char *why, size_t
             if (e->kind != SX_LIST || e->n < 2 || e->items[1]->kind != SX_SYM) continue;
             for (size_t j = 1; j < only->n; j++) if (sx_equal(only->items[j], e->items[1])) { if (f->nd < FE_MAXD) f->d[f->nd++] = e; break; }
         }
+        if (dc_eval_beyond_release()) imp_deps(f, raw, src, d);   /* WX-DPROC */
     }
     Sx *o = sx_list(); sx_push(o, sx_copy(raw->items[0])); sx_push(o, sx_copy(raw->items[1]));
     f->out = o;

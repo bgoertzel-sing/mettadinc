@@ -10,6 +10,7 @@
 #include "laws.h"
 #include "api.h"
 #include "maprules.h"
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -884,6 +885,15 @@ static Sx *st_close(const Sx *e, int depth) {
         Sx *l3 = st_close(e->items[3], depth); if (!l3) return NULL;
         Sx *l = sx_list(); sx_push(l, sx_copy(e->items[0])); sx_push(l, sx_copy(e->items[1])); sx_push(l, sx_copy(e->items[2])); sx_push(l, l3); return l;
     }
+    if (sx_head_is(e, "If") && e->n == 4) {   /* lazy, as the closed arithmetic reads If: a law-valued branch (split-pnl) is taken whole */
+        Sx *c = st_close(e->items[1], depth); if (!c) return NULL;
+        Sx *cc = st_canon(c); sx_free(c);
+        int t = sx_is_sym(cc, "True") || sx_is_sym(cc, "1"), f = sx_is_sym(cc, "False") || sx_is_sym(cc, "0");
+        if (t || f) { sx_free(cc); return st_close(e->items[t ? 2 : 3], depth); }
+        Sx *l = sx_list(); sx_push(l, sx_copy(e->items[0])); sx_push(l, cc);
+        for (size_t i = 2; i < 4; i++) { Sx *b = st_close(e->items[i], depth); if (!b) { sx_free(l); return NULL; } sx_push(l, b); }
+        return l;
+    }
     if (sx_head_is(e, "Switch") && st_uses(st_law_src, "Families")) {
         if (e->n < 3) { st_mc_fail("a Switch inside a law term needs a key and arms%s%s", "", NULL); return NULL; }
         Sx *k = st_close(e->items[1], depth); if (!k) return NULL;
@@ -1474,9 +1484,12 @@ static Sx *st_env(DcModule *m, DcVerdict v, const Sx *q, const char *subjk, cons
     if (p && p->n == 2) { sx_free(p->items[1]); p->items[1] = dc_sym("M4-StochasticReplay"); }
     return res;
 }
+static Sx *st_req_dproc(DcRun *r, const Sx *q, const char *head);   /* WX-DPROC, stoch_dproc.c */
+static int dp_has(const Sx *src);
 Sx *dc_req_stoch(DcRun *r, const Sx *q, const char *head, int slot) {
     DcModule *m = r->m; char err[256]; static StMod S; int ovf = 0; (void)slot;
     dc_q_arena_reset();   /* D1: big rationals of the previous request are dead (answers are copied into Sx) */
+    if (dc_eval_beyond_release() && dp_has(m->source)) { Sx *dp = st_req_dproc(r, q, head); if (dp) return dp; }   /* WX-DPROC: beyond release only */
     int rrc = st_read(m->source, &S, err, sizeof err);
     if (rrc == -2) { char ub[160]; return dc_unsupported(m, "stochastic module: form outside the stochastic backend fragment (libraries: %s): %s", dc_module_uses(m->source, ub, sizeof ub), err); }
     if (rrc) return dc_invalid(m, "stochastic module: %s", err);
@@ -1957,3 +1970,5 @@ Sx *dc_req_stoch(DcRun *r, const Sx *q, const char *head, int slot) {
     }
     return dc_unsupported(m, "request %s: stochastic head not implemented yet (M4)", head);
 }
+
+#include "stoch_dproc.c"   /* WX-DPROC: one translation unit with the law-leaf evaluator */

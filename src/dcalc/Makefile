@@ -27,3 +27,5 @@ clean:
 .PHONY: all clean tests
 # D1: rat.c #includes qrat.c (one translation unit), so rebuild rat.o when qrat.c changes
 $(BUILD)/rat.o: qrat.c
+# WX-DPROC: stoch.c #includes stoch_dproc.c (one translation unit)
+$(BUILD)/stoch.o: stoch_dproc.c
