@@ -31,11 +31,13 @@ def replay(lines, tag, fx=EX2):
     return r.returncode, (r.stdout.strip().splitlines() or [''])
 need_bk = bool(os.environ.get('DCALC_CADICAL')) and bool(os.environ.get('DCALC_CAKE_LPR'))
 if not need_bk: print('FAIL  proof backend not configured (DCALC_CADICAL, DCALC_CAKE_LPR)'); print('run_replay_neg: FAIL'); sys.exit(1)
-out = subprocess.run([DC, EX2], capture_output=True, text=True, timeout=600).stdout
+out = subprocess.run([DC, '--beyond-release', EX2], capture_output=True, text=True, timeout=600).stdout
 lines = [l + '\n' for l in out.splitlines() if ' => ' in l]
 rows = {l.split(' => ', 1)[0]: l for l in lines if l.startswith('AccessPolicyFixed ')}   # key: module and request
 CASES = [(n, 'AccessPolicyFixed ' + r, p, x) for n, r, p, x in CASES]
 bad = 0
+# t-2026-12-17-mettadinc-wx-dproc-lawmap step 0: the step-7 symbolic answers are beyond release only (decision 2), so
+# every run here is --beyond-release; release refusals are gated by run_sym_gates.py against fd80df5.
 rc, msg = replay(lines, 'control')
 ok = rc == 0 and len(lines) == 15 and msg[-1] == 'replay: 14 replayed, 1 not Checked/Refuted, 0 failed' and all(c[1] in rows for c in CASES)
 print('%s  control: %s' % ('PASS' if ok else 'FAIL', msg[-1])); bad += not ok
@@ -58,7 +60,7 @@ FX = [('sym_discrete_narrow.metta', 'replay: 2 replayed, 2 not Checked/Refuted, 
 nfx = 0
 for fx, want, cases in FX:
     path = os.path.join(HERE, 'fixtures', fx)
-    fo = subprocess.run([DC, path], capture_output=True, text=True, timeout=600, cwd=os.path.join(HERE, 'fixtures')).stdout
+    fo = subprocess.run([DC, '--beyond-release', path], capture_output=True, text=True, timeout=600, cwd=os.path.join(HERE, 'fixtures')).stdout
     fl = [l + '\n' for l in fo.splitlines() if ' => ' in l]; fr = {l.split(' => ', 1)[0]: l for l in fl}
     rc, msg = replay(fl, 'control_' + fx[:-6], path); ok = rc == 0 and msg[-1] == want and all(c[1] in fr for c in cases)
     print('%s  control %s: %s' % ('PASS' if ok else 'FAIL', fx, msg[-1])); bad += not ok; nfx += 1

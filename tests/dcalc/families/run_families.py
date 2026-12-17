@@ -101,6 +101,11 @@ EX2_ST = ['Refuted', 'Refuted', 'Refuted', EX2_DD, 'Unknown', EX2_DD,
           'Refuted', EX2_DD, EX2_DD, EX2_DD, EX2_DD, 'Refuted', 'Refuted', EX2_DD, EX2_DD]
 EX2_SUM = ('replay: 14 replayed, 1 not Checked/Refuted, 0 failed' if EX2_BK
            else 'replay: 6 replayed, 9 not Checked/Refuted, 0 failed')
+# t-2026-12-17-mettadinc-wx-dproc-lawmap step 0 (decision 2, release 1 unchanged): release mode refuses rows 7-15 as at
+# fd80df5; the symbolic answers above are beyond release only.
+EX2_ST_REL = ['Refuted', 'Refuted', 'Refuted', EX2_DD, 'Unknown', EX2_DD] + ['Unsupported'] * 9
+EX2_SUM_REL = ('replay: 5 replayed, 10 not Checked/Refuted, 0 failed' if EX2_BK
+               else 'replay: 3 replayed, 12 not Checked/Refuted, 0 failed')
 # DCALC_FAMILIES_SKIP_EX2=1 (set only by run_families_mutants.py, t-2026-11-26-mettadinc-families-gates-2 item 1):
 # skip ex2 for a mutant binary; a dropped-last-element For on ex2 peaked at about 4.2 GB RSS.  The unmutated
 # families step always runs it.
@@ -110,14 +115,15 @@ for mode in ([] if SKIP_EX2 else [[], ['--beyond-release']]):
     tag = mode[0] if mode else 'release'
     o = subprocess.run([DC] + mode + [EX2], capture_output=True, text=True, timeout=300).stdout
     st = [re.sub(r'^.* => \(Result \(Status ([A-Za-z]+)\).*$', r'\1', l) for l in o.splitlines() if ' => ' in l]
-    report('For/ex2 (%s, proof backend %s): 15 answers with the expected status list' % (tag, 'on' if EX2_BK else 'off'), st == EX2_ST, st)
+    want_st, want_sum = (EX2_ST, EX2_SUM) if mode else (EX2_ST_REL, EX2_SUM_REL)
+    report('For/ex2 (%s, proof backend %s): 15 answers with the expected status list' % (tag, 'on' if EX2_BK else 'off'), st == want_st, st)
     tf = os.path.join(ROOT, 'build', 'families_ex2_%s.out' % tag.strip('-'))
     with open(tf, 'w') as fh: fh.write(o)
     rp = subprocess.run([sys.executable, os.path.join(ROOT, 'tests', 'dcalc', 'replay.py'), EX2, tf],
                         capture_output=True, text=True, timeout=300)
     last = (rp.stdout.strip().splitlines() or [''])[-1]
-    report('For/ex2 (%s): replay.py re-elaborates and replays, "%s"' % (tag, EX2_SUM),
-           rp.returncode == 0 and last == EX2_SUM, [rp.returncode, last])
+    report('For/ex2 (%s): replay.py re-elaborates and replays, "%s"' % (tag, want_sum),
+           rp.returncode == 0 and last == want_sum, [rp.returncode, last])
 
 # t-2026-11-26-mettadinc-families-followups-v2 step 3: Families + M6/M7 expansion is elaborated, never silently skipped.
 M67_EXP = {('release', 'FB0'): ('Refuted', '(Witness (Word 2)'),

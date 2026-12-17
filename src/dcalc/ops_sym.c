@@ -93,7 +93,7 @@ static int sym_term(SymCtx *c, const Sx *t, SymVal *o) {
         int i; if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0 || arg_idx(c, t->items[2], a.w, &i)) return rc < -1 ? rc : -1;
         o->w = 1; o->b[0] = a.b[i]; return 0;
     }
-    if (!strcmp(h, "Gather") && n >= 3) {   /* (Gather x i1 ... ik): bit j of the result is bit i_j of x */
+    if (!strcmp(h, "Gather") && dc_eval_beyond_release() && n >= 3) {   /* (Gather x i1 ... ik): bit j of the result is bit i_j of x */
         if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0) return rc < -1 ? rc : -1;
         if (n - 2 > SYM_MAXW) return sterr(c->err, c->es, "Gather: more indices than the widest word", t);
         for (size_t k = 2; k < n; k++) { int i; if (arg_idx(c, t->items[k], a.w, &i)) return -1; o->b[k - 2] = a.b[i]; }
@@ -229,7 +229,7 @@ static int sym_ceval(const Sx *t, const char *var, uint64_t x, int W, uint64_t *
     const char *h = t->items[0]->text; size_t n = t->n;
 #define EV(k, vv, ww) if (sym_ceval(t->items[k], var, x, W, &vv, &ww)) return -1
     if (!strcmp(h, "BitAt") && n == 3) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || i >= (uint64_t)wa) return -1; *v = (a >> i) & 1; *w = 1; return 0; }
-    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= 64) { EV(1, a, wa); if (wa < 0) return -1; uint64_t r = 0;
+    if (!strcmp(h, "Gather") && dc_eval_beyond_release() && n >= 3 && n - 2 <= 64) { EV(1, a, wa); if (wa < 0) return -1; uint64_t r = 0;
         for (size_t k = 2; k < n; k++) { if (!lit_of(t->items[k], &i) || i >= (uint64_t)wa) return -1; r |= ((a >> i) & 1) << (k - 2); }
         *v = r; *w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || !lit_of(t->items[3], &j) || j < i || j >= (uint64_t)wa) return -1;
@@ -336,7 +336,7 @@ static int cnf_term(CCtx *x, const Sx *t, CVal *o) {
 #define CT(k, v) if (cnf_term(x, t->items[k], &v)) return -1
 #define IX(k, v, lim) (lit_of(t->items[k], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w)) return -1; o->w = 1; o->b[0] = a.b[i]; return 0; }
-    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { CT(1, a); if (a.w < 0) return -1;
+    if (!strcmp(h, "Gather") && dc_eval_beyond_release() && n >= 3 && n - 2 <= SYM_MAXW) { CT(1, a); if (a.w < 0) return -1;
         for (size_t k = 2; k < n; k++) { if (!IX(k, i, a.w)) return -1; o->b[k - 2] = a.b[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w) || !IX(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t k = i; k <= j; k++) o->b[k - i] = a.b[k]; return 0; }
@@ -1274,7 +1274,7 @@ static int lin_term(const Sx *t, const char *var, int W, LVal *o) {
 #define LT(k, v) if (lin_term(t->items[k], var, W, &v)) return -1
 #define LX(k, v, lim) (lit_of(t->items[k], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w)) return -1; o->w = 1; o->row[0] = a.row[i]; o->c[0] = a.c[i]; return 0; }
-    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { LT(1, a); if (a.w < 0) return -1;
+    if (!strcmp(h, "Gather") && dc_eval_beyond_release() && n >= 3 && n - 2 <= SYM_MAXW) { LT(1, a); if (a.w < 0) return -1;
         for (size_t k = 2; k < n; k++) { if (!LX(k, i, a.w)) return -1; o->row[k - 2] = a.row[i]; o->c[k - 2] = a.c[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w) || !LX(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t q = i; q <= j; q++) { o->row[q - i] = a.row[q]; o->c[q - i] = a.c[q]; } return 0; }
@@ -1370,7 +1370,7 @@ static int sup_term(const Sx *t, const char *var, int W, MVal *o) {
 #define ST(q, v) if (sup_term(t->items[q], var, W, &v)) return -1
 #define SX_(q, v, lim) (lit_of(t->items[q], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w)) return -1; o->w = 1; o->m[0] = a.m[i]; return 0; }
-    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { ST(1, a); if (a.w < 0) return -1;
+    if (!strcmp(h, "Gather") && dc_eval_beyond_release() && n >= 3 && n - 2 <= SYM_MAXW) { ST(1, a); if (a.w < 0) return -1;
         for (size_t k = 2; k < n; k++) { if (!SX_(k, i, a.w)) return -1; o->m[k - 2] = a.m[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w) || !SX_(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t q = i; q <= j; q++) o->m[q - i] = a.m[q]; return 0; }

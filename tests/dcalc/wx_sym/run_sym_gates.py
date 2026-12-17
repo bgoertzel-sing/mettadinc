@@ -12,7 +12,7 @@ DC = os.path.abspath(os.environ.get('DCALC', os.path.join(ROOT, 'build', 'dcalc'
 PROOF = '(Proof (Solver cadical-3.0.1) (Format LRAT) (Checker cake_lpr-033aad5)'
 BEH = 'no separating word of length <= 2 on the projection (SYM_BEH_REFUTE_DEPTH); a behavioral proof is outside this step of M3'
 NOTPROJ = 'an encoding wider than 12 bits that is not a projection of distinct state bits is outside this step of M3'
-# fixture -> [(claim, status, [fragments that must occur])]; same answers in both modes
+# fixture -> [(claim, status, [fragments that must occur])], beyond release (release: release_fd80df5.tsv)
 GATES = {'sym_now_wide.metta': [
     ('(CheckNow InLo)', 'Checked', ['(Holds (Fibers 8192))', PROOF, '(Replayed True)']),
     ('(CheckNow OutLo)', 'Refuted', ['(Witness (Pair 0 16384) (Word) (Observe o))', '(Replayed True)']),
@@ -81,11 +81,21 @@ def run(fx, beyond):
         if ' => ' in l:
             k, v = l.split(' => ', 1); out[k.split(' ', 1)[1] if ' ' in k else k] = v
     return out
+# release mode: the statuses and reasons the fd80df5 binary gave (release_fd80df5.tsv, recorded by t-2026-12-17-mettadinc-
+# wx-dproc-lawmap; release 1 unchanged under decision 2)
+REL = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, 'release_fd80df5.tsv')).readlines()[1:] if l.strip()]
 # review 1 note: start from an empty proof store, so no proof stored by an earlier run (or a correct build) can stand in
 for d in (STORE, STORE + '.tmp'): shutil.rmtree(d, ignore_errors=True)
 for fx, rows in GATES.items():
     for beyond in (True, False):
         mode = 'beyond' if beyond else 'release'; out = run(fx, beyond)
+        if not beyond:   # t-2026-12-17-mettadinc-wx-dproc-lawmap step 0 (decision 2): release refuses as fd80df5 did
+            want = [r for r in REL if r[0] == fx]
+            report('%s release: %d results, as at fd80df5' % (fx, len(want)), len(out) == len(want), 'got %d' % len(out))
+            for _, claim, st, why in want:
+                line = out.get(claim, ''); m = re.search(r'\(Status (\w+)\)', line); rs = re.search(r'\(Reason "((?:\\.|[^"\\])*)"', line)
+                report('%s release %s -> %s, reason as at fd80df5' % (fx, claim, st), m and m.group(1) == st and (rs.group(1) if rs else '') == why, line[:240])
+            continue
         report('%s %s: %d results' % (fx, mode, len(rows)), len(out) == len(rows), 'got %d' % len(out))
         replay_proofs(fx, mode, out)
         for claim, st, frags in rows:
