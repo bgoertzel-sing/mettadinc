@@ -6,7 +6,7 @@ release and in release, and checks each request's status plus result fragments (
   proof checked by cake_lpr, a Refuted one a replayed witness whose least pair agrees with the 12-bit enumeration
   path; non-projections, wider projections and wide CheckBehavioral are Unsupported with the limit named.
 Prints PASS/FAIL per check; exit 1 on any FAIL."""
-import os, re, subprocess, sys
+import hashlib, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 DC = os.path.abspath(os.environ.get('DCALC', os.path.join(ROOT, 'build', 'dcalc', 'dcalc')))
 PROOF = '(Proof (Solver cadical-3.0.1) (Format LRAT) (Checker cake_lpr-033aad5)'
@@ -50,9 +50,23 @@ fails = 0
 def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1
     print('%s  %s%s' % ('PASS' if ok else 'FAIL', name, '' if ok else '  :: ' + det[:300]), flush=True)
+STORE = os.path.join(ROOT, 'build', 'sym_gate_proofs')
+def replay_proofs(fx, mode, out):
+    """Every (Proof ...) names a CNF by sha256; the run stored it (DCALC_PROOF_STORE) with its LRAT, and the gate
+    re-checks the pair with cake_lpr itself: a Checked answer whose proof was not produced, or does not check, fails."""
+    cake = os.environ.get('DCALC_CAKE_LPR'); n = 0
+    for claim, line in out.items():
+        for dg in re.findall(r'\(CnfSha256 "([0-9a-f]*)"\)', line):
+            n += 1; cnf, lrat = os.path.join(STORE, dg + '.cnf'), os.path.join(STORE, dg + '.lrat')
+            ok = len(dg) == 64 and os.path.exists(cnf) and os.path.exists(lrat) and hashlib.sha256(open(cnf, 'rb').read()).hexdigest() == dg
+            if ok and cake:
+                c = subprocess.run([cake, cnf, lrat], capture_output=True, text=True, timeout=600); ok = c.returncode == 0 and 's VERIFIED UNSAT' in c.stdout
+            report('%s %s %s: proof %s replayed by cake_lpr' % (fx, mode, claim, dg[:12]), ok and bool(cake), 'missing, mismatched or rejected (DCALC_CAKE_LPR %s)' % cake)
+    return n
 def run(fx, beyond):
+    os.makedirs(STORE, exist_ok=True); os.makedirs(STORE + '.tmp', exist_ok=True)   # same file system: the store is filled by rename
     p = subprocess.run([DC] + (['--beyond-release'] if beyond else []) + [fx], cwd=os.path.join(HERE, 'fixtures'),
-                       capture_output=True, text=True, timeout=600)
+                       capture_output=True, text=True, timeout=600, env=dict(os.environ, DCALC_PROOF_STORE=STORE, DCALC_PROOF_DIR=STORE + '.tmp'))
     out = {}
     for l in p.stdout.splitlines():
         if ' => ' in l:
@@ -62,6 +76,7 @@ for fx, rows in GATES.items():
     for beyond in (True, False):
         mode = 'beyond' if beyond else 'release'; out = run(fx, beyond)
         report('%s %s: %d results' % (fx, mode, len(rows)), len(out) == len(rows), 'got %d' % len(out))
+        replay_proofs(fx, mode, out)
         for claim, st, frags in rows:
             line = out.get(claim, ''); m = re.search(r'\(Status (\w+)\)', line)
             got = m.group(1) if m else None
@@ -69,4 +84,5 @@ for fx, rows in GATES.items():
             report('%s %s %s -> %s' % (fx, mode, claim, st), got == st and not miss, 'status %s, missing %s' % (got, miss))
             if 'ReadOffTests' in line: report('%s %s %s: one proof per read-off test' % (fx, mode, claim), line.count('(Test (Bit ') == line.count(PROOF) > 0, line[:200])
             if st == 'Checked' and PROOF in frags: report('%s %s %s: no Conditional' % (fx, mode, claim), 'Conditional' not in line and 'TrustedBackend' not in line, line)
+print('run_sym_gates: %d fixtures, both modes: %s' % (len(GATES), 'PASS' if not fails else 'FAIL (%d)' % fails))
 sys.exit(1 if fails else 0)
