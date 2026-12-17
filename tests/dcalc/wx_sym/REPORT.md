@@ -53,11 +53,11 @@ Order items (projects/mettadinc/orders/2026-12-16-mettadinc-wx-sym.md, A1-A6 in 
 | A5 gates + mutants (silent limit widen, skipped reach obligation, symbolic Checked without replayed proof) + runner in run-all | done | f0a2c81; gates re-check every CNF/LRAT with cake_lpr; 1 control + 10 mutants PASS (383 s); independent replay replay_sym_wx.py + run_replay_neg.py (1 control + 14 corrupted answers) PASS in 72 s, commit ed7ad8a; run-all steps wx_sym_gates, wx_sym_mutants, wx_sym_replay_neg |
 | A6 e2e regen, before/after, run-all with env.sh, byte-diff of all tracked .metta both modes | done | run-all #2 at head ed7ad8a with env.sh sourced: rc=0, 68 steps, dcalc-run-all: PASS (02:46-03:58, wall ~72 min); 2d02705 (e2e regen), 9350b1a (before/after); byte-diff 702 outputs complete: 11 changed = ex2 beyond+release, 8 new wx_sym fixture outputs, belief_memory beyond (start TIMEOUT at 300 s; no-timeout rerun bytediff_notimeout.py: identical, 65/65 lines) |
 | U1 a row answered by special-casing example names | not the case | added src/tools lines contain no ex2 name (alice, bob, AccessPolicy, SoDWatch, ClerkWatch, Hygiene, staff, clerk, WholeInterface, LiveInterface): 0 hits |
-| U2 a symbolic Checked where the table says Refuted, or a Checked without a replayed proof | not the case | all 18 changed rows equal doc03; gates fail any Checked whose named CNF/LRAT is missing or not VERIFIED by cake_lpr; mutants proof_skipped_* caught; replay.py replays all 14 Checked/Refuted ex2 answers (0 failed); without a pinned backend, Conditional (TrustedBackend) |
+| U2 a symbolic Checked where the table says Refuted, or a Checked without a replayed proof | not the case | all 18 changed rows equal doc03; gates fail any Checked whose named CNF/LRAT is missing or not VERIFIED by cake_lpr; mutants proof_skipped_* caught; replay.py (dispatching to replay_sym_wx.py) replays all 14 Checked/Refuted ex2 answers (0 failed); without a pinned backend, Conditional (TrustedBackend) |
 
 Standing checks:
 - Committed; not pushed (the order says never push). Branch hive/t-2026-12-16-mettadinc-wx-sym in work/wxsym-wt, start fd80df5.
 - Checksums: `git diff fd80df5..HEAD -- docs/e0` is empty.
 - Credit: the new code is ours (wx-sym). Expected values come from Ben's doc03 (doc_expected.tsv, unchanged).
 - No notes or chat text in the repo. Lane notes and logs stay in work/tmp/wxsym.
-- Out of scope, untouched: DecisionProcess, Statistics, Until Steps, Families.
+- Out of scope, untouched: DecisionProcess, Statistics, Until Steps, Families. The one families file changed (tests/dcalc/families/run_families.py, ed7ad8a) only updates its stored ex2 expectation to the new answers; no Families code changed.
