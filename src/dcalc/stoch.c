@@ -874,7 +874,7 @@ static Sx *st_call(const Sx *d, const char *f, const Sx *arg, int depth) {
     if (!r) return NULL;
     if (to && to->n == 2 && !sx_head_is(to->items[1], "Law")) {
         Sx *c = st_canon(r); sx_free(r); r = c;
-        if (st_vfree(r) || dc_law_head(r) || !st_in_type(to->items[1], r)) { char *rs = sx_print(r); char w[200]; snprintf(w, sizeof w, "the map call (%.40s %.60s) gives %.60s, not a closed value in its To", f, ab, rs); free(rs); sx_free(r); st_mc_fail("%s%s", w, NULL); return NULL; }
+        if (st_vfree(r) || dc_law_head(r) || !st_in_type(to->items[1], r)) { char *rs = sx_print(r); char w[256]; snprintf(w, sizeof w, "the map call (%.40s %.60s) gives %.60s, not a closed value in its To", f, ab, rs); free(rs); sx_free(r); st_mc_fail("%.199s%s", w, NULL); return NULL; }
     }
     return r;
 }

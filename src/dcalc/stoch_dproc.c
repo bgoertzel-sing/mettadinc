@@ -98,7 +98,7 @@ static int dp_load(const Sx *src, const char *nm, DpProc *D, int *ovf) {   /* 0 
     for (int x = 0; x < ns; x++) for (int a = 0; a < na; a++) {
         Sx *arg = dp_tuple2(D->st[x], D->ac[a]); DcLaw L; char *xs = sx_print(arg);
         int rc = dp_law_at(src, kf->items[1], arg, &L, ovf);
-        if (rc) { char w[300]; snprintf(w, sizeof w, "kernel of %s at %.60s: %s", nm, xs, dp_why); free(xs); sx_free(arg); return dp_fail(rc, "%s", w); }
+        if (rc) { char w[640]; snprintf(w, sizeof w, "kernel of %s at %.60s: %s", nm, xs, dp_why); free(xs); sx_free(arg); return dp_fail(rc, "%s", w); }
         for (int y = 0; y < ns; y++) D->P[x][a][y] = dc_q(0, 1, ovf);
         DcQ sum = dc_q(0, 1, ovf);
         for (size_t i = 0; i < L.n; i++) { int y = dp_idx(D->st, ns, L.val[i]);
@@ -107,7 +107,7 @@ static int dp_load(const Sx *src, const char *nm, DpProc *D, int *ovf) {   /* 0 
         dc_law_free(&L);
         if (dc_q_cmp(sum, dc_q(1, 1, ovf))) { dp_fail(-1, "kernel of %s at %.60s: the masses do not sum to 1", nm, xs); free(xs); sx_free(arg); return -1; }
         rc = dp_law_at(src, rf->items[1], arg, &D->RL[x][a], ovf);
-        if (rc) { char w[300]; snprintf(w, sizeof w, "reward law of %s at %.60s: %s", nm, xs, dp_why); free(xs); sx_free(arg); return dp_fail(rc, "%s", w); }
+        if (rc) { char w[640]; snprintf(w, sizeof w, "reward law of %s at %.60s: %s", nm, xs, dp_why); free(xs); sx_free(arg); return dp_fail(rc, "%s", w); }
         if (dc_law_expect(&D->RL[x][a], &D->r[x][a], ovf)) { dp_fail(-1, "reward law of %s at %.60s: a value is not a rational", nm, xs); free(xs); sx_free(arg); return -1; }
         free(xs); sx_free(arg);
     }
@@ -596,7 +596,8 @@ static Sx *dp_req_with(DcModule *m, const Sx *q, const char *head, DpProc *D, co
     { int found = 0;
       for (int x = 0; x < D->ns && !found; x++) for (int a = 0; a < D->na && !found; a++) for (int c = 0; c < nc && !found; c++) {
           DcQ pc = dc_q(0, 1, ovf); for (int y = 0; y < D->ns; y++) if (code[y] == c) pc = dc_q_add(pc, D->P[x][a][y], ovf);
-          if (dc_q_is_zero(pc)) continue; found = 1;
+          if (dc_q_is_zero(pc)) continue;
+          found = 1;
           for (int y = 0; y < D->ns; y++) if (code[y] == c) {
               DcQ hv = dc_q_div(D->P[x][a][y], pc, ovf);
               for (int z = 0; z < D->ns; z++) if (st_veq(D->st[z]->items[j], D->st[y]->items[j])) w[z] = hv; } }
