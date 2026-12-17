@@ -2,6 +2,7 @@
 /* M3: symbolic carriers (BitVector words as BDD variables), term maps as
  * per-bit BDD vectors, signature refinement, cone of influence, reachability
  * with words, and symbolic block-partition admission.  Nothing is tabulated. */
+#include <math.h>
 #include "ops_internal.h"
 #include "ops_run.h"
 #include "bdd.h"
@@ -90,6 +91,12 @@ static int sym_term(SymCtx *c, const Sx *t, SymVal *o) {
     if (!strcmp(h, "BitAt") && n == 3) {
         int i; if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0 || arg_idx(c, t->items[2], a.w, &i)) return rc < -1 ? rc : -1;
         o->w = 1; o->b[0] = a.b[i]; return 0;
+    }
+    if (!strcmp(h, "Gather") && n >= 3) {   /* (Gather x i1 ... ik): bit j of the result is bit i_j of x */
+        if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0) return rc < -1 ? rc : -1;
+        if (n - 2 > SYM_MAXW) return sterr(c->err, c->es, "Gather: more indices than the widest word", t);
+        for (size_t k = 2; k < n; k++) { int i; if (arg_idx(c, t->items[k], a.w, &i)) return -1; o->b[k - 2] = a.b[i]; }
+        o->w = (int)(n - 2); return 0;
     }
     if (!strcmp(h, "Slice") && n == 4) {
         int i, j; if ((rc = sym_term(c, t->items[1], &a)) || a.w < 0 || arg_idx(c, t->items[2], a.w, &i) || arg_idx(c, t->items[3], a.w, &j)) return rc < -1 ? rc : -1;
@@ -221,6 +228,9 @@ static int sym_ceval(const Sx *t, const char *var, uint64_t x, int W, uint64_t *
     const char *h = t->items[0]->text; size_t n = t->n;
 #define EV(k, vv, ww) if (sym_ceval(t->items[k], var, x, W, &vv, &ww)) return -1
     if (!strcmp(h, "BitAt") && n == 3) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || i >= (uint64_t)wa) return -1; *v = (a >> i) & 1; *w = 1; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= 64) { EV(1, a, wa); if (wa < 0) return -1; uint64_t r = 0;
+        for (size_t k = 2; k < n; k++) { if (!lit_of(t->items[k], &i) || i >= (uint64_t)wa) return -1; r |= ((a >> i) & 1) << (k - 2); }
+        *v = r; *w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || !lit_of(t->items[3], &j) || j < i || j >= (uint64_t)wa) return -1;
         *w = (int)(j - i + 1); *v = (a >> i) & cmask(*w); return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { EV(1, a, wa); if (wa < 0 || !lit_of(t->items[2], &i) || !lit_of(t->items[3], &j) || i >= (uint64_t)wa || j >= (uint64_t)wa) return -1;
@@ -325,6 +335,8 @@ static int cnf_term(CCtx *x, const Sx *t, CVal *o) {
 #define CT(k, v) if (cnf_term(x, t->items[k], &v)) return -1
 #define IX(k, v, lim) (lit_of(t->items[k], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w)) return -1; o->w = 1; o->b[0] = a.b[i]; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { CT(1, a); if (a.w < 0) return -1;
+        for (size_t k = 2; k < n; k++) { if (!IX(k, i, a.w)) return -1; o->b[k - 2] = a.b[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w) || !IX(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t k = i; k <= j; k++) o->b[k - i] = a.b[k]; return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { CT(1, a); if (a.w < 0 || !IX(2, i, a.w) || !IX(3, j, a.w)) return -1;
@@ -1105,6 +1117,11 @@ static Sx *sym_req_partition(DcModule *m, const SymMod *S, const Sx *q) {
 #define SYM_MAXCL 256
 #define SYM_MAXT 64
 #define SYM_MAXWD 8
+/* CheckNow/CheckBehavioral enumerate the fibers of the encoding up to this width (2^12 fibers).  Wider
+ * CheckNow encodings are answered only when each code bit is one state bit (a projection), by
+ * quantifying the other state bits, up to SYM_NOW_PROJ_MAXW (fiber count kept in an int). */
+#define SYM_NOW_ENUM_MAXW 12
+#define SYM_NOW_PROJ_MAXW 30
 typedef struct { int nw, word[SYM_MAXWD], port, bit; DcBdd f; } STest;
 
 static int sym_split(DcBddMgr *bm, DcBdd *cl, int *ncl, DcBdd f) {   /* 1 split, 0 none, -1 overflow */
@@ -1256,6 +1273,8 @@ static int lin_term(const Sx *t, const char *var, int W, LVal *o) {
 #define LT(k, v) if (lin_term(t->items[k], var, W, &v)) return -1
 #define LX(k, v, lim) (lit_of(t->items[k], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w)) return -1; o->w = 1; o->row[0] = a.row[i]; o->c[0] = a.c[i]; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { LT(1, a); if (a.w < 0) return -1;
+        for (size_t k = 2; k < n; k++) { if (!LX(k, i, a.w)) return -1; o->row[k - 2] = a.row[i]; o->c[k - 2] = a.c[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w) || !LX(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t q = i; q <= j; q++) { o->row[q - i] = a.row[q]; o->c[q - i] = a.c[q]; } return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { LT(1, a); if (a.w < 0 || !LX(2, i, a.w) || !LX(3, j, a.w)) return -1;
@@ -1350,6 +1369,8 @@ static int sup_term(const Sx *t, const char *var, int W, MVal *o) {
 #define ST(q, v) if (sup_term(t->items[q], var, W, &v)) return -1
 #define SX_(q, v, lim) (lit_of(t->items[q], &v) && v < (uint64_t)(lim))
     if (!strcmp(h, "BitAt") && n == 3) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w)) return -1; o->w = 1; o->m[0] = a.m[i]; return 0; }
+    if (!strcmp(h, "Gather") && n >= 3 && n - 2 <= SYM_MAXW) { ST(1, a); if (a.w < 0) return -1;
+        for (size_t k = 2; k < n; k++) { if (!SX_(k, i, a.w)) return -1; o->m[k - 2] = a.m[i]; } o->w = (int)(n - 2); return 0; }
     if (!strcmp(h, "Slice") && n == 4) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w) || !SX_(3, j, a.w) || j < i) return -1;
         o->w = (int)(j - i + 1); for (uint64_t q = i; q <= j; q++) o->m[q - i] = a.m[q]; return 0; }
     if (!strcmp(h, "SwapBits") && n == 4) { ST(1, a); if (a.w < 0 || !SX_(2, i, a.w) || !SX_(3, j, a.w)) return -1;
@@ -1392,6 +1413,7 @@ static Sx *sym_cone(const SymMod *S, const SMach *M) {
     return dc_form("Cone", dc_form("Pass", dc_sym("Syntactic"), NULL), dc_form("Kept", dc_int(kept), NULL), dc_form("Width", dc_int(W), NULL), bits, NULL);
 }
 
+static Sx *sym_req_cone(DcRun *r, const SymMod *S, const Sx *q, int slot, int mi, const char *why);
 static Sx *sym_req_minimize(DcRun *r, const SymMod *S, const Sx *q, int slot) {
     DcModule *m = r->m; const char *h = "MinimizeForQueries", *mn; char err[256];
     if (sname(q, 1, &mn)) return dc_invalid(m, "%s: field machine missing or not a name", h);
@@ -1399,7 +1421,7 @@ static Sx *sym_req_minimize(DcRun *r, const SymMod *S, const Sx *q, int slot) {
     int mi = sfind_mach(S, mn);
     if (mi < 0) return dc_invalid(m, "%s: %s names no machine", h, mn);
     const SMach *M = &S->mach[mi];
-    if (S->car[M->states].reach) return dc_unsupported(m, "%s: a machine on a reach carrier is outside this step of M3", h);
+    if (S->car[M->states].reach) return sym_req_cone(r, S, q, slot, mi, "a machine on a reach carrier is outside the partition engine; ");   /* T-SYM */
     SymEnv E; if (senv_init(&E, S->car[M->states].width)) return dc_unsupported(m, "%s: out of memory", h);
     DcBddMgr *bm = E.bm; SymVal av[SYM_MAXP], ob[SYM_MAXP];
     static STest T[SYM_MAXT]; DcBdd cl[SYM_MAXCL]; int nt = 0, ncl = 1, rc = 0; cl[0] = 1;
@@ -1407,7 +1429,9 @@ static Sx *sym_req_minimize(DcRun *r, const SymMod *S, const Sx *q, int slot) {
     rc = sym_refine(bm, S, M, av, ob, E.xv, T, &nt, cl, &ncl, err, sizeof err);
     if (rc == -2) { dc_bdd_free(bm); return dc_invalid(m, "%s: %s", h, err); }
     if (rc == -3) { dc_bdd_free(bm); return dc_unsupported(m, "%s: %s", h, err); }   /* outside the symbolic fragment */
-    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm); return dc_unsupported(m, "%s: more than %d classes, %d tests or BDD limit", h, SYM_MAXCL, SYM_MAXT); }
+    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm);   /* T-SYM: past the partition engine, the observation cone */
+        char wy[160]; snprintf(wy, sizeof wy, "more than %d classes, %d tests or BDD limit in the partition engine; ", SYM_MAXCL, SYM_MAXT);
+        return sym_req_cone(r, S, q, slot, mi, wy); }
     /* independent self-check: observation bits constant and every action maps a class into one class */
     int ok = 1; uint64_t rep[SYM_MAXCL]; double sz[SYM_MAXCL];
     for (int i = 0; i < ncl; i++) { dc_bdd_min_word(bm, cl[i], &rep[i]); sz[i] = dc_bdd_satcount(bm, cl[i]); }
@@ -1518,6 +1542,7 @@ static int sym_replay_pair(const SymMod *S, const SMach *M, int ei, uint64_t x, 
     if (crun(S, M, x, word, nw, port, &ox) || crun(S, M, y, word, nw, port, &oy)) return 0;
     return ox != oy;
 }
+static Sx *sym_req_proj(DcRun *r, const SymMod *S, const Sx *q, const char *h, int slot, const char *why_wide);
 static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
     DcModule *m = r->m; const char *rn, *mn, *en; char err[256]; int mi, ei, meas = !strcmp(h, "MeasureBehavioral"), beh = meas || !strcmp(h, "CheckBehavioral");
     if (sname(q, 1, &rn)) return dc_invalid(m, "%s: field representation missing or not a name", h);
@@ -1533,7 +1558,9 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
     if (S->car[M->states].reach) return dc_unsupported(m, "%s: a machine on a reach carrier is outside this step of M3", h);
     if (S->car[S->map[ei].from].width != S->car[M->states].width) return dc_invalid(m, "Representation %s: encode map is not on the machine states", rn);
     int ew = S->car[S->map[ei].to].width;
-    if (ew > 12) return dc_unsupported(m, "%s: an encoding wider than 12 bits is outside this step of M3", h);
+    int wide = ew > SYM_NOW_ENUM_MAXW;   /* fibers enumerated up to this width; wider: projection encodings only (CheckNow) */
+    if (wide && beh) return sym_req_proj(r, S, q, h, -1, "an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); ");   /* T-SYM: refutation only */
+    if (wide && ew > SYM_NOW_PROJ_MAXW) return dc_unsupported(m, "%s: a projection encoding wider than %d bits is outside this step of M3 (SYM_NOW_PROJ_MAXW)", h, SYM_NOW_PROJ_MAXW);
     SymEnv E; if (senv_init(&E, S->car[M->states].width)) return dc_unsupported(m, "%s: out of memory", h);
     DcBddMgr *bm = E.bm; SymVal enc, av[SYM_MAXP], ob[SYM_MAXP]; static STest T[SYM_MAXT]; DcBdd cl[SYM_MAXCL]; int nt = 0, ncl = 1, rc = 0;
     { int r = sym_apply(bm, S, ei, E.xv, &enc, err, sizeof err); if (!r) r = mach_acts(&E, S, M, av, err, sizeof err);
@@ -1542,9 +1569,10 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
     else for (int p = 0; p < M->nobs && !rc; p++) { int r = sym_apply(bm, S, M->obs[p].map, E.xv, &ob[p], err, sizeof err); if (r) rc = r == -2 ? -3 : -2; }
     if (rc == -2) { dc_bdd_free(bm); return dc_invalid(m, "%s: %s", h, err); }
     if (rc == -3) { dc_bdd_free(bm); return dc_unsupported(m, "%s: %s", h, err); }   /* outside the symbolic fragment */
-    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm); return dc_unsupported(m, "%s: class, test or BDD limit reached", h); }
+    if (rc || dc_bdd_failed(bm)) { dc_bdd_free(bm); if (beh) return sym_req_proj(r, S, q, h, -1, "class, test or BDD limit reached in the partition; ");   /* T-SYM */
+        return dc_unsupported(m, "%s: class, test or BDD limit reached", h); }
     int found = 0, port = 0, word[SYM_MAXWD], nw = 0, nfib = 0; uint64_t x = 0, y = 0;
-    for (uint64_t c = 0; c < ((uint64_t)1 << ew) && !found; c++) {
+    for (uint64_t c = 0; !wide && c < ((uint64_t)1 << ew) && !found; c++) {
         DcBdd F = 1; uint64_t rep, w;
         for (int k = 0; k < ew; k++) F = dc_bdd_and(bm, F, ((c >> k) & 1) ? enc.b[k] : dc_bdd_not(bm, enc.b[k]));
         if (!dc_bdd_min_word(bm, F, &rep)) continue;
@@ -1563,6 +1591,34 @@ static Sx *sym_req_repr(DcRun *r, const SymMod *S, const Sx *q, const char *h) {
                     found = 1; x = rep; y = w; port = T[t].port; nw = T[t].nw; memcpy(word, T[t].word, (size_t)nw * sizeof(int)); break;
                 }
             }
+        }
+    }
+    if (wide) {   /* CheckNow, projection encoding: every code bit is one state bit (Gather, Slice) */
+        int pv[SYM_MAXW], W = S->car[M->states].width; unsigned char used[SYM_MAXW] = {0};
+        for (int k = 0; k < ew; k++) {
+            pv[k] = -1; for (int v = 0; v < W; v++) if (enc.b[k] == E.xv[v]) pv[k] = v;
+            if (pv[k] < 0 || used[pv[k]]) { dc_bdd_free(bm); return dc_unsupported(m, "%s: an encoding wider than 12 bits that is not a projection of distinct state bits is outside this step of M3", h); }
+            used[pv[k]] = 1;
+        }
+        /* N(code) = some observation bit takes both values on the fiber: (exists free. o) and (exists free. not o) */
+        DcBdd N = 0;
+        for (int p = 0; p < M->nobs; p++) for (int k = 0; k < ob[p].w; k++) {
+            DcBdd e1 = ob[p].b[k], e0 = dc_bdd_not(bm, ob[p].b[k]);
+            for (int v = 0; v < W; v++) if (!used[v]) { e1 = dc_bdd_exists(bm, e1, v); e0 = dc_bdd_exists(bm, e0, v); }
+            N = dc_bdd_or(bm, N, dc_bdd_and(bm, e1, e0));
+        }
+        if (N == 0) nfib = 1 << ew;   /* every fiber of a projection is non-empty and constant */
+        else {   /* least code c in N (bit ew-1 most significant), then the enumeration path's choice on fiber c */
+            uint64_t c = 0, rep, w; DcBdd G = N, F = 1;
+            for (int k = ew - 1; k >= 0; k--) { DcBdd g0 = dc_bdd_restrict(bm, G, pv[k], 0); if (g0 != 0) G = g0; else { G = dc_bdd_restrict(bm, G, pv[k], 1); c |= (uint64_t)1 << k; } }
+            for (int k = 0; k < ew; k++) F = dc_bdd_and(bm, F, ((c >> k) & 1) ? enc.b[k] : dc_bdd_not(bm, enc.b[k]));
+            nfib = (int)c + 1;
+            if (dc_bdd_min_word(bm, F, &rep))
+                for (int p = 0; p < M->nobs && !found; p++) for (int k = 0; k < ob[p].w; k++) {
+                    DcBdd d = dc_bdd_eval(bm, ob[p].b[k], rep) ? dc_bdd_not(bm, ob[p].b[k]) : ob[p].b[k];
+                    if (dc_bdd_min_word(bm, dc_bdd_and(bm, F, d), &w)) { found = 1; x = rep; y = w; port = p; nw = 0; break; }
+                }
+            if (!found && !dc_bdd_failed(bm)) { dc_bdd_free(bm); return dc_unsupported(m, "%s: internal check failed (no separating observation on the least non-constant fiber)", h); }
         }
     }
     int failed = dc_bdd_failed(bm); size_t nodes = dc_bdd_nodes(bm); dc_bdd_free(bm);
@@ -1758,6 +1814,518 @@ static int nat_twin_check(const SymMod *S, char *err, size_t es) {
     return 0;
 }
 
+/* ---- part 5b (T-SYM): InduceExact, Defects and behavioral refutation on a projection encoding ----
+ * A projection encoding (Gather, Slice of distinct state bits P) has non-empty fibers, and a
+ * function of the state is constant on every fiber iff its support lies in P.  For a vector V
+ * of such functions, Bad(x) = some bit k with V_k(x) and (exists free. not V_k), or the dual:
+ * x has a fiber partner y with V(y) != V(x).  The least x in any Bad, then the least partner
+ * y, then the first vector, is the canonical witness (the M0 order: least pair, first label).
+ * Checked answers carry one two-copy CNF (same code, some observation or updated code bit
+ * differs) whose unsatisfiability is proved by cadical and replayed by cake_lpr. */
+static const char *GKN_SYM[3] = {"Current", "Update", "Behavioral"};
+#define SYM_BEH_REFUTE_DEPTH 2   /* longest word tried when a behavioral claim is refuted without the partition */
+typedef struct { DcBdd v[SYM_MAXW]; int w, port, nw, word[SYM_BEH_REFUTE_DEPTH]; } PVec;
+static int pvec_projected(const DcBddMgr *bm, const PVec *V, const unsigned char *used, int W, unsigned char *sup) {
+    for (int k = 0; k < V->w; k++) { memset(sup, 0, (size_t)W); dc_bdd_support(bm, V->v[k], sup);
+        for (int i = 0; i < W; i++) if (sup[i] && !used[i]) return 0; }
+    return 1;
+}
+static DcBdd pvec_bad(DcBddMgr *bm, const PVec *V, const unsigned char *used, int W, unsigned char *sup) {
+    DcBdd B = 0;
+    for (int k = 0; k < V->w; k++) {
+        memset(sup, 0, (size_t)W); dc_bdd_support(bm, V->v[k], sup);
+        int free_ = 0; for (int i = 0; i < W; i++) if (sup[i] && !used[i]) free_ = 1;
+        if (!free_) continue;
+        DcBdd e1 = V->v[k], e0 = dc_bdd_not(bm, V->v[k]);
+        for (int i = 0; i < W; i++) if (sup[i] && !used[i]) { e1 = dc_bdd_exists(bm, e1, i); e0 = dc_bdd_exists(bm, e0, i); }
+        B = dc_bdd_or(bm, B, dc_bdd_or(bm, dc_bdd_and(bm, V->v[k], e0), dc_bdd_and(bm, dc_bdd_not(bm, V->v[k]), e1)));
+    }
+    return B;
+}
+/* least pair over vectors V[0..n); returns the vector index, -1 when every vector is fiber-constant */
+static int pvec_least(SymEnv *E, const PVec *V, int n, const unsigned char *used, uint64_t *x, uint64_t *y) {
+    DcBddMgr *bm = E->bm; int W = E->W, best = -1; unsigned char sup[SYM_MAXW]; uint64_t bx = 0, by = 0, w;
+    for (int i = 0; i < n; i++) {
+        if (pvec_projected(bm, &V[i], used, W, sup)) continue;
+        if (dc_bdd_min_word(bm, pvec_bad(bm, &V[i], used, W, sup), &w) && (best < 0 || w < bx)) { bx = w; best = i; }
+    }
+    if (best < 0) return -1;
+    best = -1; DcBdd F = 1;
+    for (int i = 0; i < W; i++) if (used[i]) F = dc_bdd_and(bm, F, ((bx >> i) & 1) ? E->xv[i] : dc_bdd_not(bm, E->xv[i]));
+    for (int i = 0; i < n; i++) {
+        DcBdd D = 0;
+        for (int k = 0; k < V[i].w; k++) D = dc_bdd_or(bm, D, dc_bdd_eval(bm, V[i].v[k], bx) ? dc_bdd_not(bm, V[i].v[k]) : V[i].v[k]);
+        if (dc_bdd_min_word(bm, dc_bdd_and(bm, F, D), &w) && (best < 0 || w < by)) { by = w; best = i; }
+    }
+    *x = bx; *y = by; return best;
+}
+static uint64_t proj_code(const int *pv, int ew, uint64_t s) { uint64_t c = 0; for (int j = 0; j < ew; j++) c |= ((s >> pv[j]) & 1) << j; return c; }
+static Sx *u64sym(uint64_t v) { char b[32]; snprintf(b, sizeof b, "%llu", (unsigned long long)v); return dc_sym(b); }
+/* Two-copy CNF: same code and (some observation bit differs, or with upd: some action's code bit differs). */
+static int sym_cnf_induce(Cnf *c, const SymMod *S, const SMach *M, const int *pv, int ew, int upd, int withobs, int *goal) {
+    int W = S->car[M->states].width, xv[SYM_MAXW], yv[SYM_MAXW];
+    if (cnf_init(c, 2 * W)) return -1;
+    for (int i = 0; i < W; i++) { xv[i] = i + 1; yv[i] = W + i + 1; }
+    int Tr = c->tru, same = Tr, viol = -Tr;
+    for (int j = 0; j < ew; j++) same = cnf_and(c, same, -cnf_xor(c, xv[pv[j]], yv[pv[j]]));
+    for (int p = 0; withobs && p < M->nobs; p++) {
+        CVal ox, oy; if (cnf_map(c, S, M->obs[p].map, xv, &ox) || cnf_map(c, S, M->obs[p].map, yv, &oy)) return -1;
+        for (int k = 0; k < ox.w; k++) viol = cnf_or(c, viol, cnf_xor(c, ox.b[k], oy.b[k]));
+    }
+    for (int a = 0; upd && a < M->nact; a++) {
+        CVal ax, ay; if (cnf_map(c, S, M->act[a].map, xv, &ax) || cnf_map(c, S, M->act[a].map, yv, &ay) || ax.w != W || ay.w != W) return -1;
+        for (int j = 0; j < ew; j++) viol = cnf_or(c, viol, cnf_xor(c, ax.b[pv[j]], ay.b[pv[j]]));
+    }
+    *goal = cnf_and(c, same, viol);
+    return c->bad ? -1 : 0;
+}
+static Sx *sym_proof_form(const char *pdg) {
+    return dc_form("Proof", dc_form("Solver", dc_sym("cadical-3.0.1"), NULL), dc_form("Format", dc_sym("LRAT"), NULL),
+                   dc_form("Checker", dc_sym("cake_lpr-033aad5"), NULL), dc_form("SolverSha256", sx_str(sym_sol_sha), NULL), dc_form("CheckerSha256", sx_str(sym_chk_sha), NULL),
+                   dc_form("CnfSha256", sx_str(pdg), NULL), dc_form("Generator", dc_sym("dcalc-symgen"), dc_sym(SYM_GEN_VERSION), NULL), NULL);
+}
+/* behavioral refutation: words of length 0..SYM_BEH_REFUTE_DEPTH, shortest first; returns the vector or -1 */
+static int proj_beh_search(SymEnv *E, const SMach *M, const SymVal *av, const SymVal *ob, const unsigned char *used, PVec **pv_out, uint64_t *x, uint64_t *y) {
+    int n1 = M->nobs, cap = M->nobs; for (int d = 0; d < SYM_BEH_REFUTE_DEPTH; d++) cap *= M->nact > 0 ? M->nact : 1;
+    PVec *prev = calloc((size_t)n1, sizeof *prev), *cur = NULL; int np = n1, hit = -1;
+    if (!prev) return -2;
+    for (int p = 0; p < M->nobs; p++) { prev[p].w = ob[p].w; prev[p].port = p; prev[p].nw = 0; memcpy(prev[p].v, ob[p].b, sizeof(DcBdd) * (size_t)ob[p].w); }
+    for (int d = 0; ; d++) {
+        if ((hit = pvec_least(E, prev, np, used, x, y)) >= 0 || dc_bdd_failed(E->bm)) break;
+        if (d == SYM_BEH_REFUTE_DEPTH) break;
+        if (!(cur = calloc((size_t)np * (size_t)M->nact + 1, sizeof *cur))) { free(prev); return -2; }
+        int nc = 0;   /* word a.w' : observe after a then w'; vector = V_{w'} composed with a */
+        for (int a = 0; a < M->nact; a++) for (int i = 0; i < np; i++) {
+            PVec *c = &cur[nc++]; *c = prev[i]; c->nw = prev[i].nw + 1; c->word[0] = a;
+            for (int k = 0; k < prev[i].nw; k++) c->word[k + 1] = prev[i].word[k];
+            for (int k = 0; k < c->w; k++) c->v[k] = dc_bdd_compose(E->bm, prev[i].v[k], av[a].b);
+        }
+        free(prev); prev = cur; np = nc; cur = NULL;
+    }
+    (void)cap;
+    if (hit >= 0) { *pv_out = malloc(sizeof **pv_out); if (*pv_out) **pv_out = prev[hit]; }
+    free(prev); return hit;
+}
+static Sx *sym_req_proj(DcRun *r, const SymMod *S, const Sx *q, const char *h, int slot, const char *why_wide) {
+    DcModule *m = r->m; const char *rn, *mn, *en; char err[256]; int mi, ei;
+    int ind = !strcmp(h, "InduceExact"), def = !strcmp(h, "Defects"), meas = !strcmp(h, "MeasureBehavioral");
+    if (sname(q, 1, &rn)) return dc_invalid(m, "%s: field representation missing or not a name", h);
+    if (q->n > 2) return dc_unsupported(m, "%s: extra fields are outside the M3 symbolic engine", h);
+    const Sx *rd = sfind_decl(S, rn);
+    if (!rd || !sx_head_is(rd, "Representation")) return dc_invalid(m, "%s: %s names no Representation", h, rn);
+    if (sname(sfield(rd, "Of"), 1, &mn) || (mi = sfind_mach(S, mn)) < 0) return dc_invalid(m, "Representation %s: (Of Machine) names no machine", rn);
+    if (sname(sfield(rd, "Encode"), 1, &en) || (ei = sfind_map(S, en)) < 0) return dc_invalid(m, "Representation %s: (Encode map) names no map", rn);
+    for (size_t k = 2; k < rd->n; k++)
+        if (!sx_head_is(rd->items[k], "Of") && !sx_head_is(rd->items[k], "Encode"))
+            return dc_unsupported(m, "Representation %s: fields other than Of/Encode are outside the M3 symbolic engine", rn);
+    const SMach *M = &S->mach[mi]; int W = S->car[M->states].width;
+    if (S->car[M->states].reach) return dc_unsupported(m, "%s: a machine on a reach carrier is outside this step of M3", h);
+    if (S->car[S->map[ei].from].width != W) return dc_invalid(m, "Representation %s: encode map is not on the machine states", rn);
+    int ew = S->car[S->map[ei].to].width;
+    if (ew > SYM_NOW_PROJ_MAXW) return dc_unsupported(m, "%s: a projection encoding wider than %d bits is outside this step of M3 (SYM_NOW_PROJ_MAXW)", h, SYM_NOW_PROJ_MAXW);
+    SymEnv E; if (senv_init(&E, W)) return dc_unsupported(m, "%s: out of memory", h);
+    DcBddMgr *bm = E.bm; static SymVal av[SYM_MAXP], ob[SYM_MAXP]; SymVal enc;
+    { int rc = sym_apply(bm, S, ei, E.xv, &enc, err, sizeof err); if (!rc) rc = mach_acts(&E, S, M, av, err, sizeof err);
+      for (int p = 0; p < M->nobs && !rc; p++) rc = sym_apply(bm, S, M->obs[p].map, E.xv, &ob[p], err, sizeof err);
+      if (rc) { dc_bdd_free(bm); return rc == -2 ? dc_unsupported(m, "%s: %s", h, err) : dc_invalid(m, "%s: %s", h, err); } }
+    int pv[SYM_MAXW]; unsigned char used[SYM_MAXW] = {0};
+    for (int k = 0; k < ew; k++) {
+        pv[k] = -1; for (int v = 0; v < W; v++) if (enc.b[k] == E.xv[v]) pv[k] = v;
+        if (pv[k] < 0 || used[pv[k]]) { dc_bdd_free(bm);
+            return dc_unsupported(m, "%s: %san encoding that is not a projection of distinct state bits is outside this step of M3", h, why_wide ? why_wide : ""); }
+        used[pv[k]] = 1;
+    }
+    /* Current vectors (one per port), Update vectors (the updated code, one per action) */
+    PVec *V = calloc((size_t)(M->nobs + M->nact) + 1, sizeof *V); if (!V) { dc_bdd_free(bm); return dc_unsupported(m, "%s: out of memory", h); }
+    for (int p = 0; p < M->nobs; p++) { V[p].w = ob[p].w; V[p].port = p; memcpy(V[p].v, ob[p].b, sizeof(DcBdd) * (size_t)ob[p].w); }
+    for (int a = 0; a < M->nact; a++) { PVec *u = &V[M->nobs + a]; u->w = ew; u->port = -1; u->nw = 1; u->word[0] = a; for (int j = 0; j < ew; j++) u->v[j] = av[a].b[pv[j]]; }
+    uint64_t cx = 0, cy = 0, ux = 0, uy = 0, bx = 0, by = 0;
+    int ic = -1, iu = -1, ib = -1; PVec *bv = NULL;
+    if (!meas && strcmp(h, "CheckBehavioral")) {
+        ic = pvec_least(&E, V, M->nobs, used, &cx, &cy);
+        if (!(ind && ic >= 0)) iu = pvec_least(&E, V + M->nobs, M->nact, used, &ux, &uy);
+    }
+    int acting = 0;
+    if (ind && ic < 0 && iu < 0) for (int a = 0; a < M->nact; a++) { int moves = 0; for (int j = 0; j < ew; j++) if (av[a].b[pv[j]] != E.xv[pv[j]]) moves = 1; acting += moves; }
+    if (!ind && (!def || ic >= 0 || iu >= 0)) { ib = proj_beh_search(&E, M, av, ob, used, &bv, &bx, &by); if (ib == -2) { free(V); dc_bdd_free(bm); return dc_unsupported(m, "%s: out of memory", h); } }
+    int failed = dc_bdd_failed(bm); sym_res_nodes = dc_bdd_nodes(bm); dc_bdd_free(bm);
+    if (failed) { free(V); free(bv); return dc_unsupported(m, "%s: BDD node limit reached", h); }
+    DcScope sc = { "M3-SymbolicBitVector", -1, "", NULL };
+    Sx *claim = dc_form("Claim", sx_copy(q), NULL);
+    Sx *subj = dc_form("Subject", dc_form("Representation", dc_sym(rn), NULL), dc_form("Machine", dc_sym(mn), NULL), NULL);
+    /* witnesses, each replayed on the concrete evaluator */
+    Sx *wc = NULL, *wu = NULL, *wb = NULL; int rep = 1;
+    if (ic >= 0) { int p = V[ic].port; uint64_t ox = 0, oy = 0;
+        int ok = !cmap(S, M->obs[p].map, cx, &ox) && !cmap(S, M->obs[p].map, cy, &oy) && ox != oy && proj_code(pv, ew, cx) == proj_code(pv, ew, cy);
+        rep &= ok;
+        wc = dc_form("CurrentWitness", dc_form("Pair", u64sym(cx), u64sym(cy), NULL), dc_form("Observe", dc_sym(M->obs[p].name), NULL),
+                     dc_form("Codes", u64sym(proj_code(pv, ew, cx)), u64sym(proj_code(pv, ew, cy)), NULL), dc_form("Left", u64sym(ox), NULL), dc_form("Right", u64sym(oy), NULL), NULL); }
+    if (iu >= 0) { int a = V[M->nobs + iu].word[0]; uint64_t ax = 0, ay = 0;
+        int ok = !cmap(S, M->act[a].map, ux, &ax) && !cmap(S, M->act[a].map, uy, &ay) && proj_code(pv, ew, ux) == proj_code(pv, ew, uy) && proj_code(pv, ew, ax) != proj_code(pv, ew, ay);
+        rep &= ok;
+        wu = dc_form("UpdateWitness", dc_form("Pair", u64sym(ux), u64sym(uy), NULL), dc_form("Action", dc_sym(M->act[a].name), NULL),
+                     dc_form("Codes", u64sym(proj_code(pv, ew, ux)), u64sym(proj_code(pv, ew, uy)), NULL),
+                     dc_form("Left", u64sym(proj_code(pv, ew, ax)), NULL), dc_form("Right", u64sym(proj_code(pv, ew, ay)), NULL), NULL); }
+    if (ib >= 0 && bv) { Sx *wd = dc_form("Word", NULL); for (int k = 0; k < bv->nw; k++) sx_push(wd, dc_sym(M->act[bv->word[k]].name));
+        rep &= sym_replay_pair(S, M, ei, bx, by, bv->word, bv->nw, bv->port);
+        wb = dc_form("Witness", dc_form("Pair", u64sym(bx), u64sym(by), NULL), wd, dc_form("Observe", dc_sym(M->obs[bv->port].name), NULL), NULL); }
+    free(V); free(bv);
+    const char *nrep = rep ? NULL : "witness did not replay on the concrete evaluator";
+    if (ind && (wc || wu)) {
+        int cur = wc != NULL;
+        return dc_envelope_scoped(m, VERDICT_FAILS, rep, claim, subj,
+            dc_form("Value", dc_form("Refutation", dc_form("Obligation", dc_sym(cur ? "Current" : "Update"), NULL), NULL), NULL),
+            dc_form("Evidence", dc_form("Obligation", dc_sym(cur ? "Current" : "Update"), dc_form("Repr", dc_sym(rn), NULL), NULL), dc_form("Witness", cur ? wc : wu, NULL), NULL), nrep, &sc);
+    }
+    if (!ind && !def) {   /* CheckBehavioral / MeasureBehavioral, refutation only */
+        if (!wb) { sx_free(claim); sx_free(subj);
+            return dc_unsupported(m, "%s: %sno separating word of length <= %d on the projection (SYM_BEH_REFUTE_DEPTH); a behavioral proof is outside this step of M3", h, why_wide ? why_wide : "", SYM_BEH_REFUTE_DEPTH); }
+        Sx *val = meas ? dc_form("Value", dc_form("DefectMeasurement", dc_form("Defect", dc_form("Interval", dc_int(1), dc_int(1), NULL), NULL),
+                                                  dc_form("Kind", dc_sym("Behavioral"), NULL), dc_form("Equality", dc_sym("Exact"), NULL), sx_copy(wb), NULL), NULL)
+                       : dc_form("Value", dc_form("Refuted", sx_copy(wb), NULL), NULL);
+        return dc_envelope_scoped(m, meas ? VERDICT_HOLDS : VERDICT_FAILS, rep, claim, subj, val, dc_form("Evidence", wb, NULL), nrep, &sc);
+    }
+    int dn = wc != NULL, du = wu != NULL, db = wb != NULL;
+    if (def && (dn || du) && !db) { sx_free(claim); sx_free(subj); if (wc) sx_free(wc); if (wu) sx_free(wu);
+        return dc_unsupported(m, "Defects: behavioral defect: no separating word of length <= %d on the projection (SYM_BEH_REFUTE_DEPTH); a behavioral proof is outside this step of M3", SYM_BEH_REFUTE_DEPTH); }
+    /* zero parts are proved: same code and (observation differs, if Current is zero [, or an updated code differs, if Update is zero]) is UNSAT */
+    Sx *ev = dc_form("Evidence", NULL), *val;
+    if (ind) {
+        char id[160]; snprintf(id, sizeof id, "(Output %s Machine)", slot >= 0 ? m->der[slot].name : "?");
+        Sx *bits = dc_form("Bits", NULL); for (int j = 0; j < ew; j++) sx_push(bits, dc_int(pv[j]));
+        sx_push(ev, dc_form("Certificate", dc_form("Kind", dc_sym("SymbolicProjection"), NULL), bits,
+                            dc_form("Obligations", dc_sym("Current"), dc_sym("Update"), NULL), dc_form("ActingActions", dc_int(acting), dc_int(M->nact), NULL), NULL));
+        val = dc_form("Value", dc_form("ExactAbstraction", dc_form("Defect", dc_form("Interval", dc_int(0), dc_int(0), NULL), NULL),
+                      dc_form("Machine", dc_sym(id), NULL), dc_form("States", u64sym((uint64_t)1 << ew), NULL), dc_form("Encode", dc_sym(en), NULL), NULL), NULL);
+    } else {
+        Sx *d = dc_form("Defects", NULL); int dv[3] = { dn, du, db }; Sx *ws[3] = { wc, wu, wb };
+        for (int k = 0; k < 3; k++) {
+            sx_push(d, dc_form(GKN_SYM[k], dc_form("Interval", dc_int(dv[k]), dc_int(dv[k]), NULL), NULL));
+            Sx *part = dc_form("Part", dc_sym(GKN_SYM[k]), NULL);
+            if (ws[k]) sx_push(part, ws[k]);
+            else sx_push(part, dc_form("Obligation", dc_sym(k == 0 ? "CurrentConstantOnFibers" : "Exact"), NULL));
+            sx_push(ev, part);
+        }
+        sx_push(d, dc_form("Equality", dc_sym("Exact"), NULL)); val = dc_form("Value", d, NULL);
+    }
+    if (!ind && dn && du) return dc_envelope_scoped(m, VERDICT_HOLDS, rep, claim, subj, val, ev, nrep, &sc);   /* every part attained by a replayed witness */
+    Cnf cn; int goal, pr = -1; char pdg[65] = "", why[160] = "proof not attempted";
+    memset(&cn, 0, sizeof cn);
+    if (sym_cnf_induce(&cn, S, M, pv, ew, ind || !du, ind || !dn, &goal) == 0) pr = sym_prove(&cn, goal, pdg, why, sizeof why); else snprintf(why, sizeof why, "CNF generation failed");
+    cnf_free(&cn);
+    if (pr == 0) { sx_free(val); sx_free(ev); sx_free(claim); sx_free(subj);
+        return dc_unsupported(m, "%s: decision diagrams and SAT solver disagree (%s)", h, why); }
+    if (pr == 1) { sx_push(ev, sym_proof_form(pdg)); return dc_envelope_scoped(m, VERDICT_HOLDS, rep, claim, subj, val, ev, nrep, &sc); }
+    char buf[512], dg[65]; int bl = snprintf(buf, sizeof buf, "%s|%s|%s|%s|%s", m->digest, h, rn, mn, en); dc_sha256_hex(buf, (size_t)bl, dg);
+    char rs[256]; snprintf(rs, sizeof rs, "decision-diagram answer; obligations not yet replayed by a checked proof (%s)", why);
+    Sx *res = dc_envelope_scoped(m, VERDICT_HOLDS, rep, claim, subj, val, ev, rs, &sc);
+    sym_set_conditional(res, dg); return res;
+}
+
+/* ---- part 4c (T-SYM): a discrete quotient past the cone enumeration: read-off tests ----
+ * A test (word w, observation bit) reads off state bit i when obs(w(x)) = x_i (or its negation) for every word x.
+ * Tests are searched backwards (front extension g = f o a) by a beam ranked by the fewest actions after which the
+ * function can depend on x_i (a shortest-path bound over the update supports), then by its other support bits,
+ * words up to SYM_READOFF_DEPTH, beam SYM_READOFF_BEAM; the search is a heuristic, the claim is not: each test is
+ * proved by its own two-copy-free CNF (obs(w(x)) xor x_i unsatisfiable; cadical, replayed by cake_lpr).  When every
+ * cone bit is read off, the quotient is discrete on the cone: 2^K classes on all words, and on a reach carrier the
+ * number of reachable cone configurations, from a decision-diagram fixpoint (image by cofactors on the moved bits,
+ * at most SYM_IMG_MAXMOVE per action) with a closure self-check. */
+#define SYM_READOFF_DEPTH 6
+#define SYM_READOFF_BEAM 16
+#define SYM_IMG_MAXMOVE 12
+typedef struct { DcBdd f; int port, bit, nw, word[SYM_READOFF_DEPTH], score; } RTest;
+static int rt_dist[SYM_MAXW];   /* rt_dist[v]: fewest actions after which reading bit v depends on bit i */
+static int rt_score(DcBddMgr *bm, DcBdd f, int W, int i, unsigned char *sup) {
+    memset(sup, 0, (size_t)W); dc_bdd_support(bm, f, sup);
+    int dmin = 1 << 20, s = 0;
+    for (int v = 0; v < W; v++) if (sup[v]) { if (rt_dist[v] < dmin) dmin = rt_dist[v]; if (v != i) s++; }
+    if (dmin >= (1 << 20)) return -1;   /* bit i never reaches this function */
+    return dmin * 1000 + s;   /* nearest to reading bit i first, then fewest other bits */
+}
+static void rt_distances(DcBddMgr *bm, const SMach *M, const SymVal *av, int W, int i) {
+    unsigned char sup[SYM_MAXW];
+    for (int v = 0; v < W; v++) rt_dist[v] = v == i ? 0 : 1 << 20;
+    for (int it = 0, ch = 1; ch && it < W; it++) { ch = 0;
+        for (int a = 0; a < M->nact; a++) for (int v = 0; v < W; v++) {
+            memset(sup, 0, (size_t)W); dc_bdd_support(bm, av[a].b[v], sup);
+            for (int u = 0; u < W; u++) if (sup[u] && rt_dist[u] + 1 < rt_dist[v]) { rt_dist[v] = rt_dist[u] + 1; ch = 1; }
+        } }
+}
+static int rt_cmp(const void *pa, const void *pb) { const RTest *a = pa, *b = pb; return a->score != b->score ? a->score - b->score : (a->nw - b->nw); }
+static int readoff_search(SymEnv *E, const SMach *M, const SymVal *av, const SymVal *ob, int i, RTest *out, int *neg) {
+    DcBddMgr *bm = E->bm; int W = E->W, nb = 0; unsigned char sup[SYM_MAXW];
+    static RTest beam[SYM_READOFF_BEAM], cand[SYM_READOFF_BEAM * SYM_MAXP + SYM_MAXP * SYM_MAXW];
+    DcBdd xi = E->xv[i], nxi = dc_bdd_not(bm, xi); int nc = 0;
+    rt_distances(bm, M, av, W, i);
+    for (int p = 0; p < M->nobs; p++) for (int k = 0; k < ob[p].w; k++) {
+        RTest t; memset(&t, 0, sizeof t); t.f = ob[p].b[k]; t.port = p; t.bit = k;
+        if (t.f == xi || t.f == nxi) { *out = t; *neg = t.f == nxi; return 1; }
+        if ((t.score = rt_score(bm, t.f, W, i, sup)) >= 0 && nc < (int)(sizeof cand / sizeof *cand)) cand[nc++] = t;
+    }
+    for (int d = 0; ; d++) {
+        qsort(cand, (size_t)nc, sizeof *cand, rt_cmp); nb = 0;
+        for (int c = 0; c < nc && nb < SYM_READOFF_BEAM; c++) {
+            int dup = 0; for (int b = 0; b < nb; b++) if (beam[b].f == cand[c].f) dup = 1;
+            if (!dup) beam[nb++] = cand[c];
+        }
+        if (d == SYM_READOFF_DEPTH || !nb || dc_bdd_failed(bm)) return 0;
+        nc = 0;
+        for (int b = 0; b < nb; b++) for (int a = 0; a < M->nact; a++) {
+            RTest t = beam[b]; t.f = dc_bdd_compose(bm, beam[b].f, av[a].b); if (t.f == beam[b].f) continue;
+            for (int k = t.nw; k > 0; k--) { t.word[k] = t.word[k - 1]; }
+            t.word[0] = a; t.nw++;
+            if (t.f == xi || t.f == nxi) { *out = t; *neg = t.f == nxi; return 1; }
+            if ((t.score = rt_score(bm, t.f, W, i, sup)) >= 0) cand[nc++] = t;
+        }
+    }
+}
+/* CNF: obs bit after the word, xor x_i (xnor when negated); unsatisfiable = the test reads off bit i */
+static int sym_cnf_readoff(Cnf *c, const SymMod *S, const SMach *M, const RTest *t, int i, int neg, int *goal) {
+    int W = S->car[M->states].width, xv[SYM_MAXW];
+    if (cnf_init(c, W)) return -1;
+    for (int v = 0; v < W; v++) xv[v] = v + 1;
+    for (int k = 0; k < t->nw; k++) { CVal o; if (cnf_map(c, S, M->act[t->word[k]].map, xv, &o) || o.w != W) return -1; memcpy(xv, o.b, sizeof(int) * (size_t)W); }
+    CVal o; if (cnf_map(c, S, M->obs[t->port].map, xv, &o) || t->bit >= o.w) return -1;
+    *goal = cnf_xor(c, o.b[t->bit], neg ? -(i + 1) : (i + 1));
+    return c->bad ? -1 : 0;
+}
+/* image of R under a deterministic action: OR over the old values v of the moved bits of R|v and (x_j <-> a_j|v) */
+static DcBdd sym_image(DcBddMgr *bm, DcBdd R, const SymVal *a, const DcBdd *xv, int W, int *ok) {
+    int mv[SYM_MAXW], nm = 0;
+    for (int j = 0; j < W; j++) if (a->b[j] != xv[j]) mv[nm++] = j;
+    if (nm > SYM_IMG_MAXMOVE) { *ok = 0; return 0; }
+    DcBdd img = 0;
+    for (uint32_t v = 0; v < ((uint32_t)1 << nm); v++) {
+        DcBdd r = R; for (int k = 0; k < nm; k++) r = dc_bdd_restrict(bm, r, mv[k], (v >> k) & 1);
+        if (!r) continue;
+        for (int k = 0; k < nm; k++) {
+            DcBdd f = a->b[mv[k]]; for (int k2 = 0; k2 < nm; k2++) f = dc_bdd_restrict(bm, f, mv[k2], (v >> k2) & 1);
+            r = dc_bdd_and(bm, r, dc_bdd_not(bm, dc_bdd_xor(bm, xv[mv[k]], f)));
+        }
+        img = dc_bdd_or(bm, img, r);
+    }
+    return img;
+}
+static Sx *sym_cone_discrete(DcModule *m, const SymMod *S, const Sx *q, int slot, const SMach *M, SymEnv *E, const SymVal *av, const SymVal *ob,
+                             const SMach *R, const SymVal *rav, uint64_t st, const int *pv, int K, char *why, size_t ws) {
+    const char *h = "MinimizeForQueries"; DcBddMgr *bm = E->bm; int W = E->W;
+    static RTest tests[SYM_MAXW]; int neg[SYM_MAXW];
+    for (int j = 0; j < K; j++)
+        if (!readoff_search(E, M, av, ob, pv[j], &tests[j], &neg[j])) {
+            snprintf(why, ws, "no read-off test for state bit %d with words up to SYM_READOFF_DEPTH = %d (beam SYM_READOFF_BEAM = %d)", pv[j], SYM_READOFF_DEPTH, SYM_READOFF_BEAM);
+            return NULL; }
+    double classes = ldexp(1.0, K); int iters = 0;
+    Sx *reach = NULL;
+    if (R) {
+        DcBdd Rch = word_bdd(E, st), fr = Rch; int ok = 1;
+        while (fr && ok && !dc_bdd_failed(bm)) {
+            DcBdd nw = 0; for (int a = 0; a < R->nact && ok; a++) nw = dc_bdd_or(bm, nw, sym_image(bm, fr, &rav[a], E->xv, W, &ok));
+            fr = dc_bdd_and(bm, nw, dc_bdd_not(bm, Rch)); Rch = dc_bdd_or(bm, Rch, fr); iters++;
+        }
+        if (!ok) { snprintf(why, ws, "an action of the reach machine moves more than SYM_IMG_MAXMOVE = %d bits", SYM_IMG_MAXMOVE); return NULL; }
+        for (int a = 0; a < R->nact && !dc_bdd_failed(bm); a++)
+            if (dc_bdd_and(bm, sym_image(bm, Rch, &rav[a], E->xv, W, &ok), dc_bdd_not(bm, Rch))) { snprintf(why, ws, "internal check failed (reach set not closed)"); return NULL; }
+        if (dc_bdd_failed(bm)) { snprintf(why, ws, "BDD node limit reached in the reach fixpoint"); return NULL; }
+        unsigned char in[SYM_MAXW] = {0}; for (int j = 0; j < K; j++) in[pv[j]] = 1;
+        DcBdd P = Rch; for (int v = 0; v < W; v++) if (!in[v]) P = dc_bdd_exists(bm, P, v);
+        classes = dc_bdd_satcount(bm, P) / ldexp(1.0, W - K);
+        reach = dc_form("Reach", dc_form("Iterations", dc_int(iters), NULL), dc_form("BddNodes", u64sym(dc_bdd_nodes(bm)), NULL), dc_form("SelfCheck", dc_sym("Closed"), NULL), NULL);
+    }
+    if (classes > 9007199254740992.0) { if (reach) sx_free(reach); snprintf(why, ws, "more than 2^53 classes"); return NULL; }
+    Sx *tl = dc_form("Tests", NULL); int pr = 1; char wy[160] = "";
+    for (int j = 0; j < K && pr == 1; j++) {
+        Sx *wd = dc_form("Word", NULL); for (int k = 0; k < tests[j].nw; k++) sx_push(wd, dc_sym(M->act[tests[j].word[k]].name));
+        Sx *t = dc_form("Test", dc_form("Bit", dc_int(pv[j]), NULL), wd, dc_form("Observe", dc_sym(M->obs[tests[j].port].name), dc_int(tests[j].bit), NULL),
+                        dc_form("Reads", dc_sym(neg[j] ? "Negated" : "Plain"), NULL), NULL);
+        Cnf cn; int goal; char pdg[65] = ""; memset(&cn, 0, sizeof cn);
+        if (sym_cnf_readoff(&cn, S, M, &tests[j], pv[j], neg[j], &goal) == 0) pr = sym_prove(&cn, goal, pdg, wy, sizeof wy); else { pr = -1; snprintf(wy, sizeof wy, "CNF generation failed"); }
+        cnf_free(&cn);
+        if (pr == 1) sx_push(t, sym_proof_form(pdg));
+        sx_push(tl, t);
+    }
+    if (pr == 0) { sx_free(tl); if (reach) sx_free(reach); snprintf(why, ws, "decision diagrams and SAT solver disagree on a read-off test (%s)", wy); return NULL; }
+    /* The K read-off tests bound the classes from below (2^K); when the cone is narrower than the carrier, the upper
+     * bound (the W - K bits outside the cone never matter, and a reach machine preserves the cone) is proved by the
+     * same two-copy CNF as the cone enumeration, not taken from the BDD supports. */
+    Sx *conex = NULL;
+    if (pr == 1 && K < S->car[M->states].width) {
+        int same = R && R->nact == M->nact; for (int a = 0; same && a < M->nact; a++) if (R->act[a].map != M->act[a].map) same = 0;
+        Sx *cb = dc_form("Bits", NULL); for (int j = 0; j < K; j++) sx_push(cb, dc_int(pv[j]));
+        conex = dc_form("ConeExact", cb, NULL);
+        for (int pass = 0; pass < (R && !same ? 2 : 1) && pr == 1; pass++) {
+            Cnf cn; int goal; char pdg[65] = ""; memset(&cn, 0, sizeof cn);
+            if (sym_cnf_induce(&cn, S, pass ? R : M, pv, K, 1, !pass, &goal) == 0) pr = sym_prove(&cn, goal, pdg, wy, sizeof wy); else { pr = -1; snprintf(wy, sizeof wy, "CNF generation failed"); }
+            cnf_free(&cn);
+            if (pr == 1) sx_push(conex, sym_proof_form(pdg));
+        }
+        if (pr == 0) { sx_free(conex); sx_free(tl); if (reach) sx_free(reach); snprintf(why, ws, "decision diagrams and SAT solver disagree on the cone (%s)", wy); return NULL; }
+    }
+    char cb[48]; snprintf(cb, sizeof cb, "%.0f", classes);
+    Sx *val = dc_form("Value", dc_form("Refinement", dc_form("Representation", dc_sym(slot >= 0 ? m->der[slot].name : "?"), NULL),
+                      dc_form("Discrete", dc_sym("True"), NULL), dc_form("Classes", dc_sym(cb), NULL), dc_form("ConeBits", dc_int(K), NULL), NULL), NULL);
+    Sx *cert = dc_form("Certificate", dc_form("Kind", dc_sym("ReadOffTests"), NULL), tl, NULL);
+    if (conex) sx_push(cert, conex);
+    if (reach) sx_push(cert, reach);
+    Sx *ev = dc_form("Evidence", cert, NULL);
+    DcScope sc = { "M3-SymbolicBitVector", -1, "", NULL };
+    Sx *subj = dc_form("Subject", dc_form("Machine", dc_sym(M->name), NULL), NULL), *claim = dc_form("Claim", sx_copy(q), NULL);
+    sym_res_nodes = dc_bdd_nodes(bm);
+    if (pr == 1) return dc_envelope_scoped(m, VERDICT_HOLDS, 1, claim, subj, val, ev, NULL, &sc);
+    char buf[512], dg[65]; int bl = snprintf(buf, sizeof buf, "%s|%s|%s|discrete", m->digest, h, M->name); dc_sha256_hex(buf, (size_t)bl, dg);
+    char rs[256]; snprintf(rs, sizeof rs, "decision-diagram answer; read-off tests not yet replayed by a checked proof (%s)", wy);
+    Sx *res = dc_envelope_scoped(m, VERDICT_HOLDS, 1, claim, subj, val, ev, rs, &sc);
+    sym_set_conditional(res, dg); return res;
+}
+
+/* ---- part 4b (T-SYM): MinimizeForQueries past the partition engine, on the observation cone ----
+ * The cone is the least set of state bits containing the supports of the observations and closed under the
+ * supports of every action's update of a cone bit (BDD supports, exact).  Two-copy CNF: words agreeing on the
+ * cone have equal observations and successors agreeing on the cone (cadical, replayed by cake_lpr): the
+ * projection is an exact abstraction, so the coarsest stable partition is computed on the 2^K cone
+ * configurations, enumerated explicitly (Moore rounds), up to SYM_CONE_ENUM_MAXW bits.  On a reach carrier
+ * the reach machine must preserve the cone (same proof shape); the reachable cone configurations are then
+ * the closure of the projected start word under the sliced actions.  An independent pass checks stability. */
+#define SYM_CONE_ENUM_MAXW 18
+static uint32_t *cq_blk; static uint32_t **cq_succ; static int cq_na; static const uint64_t *cq_ov; static int cq_oom; static int cq_oom;
+static int cq_cmp_ov(const void *pa, const void *pb) {
+    uint32_t a = *(const uint32_t *)pa, b = *(const uint32_t *)pb;
+    if (cq_ov[a] != cq_ov[b]) return cq_ov[a] < cq_ov[b] ? -1 : 1;
+    return a < b ? -1 : a > b;
+}
+static int cq_eq(uint32_t a, uint32_t b) {
+    if (cq_blk[a] != cq_blk[b]) return 0;
+    for (int k = 0; k < cq_na; k++) if (cq_blk[cq_succ[k][a]] != cq_blk[cq_succ[k][b]]) return 0;
+    return 1;
+}
+/* blk := ids of nb renumbered by least member (scope states only) */
+static void cq_canon(const uint32_t *nb, uint32_t *blk, const unsigned char *mask, uint32_t n) {
+    uint32_t *map = malloc((size_t)n * sizeof *map), next = 0; if (!map) { cq_oom = 1; return; }
+    for (uint32_t i = 0; i < n; i++) map[i] = UINT32_MAX;
+    for (uint32_t s = 0; s < n; s++) if (mask[s]) { if (map[nb[s]] == UINT32_MAX) map[nb[s]] = next++; blk[s] = map[nb[s]]; }
+    free(map);
+}
+static int cq_cmp(const void *pa, const void *pb) {
+    uint32_t a = *(const uint32_t *)pa, b = *(const uint32_t *)pb;
+    if (cq_blk[a] != cq_blk[b]) return cq_blk[a] < cq_blk[b] ? -1 : 1;
+    for (int k = 0; k < cq_na; k++) { uint32_t x = cq_blk[cq_succ[k][a]], y = cq_blk[cq_succ[k][b]]; if (x != y) return x < y ? -1 : 1; }
+    return a < b ? -1 : a > b;
+}
+static uint64_t cone_of(DcBddMgr *bm, int W, const SymVal *ob, int nobs, const SymVal *av, int nact, uint64_t cone) {
+    unsigned char sup[SYM_MAXW]; uint64_t prev;
+    for (int p = 0; p < nobs; p++) for (int k = 0; k < ob[p].w; k++) { memset(sup, 0, sizeof sup); dc_bdd_support(bm, ob[p].b[k], sup); for (int i = 0; i < W; i++) if (sup[i]) cone |= (uint64_t)1 << i; }
+    do { prev = cone;
+        for (int a = 0; a < nact; a++) for (int j = 0; j < W; j++) if ((cone >> j) & 1) {
+            memset(sup, 0, sizeof sup); dc_bdd_support(bm, av[a].b[j], sup); for (int i = 0; i < W; i++) if (sup[i]) cone |= (uint64_t)1 << i; }
+    } while (cone != prev);
+    return cone;
+}
+static Sx *sym_req_cone(DcRun *r, const SymMod *S, const Sx *q, int slot, int mi, const char *why) {
+    DcModule *m = r->m; const char *h = "MinimizeForQueries"; char err[256]; const SMach *M = &S->mach[mi]; int W = S->car[M->states].width;
+    SymEnv E; if (senv_init(&E, W)) return dc_unsupported(m, "%s: out of memory", h);
+    DcBddMgr *bm = E.bm; static SymVal av[SYM_MAXP], ob[SYM_MAXP], rav[SYM_MAXP]; const SMach *R = NULL; uint64_t st = 0;
+    { int rc = mach_acts(&E, S, M, av, err, sizeof err);
+      for (int p = 0; p < M->nobs && !rc; p++) rc = sym_apply(bm, S, M->obs[p].map, E.xv, &ob[p], err, sizeof err);
+      if (!rc && S->car[M->states].reach) {
+          const Sx *rf = S->car[M->states].reach; int ri = sfind_mach(S, rf->items[1]->text);
+          if (ri < 0 || !lit_of(rf->items[2]->items[1], &st)) { dc_bdd_free(bm); return dc_invalid(m, "carrier %s: bad (Reach Machine (From word))", S->car[M->states].name); }
+          R = &S->mach[ri]; rc = mach_acts(&E, S, R, rav, err, sizeof err);
+      }
+      if (rc) { dc_bdd_free(bm); return rc == -2 ? dc_unsupported(m, "%s: %s", h, err) : dc_invalid(m, "%s: %s", h, err); } }
+    uint64_t cone = cone_of(bm, W, ob, M->nobs, av, M->nact, 0);
+    if (R && cone_of(bm, W, ob, 0, rav, R->nact, cone) != cone) { dc_bdd_free(bm);
+        return dc_unsupported(m, "%s: %sthe reach machine %s does not preserve the observation cone; outside this step of M3", h, why, R->name); }
+    int K = 0, pv[SYM_MAXW], obw = 0; for (int i = 0; i < W; i++) if ((cone >> i) & 1) pv[K++] = i;
+    for (int p = 0; p < M->nobs; p++) obw += ob[p].w;
+    if (K > SYM_CONE_ENUM_MAXW || obw > 64) {   /* past the enumeration: a discrete quotient by read-off tests, else refused */
+        char dw[256] = "";
+        Sx *dres = K > SYM_CONE_ENUM_MAXW && obw <= 64 ? sym_cone_discrete(m, S, q, slot, M, &E, av, ob, R, rav, st, pv, K, dw, sizeof dw) : NULL;
+        dc_bdd_free(bm); if (dres) return dres;
+        return dc_unsupported(m, "%s: %sthe observation cone has %d state bits; cones wider than SYM_CONE_ENUM_MAXW = %d bits are not enumerated%s%s", h, why, K, SYM_CONE_ENUM_MAXW, dw[0] ? ", and the quotient is not shown discrete: " : "", dw); }
+    uint32_t n = (uint32_t)1 << K; int na = 0, nra = 0, ida[SYM_MAXP], idr[SYM_MAXP];
+    for (int a = 0; a < M->nact; a++) { int mv = 0; for (int j = 0; j < K; j++) if (av[a].b[pv[j]] != E.xv[pv[j]]) mv = 1; if (mv) ida[na++] = a; }
+    for (int a = 0; R && a < R->nact; a++) { int mv = 0; for (int j = 0; j < K; j++) if (rav[a].b[pv[j]] != E.xv[pv[j]]) mv = 1; if (mv) idr[nra++] = a; }
+    uint32_t **succ = calloc((size_t)na + 1, sizeof *succ), *blk = malloc(n * sizeof *blk), *nb = malloc(n * sizeof *nb), *ix = malloc(n * sizeof *ix);
+    uint64_t *ov = malloc(n * sizeof *ov); unsigned char *mask = calloc(n, 1); uint32_t *queue = malloc(n * sizeof *queue);
+    int oom = !succ || !blk || !nb || !ix || !ov || !mask || !queue;
+    for (int k = 0; k < na && !oom; k++) if (!(succ[k] = malloc(n * sizeof **succ))) oom = 1;
+    #define CQ_FREE() do { if (succ) for (int k_ = 0; k_ < na; k_++) free(succ[k_]); free(succ); free(blk); free(nb); free(ix); free(ov); free(mask); free(queue); } while (0)
+    if (oom) { CQ_FREE(); dc_bdd_free(bm); return dc_unsupported(m, "%s: out of memory enumerating %u cone configurations", h, n); }
+    for (uint32_t s = 0; s < n; s++) {
+        uint64_t x = 0, o = 0; int ob_ = 0; for (int j = 0; j < K; j++) x |= (uint64_t)((s >> j) & 1) << pv[j];
+        for (int p = 0; p < M->nobs; p++) for (int k = 0; k < ob[p].w; k++) o |= (uint64_t)dc_bdd_eval(bm, ob[p].b[k], x) << ob_++;
+        ov[s] = o;
+        for (int k = 0; k < na; k++) { uint32_t t = 0; for (int j = 0; j < K; j++) t |= (uint32_t)dc_bdd_eval(bm, av[ida[k]].b[pv[j]], x) << j; succ[k][s] = t; }
+    }
+    uint32_t nreach = n;
+    if (R) {   /* reachable cone configurations: closure of the projected start under the sliced reach actions */
+        uint32_t s0 = 0, qh = 0, qt = 0; for (int j = 0; j < K; j++) s0 |= (uint32_t)((st >> pv[j]) & 1) << j;
+        mask[s0] = 1; queue[qt++] = s0;
+        while (qh < qt) { uint32_t s = queue[qh++]; uint64_t x = 0; for (int j = 0; j < K; j++) x |= (uint64_t)((s >> j) & 1) << pv[j];
+            for (int k = 0; k < nra; k++) { uint32_t t = 0; for (int j = 0; j < K; j++) t |= (uint32_t)dc_bdd_eval(bm, rav[idr[k]].b[pv[j]], x) << j;
+                if (!mask[t]) { mask[t] = 1; queue[qt++] = t; } } }
+        nreach = qt;
+    } else memset(mask, 1, n);
+    int failed = dc_bdd_failed(bm); size_t nodes = dc_bdd_nodes(bm);
+    /* Moore rounds; states outside the scope carry block UINT32_MAX and are never counted */
+    uint32_t cnt = 0, ncl = 0, rounds = 0; cq_oom = 0; cq_oom = 0;
+    for (uint32_t s = 0; s < n; s++) if (mask[s]) ix[cnt++] = s;
+    cq_ov = ov; qsort(ix, cnt, sizeof *ix, cq_cmp_ov);
+    for (uint32_t s = 0; s < n; s++) blk[s] = UINT32_MAX;
+    for (uint32_t i = 0; i < cnt; i++) { if (i && ov[ix[i]] != ov[ix[i - 1]]) ncl++; nb[ix[i]] = ncl; }
+    ncl = cnt ? ncl + 1 : 0; cq_canon(nb, blk, mask, n);
+    cq_blk = blk; cq_succ = succ; cq_na = na;
+    for (;;) {
+        qsort(ix, cnt, sizeof *ix, cq_cmp);
+        uint32_t c = 0;
+        for (uint32_t i = 0; i < cnt; i++) { if (i && !cq_eq(ix[i], ix[i - 1])) c++; nb[ix[i]] = c; }
+        c = cnt ? c + 1 : 0;
+        if (c == ncl) break;
+        cq_canon(nb, blk, mask, n); ncl = c; rounds++;
+    }
+    /* independent self-check: every member agrees with its class's least member on the observations and on
+     * the classes of its successors (stability); the classes cover the scope */
+    int ok = !failed && !cq_oom; uint32_t *rep = nb;   /* reuse: rep[class] = least member */
+    for (uint32_t c = 0; c < ncl; c++) rep[c] = UINT32_MAX;
+    for (uint32_t s = 0; s < n && ok; s++) if (mask[s]) { if (blk[s] >= ncl) ok = 0; else if (rep[blk[s]] == UINT32_MAX) rep[blk[s]] = s; }
+    for (uint32_t s = 0; s < n && ok; s++) if (mask[s]) {
+        uint32_t t = rep[blk[s]]; if (ov[s] != ov[t]) ok = 0;
+        for (int k = 0; k < na && ok; k++) if (blk[succ[k][s]] != blk[succ[k][t]]) ok = 0;
+    }
+    for (uint32_t c = 0; c < ncl && ok; c++) if (rep[c] == UINT32_MAX) ok = 0;
+    char pdgst[65]; dc_sha256_hex((const char *)blk, (size_t)n * sizeof *blk, pdgst);
+    Sx *bits = dc_form("Cone", NULL); for (int j = 0; j < K; j++) sx_push(bits, dc_int(pv[j]));
+    CQ_FREE();
+    sym_res_words = (int)ncl; sym_res_nodes = nodes;
+    if (failed) { sx_free(bits); dc_bdd_free(bm); return dc_unsupported(m, "%s: BDD node limit reached", h); }
+    if (!ok) { sx_free(bits); dc_bdd_free(bm); return dc_unsupported(m, "%s: internal check failed (cone quotient not stable)", h); }
+    Sx *val = dc_form("Value", dc_form("Refinement", dc_form("Representation", dc_sym(slot >= 0 ? m->der[slot].name : "?"), NULL),
+                      dc_form("Classes", u64sym(ncl), NULL), dc_form("Rounds", u64sym(rounds), NULL),
+                      dc_form("ConeConfigurations", u64sym(n), NULL), R ? dc_form("ReachableConeConfigurations", u64sym(nreach), NULL) : NULL, NULL), NULL);
+    Sx *ev = dc_form("Evidence", dc_form("Certificate", dc_form("Kind", dc_sym("ConeEnumeration"), NULL), bits,
+                     dc_form("ActingActions", dc_int(na), dc_int(M->nact), NULL), dc_form("PartitionSha256", sx_str(pdgst), NULL),
+                     dc_form("SelfCheck", dc_sym("Stable"), NULL), NULL), NULL);
+    /* proofs: the cone is an exact projection for M (and preserved by the reach machine when its actions differ) */
+    int same = R && R->nact == M->nact; for (int a = 0; same && a < M->nact; a++) if (R->act[a].map != M->act[a].map) same = 0;
+    int pr = -1; char pdg[65] = "", why2[160] = "proof not attempted";
+    for (int pass = 0; pass < (R && !same ? 2 : 1); pass++) {
+        Cnf cn; int goal; memset(&cn, 0, sizeof cn);
+        if (sym_cnf_induce(&cn, S, pass ? R : M, pv, K, 1, !pass, &goal) == 0) pr = sym_prove(&cn, goal, pdg, why2, sizeof why2); else { pr = -1; snprintf(why2, sizeof why2, "CNF generation failed"); }
+        cnf_free(&cn);
+        if (pr == 0) { dc_bdd_free(bm); sx_free(val); sx_free(ev); return dc_unsupported(m, "%s: decision diagrams and SAT solver disagree on the cone (%s)", h, why2); }
+        if (pr != 1) break;
+        sx_push(ev->items[1], sym_proof_form(pdg));
+    }
+    dc_bdd_free(bm);
+    DcScope sc = { "M3-SymbolicBitVector", -1, "", NULL };
+    Sx *subj = dc_form("Subject", dc_form("Machine", dc_sym(M->name), NULL), NULL), *claim = dc_form("Claim", sx_copy(q), NULL);
+    if (pr == 1) return dc_envelope_scoped(m, VERDICT_HOLDS, 1, claim, subj, val, ev, NULL, &sc);
+    char buf[512], dg[65]; int bl = snprintf(buf, sizeof buf, "%s|%s|%s|%s", m->digest, h, M->name, pdgst); dc_sha256_hex(buf, (size_t)bl, dg);
+    char rs[256]; snprintf(rs, sizeof rs, "decision-diagram answer; obligations not yet replayed by a checked proof (%s)", why2);
+    Sx *res = dc_envelope_scoped(m, VERDICT_HOLDS, 1, claim, subj, val, ev, rs, &sc);
+    sym_set_conditional(res, dg); return res;
+}
+
 Sx *dc_req_sym(DcRun *r, const Sx *q, const char *head, int slot) {
     char err[256]; SymMod S;
     sym_res_words = -1; sym_res_nodes = 0; sym_res_xcheck = 0;
@@ -1769,6 +2337,7 @@ Sx *dc_req_sym(DcRun *r, const Sx *q, const char *head, int slot) {
     if (!strcmp(head, "CheckBlockPartition")) return sym_policy(sym_req_partition(r->m, &S, q));
     if (!strcmp(head, "ClockRates") && r->m->discovery) return sym_req_clock_rates(r, &S, q);   /* M7 opt-in (F07) */
     if (!strcmp(head, "MinimizeForQueries")) return sym_policy(sym_req_minimize(r, &S, q, slot));
+    if (!strcmp(head, "InduceExact") || !strcmp(head, "Defects")) return sym_policy(sym_req_proj(r, &S, q, head, slot, NULL));   /* T-SYM: projection encodings */
     if (!strcmp(head, "CheckNow") || !strcmp(head, "CheckBehavioral") || !strcmp(head, "MeasureBehavioral")) return sym_policy(sym_req_repr(r, &S, q, head));
     return dc_unsupported(r->m, "request %s: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: %d carriers, %d maps, %d machines)", head, S.ncar, S.nmap, S.nmach);
 }

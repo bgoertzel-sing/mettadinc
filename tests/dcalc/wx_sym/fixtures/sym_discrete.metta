@@ -1,0 +1,43 @@
+;; t-2026-12-16-mettadinc-wx-sym, cause MinimizeForQueries with a cone wider than SYM_CONE_ENUM_MAXW = 18 bits
+;; (ex2 WholeInterface, and LiveInterface on a reach carrier).  The quotient is shown discrete by one read-off test per
+;; cone bit (a word and an observation bit equal to that state bit, or its negation), each proved by cadical and
+;; replayed by cake_lpr; tests are searched to SYM_READOFF_DEPTH = 6.  On a reach carrier the class count is the
+;; number of reachable cone configurations, from a decision-diagram fixpoint whose images move at most
+;; SYM_IMG_MAXMOVE = 12 bits per action, with a closure self-check.  Every other case is refused, the limit named.
+(DC.Module SDI
+  (Profile (Dynamics Deterministic) (Values Crisp) (Carriers Symbolic))
+  (Use BitVectors)
+  (Carrier V (Of (BitVector 20)) (All))
+  (Carrier Live (Of (BitVector 20)) (Reach Grow (From 0)))
+  (Carrier Spin (Of (BitVector 20)) (Reach Turn (From 1)))
+  (Carrier C10 (Of (BitVector 10)) (All))
+  (Carrier B1 (Of (BitVector 1)) (All))
+  (Map lo (From V) (To C10) (Body ($x) (Slice $x 0 9)))
+  (Map b0 (From V) (To B1) (Body ($x) (BitAt $x 0)))
+  (Map nb0 (From V) (To B1) (Body ($x) (Not (BitAt $x 0))))
+  (Map set0 (From V) (To V) (Body ($x) (SetBit $x 0 1)))
+  (Map rot (From V) (To V) (Body ($x) (RotateRange $x 0 19)))
+  (Map s0 (From V) (To V) (Body ($x) (SwapBits $x 0 10)))
+  (Map s1 (From V) (To V) (Body ($x) (SwapBits $x 1 11)))
+  (Map s2 (From V) (To V) (Body ($x) (SwapBits $x 2 12)))
+  (Map s3 (From V) (To V) (Body ($x) (SwapBits $x 3 13)))
+  (Map s4 (From V) (To V) (Body ($x) (SwapBits $x 4 14)))
+  (Map s5 (From V) (To V) (Body ($x) (SwapBits $x 5 15)))
+  (Map s6 (From V) (To V) (Body ($x) (SwapBits $x 6 16)))
+  (Map s7 (From V) (To V) (Body ($x) (SwapBits $x 7 17)))
+  (Map s8 (From V) (To V) (Body ($x) (SwapBits $x 8 18)))
+  (Map s9 (From V) (To V) (Body ($x) (SwapBits $x 9 19)))
+  (Machine Halves (States V) (Observe o lo) (Action s0 s0) (Action s1 s1) (Action s2 s2) (Action s3 s3) (Action s4 s4) (Action s5 s5) (Action s6 s6) (Action s7 s7) (Action s8 s8) (Action s9 s9))
+  (Machine Grow (States V) (Observe o lo) (Action s0 s0) (Action s1 s1) (Action s2 s2) (Action s3 s3) (Action s4 s4) (Action s5 s5) (Action s6 s6) (Action s7 s7) (Action s8 s8) (Action s9 s9) (Action set0 set0))
+  (Machine LiveHalves (States Live) (Observe o lo) (Action s0 s0) (Action s1 s1) (Action s2 s2) (Action s3 s3) (Action s4 s4) (Action s5 s5) (Action s6 s6) (Action s7 s7) (Action s8 s8) (Action s9 s9))
+  (Machine Turn (States V) (Observe o lo) (Action r rot))
+  (Machine SpinHalves (States Spin) (Observe o lo) (Action s0 s0) (Action s1 s1) (Action s2 s2) (Action s3 s3) (Action s4 s4) (Action s5 s5) (Action s6 s6) (Action s7 s7) (Action s8 s8) (Action s9 s9))
+  (Machine Neg (States V) (Observe o nb0) (Action r rot))
+  (Derive HalvesQ (MinimizeForQueries Halves))
+  (Derive LiveQ (MinimizeForQueries LiveHalves))
+  (Derive SpinQ (MinimizeForQueries SpinHalves))
+  (Derive NegQ (MinimizeForQueries Neg)))
+!(dc.run SDI HalvesQ)
+!(dc.run SDI LiveQ)
+!(dc.run SDI SpinQ)
+!(dc.run SDI NegQ)

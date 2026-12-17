@@ -71,15 +71,15 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex2 | 4 | AccessPolicyFixed | `(CheckBlockPartition NoBreach (Of SoDWatch))` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
 | ex2 | 5 | AccessPolicyFixed | `(CheckBlockPartition ClerksOnly (Of ClerkWatch) (Budget (Unrollings 6)))` | Unknown (no counterexample within 6 unrollings) | doc03 Table 10 | Unknown | Unknown | match | match | no counterexample within the unrollings of the budget; the partition is not inductive |
 | ex2 | 6 | AccessPolicyFixed | `(CheckBlockPartition ClerksOnlyProved (Of ClerkWatch))` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
-| ex2 | 7 | AccessPolicyFixed | `(CheckNow AssignmentsOnly)` | Refuted | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | CheckNow: an encoding wider than 12 bits is outside this step of M3 |
-| ex2 | 8 | AccessPolicyFixed | `WholeInterface` | Checked | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | MinimizeForQueries: more than 256 classes, 64 tests or BDD limit |
-| ex2 | 9 | AccessPolicyFixed | `LiveInterface` | Checked | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | MinimizeForQueries: a machine on a reach carrier is outside this step of M3 |
-| ex2 | 10 | AccessPolicyFixed | `BobSlice` | Checked | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 6 carriers, 106 maps, 6 machines) |
-| ex2 | 11 | AccessPolicyFixed | `(Defects BobOnly)` | Checked | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | request Defects: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 6 carriers, 106 maps, 6 machines) |
-| ex2 | 12 | AccessPolicyFixed | `(InduceExact BobOnly)` | Refuted | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 6 carriers, 106 maps, 6 machines) |
-| ex2 | 13 | AccessPolicyFixed | `(CheckBehavioral BobOnly)` | Refuted | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | CheckBehavioral: class, test or BDD limit reached |
-| ex2 | 14 | AccessPolicyFixed | `BobQuotient` | Checked | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | MinimizeForQueries: more than 256 classes, 64 tests or BDD limit |
-| ex2 | 15 | AccessPolicyFixed | `BobLiveQuotient` | Checked | doc03 Table 10 | Unsupported | Unsupported | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | GAP: symbolic-engine limit for Families modules (t-2026-11-24-mettadinc-families follow-ups); Unsupported, not InvalidInput | MinimizeForQueries: a machine on a reach carrier is outside this step of M3 |
+| ex2 | 7 | AccessPolicyFixed | `(CheckNow AssignmentsOnly)` | Refuted | doc03 Table 10 | Refuted | Refuted | match | match |  |
+| ex2 | 8 | AccessPolicyFixed | `WholeInterface` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
+| ex2 | 9 | AccessPolicyFixed | `LiveInterface` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
+| ex2 | 10 | AccessPolicyFixed | `BobSlice` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
+| ex2 | 11 | AccessPolicyFixed | `(Defects BobOnly)` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
+| ex2 | 12 | AccessPolicyFixed | `(InduceExact BobOnly)` | Refuted | doc03 Table 10 | Refuted | Refuted | match | match |  |
+| ex2 | 13 | AccessPolicyFixed | `(CheckBehavioral BobOnly)` | Refuted | doc03 Table 10 | Refuted | Refuted | match | match |  |
+| ex2 | 14 | AccessPolicyFixed | `BobQuotient` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
+| ex2 | 15 | AccessPolicyFixed | `BobLiveQuotient` | Checked | doc03 Table 10 | Checked | Checked | match | match |  |
 | ex3 | 1 | SkillShare | `ABchecked` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 2 | SkillShare | `BCchecked` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 3 | SkillShare | `CAchecked` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
@@ -151,11 +151,10 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 ## Class totals (mode, class): count
 
-- beyond GAP: 57
+- beyond GAP: 48
 - beyond GATED: 3
 - beyond UNCLASSIFIED: 15
 - beyond VALUE: 7
-- beyond match: 62
-- release GAP: 9
+- beyond match: 71
 - release GATED: 61
-- release match: 74
+- release match: 83
