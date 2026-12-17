@@ -171,7 +171,8 @@ def replay_readoff(S, mach, env, cert, proofs_ok):
         cx = find(cert, 'ConeExact'); need(cx is not None, 'read-off quotient on a cone narrower than the carrier without a ConeExact proof')
         need(ints(find(cx, 'Bits')) == tb, 'ConeExact bits differ from the read-off test bits')
         prs = [x for x in cx[1:] if isinstance(x, list) and x[0] == 'Proof']; rc = reach_info(S, mach)
-        need(1 <= len(prs) <= (2 if rc else 1), 'ConeExact needs one proof (two with a reach machine), %d given' % len(prs))
+        same = rc is not None and [m for _, m in S.mach[rc[0]]['act']] == [m for _, m in S.mach[mach]['act']]
+        need(len(prs) == (2 if rc and not same else 1), 'ConeExact needs %d proof(s) (the machine%s), %d given' % (2 if rc and not same else 1, ' and the reach machine' if rc and not same else '', len(prs)))
         for x in prs: proofs_ok(['ConeExact', x])
         Y = fibre_mates(B, tb, X); Ra = S.mach[rc[0]]['act'] if rc else []
         for p, om in S.mach[mach]['obs']: need(B.apply(om, X) == B.apply(om, Y), 'spot check: observation %s reads outside the cone' % p)
