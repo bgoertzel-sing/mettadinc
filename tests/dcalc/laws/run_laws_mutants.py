@@ -17,7 +17,9 @@ MUTANTS = [
     ('expect_doubled', 'laws.c', '        return q_sx(x);', '        return q_sx(dc_q_add(x, x, ovf));'),
     ('lawof_measure_masses_flat', 'laws.c', 'if (dc_law_add(out, c->items[0], q, ovf)) { free(seen); WHY(', 'if (dc_law_add(out, c->items[0], dc_q(1, 2, ovf), ovf)) { free(seen); WHY('),   # site text follows item 3 (free(seen))
     ('lawof_measure_not_expanded', 'stoch.c', 'Sx *ml = st_measure_law(e); if (ml) return ml;', 'Sx *ml = NULL; (void)st_measure_law; if (ml) return ml;'),
-    ('mapcall_not_flagged', 'stoch.c', 'if (st_has_mapcall(e)) { st_law_mapcall = 1;', 'if (0 && st_has_mapcall(e)) { st_law_mapcall = 1;'),
+    # WX-LAWMAP: beyond release a map call in a law leaf is closed first (st_lawleaf), so the st_lawleaf0 flag is only a
+    # defensive fallback (equivalent mutant); the refusal flag now lives on the non-closing path
+    ('mapcall_not_flagged', 'stoch.c', 'if (!cl) { st_law_mapcall = 1;', 'if (!cl) { st_law_mapcall = 0;'),
     # review 2: F1 computed Point value, F2 admitted library form in a law leaf, F4 bare Expect sub-reason
     ('point_computed_rejected', 'stoch.c', 'if (j >= 0) { out[j] = dc_q(1, 1, ovf); return 0; } }', 'if (j >= 0) { out[j] = dc_q(1, 1, ovf); return 0; } return -1; }'),
     ('openhead_not_flagged', 'stoch.c', 'if (h) { st_law_mapcall = 1;', 'if (0 && h) { st_law_mapcall = 1;'),
