@@ -14,6 +14,7 @@ plain integers, and replays from each envelope's own data:
 Called from replay.py for modules whose Profile has (Carriers Symbolic)."""
 import re, os, hashlib, subprocess
 from replay import find, show, Fail, need
+import replay_sym_wx   # WX-SYM results (t-2026-12-16-mettadinc-wx-sym)
 
 GEN_PIN = 'm3.2'   # obligation generator version this replay accepts (spec 15.3)
 
@@ -64,6 +65,9 @@ class SymM:
             v, w = a(1); i, j = int(t[2]), int(t[3]); n = j - i + 1; m = (1 << n) - 1; f = (v >> i) & m
             r = ((f << 1) | (f >> (n - 1))) & m; return (v & ~(m << i)) | (r << i), w
         if h == 'SetBit': v, w = a(1); b, _ = a(3); i = int(t[2]); need(b in (0, 1), 'SetBit value'); return (v & ~(1 << i)) | (b << i), w
+        if h == 'Gather':   # (Gather x i1 ... ik): bit j of the result is bit i_j of x
+            v, w = a(1); idx = [int(i) for i in t[2:]]; need(w and idx and all(i < w for i in idx), 'Gather range')
+            return sum(((v >> i) & 1) << j for j, i in enumerate(idx)), len(idx)
         if h == 'Parity': v, w = a(1); return bin(v).count('1') & 1, 1
         if h == 'IsZero': v, w = a(1); return int(v == 0), 1
         if h == 'Not': v, w = a(1); need(v in (0, 1), 'Not of a non-bit'); return 1 - v, 1
@@ -291,6 +295,10 @@ def replay(S, D, digest, req, env):
         need(h == 'CheckBehavioral' or not word, 'CheckNow witness with a continuation')
         need(S.apply(S.mach[mach]['obs'][port][1], S.run(mach, x, word)) != S.apply(S.mach[mach]['obs'][port][1], S.run(mach, y, word)), 'continuation does not separate the pair')
         return 'ok'
+    if h in ('InduceExact', 'Defects'): return replay_sym_wx.replay_projection(S, req, env, st, proofs_ok)
+    if h == 'MinimizeForQueries' and find(find(find(env, 'Evidence'), 'Certificate'), 'Kind') in (['Kind', 'ReadOffTests'], ['Kind', 'ConeEnumeration']):
+        cert = find(find(env, 'Evidence'), 'Certificate')
+        return (replay_sym_wx.replay_readoff if find(cert, 'Kind')[1] == 'ReadOffTests' else replay_sym_wx.replay_cone)(S, req[1], env, cert, proofs_ok)
     if h == 'MinimizeForQueries':
         mach = req[1]; cert = find(find(env, 'Evidence'), 'Certificate'); proofs_ok(cert)
         ncl = int(find(find(find(env, 'Value'), 'Refinement'), 'Classes')[1]); tr = find(cert, 'Tree')

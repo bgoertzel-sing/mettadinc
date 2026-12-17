@@ -95,9 +95,12 @@ EX2 = os.path.join(ROOT, 'docs', 'e0', 'docs', '03_four_worked_examples', 'valid
 # DCALC_CAKE_LPR are configured (as dcalc-run-all does with the backend exports); the expectation is exact either way.
 EX2_BK = bool(os.environ.get('DCALC_CADICAL')) and bool(os.environ.get('DCALC_CAKE_LPR'))
 EX2_DD = 'Checked' if EX2_BK else 'Conditional'
-EX2_ST = ['Refuted', 'Refuted', 'Refuted', EX2_DD, 'Unknown', EX2_DD] + ['Unsupported'] * 9
-EX2_SUM = ('replay: 5 replayed, 10 not Checked/Refuted, 0 failed' if EX2_BK
-           else 'replay: 3 replayed, 12 not Checked/Refuted, 0 failed')
+# Rows 7-15 (t-2026-12-16-mettadinc-wx-sym): the symbolic answers of doc03 Table 10; every Checked among them carries
+# proofs, so it is Conditional without the backend, like rows 4 and 6.  replay_sym_wx.py replays all of them.
+EX2_ST = ['Refuted', 'Refuted', 'Refuted', EX2_DD, 'Unknown', EX2_DD,
+          'Refuted', EX2_DD, EX2_DD, EX2_DD, EX2_DD, 'Refuted', 'Refuted', EX2_DD, EX2_DD]
+EX2_SUM = ('replay: 14 replayed, 1 not Checked/Refuted, 0 failed' if EX2_BK
+           else 'replay: 6 replayed, 9 not Checked/Refuted, 0 failed')
 # DCALC_FAMILIES_SKIP_EX2=1 (set only by run_families_mutants.py, t-2026-11-26-mettadinc-families-gates-2 item 1):
 # skip ex2 for a mutant binary; a dropped-last-element For on ex2 peaked at about 4.2 GB RSS.  The unmutated
 # families step always runs it.
