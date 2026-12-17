@@ -33,7 +33,8 @@
   (Machine M (States A0) (Observe o m0) (Action a id))
   (Representation R (Of M) (Encode m0)))
 !(dc.run RLE (CheckNow R))
-;; RMN: (Min (Rat 1 3) F) = F; (Min (Rat 2 4) (Rat 3 4)) = 1/2 (carrier written (Rat 2 4)); (Min 3 (Rat 7 2)) = 3
+;; RMN: (Min (Rat 1 3) F) = F; (Min (Rat 2 4) (Rat 3 4)) = 1/2 (carrier written (Rat 2 4)); (Min 3 (Rat 7 2)) = 3;
+;;      the literal (Rat 2 4) itself is the value 1/2
 (DC.Module RMN
   (Profile Crisp)
   (Use RationalArith)
@@ -44,6 +45,7 @@
   (Map m0 (From A0) (To V0) (Body ($x) (Min (Add $x (Rat 1 3)) (Rat 3333333333333333 10000000000000000))))
   (Map m1 (From A0) (To V1) (Body ($x) (Min (Add $x (Rat 2 4)) (Rat 3 4))))
   (Map m2 (From A0) (To V2) (Body ($x) (Min (Add $x 3) (Rat 7 2))))
+  (Map m3 (From A0) (To V1) (Body ($x) (Rat 2 4)))
   (Map id (From A0) (To A0) (Body ($x) $x))
   (Machine M (States A0) (Observe o m0) (Action a id))
   (Representation R (Of M) (Encode m0)))
