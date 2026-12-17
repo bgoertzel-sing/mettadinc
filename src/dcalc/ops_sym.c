@@ -4,6 +4,7 @@
  * with words, and symbolic block-partition admission.  Nothing is tabulated. */
 #include <math.h>
 #include "ops_internal.h"
+#include "api.h"
 #include "ops_run.h"
 #include "bdd.h"
 #include <stdio.h>
