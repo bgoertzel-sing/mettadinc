@@ -1,0 +1,35 @@
+fixture	claim	status	reason
+sym_cone.metta	RingQ	Unsupported	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+sym_cone.metta	LiveQ	Unsupported	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+sym_cone.metta	LeakQ	Unsupported	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+sym_cone.metta	WideQ	Unsupported	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+sym_discrete.metta	HalvesQ	Unsupported	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+sym_discrete.metta	LiveQ	Unsupported	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+sym_discrete.metta	SpinQ	Unsupported	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+sym_discrete.metta	NegQ	Unsupported	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+sym_discrete_narrow.metta	HalvesQ	Unsupported	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+sym_discrete_narrow.metta	LiveQ	Unsupported	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+sym_discrete_narrow.metta	SpinQ	Unsupported	MinimizeForQueries: a machine on a reach carrier is outside this step of M3
+sym_discrete_narrow.metta	NegQ	Unsupported	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit
+sym_induce_proj.metta	RotSlice	Unsupported	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(InduceExact OutLo)	Unsupported	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(InduceExact InLo)	Unsupported	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(InduceExact SwLo12)	Unsupported	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(InduceExact InDup)	Unsupported	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(Defects SwLo)	Unsupported	request Defects: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(Defects RotLo)	Unsupported	request Defects: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(Defects InLo)	Unsupported	request Defects: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_induce_proj.metta	(CheckBehavioral SwLo)	Unsupported	CheckBehavioral: an encoding wider than 12 bits is outside this step of M3
+sym_induce_proj.metta	(MeasureBehavioral SwLo)	Unsupported	MeasureBehavioral: an encoding wider than 12 bits is outside this step of M3
+sym_induce_proj.metta	(CheckBehavioral TwoLo)	Unsupported	CheckBehavioral: an encoding wider than 12 bits is outside this step of M3
+sym_induce_proj.metta	(CheckBehavioral InLo)	Unsupported	CheckBehavioral: an encoding wider than 12 bits is outside this step of M3
+sym_induce_proj.metta	(Defects OutLo)	Unsupported	request Defects: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, MeasureBehavioral, and ClockRates under Use Discovery; see docs/M7-BLOCKED.md; module read: 5 carriers, 12 maps, 5 machines)
+sym_now_wide.metta	(CheckNow InLo)	Unsupported	CheckNow: an encoding wider than 12 bits is outside this step of M3
+sym_now_wide.metta	(CheckNow OutLo)	Unsupported	CheckNow: an encoding wider than 12 bits is outside this step of M3
+sym_now_wide.metta	(CheckNow OutLo12)	InvalidInput	CheckNow: Body operator outside the BitVectors fragment: (Gather $x 0 1 2 3 4 5 6 7 8 9 10 11)
+sym_now_wide.metta	(CheckNow OutHi)	Unsupported	CheckNow: an encoding wider than 12 bits is outside this step of M3
+sym_now_wide.metta	(CheckNow InDup)	Unsupported	CheckNow: an encoding wider than 12 bits is outside this step of M3
+sym_now_wide.metta	(CheckNow InMix)	Unsupported	CheckNow: an encoding wider than 12 bits is outside this step of M3
+sym_now_wide.metta	(CheckNow Big31)	Unsupported	CheckNow: an encoding wider than 12 bits is outside this step of M3
+sym_now_wide.metta	(CheckNow Big30)	Unsupported	CheckNow: an encoding wider than 12 bits is outside this step of M3
+sym_now_wide.metta	(CheckBehavioral InLo)	Unsupported	CheckBehavioral: an encoding wider than 12 bits is outside this step of M3

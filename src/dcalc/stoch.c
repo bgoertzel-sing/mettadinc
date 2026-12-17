@@ -8,7 +8,9 @@
 #include "rat.h"
 #include "qrat.h"
 #include "laws.h"
+#include "api.h"
 #include "maprules.h"
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -799,7 +801,130 @@ static Sx *st_law_expand(const Sx *e) {
     for (size_t i = 0; i < e->n; i++) { Sx *ml = st_lawpos(e, i) ? st_measure_law(e->items[i]) : NULL; sx_push(l, ml ? ml : st_law_expand(e->items[i])); }
     return l;
 }
-static Sx *st_lawleaf(const Sx *e, void *ctx, int *ok) {
+/* ---- WX-LAWMAP (t-2026-12-17-mettadinc-wx-dproc-lawmap; "ours", beyond release only, DECISIONS 2026-12-02: "only where
+ * the call evaluates to a closed value. Anything that does not close stays Unsupported with a reason ... Families Switch
+ * inside law terms is allowed on the same terms").  A map call (f v) in a law leaf is evaluated when its argument closes
+ * (no $variable, not a law): Body by substitution, Table by its row, Cases by its single matching case (exactly one
+ * match, patterns with $variables and Tuple, as the reference evaluator metta_eval.py call/match l.268-302), then
+ * checked against its To.  A Switch (module with Use Families) picks the arm of its closed symbol key (total and
+ * exclusive, as families.c).  Image bodies are left to laws.c, which substitutes the bound value and calls the leaf
+ * again.  Release mode keeps the Laws-fragment refusal (st_lawleaf). */
+#define ST_MAPCALL_DEPTH 64   /* nested map calls (a recursive map) past this depth do not close: Unsupported */
+static char st_mc_why[200];
+static int st_mc_fail(const char *fmt, const char *a, const char *b) { if (!st_mc_why[0]) snprintf(st_mc_why, sizeof st_mc_why, fmt, a, b ? b : ""); return 0; }
+static int st_vfree(const Sx *e) { if (e->kind == SX_SYM) return e->text[0] == '$'; for (size_t i = 0; e->kind == SX_LIST && i < e->n; i++) if (st_vfree(e->items[i])) return 1; return 0; }
+static int st_has_head(const Sx *e, const char *h) { if (e->kind != SX_LIST) return 0; if (sx_head_is(e, h)) return 1; for (size_t i = 0; i < e->n; i++) if (st_has_head(e->items[i], h)) return 1; return 0; }
+static int st_uses(const Sx *src, const char *lib) {
+    for (size_t i = 2; src && i < src->n; i++) if (sx_head_is(src->items[i], "Use")) for (size_t k = 1; k < src->items[i]->n; k++) if (sx_is_sym(src->items[i]->items[k], lib)) return 1;
+    return 0;
+}
+static Sx *st_canon(const Sx *v) { int ok = 1, ovf = 0; Sx *c = dc_law_arith(v, &ok, &ovf); if (ok == 1 && !ovf && c) return c; sx_free(c); return sx_copy(v); }
+static int st_veq(const Sx *a, const Sx *b) { Sx *x = st_canon(a), *y = st_canon(b); int r = sx_equal(x, y); sx_free(x); sx_free(y); return r; }
+static Sx *st_subst1(const Sx *b, const char *var, const Sx *val) {
+    if (b->kind == SX_SYM) return !strcmp(b->text, var) ? sx_copy(val) : sx_copy(b);
+    if (b->kind != SX_LIST) return sx_copy(b);
+    Sx *l = sx_list(); for (size_t i = 0; i < b->n; i++) sx_push(l, st_subst1(b->items[i], var, val)); return l;
+}
+typedef struct { const char *var[16]; const Sx *val[16]; int n; } StBind;
+static int st_match(const Sx *pat, const Sx *v, StBind *B) {   /* 1 match, 0 no match, -1 too many variables */
+    if (pat->kind == SX_SYM && pat->text[0] == '$') { if (B->n >= 16) return -1; B->var[B->n] = pat->text; B->val[B->n] = v; B->n++; return 1; }
+    if (sx_head_is(pat, "Tuple")) {
+        if (!sx_head_is(v, "Tuple") || v->n != pat->n) return 0;
+        for (size_t i = 1; i < pat->n; i++) { int r = st_match(pat->items[i], v->items[i], B); if (r != 1) return r; }
+        return 1;
+    }
+    return st_veq(pat, v);
+}
+static int st_in_type(const Sx *ty, const Sx *v) {   /* 1 v is in the type (or the type is not one this check reads), 0 not */
+    if (sx_head_is(ty, "Product")) {
+        if (!sx_head_is(v, "Tuple") || v->n != ty->n) return 0;
+        for (size_t i = 1; i < ty->n; i++) if (!st_in_type(ty->items[i], v->items[i])) return 0;
+        return 1;
+    }
+    if (ty->kind != SX_SYM) return 1;
+    const Sx *cd = st_law_src ? st_decl(st_law_src, "Carrier", ty->text) : NULL, *en = cd ? st_field(cd, "Enum") : NULL;
+    if (en) { for (size_t i = 1; i < en->n; i++) if (st_veq(en->items[i], v)) return 1; return 0; }
+    if (cd && st_field(cd, "Product")) return st_in_type(st_field(cd, "Product"), v);   /* (Carrier C (Of ..) (Product A B)) */
+    int isint = v->kind == SX_SYM && v->text[0] && (strspn(v->text + (v->text[0] == '-'), "0123456789") == strlen(v->text + (v->text[0] == '-'))) && v->text[v->text[0] == '-'];
+    if (!strcmp(ty->text, "Nat")) return isint && v->text[0] != '-';
+    if (!strcmp(ty->text, "Int")) return isint;
+    return 1;
+}
+static Sx *st_close(const Sx *e, int depth);
+static Sx *st_call(const Sx *d, const char *f, const Sx *arg, int depth) {
+    char *as = sx_print(arg); char ab[96]; snprintf(ab, sizeof ab, "%s", as); free(as);
+    if (st_field(d, "Parameters")) { st_mc_fail("the map call (%.40s %.60s) names a parameterised map that Families did not specialise", f, ab); return NULL; }
+    const Sx *fr = st_field(d, "From"), *to = st_field(d, "To"), *bo = st_field(d, "Body"), *cs = st_field(d, "Cases"), *tb = st_field(d, "Table");
+    if (fr && fr->n == 2 && !st_in_type(fr->items[1], arg)) { st_mc_fail("the map call (%.40s %.60s): the argument is outside its From", f, ab); return NULL; }
+    Sx *r = NULL;
+    if (bo && bo->n == 3 && bo->items[1]->kind == SX_LIST && bo->items[1]->n == 1 && bo->items[1]->items[0]->kind == SX_SYM) {
+        Sx *b = st_subst1(bo->items[2], bo->items[1]->items[0]->text, arg); r = st_close(b, depth + 1); sx_free(b);
+    } else if (tb) {
+        for (size_t i = 1; i < tb->n && !r; i++) { const Sx *row = tb->items[i]; if (row->kind == SX_LIST && row->n == 2 && st_veq(row->items[0], arg)) { r = st_close(row->items[1], depth + 1); if (!r) return NULL; } }
+        if (!r) { st_mc_fail("the map call (%.40s %.60s): the table has no row for the argument", f, ab); return NULL; }
+    } else if (cs) {
+        const Sx *hit = NULL; StBind H = {0}; int nh = 0;
+        for (size_t i = 1; i < cs->n; i++) { const Sx *c = cs->items[i]; StBind B = {0}; if (c->kind != SX_LIST || c->n != 2) continue;
+            int m = st_match(c->items[0], arg, &B); if (m < 0) { st_mc_fail("the map call (%.40s %.60s): a case pattern binds more than 16 variables", f, ab); return NULL; }
+            if (m == 1) { nh++; if (!hit) { hit = c; H = B; } } }
+        if (nh != 1) { char nb[16]; snprintf(nb, sizeof nb, "%d", nh); char w[200]; snprintf(w, sizeof w, "the map call (%.40s %.60s): %s cases match, not exactly one", f, ab, nb); st_mc_fail("%s%s", w, NULL); return NULL; }
+        Sx *b = sx_copy(hit->items[1]); for (int k = 0; k < H.n; k++) { Sx *b2 = st_subst1(b, H.var[k], H.val[k]); sx_free(b); b = b2; }
+        r = st_close(b, depth + 1); sx_free(b);
+    } else { st_mc_fail("the map call (%.40s %.60s): the map has no Body, Table or Cases", f, ab); return NULL; }
+    if (!r) return NULL;
+    if (to && to->n == 2 && !sx_head_is(to->items[1], "Law")) {
+        Sx *c = st_canon(r); sx_free(r); r = c;
+        if (st_vfree(r) || dc_law_head(r) || !st_in_type(to->items[1], r)) { char *rs = sx_print(r); char w[256]; snprintf(w, sizeof w, "the map call (%.40s %.60s) gives %.60s, not a closed value in its To", f, ab, rs); free(rs); sx_free(r); st_mc_fail("%.199s%s", w, NULL); return NULL; }
+    }
+    return r;
+}
+static Sx *st_close(const Sx *e, int depth) {
+    if (depth > ST_MAPCALL_DEPTH) { char nb[16]; snprintf(nb, sizeof nb, "%d", ST_MAPCALL_DEPTH); st_mc_fail("map calls nested deeper than %s (ST_MAPCALL_DEPTH) inside a law term do not close%s", nb, NULL); return NULL; }
+    if (e->kind != SX_LIST || !e->n) return sx_copy(e);
+    if (sx_head_is(e, "Image") && e->n == 4) {   /* the body waits for laws.c to bind its variable */
+        Sx *l3 = st_close(e->items[3], depth); if (!l3) return NULL;
+        Sx *l = sx_list(); sx_push(l, sx_copy(e->items[0])); sx_push(l, sx_copy(e->items[1])); sx_push(l, sx_copy(e->items[2])); sx_push(l, l3); return l;
+    }
+    if (sx_head_is(e, "If") && e->n == 4) {   /* lazy, as the closed arithmetic reads If: a law-valued branch (split-pnl) is taken whole */
+        Sx *c = st_close(e->items[1], depth); if (!c) return NULL;
+        Sx *cc = st_canon(c); sx_free(c);
+        int t = sx_is_sym(cc, "True") || sx_is_sym(cc, "1"), f = sx_is_sym(cc, "False") || sx_is_sym(cc, "0");
+        if (t || f) { sx_free(cc); return st_close(e->items[t ? 2 : 3], depth); }
+        Sx *l = sx_list(); sx_push(l, sx_copy(e->items[0])); sx_push(l, cc);
+        for (size_t i = 2; i < 4; i++) { Sx *b = st_close(e->items[i], depth); if (!b) { sx_free(l); return NULL; } sx_push(l, b); }
+        return l;
+    }
+    if (sx_head_is(e, "Switch") && st_uses(st_law_src, "Families")) {
+        if (e->n < 3) { st_mc_fail("a Switch inside a law term needs a key and arms%s%s", "", NULL); return NULL; }
+        Sx *k = st_close(e->items[1], depth); if (!k) return NULL;
+        Sx *kc = st_canon(k); sx_free(k); k = kc;
+        if (k->kind != SX_SYM || k->text[0] == '$') { char *ks = sx_print(k); st_mc_fail("a Switch inside a law term on %.60s, which is not a closed symbol%s", ks, NULL); free(ks); sx_free(k); return NULL; }
+        const Sx *arm = NULL, *any = NULL;
+        for (size_t i = 2; i < e->n; i++) { const Sx *a = e->items[i];
+            if (a->kind != SX_LIST || a->n != 2 || a->items[0]->kind != SX_SYM) { sx_free(k); st_mc_fail("a Switch arm must be (symbol expr)%s%s", "", NULL); return NULL; }
+            for (size_t j = 2; j < i; j++) if (sx_equal(e->items[j]->items[0], a->items[0])) { sx_free(k); st_mc_fail("a Switch inside a law term is not exclusive: two arms for %.40s%s", a->items[0]->text, NULL); return NULL; }
+            if (!arm && st_veq(a->items[0], k)) arm = a;
+            if (!any && sx_is_sym(a->items[0], "Any")) any = a; }
+        if (!arm) arm = any;
+        if (!arm) { st_mc_fail("a Switch inside a law term has no arm for %.40s and no Any arm%s", k->text, NULL); sx_free(k); return NULL; }
+        sx_free(k); return st_close(arm->items[1], depth + 1);
+    }
+    const Sx *h = e->items[0];
+    if (h->kind == SX_SYM && h->text[0] != '$' && st_law_src) {
+        const Sx *d = st_decl(st_law_src, "Map", h->text);
+        if (d) {
+            if (e->n != 2) { char nb[16]; snprintf(nb, sizeof nb, "%zu", e->n - 1); st_mc_fail("the map call (%.40s ..) has %s arguments; a map takes one", h->text, nb); return NULL; }
+            Sx *a = st_close(e->items[1], depth); if (!a) return NULL;
+            Sx *ac = st_canon(a); sx_free(a);
+            if (st_vfree(ac) || dc_law_head(ac)) { char *as = sx_print(ac); char w[200]; snprintf(w, sizeof w, "the map call (%.40s %.60s) does not close: its argument is not a closed value", h->text, as); free(as); sx_free(ac); st_mc_fail("%s%s", w, NULL); return NULL; }
+            Sx *r = st_call(d, h->text, ac, depth); sx_free(ac); return r;
+        }
+    }
+    Sx *l = sx_list();
+    for (size_t i = 0; i < e->n; i++) { Sx *c = i ? st_close(e->items[i], depth) : sx_copy(e->items[i]); if (!c) { sx_free(l); return NULL; } sx_push(l, c); }
+    return l;
+}
+static Sx *st_lawleaf0(const Sx *e, void *ctx, int *ok) {
     int ovf = 0; (void)ctx;
     if (st_has_mapcall(e)) { st_law_mapcall = 1; snprintf(st_law_uwhy, sizeof st_law_uwhy, "a map call inside a law term is outside the Laws fragment"); *ok = 0; return sx_copy(e); }   /* Unsupported, not InvalidInput */
     Sx *ml = st_measure_law(e); if (ml) return ml;
@@ -809,6 +934,15 @@ static Sx *st_lawleaf(const Sx *e, void *ctx, int *ok) {
     sx_free(x);
     if (ovf) *ok = 0;
     return v;
+}
+static Sx *st_lawleaf(const Sx *e, void *ctx, int *ok) {
+    if (dc_eval_beyond_release() && (st_has_mapcall(e) || (st_has_head(e, "Switch") && st_uses(st_law_src, "Families")))) {   /* WX-LAWMAP */
+        st_mc_why[0] = 0; Sx *cl = st_close(e, 0);
+        if (!cl) { st_law_mapcall = 1; snprintf(st_law_uwhy, sizeof st_law_uwhy, "%s", st_mc_why); *ok = 0; return sx_copy(e); }
+        if (dc_law_head(cl)) return cl;   /* a map giving a law: laws.c evaluates it (laws.c l.119) */
+        Sx *r = st_lawleaf0(cl, ctx, ok); sx_free(cl); return r;
+    }
+    return st_lawleaf0(e, ctx, ok);
 }
 static char st_law_why[160];   /* why the last st_lawx failed inside laws.c; "" otherwise */
 static int st_lawx(const Sx *e, const StCar *T, DcQ *out, int *ovf) {
@@ -827,7 +961,7 @@ static int st_lawx(const Sx *e, const StCar *T, DcQ *out, int *ovf) {
             out[j1] = p; out[j0] = q; return 0;
         }
     }
-    if (dc_law_head(e) || st_has_mapcall(e) || (e->kind == SX_SYM && st_law_src && st_decl(st_law_src, "Measure", e->text))) {   /* library Laws: Indep / Image / LawOf / a measure name over a finite carrier (laws.c); a bare map call reaches the leaf and is flagged */
+    if (dc_law_head(e) || st_has_mapcall(e) || (dc_eval_beyond_release() && st_has_head(e, "Switch")) || (e->kind == SX_SYM && st_law_src && st_decl(st_law_src, "Measure", e->text))) {   /* library Laws: Indep / Image / LawOf / a measure name over a finite carrier (laws.c); a bare map call reaches the leaf and is flagged */
         DcLaw L; dc_law_init(&L); char why[160];
         if (dc_law_eval(e, st_lawleaf, NULL, &L, ovf, why, sizeof why)) { snprintf(st_law_why, sizeof st_law_why, "%s", st_law_mapcall ? st_law_uwhy : why); dc_law_free(&L); return -1; }
         for (size_t i = 0; i < L.n; i++) { int j = st_el(T, L.val[i]); if (dc_mr_value(j)) { snprintf(st_law_why, sizeof st_law_why, "a law value is outside the target carrier");   /* R3 (maprules.h) */ dc_law_free(&L); return -1; } out[j] = L.m[i]; }
@@ -1350,9 +1484,12 @@ static Sx *st_env(DcModule *m, DcVerdict v, const Sx *q, const char *subjk, cons
     if (p && p->n == 2) { sx_free(p->items[1]); p->items[1] = dc_sym("M4-StochasticReplay"); }
     return res;
 }
+static Sx *st_req_dproc(DcRun *r, const Sx *q, const char *head);   /* WX-DPROC, stoch_dproc.c */
+static int dp_has(const Sx *src);
 Sx *dc_req_stoch(DcRun *r, const Sx *q, const char *head, int slot) {
     DcModule *m = r->m; char err[256]; static StMod S; int ovf = 0; (void)slot;
     dc_q_arena_reset();   /* D1: big rationals of the previous request are dead (answers are copied into Sx) */
+    if (dc_eval_beyond_release() && dp_has(m->source)) { Sx *dp = st_req_dproc(r, q, head); if (dp) return dp; }   /* WX-DPROC: beyond release only */
     int rrc = st_read(m->source, &S, err, sizeof err);
     if (rrc == -2) { char ub[160]; return dc_unsupported(m, "stochastic module: form outside the stochastic backend fragment (libraries: %s): %s", dc_module_uses(m->source, ub, sizeof ub), err); }
     if (rrc) return dc_invalid(m, "stochastic module: %s", err);
@@ -1833,3 +1970,5 @@ Sx *dc_req_stoch(DcRun *r, const Sx *q, const char *head, int slot) {
     }
     return dc_unsupported(m, "request %s: stochastic head not implemented yet (M4)", head);
 }
+
+#include "stoch_dproc.c"   /* WX-DPROC: one translation unit with the law-leaf evaluator */

@@ -1,0 +1,50 @@
+| document | mode | before (start 3912a8f) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 |
+| ex2 | release | Checked 8, Refuted 6, Unknown 1 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 9, Estimated 3, Refuted 3, Unsupported 21 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 25, Estimated 2, Refuted 8, Unsupported 57 | Checked 25, Estimated 2, Refuted 8, Unsupported 57 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex2	release	7	AccessPolicyFixed	(CheckNow AssignmentsOnly)	Refuted	Unsupported	Refuted	CheckNow: an encoding wider than 12 bits is outside this step of M3	not answered
+ex2	release	8	AccessPolicyFixed	WholeInterface	Checked	Unsupported	Checked	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit	not answered
+ex2	release	9	AccessPolicyFixed	LiveInterface	Checked	Unsupported	Checked	MinimizeForQueries: a machine on a reach carrier is outside this step of M3	not answered
+ex2	release	10	AccessPolicyFixed	BobSlice	Checked	Unsupported	Checked	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, 	not answered
+ex2	release	11	AccessPolicyFixed	(Defects BobOnly)	Checked	Unsupported	Checked	request Defects: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, Meas	not answered
+ex2	release	12	AccessPolicyFixed	(InduceExact BobOnly)	Refuted	Unsupported	Refuted	request InduceExact: not implemented by the symbolic engine (it answers CheckBlockPartition, MinimizeForQueries, CheckNow, CheckBehavioral, 	not answered
+ex2	release	13	AccessPolicyFixed	(CheckBehavioral BobOnly)	Refuted	Unsupported	Refuted	CheckBehavioral: class, test or BDD limit reached	not answered
+ex2	release	14	AccessPolicyFixed	BobQuotient	Checked	Unsupported	Checked	MinimizeForQueries: more than 256 classes, 64 tests or BDD limit	not answered
+ex2	release	15	AccessPolicyFixed	BobLiveQuotient	Checked	Unsupported	Checked	MinimizeForQueries: a machine on a reach carrier is outside this step of M3	not answered
+ex4	beyond	1	MarketDesk	CalmQuotient	Unsupported	Checked	Checked		equals document
+ex4	beyond	2	MarketDesk	(CheckAbstractionMap CalmMirror)	Unsupported	Checked	Checked		equals document
+ex4	beyond	3	MarketDesk	(OptimizePolicy CalmDesk (Under Flat))	Unsupported	Checked	Checked		equals document
+ex4	beyond	4	MarketDesk	(OptimizePolicy CalmDesk (Through Risk) (Under Flat))	Unsupported	Checked	Checked		equals document
+ex4	beyond	5	MarketDesk	(InduceExact RiskToxic)	Unsupported	Checked	Checked		equals document
+ex4	beyond	6	MarketDesk	(CheckOptimal ToxicDesk (Policy calm-policy))	Unsupported	Checked	Checked		equals document
+ex4	beyond	7	MarketDesk	(EvaluatePolicy ToxicDesk (Policy calm-policy) (Under Flat))	Unsupported	Checked	Checked		equals document
+ex4	beyond	8	MarketDesk	(InduceExact RiskBuyers)	Unsupported	Refuted	Refuted		equals document
+ex4	beyond	9	MarketDesk	(CheckUpdates RiskBuyers)	Unsupported	Refuted	Refuted		equals document
+ex4	beyond	10	MarketDesk	(MeasureBehavioral RiskBuyers (Discount (Rat 9 10)))	Unsupported	Checked	Checked		equals document
+ex4	beyond	11	MarketDesk	(CheckOptimal BuyersDesk (Policy calm-policy))	Unsupported	Refuted	Refuted		equals document
+ex4	beyond	12	MarketDesk	(OptimizePolicy BuyersDesk (Under Flat))	Unsupported	Checked	Checked		equals document
+ex4	beyond	13	MarketDesk	(OptimizePolicy BuyersDesk (Through RiskBuyers) (Under Flat))	Unsupported	Checked	Checked		equals document
+ex4	beyond	14	MarketDesk	FlipChecked	Unsupported	Checked	Checked		equals document
+ex4	beyond	15	MarketDesk	(PullbackPolicy Flip (Policy sellers-policy))	Unsupported	Checked	Checked		equals document
+ex4	beyond	16	InformedFlow	(CheckEqual (AverageModel Split (Through Coarse) (Under Half)) ToxicDesk (Compare Means))	Unsupported	Checked	Checked		equals document
+ex4	beyond	17	InformedFlow	(CheckEqual (AverageModel Split (Through Coarse) (Under Half)) ToxicDesk)	Unsupported	Refuted	Refuted		equals document
+ex4	beyond	18	InformedFlow	(InduceExact Coarse)	Unsupported	Refuted	Refuted		equals document
+ex4	beyond	19	InformedFlow	(OptimizePolicy Split (Through Coarse) (Under FlatHalf))	Unsupported	Checked	Checked		equals document
+ex4	beyond	20	InformedFlow	(OptimizePolicy Split (Under FlatHalf))	Unsupported	Checked	Checked		equals document
+ex4	beyond	21	InformedFlow	(EvaluatePolicy Split (With Signal) (Through Coarse) (Under FlatHalf))	Unsupported	Checked	Checked		equals document
+
+changed rows: 30; equals document 21, not answered 9

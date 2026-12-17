@@ -82,20 +82,44 @@ for i, s_ in enumerate('ABCD'):
     report('review1: ref evaluator law of rl(%s, K) = dcalc' % s_, i < len(out) and ref == out[i][1], (ref, out[i][1] if i < len(out) else None))
 got = out[4] if len(out) > 4 else ('?', {}, None, '')
 report('review1: failing Indep (non-law argument) is InvalidInput, no law', got[0] == 'InvalidInput' and not got[1] and 'not a law' in got[3], got)
-# ---- review 1: a map call inside a law term is Unsupported with a reason, never InvalidInput or a value
-rc, out = results(os.path.join(HERE, 'fixtures', 'laws_mapcall.metta'))
+# ---- WX-LAWMAP (t-2026-12-17-mettadinc-wx-dproc-lawmap, DECISIONS 2026-12-02): beyond release, a map call in a law
+# term that closes is evaluated (value = the reference evaluator's); release still refuses the Stochastic profile
+MC = os.path.join(HERE, 'fixtures', 'laws_mapcall.metta')
+rc, out = results(MC)
 report('mapcall: dcalc exit 0, 4 requests', rc == 0 and len(out) == 4, (rc, len(out)))
-for i, form in enumerate(['Coin (pr A)', 'Image (inc $b)', 'Indep (lw A)', 'bare (lw A)']):
+WANTM = [('Qcoin', 'Coin (pr A)', {0: F(1)}, F(0)), ('Qimage', 'Image (inc $b)', {0: F(1, 4), 1: F(3, 4)}, F(3, 4)),
+         ('Qbody', 'bare (lw A)', {0: F(1, 2), 1: F(1, 2)}, F(1, 2))]
+WM = World(MC)
+for mod, form, law, mean in WANTM:
+    i = ['Qcoin', 'Qimage', 'Qindep', 'Qbody'].index(mod)
     got = out[i] if i < len(out) else ('?', {}, None, '')
-    report('mapcall: %s is Unsupported, reason names the map call' % form, got[0] == 'Unsupported' and not got[1] and 'map call inside a law term' in got[3], got)
+    _, rlm = WM.lookup(mod, 'rl'); ref = {v: m for v, m in WM.apply(mod, rlm, [('A', 'K')]).items() if m}
+    report('mapcall: %s is Checked, law %s mean %s = ref evaluator' % (form, law, mean), got[0] == 'Checked' and got[1] == law and got[2] == mean and ref == law, (got, ref))
+got = out[2] if len(out) > 2 else ('?', {}, None, '')
+report('mapcall: Indep (lw A) closes to a law of tuples, outside Bit: InvalidInput, no law', got[0] == 'InvalidInput' and not got[1] and 'outside the target carrier' in got[3], got)
+rc, out = results(MC, beyond=False)
+report('mapcall release: 4 requests Unsupported (Stochastic profile outside the first release)', rc == 0 and len(out) == 4 and all(o[0] == 'Unsupported' and not o[1] for o in out), out)
+OPEN = [('Olawarg', 'Unsupported', 'the map call (pr (Coin (Rat 1 2))) does not close: its argument is not a closed value'),
+        ('Ofrom', 'Unsupported', 'the map call (pr 0): the argument is outside its From'),
+        ('Ofree', 'InvalidInput', 'unbound variable $z'),
+        ('Oswarm', 'Unsupported', 'a Switch inside a law term has no arm for 1 and no Any arm'),
+        ('Orec', 'InvalidInput', 'map-call cycle lp -> lp')]
+rc, out = results(os.path.join(HERE, 'fixtures', 'laws_mapcall_open.metta'))
+report('mapcall open: dcalc exit 0, %d requests' % len(OPEN), rc == 0 and len(out) == len(OPEN), (rc, len(out)))
+for i, (mod, st, why) in enumerate(OPEN):
+    got = out[i] if i < len(out) else ('?', {}, None, '')
+    report('mapcall open: %s %s, no law, reason %r' % (mod, st, why), got[0] == st and not got[1] and got[2] is None and why in got[3], got)
 # ---- review 2: computed Point values, map calls in a Point, admitted library forms in a law leaf, bare Expect
 rc, out = results(os.path.join(HERE, 'fixtures', 'laws_review2.metta'))
 report('review2: dcalc exit 0, 6 requests', rc == 0 and len(out) == 6, (rc, len(out)))
 for i, form in enumerate(['Point (Add 0 1)', 'Point (If (Eq 1 1) 1 0)']):
     got = out[i] if i < len(out) else ('?', {}, None, '')
     report('review2: %s is Checked, law {1:1} mean 1' % form, got[0] == 'Checked' and got[1] == {1: F(1)} and got[2] == F(1), got)
-for i, (form, why) in enumerate([('Point (pr A)', 'map call inside a law term'), ('Image (Switch ..) under Families', '(Switch ..) inside a law term'), ('Image (Quot ..) under NatArith', '(Quot ..) inside a law term')]):
+for i, (form, law, mean) in enumerate([('Point (pr A)', {0: F(1)}, F(0)), ('Image (Switch ..) under Families', {0: F(1, 2), 1: F(1, 2)}, F(1, 2))]):   # WX-LAWMAP: closes
     got = out[i + 2] if i + 2 < len(out) else ('?', {}, None, '')
+    report('review2: %s is Checked (WX-LAWMAP), law %s mean %s' % (form, law, mean), got[0] == 'Checked' and got[1] == law and got[2] == mean, got)
+for i, (form, why) in enumerate([('Image (Quot ..) under NatArith', '(Quot ..) inside a law term')]):
+    got = out[i + 4] if i + 4 < len(out) else ('?', {}, None, '')
     report('review2: %s is Unsupported, reason names %r' % (form, why), got[0] == 'Unsupported' and not got[1] and why in got[3], got)
 got = out[5] if len(out) > 5 else ('?', {}, None, '')
 report('review2: bare (Expect L) case body is InvalidInput with a sub-reason', got[0] == 'InvalidInput' and not got[1] and '(Expect L) is a number, not a law' in got[3], got)
