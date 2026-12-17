@@ -100,6 +100,7 @@ typedef struct {
     int stochastic;          /* M4 (opt-in only): Dynamics Stochastic; requests go to stoch.c, nothing tabulated */
     int snapshot;   /* M7 Z01 opt-in: (Carriers Snapshot) in beyond-release; read by ops_m7_snapshot.c */
     int natarith;   /* NatArith (opt-in only): (Use NatArith) in beyond-release; doc03 s3.13 */
+    int ratarith;   /* WX-RATARITH: RationalArith (opt-in only, beyond release): exact Le/Lt/Min/Max on Rational and Int; doc05 s7.1 l.1996, Table l.2914 */
     int monitors;   /* Monitors (opt-in only): (Use Monitors) in beyond-release; doc03 s6.11, ops_mon.c */
     int hyperseed, neural, discovery, bitvectors, finitesets;   /* M7 (opt-in only): (Use X) in beyond-release; read by ops_m7.c */
     int transfers;           /* M6 (opt-in only): (Use Transfers) in beyond-release; MethodSystem/Transfer/Symmetry/TransferHive read by ops_transfers.c from m->source */

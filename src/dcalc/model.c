@@ -282,6 +282,51 @@ static Sx *eval_logic(const Sx *b, const Env *e, int *ok) {
     return sx_sym(acc ? "True" : "False");
 }
 static Sx *rat_sx(DcRat r);
+/* WX-RATARITH (doc05 s7.1 l.1996, library table l.2914; registry RationalArith): in a (Use RationalArith) module,
+ * beyond release only (m->ratarith), Le, Lt, Min and Max, and the Core Add, Sub, Mul and Div, act on exact
+ * rationals: operands are integers or (Rat p q), results are canonical (implementation guide l.636: positive
+ * denominator, reduced, normalised zero; an integer value is printed as the integer).  Every comparison is
+ * dc_rat_cmp on 128-bit cross products, never floating point.  Ours: (Rat p q) with q < 0 is normalised (sign in
+ * the numerator); q = 0 and division by zero have no value and are refused with the reason; overflow of the
+ * 64-bit canonical form is refused as an admission error (ok = 3), never rounded. */
+static int allow_ratar;
+static int ratar_head(const Sx *b) {
+    if (b->kind != SX_LIST || b->n != 3 || b->items[0]->kind != SX_SYM) return 0;
+    const char *h = b->items[0]->text;
+    return !strcmp(h, "Rat") || !strcmp(h, "Le") || !strcmp(h, "Lt") || !strcmp(h, "Min") || !strcmp(h, "Max")
+        || !strcmp(h, "Add") || !strcmp(h, "Sub") || !strcmp(h, "Mul") || !strcmp(h, "Div");
+}
+static Sx *ratar_val(DcRat r) {
+    if (r.d == 1) { char b[32]; snprintf(b, sizeof b, "%lld", (long long)r.n); return sx_sym(b); }
+    return rat_sx(r);
+}
+static Sx *eval_ratar(const Sx *b, const Env *e, int *ok) {
+    const char *h = b->items[0]->text;
+    Sx *x = eval_body(b->items[1], e, ok), *y = eval_body(b->items[2], e, ok);
+    if (*ok == 1 && nat_failed(x)) { sx_free(y); return x; }   /* a NatArith tagged failure propagates */
+    if (*ok == 1 && nat_failed(y)) { sx_free(x); return y; }
+    char *xs = sx_print(x), *ys = sx_print(y); DcRat u = {0, 1}, v = {0, 1}; int ovf = 0;
+    Sx *out = NULL;
+    if (*ok != 1) out = sx_sym("?");
+    else if (!strcmp(h, "Rat")) {
+        long p, q; int pp = parse_int(x, &p), pq = parse_int(y, &q);
+        if (pp < 0 || pq < 0) { *ok = 3; out = sx_sym("?"); }
+        else if (!pp || !pq) { logic_bad(ok, 4, "RationalArith: (Rat %s %s) needs integer numerator and denominator", xs, ys); out = sx_sym("?"); }
+        else if (q == 0) { logic_bad(ok, 4, "RationalArith: (Rat %s 0) has denominator zero, so it is no rational", xs); out = sx_sym("?"); }
+        else { DcRat r = dc_rat(p, q, &ovf); out = ovf ? (*ok = 3, sx_sym("?")) : ratar_val(r); }
+    } else if (dc_sx_rat(x, &u) || dc_sx_rat(y, &v)) {
+        logic_bad(ok, 4, "RationalArith: (%s %s %s) needs rational operands", h, xs, ys); out = sx_sym("?");
+    } else if (!strcmp(h, "Le")) out = sx_sym(dc_rat_cmp(u, v) <= 0 ? "True" : "False");
+    else if (!strcmp(h, "Lt")) out = sx_sym(dc_rat_cmp(u, v) < 0 ? "True" : "False");
+    else if (!strcmp(h, "Min")) out = ratar_val(dc_rat_min(u, v));
+    else if (!strcmp(h, "Max")) out = ratar_val(dc_rat_max(u, v));
+    else if (!strcmp(h, "Div") && v.n == 0) { logic_bad(ok, 4, "RationalArith: (Div %s %s) divides by zero, which has no value", xs, ys); out = sx_sym("?"); }
+    else {
+        DcRat r = !strcmp(h, "Add") ? dc_rat_add(u, v, &ovf) : !strcmp(h, "Sub") ? dc_rat_sub(u, v, &ovf) : !strcmp(h, "Mul") ? dc_rat_mul(u, v, &ovf) : dc_rat_div(u, v, &ovf);
+        out = ovf ? (*ok = 3, sx_sym("?")) : ratar_val(r);
+    }
+    free(xs); free(ys); sx_free(x); sx_free(y); return out;
+}
 static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
     if (b->kind == SX_SYM && b->text[0] == '$') {
         for (int i = 0; i < e->n; i++) if (!strcmp(e->var[i], b->text)) return sx_copy(e->val[i]);
@@ -289,6 +334,7 @@ static Sx *eval_body(const Sx *b, const Env *e, int *ok) {
         return sx_sym("?");
     }
     if (b->kind != SX_LIST) return sx_copy(b);
+    if (allow_ratar && dc_eval_beyond_release() && ratar_head(b)) return eval_ratar(b, e, ok);   /* WX-RATARITH */
     if ((sx_head_is(b, "Add") || sx_head_is(b, "Mul")) && b->n == 3) {
         Sx *x = eval_body(b->items[1], e, ok), *y = eval_body(b->items[2], e, ok);
         long a, c; char buf[32];
@@ -599,10 +645,13 @@ static int admit_carrier(DcModule *m, const Sx *d, char *err, size_t es) {
         c->n = body->n - 1; c->elems = calloc(c->n ? c->n : 1, sizeof(Sx *));
         for (size_t i = 0; i < c->n; i++) {
             DcRat rq;   /* M6 opt-in: a (Use Contracts) carrier of Rational may list (Rat p q) elements */
-            int ratel = body->items[i + 1]->kind == SX_LIST && m->contracts && sx_head_is(body->items[i + 1], "Rat") && !dc_sx_rat(body->items[i + 1], &rq);
+            int ratel = body->items[i + 1]->kind == SX_LIST && (m->contracts || m->ratarith) && sx_head_is(body->items[i + 1], "Rat") && !dc_sx_rat(body->items[i + 1], &rq);   /* WX-RATARITH: also a (Use RationalArith) module */
             if (body->items[i + 1]->kind == SX_LIST && !ratel) { car_drop(c); return fail(err, es, "[M0] Carrier %s: Enum element %zu is not atomic", nm, i); }
-            for (size_t j = 0; j < i; j++) if (sx_equal(c->elems[j], body->items[i + 1])) { int rc = fail(err, es, "Carrier %s: duplicate Enum element %zu", nm, i); car_drop(c); return rc; }
-            c->elems[i] = sx_copy(body->items[i + 1]);
+            /* WX-RATARITH: in a RationalArith module a rational element is stored canonical (as eval_ratar's values), so
+             * (Rat 2 4) and (Rat 1 2) are one element (a duplicate) and an integer-valued (Rat 4 2) is the integer 2 */
+            Sx *el = m->ratarith && ratel ? ratar_val(rq) : m->ratarith && !dc_sx_rat(body->items[i + 1], &rq) && rq.d == 1 ? ratar_val(rq) : sx_copy(body->items[i + 1]);
+            for (size_t j = 0; j < i; j++) if (sx_equal(c->elems[j], el)) { sx_free(el); int rc = fail(err, es, "Carrier %s: duplicate Enum element %zu", nm, i); car_drop(c); return rc; }
+            c->elems[i] = el;
         }
     } else if (sx_head_is(body, "Product") && body->n >= 2) {
         size_t k = body->n - 1; int idx[8]; size_t total = 1;
@@ -862,7 +911,8 @@ static int frag_ok(const DcModule *m, const Sx *b, int logic) {   /* logic: admi
         const char *h = b->items[0]->text;
         /* If/Eq/And/Or/Not at any arity: a malformed arity is InvalidInput, a short And/Or Unsupported, when tabulated (eval_logic) */
         if (!(!strcmp(h, "Tuple") || ((!strcmp(h, "Add") || !strcmp(h, "Mul")) && b->n == 3) || (m->neural && !strcmp(h, "Xor") && b->n == 3)
-              || (m->natarith && (nat_head(b) || sub_head(m, b)) && b->n == 3) || (m->natarith && !strcmp(h, "If") && b->n == 4)
+              || (m->natarith && (nat_head(b) || sub_head(m, b)) && b->n == 3) || (m->ratarith && ratar_head(b))   /* WX-RATARITH */
+              || (m->natarith && !strcmp(h, "If") && b->n == 4)
               || (logic && logic_profile(m) && logic_head(b))
               || (logic && graded_beyond(m) && (!strcmp(h, "Div") || !strcmp(h, "Rat")) && b->n == 3)   /* WX-GRADED r2 (review 1 F1): Div (and Rat literals) in Graded Body maps, beyond release; evaluated only into a value carrier (allow_rat) */
               || (m->bitvectors && bv_head(b))   /* T-BVTABLE (ours): SetBit Slice PopCount BitOr BitAnd BitXor IsZero, beyond release */
@@ -1013,7 +1063,7 @@ static int typed_map_on(DcModule *m, const char *nm, int dom, int tgt, char *err
         }
         if (dc_mr_missing(&ov, (int)i)) { char *xs = sx_print(D->elems[i]); fail(err, es, "Map %s: not total on carrier %s; no value for %s", nm, D->name, xs); free(xs); free(tab); free(hitb); return -1; }
         if (bvar) snprintf(lab, sizeof lab, "Body"); else snprintf(lab, sizeof lab, "row %zu", hit - 1);
-        int ok = 1; bv_why[0] = 0; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); Sx *v = cases || bvar ? eval_body(out, &e, &ok) : sx_copy(out); allow_xor = 0; allow_nat = 0; logic_off();
+        int ok = 1; bv_why[0] = 0; allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; logic_on(m); Sx *v = cases || bvar ? eval_body(out, &e, &ok) : sx_copy(out); allow_xor = 0; allow_nat = 0; allow_ratar = 0; logic_off();
         if (ok == 4) { char *xs = sx_print(D->elems[i]); fail(err, es, "Map %s: %s%s on %s: %s", nm, bvar ? "" : "Cases ", lab, xs, logic_why[0] ? logic_why : bv_why);   /* wx-small Do 4b: or the BitVectors reason */
         free(xs); sx_free(v); free(tab); free(hitb); return -1; }
         if (ok == 2 && logic_why[0]) { sx_free(v); free(tab); free(hitb); fail(err, es, "[M0] Map %s: %s%s: %s", nm, bvar ? "" : "Cases ", lab, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
@@ -1127,7 +1177,7 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
                 const Sx *row = body->items[j]; Env e = {0}; int ok = 1;
                 if (row->kind != SX_LIST || row->n != 2) { free(mp->table); return fail(err, es, "Map %s: Cases row %zu is not a pair", nm, j - 1); }
                 if (!match(row->items[0], F->elems[i], &e)) continue;
-                allow_rat = T->value; allow_xor = m->neural; allow_nat = m->natarith; logic_on(m); call_why[0] = 0; bv_why[0] = 0; Sx *v = eval_body(row->items[1], &e, &ok); allow_rat = 0; allow_xor = 0; allow_nat = 0; logic_off();
+                allow_rat = T->value; allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; logic_on(m); call_why[0] = 0; bv_why[0] = 0; Sx *v = eval_body(row->items[1], &e, &ok); allow_rat = 0; allow_xor = 0; allow_nat = 0; allow_ratar = 0; logic_off();
                 if (ok == 4) { char *xs = sx_print(F->elems[i]); fail(err, es, "Map %s: Cases row %zu on %s: %s", nm, j - 1, xs, logic_why[0] ? logic_why : bv_why);   /* wx-small Do 4b: or the BitVectors reason */
                 free(xs); sx_free(v); free(mp->table); return -1; }
                 if (ok == 2 && logic_why[0]) { sx_free(v); free(mp->table); fail(err, es, "[M0] Map %s: Cases row %zu: %s", nm, j - 1, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
@@ -1163,7 +1213,7 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
         Env e = {0}; e.var[0] = body_var(body); e.n = 1;
         for (size_t i = 0; i < F->n; i++) {
             int ok = 1; e.val[0] = F->elems[i]; bv_why[0] = 0; logic_why[0] = 0;   /* wx-small Do 4b: logic_on may not run below, so clear a stale Eq reason */
-            allow_xor = m->neural; allow_nat = m->natarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
+            allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0; allow_ratar = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
             char *xs = sx_print(F->elems[i]);
             if (ok == 2) { fail(err, es, "[M0] Map %s: Body uses an operator outside the M0 fragment on %s", nm, xs); snprintf(pending_why, sizeof pending_why, "%s", err + 5); }
             else if (ok == 3) fail(err, es, "Map %s: Body on %s: integer overflow or out-of-range literal in Add/Mul", nm, xs);
@@ -1648,6 +1698,7 @@ int dc_admit(const Sx *form, DcModule *m, char *err, size_t es) {
     m->hyperseed = uses_lib(m, "Hyperseed") && dc_eval_beyond_release();   /* M7 opt-in */
     m->neural = uses_lib(m, "Neural") && dc_eval_beyond_release();   /* M7 opt-in */
     m->natarith = uses_lib(m, "NatArith") && dc_eval_beyond_release();   /* NatArith opt-in (not in the release-1 manifest) */
+    m->ratarith = uses_lib(m, "RationalArith") && dc_eval_beyond_release();   /* WX-RATARITH opt-in (doc05 PROPOSED; not in the release-1 manifest) */
     m->monitors = uses_lib(m, "Monitors") && dc_eval_beyond_release();   /* Monitors opt-in (doc03 s6.11 PROPOSED; not in the release-1 manifest) */
     m->discovery = uses_lib(m, "Discovery") && dc_eval_beyond_release();   /* M7 opt-in */
     m->bitvectors = uses_lib(m, "BitVectors") && dc_eval_beyond_release();   /* M7 opt-in */
@@ -1754,9 +1805,9 @@ int dc_eval_body_map(const DcModule *m, const char *map, const Sx *arg, Sx **out
     Env e = {0}; e.var[0] = body_var(bo); e.val[0] = arg; e.n = 1;
     /* the response body and the Body maps it calls are read with the Crisp logic (If/Eq/And/Or/Not/GetTuple, If lazy,
      * doc03 l.1166) that Cases bodies get; outside the transfer engine Crisp Body maps keep their WX-MAPCALL fragment */
-    int ok = 1; allow_xor = m->neural; allow_nat = m->natarith; allow_rat = 1; logic_on(m); body_logic = 1;   /* responses are rewards: Rat literals (canonical) and Div */ call_why[0] = 0;
+    int ok = 1; allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; allow_rat = 1; logic_on(m); body_logic = 1;   /* responses are rewards: Rat literals (canonical) and Div */ call_why[0] = 0;
     Sx *v = eval_body(bo->items[2], &e, &ok);
-    allow_xor = 0; allow_nat = 0; allow_rat = 0; body_logic = 0; logic_off();
+    allow_xor = 0; allow_nat = 0; allow_ratar = 0; allow_rat = 0; body_logic = 0; logic_off();
     if (ok == 4 || (ok == 2 && logic_why[0])) { if (why && wn) snprintf(why, wn, "%s", logic_why); sx_free(v); return ok; }
     if (ok == 1 && nat_failed(v)) ok = 2;   /* a tagged failure value is not a response value */
     if (ok != 1) { if (why && wn) snprintf(why, wn, "%s", call_why); sx_free(v); return ok == 1 ? 0 : ok; }
@@ -1785,9 +1836,9 @@ int dc_eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, 
     if (!d || strcmp(m->profile, "Crisp") || decl_field(d, "Parameters") || !(decl_field(d, "Body") || decl_field(d, "Cases"))) return -1;
     Sx *call = sx_list(); sx_push(call, sx_sym(map)); sx_push(call, sx_copy(arg));
     Env e = {0}; int ok = 1;
-    allow_xor = m->neural; allow_nat = m->natarith; allow_rat = 1; logic_on(m); body_logic = 1; call_why[0] = 0;
+    allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; allow_rat = 1; logic_on(m); body_logic = 1; call_why[0] = 0;
     Sx *v = eval_body(call, &e, &ok);
-    allow_xor = 0; allow_nat = 0; allow_rat = 0; body_logic = 0; logic_off(); sx_free(call);
+    allow_xor = 0; allow_nat = 0; allow_ratar = 0; allow_rat = 0; body_logic = 0; logic_off(); sx_free(call);
     if (ok == 4 || (ok == 2 && logic_why[0])) { if (why && wn) snprintf(why, wn, "%s", logic_why); sx_free(v); return ok; }
     if (ok == 1 && nat_failed(v)) ok = 2;
     if (ok != 1) { if (why && wn) snprintf(why, wn, "%s", call_why); sx_free(v); return ok == 1 ? 0 : ok; }
