@@ -17,6 +17,9 @@ sys.path.insert(0, os.path.join(ROOT, 'docs/e0/docs/03_four_worked_examples/vali
 from metta_eval import World          # noqa: E402  (Ben's reference evaluator)
 import mm                             # noqa: E402  (Ben's reference model)
 import types                         # noqa: E402
+for _name in ('numpy',):             # kantorovich.py imports numpy for its float path only (the exact transport needs none)
+    try: __import__(_name)
+    except ImportError: sys.modules[_name] = types.ModuleType(_name)
 if 'scipy' not in sys.modules:        # kantorovich.py imports scipy's linprog for its float path only; the exact transport
     try: import scipy.optimize        # noqa: F401  (simplex_min over Fractions) is what this replay uses
     except ImportError:
