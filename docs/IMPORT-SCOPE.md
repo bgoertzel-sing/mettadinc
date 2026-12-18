@@ -42,17 +42,21 @@ Beyond release only (`--beyond-release`); release 1 is unchanged. Rules that Ben
    unchanged. Any other occurrence of a clashing name (a bare atom in a pattern or an expression, where spec §5.2
    lets an atom of a Symbol carrier denote itself) is refused, Unsupported, naming both declarations. Reason: in
    those places a name and an atom read alike, and guessing could change a value, so a Checked could be wrong.
-5. **ours**: a helper whose text equals the local declaration is shared, not renamed, only when it uses no other
-   declaration of M. Reason: equal text with no further names has equal meaning; otherwise the names it uses could
-   resolve differently in the two modules.
-6. In release mode none of this runs: the import of helpers itself is beyond release (WX-DPROC), and release output
+5. **ours**: the renaming applies to every helper whose name this module also declares, also when the two texts are
+   equal. Reason: equal text is not equal meaning when the names inside it resolve differently in the two modules;
+   renaming always is never wrong, sharing can be.
+6. **ours**: the declarations an import brings (the Only names and their helpers) are placed at the import, in their
+   home module's order. Reason: the engine admits a declaration only after the ones it names, and the helpers were
+   appended after their users, so an imported machine whose carrier is a helper was refused InvalidInput ("names no
+   declared carrier") although the documents accept it. This also changes imports without any clash (gate G6).
+7. In release mode none of this runs: the import of helpers itself is beyond release (WX-DPROC), and release output
    is unchanged.
 
 ## Choices the documents leave, and why this one
 
 - The local declaration shadows the helper inside the imported declarations: refused by the documents (ls_eval.py
   evaluates in the home module) and by soundness: Part I's `Weighted` would silently run on the live `Claim`, a
-  different machine from the one doc04 checked. This is the mutant `import_override` in the runner, in reverse.
+  different machine from the one doc04 checked. This is the mutant `local_overrides_import` of tests/dcalc/wx_importscope/run_importscope_mutants.py; the order's mutant, the import overriding the local declaration, is `import_overrides_local`.
 - Refusing every clash (the behaviour before this step): sound, but the documents say the two `Claim`s coexist, so
   it refuses what Ben's documents accept.
 - Qualifying (this rule) is the documents' rule; it answers nothing by itself, it only lets the request reach its
