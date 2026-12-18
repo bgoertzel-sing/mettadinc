@@ -21,9 +21,9 @@ MUTANTS = [
     # a change of content (the consumers ask for different decisions) answered Checked
     ('rejecting_answered_checked', 'ops_interp.c', 'return sx_equal(r->dold, r->dnew) ? 1 : 0;', 'return 1;',
      [GB + 'Shows/UnlitShows Refuted', GB + 'Shows/GlareShows Refuted', MB + 'row 72 Refuted']),
-    # the handler fires in release mode
+    # the handler fires in release mode (mg is refused whole in release for NatArith, so only the fixture reaches the dispatcher there)
     ('fires_in_release', 'ops_dispatch.c', 'if (!strcmp(h, "CheckInterpretation") && dc_eval_beyond_release() && ',
-     'if (!strcmp(h, "CheckInterpretation") && ', [GR + 'Shows/UnlitHides renaming not answered', GR + 'Shows/UnlitShows not answered']  # mg is refused whole in release (NatArith), so only the fixture reaches the dispatcher there),
+     'if (!strcmp(h, "CheckInterpretation") && ', [GR + 'Shows/UnlitHides renaming not answered', GR + 'Shows/UnlitShows not answered']),
     # the goals' answers compared instead of their decisions (the decoders ignored)
     ('answers_not_decisions', 'ops_interp.c', 'return sx_equal(r->dold, r->dnew) ? 1 : 0;', 'return sx_equal(r->ao, r->an) ? 1 : 0;',
      [GB + 'Shows/UnlitHides renaming Checked']),
