@@ -71,9 +71,27 @@ static int inb(Tbp *t, int b, const Sx *x) {
     free(xs); return -1;
 }
 
-static const Sx *rep_value(const DcModule *m, const Sx *r) {   /* a Const name names its value; anything else is the element */
-    if (r->kind == SX_SYM) { const Sx *d = src_decl(m, "Const", r->text); if (d && d->n == 4) return d->items[3]; }
+/* a representative or a Reach start: a Const name names its value.  On a (BitVector w) carrier (bvw = w > 0), whose
+ * table elements are the words #b<w digits> (model.c T-BVTABLE), a decimal literal k < 2^w is the word of value k, as
+ * the symbolic engine reads a representative (ops_sym.c lit_of) and doc03's reference evaluator enumerates
+ * (BitVector n) (All) as range(2^n) (ours: the table engine had no reading of a numeral on such a carrier). */
+static const Sx *rep_value(Tbp *t, int bvw, const Sx *r) {
+    if (r->kind == SX_SYM) { const Sx *d = src_decl(t->m, "Const", r->text); if (d && d->n == 4) r = d->items[3]; }
+    if (bvw > 0 && bvw < 64 && r->kind == SX_SYM && r->text[0] && strspn(r->text, "0123456789") == strlen(r->text) && strlen(r->text) < 20) {
+        unsigned long long k = strtoull(r->text, NULL, 10);
+        if (k >> bvw) return r;
+        char b[72]; b[0] = '#'; b[1] = 'b';
+        for (int i = 0; i < bvw; i++) b[2 + i] = (k >> (bvw - 1 - i)) & 1 ? '1' : '0';
+        b[2 + bvw] = 0; Sx *v = sx_sym(b); own(t, v); return v;
+    }
     return r;
+}
+static int decl_bvw(const DcModule *m, const char *cn) {   /* w of a carrier declared (Of (BitVector w)), else 0 */
+    int ci = dc_find_carrier(m, cn); if (ci >= 0) return m->car[ci].bvw;
+    const Sx *d = src_decl(m, "Carrier", cn), *of = d ? field_of(d, "Of") : NULL;
+    if (of && of->n == 2 && sx_head_is(of->items[1], "BitVector") && of->items[1]->n == 2 && of->items[1]->items[1]->kind == SX_SYM)
+        return atoi(of->items[1]->items[1]->text);
+    return 0;
 }
 
 /* the ports of machine mn, from its table when the table engine admitted it, else from its declaration
@@ -126,7 +144,7 @@ static int tbp_reach(Tbp *t, const char *cn, const Sx *rc) {
         size_t s0 = hh % HS; while (hs[s0] && strcmp(hs[s0], ps)) s0 = (s0 + 1) % HS; \
         if (hs[s0]) free(ps); else if (n == TBP_MAXS) { free(ps); snprintf(t->why, sizeof t->why, "carrier %s: the reachable set exceeds %d states; the table engine enumerates no more and never truncates", cn, TBP_MAXS); rc2 = -2; goto done; } \
         else { hs[s0] = ps; st[n++] = (x); } } while (0)
-    for (size_t k = 1; k < rc->items[2]->n; k++) { const Sx *x = rep_value(t->m, rc->items[2]->items[k]); TBP_ADD(x); }
+    for (size_t k = 1; k < rc->items[2]->n; k++) { const Sx *x = rep_value(t, decl_bvw(t->m, cn), rc->items[2]->items[k]); TBP_ADD(x); }
     for (size_t k = 0; k < n; k++) for (int a = 0; a < r.nact; a++) {
         const Sx *y = papply(&r, &r.act[a], st[k]);
         if (!y) { snprintf(t->why, sizeof t->why, "carrier %s: %.300s", cn, r.why); rc2 = -2; goto done; }
@@ -230,8 +248,9 @@ Sx *dc_req_table_partition(DcRun *r, const Sx *q) {
         } else if (rc) {
             if (tbp_reach(t, cn, rc)) { res = dc_unsupported(m, "CheckBlockPartition: %s", t->why); goto out; }
         } else if (cd) {
+            const char *sw = dc_is_skipped(m, cn) ? dc_skip_why(m, cn) : NULL;
             res = dc_unsupported(m, "CheckBlockPartition: carrier %s is not enumerated by the table engine%s%s", cn,
-                                 dc_is_skipped(m, cn) ? ": " : "", dc_is_skipped(m, cn) ? dc_skip_why(m, cn) : ""); goto out;
+                                 sw && *sw ? ": " : " (not a Reach carrier, so this path has no states to read)", sw && *sw ? sw : ""); goto out;
         } else { res = dc_invalid(m, "BlockPartition %s: carrier %s is not declared", pn, cn); goto out; }
     }
     for (size_t k = 2; k < bp->n; k++) {
@@ -240,7 +259,7 @@ Sx *dc_req_table_partition(DcRun *r, const Sx *q) {
         if (t->nb == TBP_MAXB) { res = dc_unsupported(m, "BlockPartition %s: more than %d blocks", pn, TBP_MAXB); goto out; }
         if (b->n != 4 || b->items[1]->kind != SX_SYM || !sx_head_is(b->items[2], "Body") || b->items[2]->n != 3)
             { res = dc_invalid(m, "BlockPartition %s: expected (Block Name (Body ($x) predicate) representative)", pn); goto out; }
-        t->bn[t->nb] = b->items[1]->text; t->bd[t->nb] = b->items[2]; t->rep[t->nb] = rep_value(m, b->items[3]); t->nb++;
+        t->bn[t->nb] = b->items[1]->text; t->bd[t->nb] = b->items[2]; t->rep[t->nb] = rep_value(t, decl_bvw(m, cn), b->items[3]); t->nb++;
     }
     if (!t->nb) { res = dc_invalid(m, "BlockPartition %s: no blocks", pn); goto out; }
     for (size_t k = 2; k < bp->n; k++) {   /* as ops_sym.c: Any fills the actions not yet given a successor of its block */
