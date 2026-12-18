@@ -1,0 +1,58 @@
+# byte-diff of 360 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxci/dcalc_start, after /hive/protomega2/work/tmp/wxci/dcalc_s3
+file	mode	line	request	status_before	status_after
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	70	ItemGoals (CheckInterpretation NagFollowUps DaysFollowUps)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	71	ItemGoals (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Unsupported
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	72	ItemGoals (CheckInterpretation NagFollowUps Cap3FollowUps)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	73	ItemGoals (CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	74	ItemGoals (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Unsupported
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	75	ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Unsupported
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	76	ItemGoals (CheckInterpretation NagFollowUps DeadlineFollowUps)	Unsupported	InvalidInput
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	77	ItemGoals (CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	InvalidInput
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	70	ItemGoals (CheckInterpretation NagFollowUps DaysFollowUps)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	71	ItemGoals (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	72	ItemGoals (CheckInterpretation NagFollowUps Cap3FollowUps)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	73	ItemGoals (CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	74	ItemGoals (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	75	ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	76	ItemGoals (CheckInterpretation NagFollowUps DeadlineFollowUps)	Unsupported	InvalidInput
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	77	ItemGoals (CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	InvalidInput
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	70	ItemGoals (CheckInterpretation NagFollowUps DaysFollowUps)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	71	ItemGoals (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	72	ItemGoals (CheckInterpretation NagFollowUps Cap3FollowUps)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	73	ItemGoals (CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	74	ItemGoals (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	75	ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	76	ItemGoals (CheckInterpretation NagFollowUps DeadlineFollowUps)	Unsupported	InvalidInput
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	77	ItemGoals (CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	InvalidInput
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	1	Lamps (CheckInterpretation Shows UnlitHides)	Unsupported	Checked
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	2	Lamps (CheckInterpretation Shows UnlitShows)	Unsupported	Refuted
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	3	Lamps (CheckInterpretation Shows GlareShows)	Unsupported	Refuted
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	4	Lamps (CheckInterpretation Shows PairShows)	Unsupported	Checked
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	5	Lamps (CheckInterpretation Shows AgentCond)	Unsupported	Checked
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	6	Lamps (CheckInterpretation Shows FrameCond)	Unsupported	Unsupported
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	7	Lamps (CheckInterpretation FrameEst Shows)	Unsupported	Unsupported
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	8	Lamps (CheckInterpretation Shows BadAccepts)	Unsupported	InvalidInput
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	9	Lamps (CheckInterpretation Shows NoDecode)	Unsupported	InvalidInput
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	10	Lamps (CheckInterpretation Shows NotShows)	Unsupported	Unsupported
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	11	Lamps (CheckInterpretation Shows Shows2 (Via ToLit))	Unsupported	Checked
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	12	Lamps (CheckInterpretation Shows Shows2)	Unsupported	InvalidInput
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	13	Lamps (CheckInterpretation UnlitHides Shows2 (Via ToLit))	Unsupported	InvalidInput
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	14	Lamps (CheckInterpretation Shows UnlitShows (Via ToLit))	Unsupported	InvalidInput
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	17	Lamps (CheckInterpretation Shows Shows2Hides (Via ToLit))	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	21	WSC1 (CheckInterpretation NagFollowUps DaysFollowUps)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	22	WSC1 (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Unsupported
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	23	WSC1 (CheckInterpretation NagFollowUps Cap3FollowUps)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	24	WSC1 (CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	25	WSC1 (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Unsupported
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	26	WSC1 (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Unsupported
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	27	WSC1 (CheckInterpretation NagFollowUps DeadlineFollowUps)	Unsupported	InvalidInput
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	28	WSC1 (CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	InvalidInput
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	49	WSC1 (CheckInterpretation NagFollowUps DaysFollowUps)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	50	WSC1 (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Unsupported
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	51	WSC1 (CheckInterpretation NagFollowUps Cap3FollowUps)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	52	WSC1 (CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	53	WSC1 (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Unsupported
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	54	WSC1 (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Unsupported
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	55	WSC1 (CheckInterpretation NagFollowUps DeadlineFollowUps)	Unsupported	InvalidInput
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	56	WSC1 (CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	InvalidInput
+# summary: 715 file-modes identical, 5 differ (55 changed lines)
