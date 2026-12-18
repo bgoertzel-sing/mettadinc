@@ -24,10 +24,10 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ls | 18 | LiveGoals | `(CheckNow TwoForBoth)` | Refuted | doc05 Table 7 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | GATED: PROPOSED library Statistics admitted by no milestone | library Statistics is outside the first release |
 | ls | 19 | LiveGoals | `(CheckStatistic SaturateAtThree (Method Symbolic))` | Conditional | doc05 Table 7 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | GATED: PROPOSED library Statistics admitted by no milestone | library Statistics is outside the first release |
 | ls | 20 | LiveGoals | `(CheckStatistic Deadline (Method Symbolic))` | Conditional | doc05 Table 7 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | GATED: PROPOSED library Statistics admitted by no milestone | library Statistics is outside the first release |
-| ls | 21 | LiveArbitration | `(CheckSimulation StutterWeighted)` | Conditional | doc05 l.1728 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | UNCLASSIFIED | Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module |
-| ls | 22 | LiveArbitration | `(CheckSimulation StutterNormFirst)` | Conditional | doc05 l.1728 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | UNCLASSIFIED | Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module |
-| ls | 23 | LiveArbitration | `(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))` | Conditional | doc05 l.1736 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | UNCLASSIFIED | Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module |
-| ls | 24 | LiveArbitration | `(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))` | Refuted | doc05 l.1744 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | UNCLASSIFIED | Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module |
+| ls | 21 | LiveArbitration | `(CheckSimulation StutterWeighted)` | Conditional | doc05 l.1728 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | BUG: stochastic reader rejects Reach carrier (stoch.c:52) | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 22 | LiveArbitration | `(CheckSimulation StutterNormFirst)` | Conditional | doc05 l.1728 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | BUG: stochastic reader rejects Reach carrier (stoch.c:52) | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 23 | LiveArbitration | `(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))` | Conditional | doc05 l.1736 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | BUG: stochastic reader rejects Reach carrier (stoch.c:52) | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 24 | LiveArbitration | `(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))` | Refuted | doc05 l.1744 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | BUG: stochastic reader rejects Reach carrier (stoch.c:52) | Families: (For $v C) on a machine entry needs a symbol carrier C |
 | ls | 25 | LiveArbitration | `(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))` | InvalidInput (negative fixture) | doc05 l.1741 + live_memory.metta:354 | InvalidInput | InvalidInput | match (negative fixture) | match (negative fixture) | CheckSafety NormFirst: field Via: simulation StutterWeighted targets Weighted, not NormFirst |
 | ls | 26 | LiveMotivation | `(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))` | Refuted | doc05 l.1873 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | BUG: stochastic reader rejects Reach carrier (stoch.c:52) | Families: (For $v C) on a machine entry needs a symbol carrier C |
 | ls | 27 | LiveMotivation | `(CheckBlockPartition SafeFloor (Of FloorWatch))` | Conditional | doc05 l.1869 | Unsupported | Unsupported | GATED: PROPOSED library RationalArith admitted by no milestone | BUG: stochastic reader rejects Reach carrier (stoch.c:52) | Families: (For $v C) on a machine entry needs a symbol carrier C |
@@ -44,9 +44,8 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 ## Class totals (mode, class): count
 
-- beyond BUG: 5
+- beyond BUG: 9
 - beyond GATED: 19
-- beyond UNCLASSIFIED: 4
 - beyond match: 9
 - release GATED: 35
 - release match: 2

@@ -1,0 +1,24 @@
+| document | mode | before (start 4061bc5) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Estimated 11, Unsupported 19 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ls	beyond	21	LiveArbitration	(CheckSimulation StutterWeighted)	Unsupported	Unsupported	Conditional	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	22	LiveArbitration	(CheckSimulation StutterNormFirst)	Unsupported	Unsupported	Conditional	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	23	LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	Unsupported	Unsupported	Conditional	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	24	LiveArbitration	(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+
+changed rows: 4; not answered 4

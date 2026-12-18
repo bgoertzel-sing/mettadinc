@@ -20,4 +20,20 @@ src/dcalc/families.c imp_deps: "Families: (Import M (Only ..)): N, which the imp
 - ls: 4 rows (21-24, all LiveArbitration, (Import ClaimArbitration (Only Weighted NormFirst)), helper Claim)
 
 No other row in any document has this cause. Release mode never reaches it (ls 21-24 stop earlier on RationalArith).
-The final accounting (next cause of each row after the rule) is appended at the end of the step.
+
+## Final accounting (head of this branch, rule of docs/IMPORT-SCOPE.md)
+
+From tests/dcalc/examples_e2e/out/ls_beyond.tsv regenerated with the branch binary (before/after:
+tests/dcalc/wx_importscope/before_after_e2e.txt). No row is newly answered; release is unchanged (RationalArith).
+
+| doc | row | request | document answer | before (beyond) | after (beyond): next cause |
+|---|---|---|---|---|---|
+| ls | 21 | `(CheckSimulation StutterWeighted)` | Conditional (doc05 l.1728) | Unsupported, Import name clash (Claim) | Unsupported: "Families: (For $v C) on a machine entry needs a symbol carrier C" (T-FOR-NONSYM) |
+| ls | 22 | `(CheckSimulation StutterNormFirst)` | Conditional (doc05 l.1728) | Unsupported, Import name clash (Claim) | Unsupported: same, T-FOR-NONSYM |
+| ls | 23 | `(CheckSafety NormFirst .. (Via StutterNormFirst) ..)` | Conditional (doc05 l.1736) | Unsupported, Import name clash (Claim) | Unsupported: same, T-FOR-NONSYM |
+| ls | 24 | `(CheckSafety Weighted .. (Via StutterWeighted) ..)` | Refuted (doc05 l.1744) | Unsupported, Import name clash (Claim) | Unsupported: same, T-FOR-NONSYM |
+
+The (For $v C) carrier is LiveArbitration's `Unit`, a Rational subset (`(Action (evidence $l) (evidence $l) (For $l Unit))`
+in RealWeighted and RealNormFirst). make_tables.py files this reason under its generic carrier class ("BUG: stochastic
+reader rejects Reach carrier"), as it already did for LiveMotivation row 26 with the same reason; the class text is
+make_tables' and is not changed here.
