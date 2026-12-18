@@ -1,0 +1,11 @@
+# WX-TABLE-SYMREQ step 1: first refusal of the 7 C-REQ-SYM-GATE mg rows at the start commit 6e1ba72 (origin/main, includes step 9 PR #82)
+# command: cd docs/e0/docs/04_omega_memory_goals_part1/validation_bundle && build/dcalc/dcalc [--beyond-release] memory_goals.metta
+# row = line number of the dcalc output (1-based); doc answers from tests/dcalc/examples_e2e/doc_expected.tsv
+row	module	request	doc_answer	doc_source	beyond_status	beyond_reason	release_status	release_reason
+10	SuggestionDedupe	(CheckBlockPartition OnceByTopic (Of TopicWatch))	Refuted	doc04 l.930	Unsupported	request CheckBlockPartition is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+11	SuggestionDedupe	(CheckBlockPartition OnceByQuestion (Of QuestionWatch))	Checked	doc04 l.932	Unsupported	request CheckBlockPartition is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+78	ClaimArbitration	(CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	doc04 l.2057	Unsupported	request CheckBlockPartition is outside the M0 fragment	Unsupported	request CheckBlockPartition is outside the M0 fragment
+79	ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	doc04 l.2060	Unsupported	request CheckBlockPartition is outside the M0 fragment	Unsupported	request CheckBlockPartition is outside the M0 fragment
+80	ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	doc04 l.2060	Unsupported	request CheckBlockPartition is outside the M0 fragment	Unsupported	request CheckBlockPartition is outside the M0 fragment
+81	MotivationGrid	(CheckBlockPartition SafePlain (Of PlainWatch))	Refuted	doc04 l.2262	Unsupported	request CheckBlockPartition is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+82	MotivationGrid	(CheckBlockPartition SafeFloor (Of FloorWatch))	Checked	doc04 l.2265	Unsupported	request CheckBlockPartition is outside the M0 fragment	Unsupported	library NatArith is outside the first release

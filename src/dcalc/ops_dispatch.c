@@ -1,6 +1,7 @@
 /* Request dispatcher and memoised Derive evaluation. */
 #include "ops_internal.h"
 #include "ops_run.h"
+#include "api.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,6 +45,8 @@ static Sx *dispatch(DcRun *r, const Sx *q, int slot) {
     if (m->nondet && !m->profile_unsupported[0]) return dc_req_nondet(r, q, h, slot);   /* M5 opt-in */
     if (m->symbolic && !m->profile_unsupported[0]) return dc_req_sym(r, q, h, slot);   /* M3 */
     if (m->profile_unsupported[0]) return dc_unsupported(m, "request %s: %s", h, m->profile_unsupported);
+    /* T-TABLE-SYMREQ (ours, beyond release): CheckBlockPartition on a tabulated Crisp module, by exact enumeration */
+    if (!strcmp(h, "CheckBlockPartition") && dc_eval_beyond_release() && (!strcmp(m->profile, "Crisp") || !strcmp(m->profile, "Graded"))) return dc_req_table_partition(r, q);
     /* M2: graded heads, and the M0 heads on a graded representation */
     if (!strcmp(h, "PathClosure") || !strcmp(h, "Bracket") || !strcmp(h, "Delta") || !strcmp(h, "Threshold") || !strcmp(h, "CheckTransitive"))
         return dc_req_kernels(r, q, h, slot);

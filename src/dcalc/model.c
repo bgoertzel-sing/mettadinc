@@ -1830,10 +1830,14 @@ int dc_eval_body_map(const DcModule *m, const char *map, const Sx *arg, Sx **out
 /* WX-TRANSFER-2: the value of the call (map arg) as a map body reads it (an admitted map by its table, a declared
  * Cases/Body map by WX-MAPCALL with Crisp logic and NatArith as in dc_eval_body_map, the argument checked against
  * its From).  Same returns as dc_eval_body_map; -1 when map names no declared map with a Cases or Body. */
-int dc_eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn) {
+static int eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn, int graded_ok);
+int dc_eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn) { return eval_map_at(m, map, arg, out, why, wn, 0); }
+/* T-TABLE-SYMREQ (ours): as dc_eval_map_at, and in a Graded module beyond release too (logic_profile), for its crisp ports */
+int dc_eval_map_at_logic(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn) { return eval_map_at(m, map, arg, out, why, wn, 1); }
+static int eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn, int graded_ok) {
     *out = NULL; if (why && wn) why[0] = 0;
     const Sx *d = find_decl(m, "Map", map);
-    if (!d || strcmp(m->profile, "Crisp") || decl_field(d, "Parameters") || !(decl_field(d, "Body") || decl_field(d, "Cases"))) return -1;
+    if (!d || (graded_ok ? !logic_profile(m) : strcmp(m->profile, "Crisp") != 0) || decl_field(d, "Parameters") || !(decl_field(d, "Body") || decl_field(d, "Cases"))) return -1;
     Sx *call = sx_list(); sx_push(call, sx_sym(map)); sx_push(call, sx_copy(arg));
     Env e = {0}; int ok = 1;
     allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; allow_rat = 1; logic_on(m); body_logic = 1; call_why[0] = 0;
@@ -1843,4 +1847,24 @@ int dc_eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, 
     if (ok == 1 && nat_failed(v)) ok = 2;
     if (ok != 1) { if (why && wn) snprintf(why, wn, "%s", call_why); sx_free(v); return ok == 1 ? 0 : ok; }
     *out = v; return 1;
+}
+/* T-TABLE-SYMREQ (ours, beyond release): an inline (Body ($x) e), e.g. a BlockPartition block predicate, read at arg
+ * with the logic dc_eval_body_map reads a Body map with (Crisp logic, NatArith / RationalArith as the module opts in).
+ * Crisp, or Graded beyond release (logic_profile).  1 with *val = 0 or 1 when e gives False or True; 0 when e gives a value that is not a Bool (why set); 2 or 4 when e
+ * has no value in this engine (why set); -1 when bo is not a (Body ($x) e) or the module reads no Crisp logic. */
+int dc_eval_pred_at(const DcModule *m, const Sx *bo, const Sx *arg, int *val, char *why, size_t wn) {
+    *val = 0; if (why && wn) why[0] = 0;
+    if (!bo || !sx_head_is(bo, "Body") || bo->n != 3 || !body_var(bo) || !logic_profile(m)) return -1;
+    Env e = {0}; e.var[0] = body_var(bo); e.val[0] = arg; e.n = 1;
+    int ok = 1; allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; allow_rat = 1; logic_on(m); body_logic = 1; call_why[0] = 0;
+    Sx *v = eval_body(bo->items[2], &e, &ok);
+    allow_xor = 0; allow_nat = 0; allow_ratar = 0; allow_rat = 0; body_logic = 0; logic_off();
+    if (ok == 4 || (ok == 2 && logic_why[0])) { if (why && wn) snprintf(why, wn, "%s", logic_why); sx_free(v); return ok; }
+    if (ok == 1 && nat_failed(v)) ok = 2;
+    if (ok != 1) { if (why && wn) snprintf(why, wn, "%s", call_why[0] ? call_why : "the predicate has no value"); sx_free(v); return ok == 4 ? 4 : 2; }
+    if (sx_is_sym(v, "True")) *val = 1;
+    else if (!sx_is_sym(v, "False")) {
+        char *xs = sx_print(v); if (why && wn) snprintf(why, wn, "the predicate gives %s, not a Bool", xs); free(xs); sx_free(v); return 0;
+    }
+    sx_free(v); return 1;
 }

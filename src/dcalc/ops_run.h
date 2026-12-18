@@ -43,6 +43,7 @@ Sx *dc_req_induce_approx(DcRun *r, const Sx *q, int slot);
 Sx *dc_req_kernels(DcRun *r, const Sx *q, const char *head, int slot);
 /* M3: requests on a (Carriers Symbolic) module (ops_sym.c) */
 Sx *dc_req_sym(DcRun *r, const Sx *q, const char *head, int slot);
+Sx *dc_req_table_partition(DcRun *r, const Sx *q);   /* T-TABLE-SYMREQ (ops_bpart.c), beyond release only */
 /* M4 (opt-in only): requests on a Dynamics Stochastic module (stoch.c) */
 Sx *dc_req_stoch(DcRun *r, const Sx *q, const char *head, int slot);
 Sx *dc_req_nondet(DcRun *r, const Sx *q, const char *head, int slot);   /* M5 opt-in: ops_nondet.c */

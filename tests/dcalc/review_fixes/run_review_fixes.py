@@ -118,8 +118,11 @@ else:
 REP = os.path.join(ROOT, 'tests', 'dcalc', 'examples_e2e', 'repro'); MNC = os.path.join(FXD, 'map_name_cycle')
 def norm(r, f):
     return {k: (st, why.replace(f + '_control', 'F').replace(f, 'F')) for k, (st, why) in r.items()}
-for f, want in (('map_name_element_clash', 'Unsupported'), ('map_name_equals_element', 'Checked')):
+# wx-table-symreq (t-2026-12-18): beyond, the table engine now answers map_name_element_clash's CheckBlockPartition:
+# Refuted, Constancy at deadline (show is the identity and block All holds calm and deadline), as does its _control.
+for f, wants in (('map_name_element_clash', ('Unsupported', 'Refuted')), ('map_name_equals_element', ('Checked', 'Checked'))):
     for mode in ([], ['--beyond-release']):
+        want = wants[1 if mode else 0]
         r = norm(rows(os.path.join(REP, f + '.metta'), mode), f)
         c = norm(rows(os.path.join(REP, f + '_control.metta'), mode), f)
         ok = bool(r) and all(st == want and 'map-call cycle' not in why for st, why in r.values()) and list(r.values()) == list(c.values())
