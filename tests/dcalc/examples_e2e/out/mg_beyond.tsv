@@ -8,8 +8,8 @@ OpenItems	CommitmentMemory	Checked
 OpenItems	JointMemory	Checked	
 OpenItems	(CheckBehavioral CapForEngine)	Checked	
 OpenItems	(CheckNow CapForCommitments)	Refuted	
-SuggestionDedupe	(CheckBlockPartition OnceByTopic (Of TopicWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
-SuggestionDedupe	(CheckBlockPartition OnceByQuestion (Of QuestionWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
+SuggestionDedupe	(CheckBlockPartition OnceByTopic (Of TopicWatch))	Refuted	
+SuggestionDedupe	(CheckBlockPartition OnceByQuestion (Of QuestionWatch))	Checked	
 ContextBlock	(CheckNow RecencyF)	Unsupported	CheckNow: Representation RecencyF is outside the M0 fragment
 ContextBlock	(CheckNow RecencyO)	Unsupported	CheckNow: Representation RecencyO is outside the M0 fragment
 ContextBlock	(CheckNow RecencyA)	Unsupported	CheckNow: Representation RecencyA is outside the M0 fragment
@@ -76,11 +76,11 @@ ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	reques
 ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	request CheckInterpretation is outside the M0 fragment
 ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	Unsupported	request CheckInterpretation is outside the M0 fragment
 ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	request CheckInterpretation is outside the M0 fragment
-ClaimArbitration	(CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Unsupported	request CheckBlockPartition is outside the M0 fragment
-ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Unsupported	request CheckBlockPartition is outside the M0 fragment
-ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
-MotivationGrid	(CheckBlockPartition SafePlain (Of PlainWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
-MotivationGrid	(CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	request CheckBlockPartition is outside the M0 fragment
+ClaimArbitration	(CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	
+ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	
+ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	
+MotivationGrid	(CheckBlockPartition SafePlain (Of PlainWatch))	Refuted	
+MotivationGrid	(CheckBlockPartition SafeFloor (Of FloorWatch))	Checked	
 MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapFloor: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
 MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapDamped: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
 MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapSettled: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
