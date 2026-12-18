@@ -125,6 +125,8 @@ int dc_find_carrier(const DcModule *m, const char *name);
 int dc_find_map(const DcModule *m, const char *name);
 int dc_eval_body_map(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn);   /* WX-TRANSFER-2 */
 int dc_eval_map_at(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn);    /* WX-TRANSFER-2 */
+int dc_eval_map_at_logic(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn);   /* T-TABLE-SYMREQ */
+int dc_eval_pred_at(const DcModule *m, const Sx *body, const Sx *arg, int *val, char *why, size_t wn);   /* T-TABLE-SYMREQ */
 int dc_find_machine(const DcModule *m, const char *name);
 int dc_find_repr(const DcModule *m, const char *name);
 int dc_find_abs(const DcModule *m, const char *name);
