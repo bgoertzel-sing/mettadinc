@@ -1,0 +1,11 @@
+# WX-RATARITH final accounting of ls rows 21-24 at the head binary (source as of e331dd5), from run_e2e.py --raw (ls_beyond.out / ls_release.out)
+# next_cause_after: the refusal behind this one, from probes/probe_ls_import.sh (EDITED copy, not an answer)
+row	mode	doc_answer	status	reason	next_cause_after
+21	beyond	Conditional (doc05 l.1728)	Unsupported	Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module	Families: (For $v C) on a machine entry needs a symbol carrier C (stop-line: T-FOR-NONSYM)
+22	beyond	Conditional (doc05 l.1728)	Unsupported	Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module	Families: (For $v C) on a machine entry needs a symbol carrier C (stop-line: T-FOR-NONSYM)
+23	beyond	Conditional (doc05 l.1736)	Unsupported	Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module	Families: (For $v C) on a machine entry needs a symbol carrier C (stop-line: T-FOR-NONSYM)
+24	beyond	Refuted (doc05 l.1744)	Unsupported	Families: (Import ClaimArbitration (Only ..)): Claim, which the imported Weighted uses, is also declared in this module	Families: (For $v C) on a machine entry needs a symbol carrier C (stop-line: T-FOR-NONSYM)
+21	release	Conditional (doc05 l.1728)	Unsupported	library RationalArith is outside the first release	-
+22	release	Conditional (doc05 l.1728)	Unsupported	library RationalArith is outside the first release	-
+23	release	Conditional (doc05 l.1736)	Unsupported	library RationalArith is outside the first release	-
+24	release	Refuted (doc05 l.1744)	Unsupported	library RationalArith is outside the first release	-
