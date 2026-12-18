@@ -1,0 +1,20 @@
+# WX-CHECKINTERP step 1: first refusal at the start commit 0c321ce (hive/t-2026-12-18-mettadinc-wx-table-symreq; step 10 not yet merged)
+# command: cd docs/e0/docs/04_omega_memory_goals_part1/validation_bundle && build/dcalc/dcalc [--beyond-release] memory_goals.metta
+# row = line number of the dcalc output (1-based); doc answers from tests/dcalc/examples_e2e/doc_expected.tsv
+# part A: the 8 CheckInterpretation rows; part B: the row that answers each consumer machine they need (its MinimizeForQueries memory, or the AbstractionMap check)
+part	row	module	request	doc_answer	beyond_status	beyond_reason	release_status	release_reason
+A	70	ItemGoals	(CheckInterpretation NagFollowUps DaysFollowUps)	Checked	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+A	71	ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	Checked	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+A	72	ItemGoals	(CheckInterpretation NagFollowUps Cap3FollowUps)	Refuted	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+A	73	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Checked	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+A	74	ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	Refuted	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+A	75	ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	Checked	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+A	76	ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	InvalidInput (negative fixture)	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+A	77	ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	InvalidInput (negative fixture)	Unsupported	request CheckInterpretation is outside the M0 fragment	Unsupported	library NatArith is outside the first release
+B	51	ItemGoals	NagMemory	value: 4 classes (no status word)	Checked		Unsupported	library NatArith is outside the first release
+B	62	ItemGoals	DaysMemory	value: 4 classes (no status word)	Checked		Unsupported	library NatArith is outside the first release
+B	63	ItemGoals	BenFirstMemory	value: 7 classes (no status word)	Unsupported	MinimizeForQueries: Machine BenFirstGoal is outside the M2 fragment	Unsupported	library NatArith is outside the first release
+B	64	ItemGoals	Cap3Memory	value: 5 classes (no status word)	Checked		Unsupported	library NatArith is outside the first release
+B	65	ItemGoals	(CheckAbstractionMap ToDeadline)	Checked	Checked		Unsupported	library NatArith is outside the first release
+B	66	ItemGoals	DeadlineMemory	value: 4 classes (no status word)	Checked		Unsupported	library NatArith is outside the first release
+B	69	ItemGoals	AntiNagMemory	value: 4 classes (no status word)	Unsupported	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment	Unsupported	library NatArith is outside the first release
