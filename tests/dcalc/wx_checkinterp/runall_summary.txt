@@ -1,0 +1,276 @@
+# run-all summary, head 58b0c52 (branch hive/t-2026-12-18-mettadinc-wx-checkinterp), started 18:30:46 UTC 2026-12-18, rc=0 (finished 20:00:33)
+# launched via tmp runall.sh which sources toolchain/env.sh + prooftools.env; extract of runall_r3.log ('== step', 'resource', PASS/FAIL/GATE lines)
+== build
+resource build: exit 0, wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 8672 KiB
+== test_boundaries
+resource test_boundaries: exit 0, wall 1.0 s, user 0.2 s, sys 0.0 s, max RSS 33452 KiB
+== qrat
+QRAT: PASS (4001 cases x 2 modes, 0 mismatches)
+resource qrat: exit 0, wall 0.7 s, user 0.4 s, sys 0.1 s, max RSS 36212 KiB
+== check_claims
+check_claims: PASS
+resource check_claims: exit 0, wall 1.8 s, user 0.8 s, sys 0.3 s, max RSS 56260 KiB
+== negative_suite
+ 1 PASS Keyed index with a statistic of the wrong machine              1 requests {"InvalidInput": 1}
+ 2 PASS CheckSafety via a simulation of another machine                1 requests {"InvalidInput": 1}
+ 3 PASS receipt stream that does not match its declared digest         1 requests {"InvalidInput": 1}
+ 4 PASS access policy approver rule reads the auditor session          3 requests {"Refuted": 3}
+ 5 PASS anti-nag passes CheckNow but fails interpretation              2 requests {"Unsupported": 2}
+ 6 PASS E2 does not transport to a policy withholding first proposals  33 requests {"Unsupported": 33}
+ 7 PASS Consumer accepting only some Conditional backends              3 requests {"Unsupported": 3}
+ 8 PASS literal congruence under an indiscrete code tolerance          3 requests {"Checked": 2, "Refuted": 1}
+ 9 PASS adaptive probe certificate limits                              4 requests {"Unsupported": 4}
+10 PASS unattained supremum                                            4 requests {"Unsupported": 4}
+negative suite: PASS (10/10)
+resource negative_suite: exit 0, wall 35.9 s, user 25.6 s, sys 6.7 s, max RSS 152300 KiB
+== refuted_abs
+PASS dcalc: Refuted with replayed CommutationWitness
+PASS replay.py accepts the real witness
+PASS replay.py rejects forged witness 1
+PASS replay.py rejects forged witness 2
+refuted_abs: PASS
+resource refuted_abs: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 16972 KiB
+== envelope
+PASS real (CheckNow Full (Within 0)) replays
+PASS real (CheckNow Kept (Within 0)) replays
+envelope: 3740 forgeries checked (3416 combinations, 72 transplants), PASS
+resource envelope: exit 0, wall 0.4 s, user 0.3 s, sys 0.0 s, max RSS 14712 KiB
+== limits
+PASS bounds (rc=0, 8 rows)
+PASS composite (rc=0, 4 rows)
+PASS exactly_full (rc=0, 2 rows)
+PASS interfaces (rc=0, 6 rows)
+PASS overflow_add (rc=0, 1 rows)
+PASS overflow_literal (rc=0, 1 rows)
+PASS overflow_mul (rc=0, 1 rows)
+PASS too_many (rc=0, 1 rows)
+PASS zero_reprs (rc=0, 1 rows)
+limits: PASS
+resource limits: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 14080 KiB
+== limits_sanitized
+PASS bounds (rc=0, 8 rows)
+PASS composite (rc=0, 4 rows)
+PASS exactly_full (rc=0, 2 rows)
+PASS interfaces (rc=0, 6 rows)
+PASS overflow_add (rc=0, 1 rows)
+PASS overflow_literal (rc=0, 1 rows)
+PASS overflow_mul (rc=0, 1 rows)
+PASS too_many (rc=0, 1 rows)
+PASS zero_reprs (rc=0, 1 rows)
+limits: PASS
+resource limits_sanitized: exit 0, wall 1.6 s, user 0.2 s, sys 0.2 s, max RSS 23040 KiB
+== mutation
+resource mutation: exit 0, wall 4.8 s, user 2.2 s, sys 0.7 s, max RSS 17428 KiB
+== held
+PASS SideEffect InvalidInput (unknown head println!)
+PASS HostEquation InvalidInput (unknown head evil)
+PASS ForgedDecl InvalidInput (unknown declaration head Result)
+PASS Clean InvalidInput (unregistered request Result)
+PASS Clean InvalidInput (which is not a derivation)
+PASS Clean Checked
+held: PASS
+resource held: exit 0, wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 9312 KiB
+== registry_gen
+resource registry_gen: exit 0, wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 14420 KiB
+== package
+package: PASS
+resource package: exit 0, wall 0.8 s, user 0.4 s, sys 0.2 s, max RSS 59068 KiB
+== admission_mutations
+mutations: 19 rows, PASS
+resource admission_mutations: exit 0, wall 1.8 s, user 0.9 s, sys 0.3 s, max RSS 13596 KiB
+== m2_claims
+check_claims_m2: 36/36 rows pass; PASS
+resource m2_claims: exit 0, wall 0.3 s, user 0.2 s, sys 0.0 s, max RSS 17328 KiB
+== m2_gates
+run_m2_gates: PASS (0 failing)
+resource m2_gates: exit 0, wall 1.4 s, user 0.9 s, sys 0.3 s, max RSS 17048 KiB
+== m2_differential
+resource m2_differential: exit 0, wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 30748 KiB
+== m2_screen
+PASS zero machine has the 8 behavioral classes (x0, x1, tail==0)
+PASS exact rate of x0 and x1 is 1
+PASS exact rate of every tail bit is 2/2^k
+PASS small sample proposes the candidate encoding (x0, x1)
+PASS candidate (x0, x1) is refuted with behavioral defect 1
+PASS same seed gives the same screen
+PASS large sample keeps every coordinate
+PASS candidate of all coordinates has behavioral defect 0
+PASS estimates within 5 sigma of exact rates
+PASS out-of-range flip is invalid input
+PASS zero samples is invalid input
+screen_m2: PASS
+resource m2_screen: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 32096 KiB
+== m2_claimless
+claimless: 22/22 PASS
+resource m2_claimless: exit 0, wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 9132 KiB
+== m3_incremental
+m3_incremental: PASS
+resource m3_incremental: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 8656 KiB
+== m3_gates
+run_m3_gates: PASS
+resource m3_gates: exit 0, wall 46.4 s, user 34.2 s, sys 9.5 s, max RSS 152204 KiB
+== m3_tv
+tv_check: PASS (114 CNFs: 17 SAT, 97 UNSAT; every sub-kind has both, the minimize fixed point is UNSAT)
+tv_mut: PASS
+src_mutants: PASS
+resource m3_tv: exit 0, wall 107.0 s, user 28.4 s, sys 2.4 s, max RSS 77708 KiB
+== m4_gates
+m4_gates: PASS
+resource m4_gates: exit 0, wall 0.4 s, user 0.2 s, sys 0.1 s, max RSS 18004 KiB
+== m4_estimates
+resource m4_estimates: exit 0, wall 0.3 s, user 0.1 s, sys 0.0 s, max RSS 35800 KiB
+== m4_coverage
+resource m4_coverage: exit 0, wall 3.3 s, user 3.1 s, sys 0.0 s, max RSS 31492 KiB
+== m4_coverage_01
+resource m4_coverage_01: exit 0, wall 3.1 s, user 3.0 s, sys 0.0 s, max RSS 8576 KiB
+== cetta_smoke
+PASS tests/dcalc/cetta/graded.metta
+PASS tests/dcalc/cetta/held.metta
+PASS tests/dcalc/cetta/smoke.metta
+PASS tests/dcalc/cetta/surface.metta
+resource cetta_smoke: exit 0, wall 0.5 s, user 0.2 s, sys 0.1 s, max RSS 12468 KiB
+== m5_weakbarbed
+resource m5_weakbarbed: exit 0, wall 1.2 s, user 0.8 s, sys 0.3 s, max RSS 11612 KiB
+== m5_gates
+m5_gates: PASS
+resource m5_gates: exit 0, wall 7.1 s, user 3.5 s, sys 1.2 s, max RSS 43260 KiB
+== m6_gates
+m6_gates: PASS
+resource m6_gates: exit 0, wall 93.1 s, user 86.2 s, sys 1.6 s, max RSS 13612 KiB
+== m6rest_gates
+m6rest_gates: PASS
+resource m6rest_gates: exit 0, wall 0.3 s, user 0.2 s, sys 0.1 s, max RSS 10412 KiB
+== m6graded_gates
+m6graded_gates: PASS
+resource m6graded_gates: exit 0, wall 69.0 s, user 59.6 s, sys 0.3 s, max RSS 58268 KiB
+== m7_gates
+run_m7_gates: PASS
+resource m7_gates: exit 0, wall 0.4 s, user 0.2 s, sys 0.1 s, max RSS 56108 KiB
+== m7_replay
+m7_replay: PASS
+resource m7_replay: exit 0, wall 0.8 s, user 0.4 s, sys 0.1 s, max RSS 56072 KiB
+== review_fixes
+review_fixes: PASS (0 failing)
+resource review_fixes: exit 0, wall 1.1 s, user 0.6 s, sys 0.4 s, max RSS 57740 KiB
+== m0_subset_reach
+m0_subset_reach: PASS (0 failing)
+resource m0_subset_reach: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9320 KiB
+== m0_mapcall
+m0_mapcall gates: all PASS
+resource m0_mapcall: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 9284 KiB
+== wx_graded
+wx_graded: PASS (0 failures)
+resource wx_graded: exit 0, wall 0.3 s, user 0.2 s, sys 0.1 s, max RSS 10192 KiB
+== wx_graded_mutants
+run_wx_graded_mutants: PASS
+resource wx_graded_mutants: exit 0, wall 407.4 s, user 282.0 s, sys 23.4 s, max RSS 150232 KiB
+== wx_transfer_mutants
+run_wx_transfer_mutants: PASS
+resource wx_transfer_mutants: exit 0, wall 698.7 s, user 1443.3 s, sys 41.2 s, max RSS 149948 KiB
+== wx_bvtable_gates
+run_bvt_gates: PASS (0 failed)
+resource wx_bvtable_gates: exit 0, wall 0.7 s, user 0.5 s, sys 0.0 s, max RSS 10428 KiB
+== wx_bvtable_mutants
+run_bvt_mutants: 11 cases (1 control + 10 mutants): PASS
+resource wx_bvtable_mutants: exit 0, wall 210.0 s, user 158.6 s, sys 12.5 s, max RSS 149964 KiB
+== wx_small_gates
+run_small_gates: PASS (0 failed)
+resource wx_small_gates: exit 0, wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 9572 KiB
+== wx_small_mutants
+run_small_mutants: 8 cases (1 control + 7 mutants): PASS
+resource wx_small_mutants: exit 0, wall 168.8 s, user 111.4 s, sys 8.5 s, max RSS 150052 KiB
+== wx_sym_gates
+run_sym_gates: 5 fixtures, both modes: PASS
+resource wx_sym_gates: exit 0, wall 4.7 s, user 0.5 s, sys 0.3 s, max RSS 15016 KiB
+== wx_sym_mutants
+run_sym_mutants: 14 cases (1 control + 13 mutants): PASS
+resource wx_sym_mutants: exit 0, wall 353.3 s, user 209.5 s, sys 21.1 s, max RSS 149960 KiB
+== wx_sym_replay_neg
+run_replay_neg: PASS (24 cases)
+resource wx_sym_replay_neg: exit 0, wall 68.9 s, user 52.4 s, sys 13.1 s, max RSS 646040 KiB
+== wx_dproc_gates
+run_dproc_gates: PASS
+resource wx_dproc_gates: exit 0, wall 8.4 s, user 7.6 s, sys 0.1 s, max RSS 17876 KiB
+== wx_dproc_mutants
+run_dproc_mutants: 8 mutants + control: PASS
+resource wx_dproc_mutants: exit 0, wall 241.0 s, user 190.3 s, sys 11.0 s, max RSS 149948 KiB
+== wx_ratarith_gates
+run_ratarith: PASS
+resource wx_ratarith_gates: exit 0, wall 0.6 s, user 0.5 s, sys 0.0 s, max RSS 11076 KiB
+== wx_ratarith_mutants
+run_ratarith_mutants: PASS
+resource wx_ratarith_mutants: exit 0, wall 206.9 s, user 144.7 s, sys 11.5 s, max RSS 150260 KiB
+== wx_table_symreq_gates
+run_table_symreq: PASS
+resource wx_table_symreq_gates: exit 0, wall 140.1 s, user 108.3 s, sys 17.5 s, max RSS 646188 KiB
+== wx_table_symreq_mutants
+run_table_symreq_mutants: PASS
+resource wx_table_symreq_mutants: exit 0, wall 274.6 s, user 209.6 s, sys 12.8 s, max RSS 149968 KiB
+== wx_checkinterp_gates
+PASS run_checkinterp: 0 failure(s)
+resource wx_checkinterp_gates: exit 0, wall 5.3 s, user 5.3 s, sys 0.0 s, max RSS 14488 KiB
+== wx_checkinterp_mutants
+run_checkinterp_mutants: PASS
+resource wx_checkinterp_mutants: exit 0, wall 233.3 s, user 171.9 s, sys 10.3 s, max RSS 150136 KiB
+== e2e_fresh
+e2e_fresh: PASS (0 of 18 committed files stale)
+resource e2e_fresh: exit 0, wall 375.3 s, user 353.3 s, sys 13.9 s, max RSS 648888 KiB
+== m0_bool_observe
+m0_bool_observe: PASS (0 failing)
+resource m0_bool_observe: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 9736 KiB
+== m0_typeform_maps
+m0_typeform_maps: PASS (0 failing)
+resource m0_typeform_maps: exit 0, wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 13852 KiB
+== m0_like
+m0_like: PASS (0 failing)
+resource m0_like: exit 0, wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 15964 KiB
+== m0_body_maps
+m0_body_maps: PASS (0 failing)
+resource m0_body_maps: exit 0, wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 17372 KiB
+== m0_cases_logic
+PASS: 0 failed
+resource m0_cases_logic: exit 0, wall 0.2 s, user 0.2 s, sys 0.1 s, max RSS 14080 KiB
+== m0_gap_g
+m0_gap_g: PASS (0 failing)
+resource m0_gap_g: exit 0, wall 5.5 s, user 5.4 s, sys 0.1 s, max RSS 17524 KiB
+== families
+run_families: PASS
+resource families: exit 0, wall 80.9 s, user 64.2 s, sys 13.6 s, max RSS 648944 KiB
+== stoch_reach
+run_stoch_reach: PASS
+resource stoch_reach: exit 0, wall 0.1 s, user 0.0 s, sys 0.1 s, max RSS 9492 KiB
+== families_mutants
+run_families_mutants: PASS
+resource families_mutants: exit 0, wall 71.5 s, user 55.7 s, sys 4.5 s, max RSS 149768 KiB
+== differential
+GATE PASS
+resource differential: exit 0, wall 58.4 s, user 52.3 s, sys 2.2 s, max RSS 50176 KiB
+== natarith
+run_natarith: PASS
+resource natarith: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 11960 KiB
+== natarith_mutants
+run_natarith_mutants: PASS
+resource natarith_mutants: exit 0, wall 371.0 s, user 278.5 s, sys 23.0 s, max RSS 149960 KiB
+== laws
+run_laws: PASS
+resource laws: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 10716 KiB
+== laws_mutants
+run_laws_mutants: PASS
+resource laws_mutants: exit 0, wall 196.7 s, user 151.9 s, sys 12.0 s, max RSS 150116 KiB
+== maprules
+run_maprules: PASS (106 rows)
+resource maprules: exit 0, wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 9420 KiB
+== maprules_mutants
+run_maprules_mutants: PASS (38 mutants)
+resource maprules_mutants: exit 0, wall 312.2 s, user 555.6 s, sys 44.0 s, max RSS 150068 KiB
+== engine_limits
+run_engine_limits: PASS
+resource engine_limits: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9224 KiB
+== monitors
+run_monitors: PASS
+resource monitors: exit 0, wall 8.2 s, user 7.3 s, sys 0.1 s, max RSS 14452 KiB
+== monitors_mutants
+run_monitors_mutants: PASS
+resource monitors_mutants: exit 0, wall 494.8 s, user 390.9 s, sys 23.5 s, max RSS 150244 KiB
+== resources
+dcalc-run-all: PASS

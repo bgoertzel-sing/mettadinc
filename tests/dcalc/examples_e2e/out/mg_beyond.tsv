@@ -68,14 +68,14 @@ ItemGoals	DeadlineMemory	Checked
 ItemGoals	(CheckNow AntiAsNag)	Unsupported	CheckNow: Representation AntiAsNag is outside the M0 fragment
 ItemGoals	(CheckNow NagForAntiNag)	Unsupported	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
 ItemGoals	AntiNagMemory	Unsupported	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment
-ItemGoals	(CheckInterpretation NagFollowUps DaysFollowUps)	Unsupported	request CheckInterpretation is outside the M0 fragment
-ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	request CheckInterpretation is outside the M0 fragment
-ItemGoals	(CheckInterpretation NagFollowUps Cap3FollowUps)	Unsupported	request CheckInterpretation is outside the M0 fragment
-ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	request CheckInterpretation is outside the M0 fragment
-ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	request CheckInterpretation is outside the M0 fragment
-ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	request CheckInterpretation is outside the M0 fragment
-ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	Unsupported	request CheckInterpretation is outside the M0 fragment
-ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	Unsupported	request CheckInterpretation is outside the M0 fragment
+ItemGoals	(CheckInterpretation NagFollowUps DaysFollowUps)	Checked	
+ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	CheckInterpretation: Consumer BenFirstFollowUps: Machine BenFirstGoal is outside the M2 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckInterpretation NagFollowUps Cap3FollowUps)	Refuted	
+ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Checked	
+ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	CheckInterpretation: Consumer AntiNagFollowUps: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	CheckInterpretation: Consumer AntiNagWaits: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	InvalidInput	CheckInterpretation: Machine Nag of NagFollowUps reads carrier Record and Machine NagByDeadline of DeadlineFollowUps reads carrier DeadlineRecord; records of different schemas need (Via AbstractionMap)
+ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	InvalidInput	CheckInterpretation: Via ToDeadline: its Source Nag is not Machine DaysGoal of the old consumer DaysFollowUps
 ClaimArbitration	(CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	
 ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	
 ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	

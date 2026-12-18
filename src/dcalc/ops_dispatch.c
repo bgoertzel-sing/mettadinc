@@ -47,6 +47,8 @@ static Sx *dispatch(DcRun *r, const Sx *q, int slot) {
     if (m->profile_unsupported[0]) return dc_unsupported(m, "request %s: %s", h, m->profile_unsupported);
     /* T-TABLE-SYMREQ (ours, beyond release): CheckBlockPartition on a tabulated Crisp module, by exact enumeration */
     if (!strcmp(h, "CheckBlockPartition") && dc_eval_beyond_release() && (!strcmp(m->profile, "Crisp") || !strcmp(m->profile, "Graded"))) return dc_req_table_partition(r, q);
+    /* T-CHECKINTERP (ours, beyond release): CheckInterpretation on a tabulated Crisp module (docs/CHECKINTERP.md) */
+    if (!strcmp(h, "CheckInterpretation") && dc_eval_beyond_release() && !strcmp(m->profile, "Crisp")) return dc_req_table_interp(r, q);
     /* M2: graded heads, and the M0 heads on a graded representation */
     if (!strcmp(h, "PathClosure") || !strcmp(h, "Bracket") || !strcmp(h, "Delta") || !strcmp(h, "Threshold") || !strcmp(h, "CheckTransitive"))
         return dc_req_kernels(r, q, h, slot);
