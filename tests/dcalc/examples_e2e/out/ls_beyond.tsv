@@ -1,24 +1,24 @@
 module	request	status	reason
-LiveOpenItems	(CheckStatistic EventStat (Method Symbolic))	Unsupported	library Statistics is outside the first release
-LiveOpenItems	(CheckStatistic JointStat (Method Symbolic))	Unsupported	library Statistics is outside the first release
-LiveOpenItems	(CheckStatistic EngineStat (Method Symbolic))	Unsupported	library Statistics is outside the first release
-LiveOpenItems	(CheckNow WindowView)	Unsupported	library Statistics is outside the first release
-LiveOpenItems	(CheckUpdates WindowView)	Unsupported	library Statistics is outside the first release
-LiveOpenItems	(CheckStatistic EventIndex (Method Lift))	Unsupported	library Statistics is outside the first release
-LiveOpenItems	(CheckStatistic JointIndex (Method Lift))	Unsupported	library Statistics is outside the first release
-LiveOpenItems	(CheckStatistic EngineIndex (Method Lift))	Unsupported	library Statistics is outside the first release
+LiveOpenItems	(CheckStatistic EventStat (Method Symbolic))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+LiveOpenItems	(CheckStatistic JointStat (Method Symbolic))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+LiveOpenItems	(CheckStatistic EngineStat (Method Symbolic))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+LiveOpenItems	(CheckNow WindowView)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveOpenItems	(CheckUpdates WindowView)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveOpenItems	(CheckStatistic EventIndex (Method Lift))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+LiveOpenItems	(CheckStatistic JointIndex (Method Lift))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+LiveOpenItems	(CheckStatistic EngineIndex (Method Lift))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 LiveOpenItems	(CheckStatistic EngineAsItems (Method Lift))	InvalidInput	Keyed EngineAsItems: field Item: statistic EngineStat is of EngineTime, not of ItemTime (the Store's item machine); declare (View ...)
 LiveEvidence	(CheckStatistic FirstOrMore (Method Symbolic))	Unsupported	library BoundedSets is outside the first release
-LiveGoals	(CheckNow DaysLeft)	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckNow NagForDays)	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckNow BenFirst)	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckNow NagForBenFirst)	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckNow Cap3)	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckNow NagForCap3)	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckStatistic SaturateAtTwo (Method Symbolic))	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckNow TwoForBoth)	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckStatistic SaturateAtThree (Method Symbolic))	Unsupported	library Statistics is outside the first release
-LiveGoals	(CheckStatistic Deadline (Method Symbolic))	Unsupported	library Statistics is outside the first release
+LiveGoals	(CheckNow DaysLeft)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveGoals	(CheckNow NagForDays)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveGoals	(CheckNow BenFirst)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveGoals	(CheckNow NagForBenFirst)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveGoals	(CheckNow Cap3)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveGoals	(CheckNow NagForCap3)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveGoals	(CheckStatistic SaturateAtTwo (Method Symbolic))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+LiveGoals	(CheckNow TwoForBoth)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+LiveGoals	(CheckStatistic SaturateAtThree (Method Symbolic))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+LiveGoals	(CheckStatistic Deadline (Method Symbolic))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 LiveArbitration	(CheckSimulation StutterWeighted)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
 LiveArbitration	(CheckSimulation StutterNormFirst)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
 LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C

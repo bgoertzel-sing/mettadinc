@@ -49,10 +49,12 @@ Class legend:
 
 ## Totals (306 requests: ex1 61, ex2 15, ex3 32, ex4 36, mg 92, ls 37, wx 33)
 
-| mode | match | GATED | GAP | VALUE | BUG | CLI |
-|---|---|---|---|---|---|---|
-| release | 82 (ex3 32 + ex4 36 by s2.6; ex2 1-6 Families; 2 ls fixtures; mg 43-44 AnchorMigration; mg 45-48 TaskResume) | 211 | 12 (ex2 7-15 Families symbolic-engine limit; mg 78-80 CheckBlockPartition) | 1 (mg 49) | 0 | 0 |
-| beyond | 67 (ex2 1-6 Families; ex4 8 NewsLeak on the stochastic Reach carrier; ex4 30-36 ShiftMonitors (t-2026-12-02-mettadinc-wx-mon: imported and non-Enum context carriers); mg 23, including the 14 rows lowered by t-2026-12-01-mettadinc-wx-mapcall (Families port calls): 9 Checked, 5 Refuted; ls 9; wx 14, including wx 24 ShiryaevRoberts) | 50 (ex1 3, ls 28, wx 19) | 181 (ex1 58, ex2 9, ex3 32, ex4 21, mg 61: engine and fragment limits; per-row cause in the doc tables) | 8 (mg 49-55, 64: the document gives a class count, not a status word) | 0 | 0 |
+| mode | match | GATED | GAP | VALUE | BUG | CLI | UNCLASSIFIED |
+|---|---|---|---|---|---|---|---|
+| release | 82 (ex3 32 + ex4 36 by s2.6; ex2 1-6 Families; 2 ls fixtures; mg 43-44 AnchorMigration; mg 45-48 TaskResume) | 211 | 12 (ex2 7-15 Families symbolic-engine limit; mg 78-80 CheckBlockPartition) | 1 (mg 49) | 0 | 0 | 0 |
+| beyond | 176 (ex1 17; ex2 15; ex3 24; ex4 36; mg 37, 2 of them negative fixtures; ls 18, 2 negative fixtures; wx 29, 1 negative fixture (wx 9 InvalidInput, missing step)) | 4 (ex1 3; ls 10 FirstOrMore, BoundedSets) | 94 (ex1 27, mg 45: engine and fragment limits; ls 18, wx 4: Families (For $v C) needs a symbol carrier) | 17 (ex1 7, mg 10: the document gives a value, not a status word) | 0 | 0 | 15 (ex1 7, ex3 8) |
+
+t-2026-12-19-mettadinc-wx-stats recount: tables regenerated with run_e2e.py and make_tables.py from the branch binary (pinned CaDiCaL and cake_lpr). The beyond totals row above had not been recounted since t-2026-12-02-mettadinc-wx-mon; it is now counted directly from the four doc tables. Release is unchanged (82 match, 211 GATED, 12 GAP, 1 VALUE). Beyond, start 241d7be to this branch: match 152 to 176 (negative fixtures included), GATED 41 to 4, GAP 72 to 94, BUG 9 to 0, VALUE 17 and UNCLASSIFIED 15 unchanged. Admitting Statistics beyond release (CheckStatistic, exact rationals) answers ls 1-3, 6-8, 17, 19, 20 and wx 1-3, 6-8, 11-13, 15-19 Conditional, and wx 9 InvalidInput (missing step for snooze), as the documents state. The rows that now stop first at the Families (For $v C) symbol-carrier limit (ls 4, 5, 11-16, 18, 21-24, 26-30; wx 4, 5, 10, 14) are GAP; make_tables.py used to file them as BUG (stoch.c:52) because its generic rule matched the word carrier. For over a non-symbol carrier, Parallel and BoundedSets are outside this task.
 
 t-2026-12-02-mettadinc-wx-mon recount: the tables were regenerated with run_e2e.py and make_tables.py from the branch binary, using the pinned CaDiCaL and cake_lpr. Release is unchanged. Beyond: ex4 30-36 (ShiftMonitors, imported context One and non-Enum context Posted) go from Unsupported to Checked (30-33) or Estimated (34-36), and wx 24 (ShiryaevRoberts, first alarm at receipt 399) goes from Unsupported to Estimated. All 8 match the document, so beyond match rises from 59 to 67 and GAP falls from 189 to 181. VALUE divergences are unchanged.
 

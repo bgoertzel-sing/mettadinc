@@ -1,0 +1,57 @@
+| document | mode | before (start 241d7be) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Estimated 6, InvalidInput 2, Unsupported 28 | Checked 1, Conditional 9, Estimated 6, InvalidInput 2, Unsupported 19 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Estimated 11, Unsupported 19 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Unsupported 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ls	beyond	1	LiveOpenItems	(CheckStatistic EventStat (Method Symbolic))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	2	LiveOpenItems	(CheckStatistic JointStat (Method Symbolic))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	3	LiveOpenItems	(CheckStatistic EngineStat (Method Symbolic))	Unsupported	Conditional	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	4	LiveOpenItems	(CheckNow WindowView)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	5	LiveOpenItems	(CheckUpdates WindowView)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	6	LiveOpenItems	(CheckStatistic EventIndex (Method Lift))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	7	LiveOpenItems	(CheckStatistic JointIndex (Method Lift))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	8	LiveOpenItems	(CheckStatistic EngineIndex (Method Lift))	Unsupported	Conditional	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	11	LiveGoals	(CheckNow DaysLeft)	Unsupported	Unsupported	Conditional	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	12	LiveGoals	(CheckNow NagForDays)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	13	LiveGoals	(CheckNow BenFirst)	Unsupported	Unsupported	Conditional	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	14	LiveGoals	(CheckNow NagForBenFirst)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	15	LiveGoals	(CheckNow Cap3)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	16	LiveGoals	(CheckNow NagForCap3)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	17	LiveGoals	(CheckStatistic SaturateAtTwo (Method Symbolic))	Unsupported	Conditional	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	18	LiveGoals	(CheckNow TwoForBoth)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+ls	beyond	19	LiveGoals	(CheckStatistic SaturateAtThree (Method Symbolic))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	20	LiveGoals	(CheckStatistic Deadline (Method Symbolic))	Unsupported	Conditional	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	1	WMTMStore	(CheckStatistic EventStat (Method Symbolic))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	2	WMTMStore	(CheckStatistic JointStat (Method Symbolic))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	3	WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	Unsupported	Conditional	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	4	WMTMStore	(CheckNow WindowView)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+wx	beyond	5	WMTMStore	(CheckUpdates WindowView)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+wx	beyond	6	WMTMStore	(CheckStatistic Records (Method Lift))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	7	WMTMStore	(CheckStatistic EngineIndex (Method Lift))	Unsupported	Conditional	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	8	WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	Unsupported	Conditional	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	9	WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	Unsupported	InvalidInput	InvalidInput (missing: the step for snooze)	Statistic JointCarried lacks Step snooze (doc05 l.479: InvalidInput)	equals document
+wx	beyond	10	WMTMRelease	(CheckNow CarriedIndex)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+wx	beyond	11	WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	Unsupported	Conditional	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	12	WMTMRelease	(CheckStatistic JointS (Method Symbolic))	Unsupported	Conditional	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	13	WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	Unsupported	Conditional	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	14	WMTMRelease	(CheckNow TwoForThree)	Unsupported	Unsupported	Refuted	Families: (For $v C) on a machine entry needs a symbol carrier C	not answered
+wx	beyond	15	WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	Unsupported	Conditional	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	16	WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	Unsupported	Conditional	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	17	WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	Unsupported	Conditional	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	18	WMTMRelease	(CheckStatistic EngineIndexS (Method Lift))	Unsupported	Conditional	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+wx	beyond	19	WMTMRelease	(CheckStatistic NagIndexS (Method Lift))	Unsupported	Conditional	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+
+changed rows: 37; equals document 24, not answered 13

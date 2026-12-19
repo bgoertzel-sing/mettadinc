@@ -1,0 +1,53 @@
+# byte-diff of 362 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxst/dcalc_start, after /hive/protomega2/work/tmp/wxst/dcalc_e2e
+file	mode	line	request	status_before	status_after
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	1	LiveOpenItems (CheckStatistic EventStat (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	2	LiveOpenItems (CheckStatistic JointStat (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	3	LiveOpenItems (CheckStatistic EngineStat (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	4	LiveOpenItems (CheckNow WindowView)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	5	LiveOpenItems (CheckUpdates WindowView)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	6	LiveOpenItems (CheckStatistic EventIndex (Method Lift))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	7	LiveOpenItems (CheckStatistic JointIndex (Method Lift))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	8	LiveOpenItems (CheckStatistic EngineIndex (Method Lift))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	11	LiveGoals (CheckNow DaysLeft)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	12	LiveGoals (CheckNow NagForDays)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	13	LiveGoals (CheckNow BenFirst)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	14	LiveGoals (CheckNow NagForBenFirst)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	15	LiveGoals (CheckNow Cap3)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	16	LiveGoals (CheckNow NagForCap3)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	17	LiveGoals (CheckStatistic SaturateAtTwo (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	18	LiveGoals (CheckNow TwoForBoth)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	19	LiveGoals (CheckStatistic SaturateAtThree (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	20	LiveGoals (CheckStatistic Deadline (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	1	LiveOpenItems (CheckStatistic EventStat (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	2	LiveOpenItems (CheckStatistic JointStat (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	3	LiveOpenItems (CheckStatistic EngineStat (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	4	LiveOpenItems (CheckNow WindowView)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	5	LiveOpenItems (CheckUpdates WindowView)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	6	LiveOpenItems (CheckStatistic EventIndex (Method Lift))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	7	LiveOpenItems (CheckStatistic JointIndex (Method Lift))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	8	LiveOpenItems (CheckStatistic EngineIndex (Method Lift))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	11	LiveGoals (CheckNow DaysLeft)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	12	LiveGoals (CheckNow NagForDays)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	13	LiveGoals (CheckNow BenFirst)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	14	LiveGoals (CheckNow NagForBenFirst)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	15	LiveGoals (CheckNow Cap3)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	16	LiveGoals (CheckNow NagForCap3)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	17	LiveGoals (CheckStatistic SaturateAtTwo (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	18	LiveGoals (CheckNow TwoForBoth)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	19	LiveGoals (CheckStatistic SaturateAtThree (Method Symbolic))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	20	LiveGoals (CheckStatistic Deadline (Method Symbolic))	Unsupported	Conditional
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	1	SC (CheckStatistic Good (Method Symbolic))	Unsupported	Conditional
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	2	SC (CheckStatistic Edge (Method Symbolic))	Unsupported	Refuted
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	3	SC (CheckStatistic Half (Method Symbolic))	Unsupported	Refuted
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	4	SC (CheckStatistic Third (Method Symbolic))	Unsupported	Refuted
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	5	SC (CheckStatistic Stale (Method Symbolic))	Unsupported	Refuted
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	6	SC (CheckStatistic NoClose (Method Symbolic))	Unsupported	InvalidInput
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	7	SC (CheckStatistic Square (Method Symbolic))	Unsupported	Unsupported
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	8	SC (CheckStatistic Leaky (Method Symbolic))	Unsupported	Refuted
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	9	SC (CheckStatistic Sat7 (Method Symbolic))	Unsupported	Conditional
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	10	SC (CheckStatistic Sat8 (Method Symbolic))	Unsupported	Refuted
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	11	SC (CheckStatistic KI (Method Lift))	Unsupported	Conditional
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	12	SC (CheckStatistic Good (Method Exhaustive))	Unsupported	Unsupported
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	13	SCP (CheckStatistic Good (Method Symbolic))	Unsupported	Unsupported
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	14	SCB (CheckStatistic Good (Method Symbolic))	Unsupported	Unsupported
+# summary: 721 file-modes identical, 3 differ (50 changed lines)
