@@ -35,11 +35,14 @@ Beyond the first release only (`--beyond-release`). Release mode is unchanged an
 
 1. Decision procedure (ours). This host has no cvc5 or Z3, and the proof backend (docs/PROOF-BACKEND.md)
    is SAT/BDD over bit-vectors. src/dcalc/ops_stats.c therefore decides each negated obligation
-   itself. It symbolically evaluates the module's maps into a term over rational, Bool and
-   enumerated-symbol variables. It enumerates the Bool/symbol variables, splits If/Min/Max and
-   disjunctions, and decides each conjunction of linear (strict and non-strict) constraints by
-   Fourier-Motzkin elimination over exact rationals. The procedure is complete for quantifier-free
-   linear rational arithmetic, so it never returns Unknown for "irrational model".
+   itself. It symbolically evaluates the module's maps (in the module that declares each map or
+   carrier, as in docs/IMPORT-SCOPE.md) into a term over rational, Bool and enumerated-symbol
+   variables. It enumerates the Bool/symbol variables and rewrites Min/Max to If. It then
+   case-splits on linear comparisons (DPLL over atoms; the innermost If's condition always
+   offers one) and prunes every branch by Fourier-Motzkin elimination over exact rationals,
+   strict and non-strict inequalities alike. The procedure is complete for quantifier-free
+   linear rational arithmetic, so "irrational model" never makes it answer Unknown. A model is
+   read off by back-substitution.
    Reason: the documents' solvers are unavailable, and the obligations here are linear.
 2. Status (ours, conservative). If every obligation is unsat, the answer is Conditional. The
    assumption is `(TrustedBackend dcalc-lra stats-1 FourierMotzkin)`: our procedure is not
@@ -52,7 +55,9 @@ Beyond the first release only (`--beyond-release`). Release mode is unchanged an
    non-constant terms (nonlinear), division by a non-constant, an operator outside
    {Add Sub Mul-by-constant Div-by-constant Min Max If And Or Not Eq Le Lt Tuple}, a Cases
    pattern other than a variable, a literal or a Tuple of these, a Symbol variable over a
-   non-enumerated carrier, or the search cap (StatsBranches = 100000 leaves).
+   non-enumerated carrier, or the search caps (StatsBranches = 100000 case splits, 512 constraints per branch,
+   20000 constraints per elimination stage; reaching one gives Unknown for that obligation).
+   `(Method Exhaustive)` (registered) is Unsupported: not implemented here.
 5. Parameter families (ours, scope). The Families elaborator refuses a machine with
    `(For $d Days)` over an infinite carrier (C-FOR-NONSYM). CheckStatistic reads the module source
    instead, and treats p in P_a as one more universally quantified variable, as Definition 3.1
