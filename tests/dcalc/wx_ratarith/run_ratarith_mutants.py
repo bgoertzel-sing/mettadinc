@@ -31,7 +31,8 @@ MUTANTS = [
      '{ logic_bad(ok, 4, "RationalArith: (Rat %s 0) has denominator zero, so it is no rational", xs); out = sx_sym("?"); }',
      '{ out = sx_sym("0"); }', [VB + 'RZD']),
     # registry and M4_LIBS disagree, both ways; and the library moved into release 1
-    ('m4libs_without_ratarith', 'admit.c', '"Monitors", "RationalArith", NULL }', '"Monitors", NULL }', [AG + 'RationalArith in admit.c M4_LIBS', VB + 'RLT']),
+    ('m4libs_without_ratarith', 'admit.c', '"Monitors", "RationalArith", "Statistics", NULL }', '"Monitors", "Statistics", NULL }',  # wx-stats: site moved (Statistics appended)
+     [AG + 'RationalArith in admit.c M4_LIBS', VB + 'RLT']),
     ('registry_without_ratarith', 'registry/beyond/mettadinc_registry_beyond.json', '  "RationalArith": {', '  "RationalArithX": {',
      [AG + 'every M4_LIBS library is a library of registry/beyond']),
     ('first_release_with_ratarith', 'registry/mettadinc_registry.json', '  "libraries": [\n   "Core",\n   "GradedKernels",',
