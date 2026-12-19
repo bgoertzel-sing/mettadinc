@@ -1,0 +1,108 @@
+doc	row	module	request	first_refusal
+ex1	13	BeliefMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	MeasureBehavioral: a rational left the 64-bit exact range
+ex1	22	GentleMemory	DecisionQuotient	MinimizeForQueries: Machine Decide is outside the M2 fragment
+ex1	23	GentleMemory	(Defects RoundedTV20)	Defects: Representation RoundedTV20 is outside the M2 fragment
+ex1	24	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	25	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 4)))	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	26	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 5)))	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	27	GentleMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	28	GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	29	GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 3 20)))	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment
+ex1	30	GentleMemory	(CheckBehavioral Grid10x7 (Within (Rat 1 5)))	CheckBehavioral: Representation Grid10x7 is outside the M2 fragment
+ex1	31	GentleMemory	(Defects RoundedTV10)	Defects: Representation RoundedTV10 is outside the M2 fragment
+ex1	32	GentleMemory	(Defects Buckets7)	Defects: Representation Buckets7 is outside the M2 fragment
+ex1	33	GentleMemory	(Defects Capped7)	Defects: Representation Capped7 is outside the M2 fragment
+ex1	34	GentleMemory	BestBuckets	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	35	GentleMemory	BestGrid	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	36	GentleMemory	Fewest	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	37	GentleMemory	WeakestGreedy	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	38	GentleMemory	FewestDiscounted	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	39	GentleMemory	ColdStore	InduceApprox: Representation RoundedTV20 is outside the M2 fragment
+ex1	40	GentleMemory	ColdStoreGrid	InduceApprox: Representation Grid10x7 is outside the M2 fragment
+ex1	41	GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	InduceApprox: Representation RoundedTV20 is outside the M2 fragment
+ex1	42	GentleMemory	ColdStoreBest	InduceApprox: premise Derive Fewest is outside the M2 fragment
+ex1	43	GentleMemory	FewestCenters	WeakestWithin: Machine Report is outside the M2 fragment
+ex1	44	GentleMemory	ColdStoreCenters	InduceApprox: premise Derive FewestCenters is outside the M2 fragment
+ex1	45	AgentMemory	(CheckBehavioral Grid6 (Within (Rat 1 5)))	library Parallel is outside the first release
+ex1	46	AgentMemory	(CheckBehavioral Fewest6 (Within (Rat 1 5)))	library Parallel is outside the first release
+ex1	47	AgentMemory	(MeasureBehavioral Grid6 (Discount (Rat 9 10)))	library Parallel is outside the first release
+ex1	50	ReceiptLedger	(MeasureBehavioral Counts)	MeasureBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment
+ex1	54	ReceiptLedger	(CheckImplementation ThreeWay (Grade 1 0))	CheckImplementation: Implementation ThreeWay: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	55	ReceiptLedger	(CheckImplementation ThreeWayClean (Grade 1 0))	CheckImplementation: Implementation ThreeWayClean: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ex1	57	ReceiptLedger	(CheckBehavioral Compacted (Within (Rat 1 10)))	CheckBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment
+ex3	13	SkillShare	(CheckTransferHive FromBase)	CheckTransferHive FromBase: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED)
+ex3	14	SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	CheckKernelCoherence: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+ex3	15	SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Holonomy: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+ex3	16	SkillShare	(ConsensusCost (Output Unsaturated Hive))	ConsensusCost: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+ex3	17	SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only)
+ex3	18	SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only)
+ex3	19	SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only)
+ex3	28	SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	CheckKernelCoherence: KernelOf Docking: graded member tolerance (crisp 0/1 degrees only)
+ls	4	LiveOpenItems	(CheckNow WindowView)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	5	LiveOpenItems	(CheckUpdates WindowView)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	10	LiveEvidence	(CheckStatistic FirstOrMore (Method Symbolic))	library BoundedSets is outside the first release
+ls	11	LiveGoals	(CheckNow DaysLeft)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	12	LiveGoals	(CheckNow NagForDays)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	13	LiveGoals	(CheckNow BenFirst)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	14	LiveGoals	(CheckNow NagForBenFirst)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	15	LiveGoals	(CheckNow Cap3)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	16	LiveGoals	(CheckNow NagForCap3)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	18	LiveGoals	(CheckNow TwoForBoth)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	21	LiveArbitration	(CheckSimulation StutterWeighted)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	22	LiveArbitration	(CheckSimulation StutterNormFirst)	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	23	LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	24	LiveArbitration	(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	26	LiveMotivation	(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	27	LiveMotivation	(CheckBlockPartition SafeFloor (Of FloorWatch))	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	28	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	29	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Families: (For $v C) on a machine entry needs a symbol carrier C
+ls	30	LiveMotivation	(CheckImplementation OrderSwapSettled (Grade 1 0))	Families: (For $v C) on a machine entry needs a symbol carrier C
+mg	12	ContextBlock	(CheckNow RecencyF)	CheckNow: Representation RecencyF is outside the M0 fragment
+mg	13	ContextBlock	(CheckNow RecencyO)	CheckNow: Representation RecencyO is outside the M0 fragment
+mg	14	ContextBlock	(CheckNow RecencyA)	CheckNow: Representation RecencyA is outside the M0 fragment
+mg	15	ContextBlock	(CheckNow RelevanceF)	CheckNow: Representation RelevanceF is outside the M0 fragment
+mg	16	ContextBlock	(CheckNow RelevanceO)	CheckNow: Representation RelevanceO is outside the M0 fragment
+mg	17	ContextBlock	(CheckNow RelevanceA)	CheckNow: Representation RelevanceA is outside the M0 fragment
+mg	18	ContextBlock	(CheckNow ProtectedF)	CheckNow: Representation ProtectedF is outside the M0 fragment
+mg	19	ContextBlock	(CheckNow ProtectedO)	CheckNow: Representation ProtectedO is outside the M0 fragment
+mg	20	ContextBlock	(CheckNow ProtectedA)	CheckNow: Representation ProtectedA is outside the M0 fragment
+mg	21	ContextBlock	(CheckNow ConsumerF)	CheckNow: Representation ConsumerF is outside the M0 fragment
+mg	22	ContextBlock	(CheckNow ConsumerO)	CheckNow: Representation ConsumerO is outside the M0 fragment
+mg	23	ContextBlock	(CheckNow ConsumerA)	CheckNow: Representation ConsumerA is outside the M0 fragment
+mg	24	EvidenceMemory	(Defects MajorityC)	Defects: Representation MajorityC is outside the M2 fragment
+mg	25	EvidenceMemory	(CheckBehavioral CountsC)	CheckBehavioral: more than 256 states is outside the M2 table engine
+mg	27	EvidenceMemory	(CheckNow CountsE)	CheckNow: Representation CountsE is outside the M0 fragment
+mg	30	EvidenceMemory	(CheckBehavioral DistinctR)	CheckBehavioral: more than 256 states is outside the M2 table engine
+mg	32	EvidenceMemory	(CheckBehavioral ProtectedR)	CheckBehavioral: more than 256 states is outside the M2 table engine
+mg	34	EvidenceMemory	(CheckNow ProtectedE)	CheckNow: Representation ProtectedE is outside the M0 fragment
+mg	35	EvidenceMemory	(CheckUpdates ProvenanceAll)	CheckUpdates: Representation ProvenanceAll is outside the M0 fragment
+mg	36	EvidenceMemory	(CheckUpdates MinimalAll)	CheckUpdates: Representation MinimalAll is outside the M0 fragment
+mg	37	EvidenceMemory	(CheckBehavioral MinimalAll)	CheckBehavioral: Representation MinimalAll is outside the M2 fragment
+mg	38	EvidenceMemory	ContraMemory	MinimizeForQueries: more than 256 states is outside the M2 table engine
+mg	39	EvidenceMemory	EffMemory	MinimizeForQueries: Machine Eff is outside the M2 fragment
+mg	40	EvidenceMemory	RegenMemory	MinimizeForQueries: more than 256 states is outside the M2 table engine
+mg	41	EvidenceMemory	AnchorMemory	MinimizeForQueries: more than 256 states is outside the M2 table engine
+mg	42	EvidenceMemory	FullMemory	MinimizeForQueries: Machine AllThree is outside the M2 fragment
+mg	57	ItemGoals	(CheckNow NagForDays)	CheckNow: Representation NagForDays is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
+mg	58	ItemGoals	(CheckNow BenFirst)	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	59	ItemGoals	(CheckNow NagForBenFirst)	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	60	ItemGoals	(CheckNow Cap3)	CheckNow: Representation Cap3 is outside the M0 fragment
+mg	61	ItemGoals	(CheckNow NagForCap3)	CheckNow: Representation NagForCap3 is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
+mg	63	ItemGoals	BenFirstMemory	MinimizeForQueries: Machine BenFirstGoal is outside the M2 fragment
+mg	67	ItemGoals	(CheckNow AntiAsNag)	CheckNow: Representation AntiAsNag is outside the M0 fragment
+mg	68	ItemGoals	(CheckNow NagForAntiNag)	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	69	ItemGoals	AntiNagMemory	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment
+mg	71	ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	CheckInterpretation: Consumer BenFirstFollowUps: Machine BenFirstGoal is outside the M2 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	74	ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	CheckInterpretation: Consumer AntiNagFollowUps: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	75	ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	CheckInterpretation: Consumer AntiNagWaits: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+mg	83	MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	CheckImplementation: Implementation OrderSwapFloor: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+mg	84	MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	CheckImplementation: Implementation OrderSwapDamped: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+mg	85	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	CheckImplementation: Implementation OrderSwapSettled: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+mg	86	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	CheckImplementation: Implementation OrderSwapSettled: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+mg	87	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	CheckImplementation: Implementation NearBoundaryFloor: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+mg	88	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	CheckImplementation: Implementation NearBoundaryFloor: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+mg	89	MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	CheckImplementation: Implementation NearBoundaryDamped: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+wx	4	WMTMStore	(CheckNow WindowView)	Families: (For $v C) on a machine entry needs a symbol carrier C
+wx	5	WMTMStore	(CheckUpdates WindowView)	Families: (For $v C) on a machine entry needs a symbol carrier C
+wx	10	WMTMRelease	(CheckNow CarriedIndex)	Families: (For $v C) on a machine entry needs a symbol carrier C
+wx	14	WMTMRelease	(CheckNow TwoForThree)	Families: (For $v C) on a machine entry needs a symbol carrier C
