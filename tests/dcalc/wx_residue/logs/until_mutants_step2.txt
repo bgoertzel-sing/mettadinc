@@ -1,0 +1,9 @@
+PASS  control (unpatched copy): run_until PASS (exit 0)
+PASS  mutant off_by_one: caught by run_until (exit 1, 15 FAIL lines; required Canary (--beyond-release): UC S1 Checked; Oracle: ex1 P_2 Checked)
+PASS  mutant release_admitted: caught by run_until (exit 1, 7 FAIL lines; required Canary (release): UC S1 InvalidInput; Canary (release): UC BadNeg)
+PASS  mutant negative_k_answered: caught by run_until (exit 1, 2 FAIL lines; required Canary (--beyond-release): UC BadNeg; Canary (--beyond-release): UC BadBig)
+PASS  mutant nonliteral_k_answered: caught by run_until (exit 1, 5 FAIL lines; required Canary (--beyond-release): UC BadSym; Canary (--beyond-release): UC BadFrac; Canary (--beyond-release): UC BadEmpty)
+PASS  mutant staged_as_stable: caught by run_until (exit 1, 15 FAIL lines; required Canary (--beyond-release): UC S1 Checked; Canary (--beyond-release): UC S1Machine; Oracle: ex1 P_2 Checked)
+PASS  mutant witness_order: caught by run_until (exit 1, 6 FAIL lines; required Canary (--beyond-release): UC S1Machine; Oracle: ex1 P_1 machine)
+run_until_mutants: PASS
+EXIT=0
