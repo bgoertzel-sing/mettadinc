@@ -4,6 +4,8 @@
 ;; Leaky: Refuted on "closed shrink" (the machine leaves its carrier).  Sat8: Refuted on "step wait".
 ;; NoClose: InvalidInput (no Step for close).  Square: Unsupported (nonlinear).
 ;; Good (Method Exhaustive): Unsupported (not implemented).
+;; LikeGood / LikeEdge / LikeBare: the Good / Edge statistics and a Step-less one over ML = (Like M), which has M's
+;; entries (model.c admit_like, ls_eval.entries): Conditional, Refuted at age 7, InvalidInput (lacks Step wait, Step close).
 ;; SCP / SCB: the same Good statistic in modules that also use Parallel / BoundedSets: Unsupported naming
 ;; that library in both modes (stop-lines: neither is admitted).
 (DC.Module SC
@@ -57,6 +59,12 @@
     (Step (wait $d) (sat-wait $d) (For $d Days)) (Step close sat-close) (Read live sat-live))
   (Statistic Sat8 (Of M) (Encode sat)
     (Step (wait $d) (sat-wait8 $d) (For $d Days)) (Step close sat-close) (Read live sat-live))
+  (Machine ML (States Item) (Like M))
+  (Statistic LikeGood (Of ML) (Encode id)
+    (Step (wait $e) (wait $e) (For $e Days)) (Step close close) (Read live live-s))
+  (Statistic LikeEdge (Of ML) (Encode id)
+    (Step (wait $d) (wait $d) (For $d Days)) (Step close close) (Read live live-lt))
+  (Statistic LikeBare (Of ML) (Encode id) (Read live live-lt))
   (Carrier K (Of Symbol) (All))
   (Store S (Keys K) (Of M) (Global wait))
   (Keyed KI (Of S) (Item Sat7)))
@@ -110,5 +118,8 @@
 !(dc.run SC (CheckStatistic Sat8 (Method Symbolic)))
 !(dc.run SC (CheckStatistic KI (Method Lift)))
 !(dc.run SC (CheckStatistic Good (Method Exhaustive)))
+!(dc.run SC (CheckStatistic LikeGood (Method Symbolic)))
+!(dc.run SC (CheckStatistic LikeEdge (Method Symbolic)))
+!(dc.run SC (CheckStatistic LikeBare (Method Symbolic)))
 !(dc.run SCP (CheckStatistic Good (Method Symbolic)))
 !(dc.run SCB (CheckStatistic Good (Method Symbolic)))

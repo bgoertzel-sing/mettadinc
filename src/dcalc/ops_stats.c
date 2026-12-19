@@ -572,7 +572,14 @@ static const char *lhead(const Sx *label) { return label->kind == SX_SYM ? label
 typedef struct { const Sx *ent; const Sx *owner; } Ent;
 static int entries(St *s, const char *mach, const char *kind, Ent *out, int n, int depth) {
     const Sx *md = decl(s, "Machine", mach);
-    if (!md || depth > 8) return n;
+    if (!md) return n;
+    if (depth > 8) { st_fail(s, 1, "machine %s: a chain of more than 8 Like/ActionsOf links (or a cycle)", mach); return n; }
+    const char *lk = fsym(md, "Like");   /* (Like N): the machine has N's Action, Observe and Merge entries (model.c admit_like, ls_eval.entries l.527-529:
+                                            Like is read first and replaces the machine's own entries) */
+    if (lk) { const Sx *sv = s->cur; s->cur = modof(s, md);
+              if (!decl(s, "Machine", lk)) st_fail(s, 2, "machine %s: field Like names no declared machine (%s)", mach, lk);
+              else n = entries(s, lk, kind, out, n, depth + 1);
+              s->cur = sv; return n; }
     for (size_t i = 2; i < md->n && n < 64; i++) if (sx_head_is(md->items[i], kind)) { out[n].ent = md->items[i]; out[n++].owner = md; }
     const char *ao = fsym(md, "ActionsOf");
     if (ao && strcmp(kind, "Observe")) { const Sx *sv = s->cur; s->cur = modof(s, md); n = entries(s, ao, kind, out, n, depth + 1); s->cur = sv; }   /* a view inherits actions and merges, not queries */

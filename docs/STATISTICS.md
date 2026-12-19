@@ -29,7 +29,12 @@ Beyond the first release only (`--beyond-release`). Release mode is unchanged an
   result is bound to V's queries alone. Anything else is InvalidInput.
 - The reference evaluator ls_eval.py (check_statistic l.620-681, check_lift l.697-730) is the
   operational reading followed here: obligation names, Step label/parameter matching, and the Lift
-  binding.
+  binding. Its `entries` (l.524-534) resolves `(Like N)` first: a Like machine has N's Action,
+  Observe and Merge entries, in place of its own (the core model reads Like the same way,
+  model.c admit_like). CheckStatistic does the same, through chains of Like; a chain longer than
+  8 links (or a cycle) is Unsupported, and a Like naming no declared machine is InvalidInput.
+  Canary rows LikeGood, LikeEdge and LikeBare (machine ML = (Like M)) and the mutant like_ignored
+  guard this (review 1, finding F1).
 
 ## Our rules (not fixed by the documents)
 

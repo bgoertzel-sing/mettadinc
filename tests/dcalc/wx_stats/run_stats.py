@@ -3,7 +3,7 @@
 beyond release only.
   canary:  fixtures/stats_canary.metta -- known answers: Conditional for correct statistics (assumption
            TrustedBackend dcalc-lra, never Checked); Refuted with the exact replayed witness (age 7, 1/2, 1/3) or
-           the named failing obligation; InvalidInput for a missing Step; Unsupported for nonlinear terms, for an
+           the named failing obligation; InvalidInput for a missing Step; the same answers for a (Like M) machine; Unsupported for nonlinear terms, for an
            unimplemented Method, and for modules that use Parallel or BoundedSets (stop-lines).  Release: every
            request Unsupported, outside the first release.
   docs:    doc05 (ls) and doc06 (wx) rows, beyond: the 23 CheckStatistic rows of the documents' Tables answer
@@ -46,6 +46,8 @@ WANT = [  # (module, subject, method, status, check)
     ('SC', 'Square', 'Symbolic', 'Unsupported', ('why', 'nonlinear')), ('SC', 'Leaky', 'Symbolic', 'Refuted', ('wit', 'closed shrink', None, None)),
     ('SC', 'Sat7', 'Symbolic', 'Conditional', ('obl', 5)), ('SC', 'Sat8', 'Symbolic', 'Refuted', ('wit', 'step wait', None, None)),
     ('SC', 'KI', 'Lift', 'Conditional', ('why', '(BoundTo M) (Premise Sat7)')), ('SC', 'Good', 'Exhaustive', 'Unsupported', ('why', 'not implemented')),
+    ('SC', 'LikeGood', 'Symbolic', 'Conditional', ('obl', 5)), ('SC', 'LikeEdge', 'Symbolic', 'Refuted', ('wit', 'read live', 'x.1', '7')),
+    ('SC', 'LikeBare', 'Symbolic', 'InvalidInput', ('why', 'lacks Step wait, Step close')),
     ('SCP', 'Good', 'Symbolic', 'Unsupported', ('why', 'library Parallel is outside the first release')),
     ('SCB', 'Good', 'Symbolic', 'Unsupported', ('why', 'library BoundedSets is outside the first release'))]
 for mode in ('--beyond-release', 'release'):

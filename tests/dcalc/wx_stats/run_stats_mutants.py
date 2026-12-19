@@ -32,6 +32,8 @@ MUTANTS = [
      'else if (g_beyond && (sx_head_is(req, "CheckStatistic") || sx_head_is(req, "CheckNow") || sx_head_is(req, "CheckUpdates"))) {',
      [DB + 'ls 4 (beyond)', DB + 'wx 4 (beyond)']),
     ('missing_step_answered', 'ops_stats.c', '    if (*missing) { char r[400];', '    if (0) { char r[400];', [CB + 'SC NoClose', DB + 'wx 9 (beyond)']),
+    ('like_ignored', 'ops_stats.c', '    const char *lk = fsym(md, "Like");', '    const char *lk = NULL;',
+     [CB + 'SC LikeEdge', CB + 'SC LikeBare']),
     ('m4libs_without_statistics', 'admit.c', LIBS, '"RationalArith", NULL }', [AG + 'Statistics in admit.c M4_LIBS', CB + 'SC Good', DB + 'ls 1 (beyond)']),
 ]
 fails = 0
