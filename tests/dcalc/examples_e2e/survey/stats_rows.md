@@ -55,3 +55,49 @@ Count: 37 rows (ls 18, wx 19). Every one also needs RationalArith (release stops
 | ex1 | 47 | AgentMemory | `(MeasureBehavioral Grid6 (Discount (Rat 9 10)))` | Unsupported: library Parallel is outside the first release | not stated (no discounted Grid6 value given) | doc03 s3.9 |
 | ls | 9 | LiveOpenItems | `(CheckStatistic EngineAsItems (Method Lift))` | InvalidInput: Keyed EngineAsItems: field Item: statistic EngineStat is of EngineTime, not of ItemTime (the Store's item mach | InvalidInput | doc05 Table 5 |
 | ls | 10 | LiveEvidence | `(CheckStatistic FirstOrMore (Method Symbolic))` | Unsupported: library BoundedSets is outside the first release | Conditional | doc05 l.1385 |
+
+## Final accounting (wx-stats head, beyond mode)
+
+Release is unchanged: every row still stops at RationalArith. Source: doc05_live_memory.md and doc06_wmtm_worked_example.md, regenerated at the branch binary.
+
+| doc | row | request | document | after (beyond) | class | answer reason or next cause |
+|---|---|---|---|---|---|---|
+| ls | 1 | `(CheckStatistic EventStat (Method Symbolic))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 2 | `(CheckStatistic JointStat (Method Symbolic))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 3 | `(CheckStatistic EngineStat (Method Symbolic))` | Conditional | Conditional | match | 5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 4 | `(CheckNow WindowView)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 5 | `(CheckUpdates WindowView)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 6 | `(CheckStatistic EventIndex (Method Lift))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 7 | `(CheckStatistic JointIndex (Method Lift))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 8 | `(CheckStatistic EngineIndex (Method Lift))` | Conditional | Conditional | match | 5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 11 | `(CheckNow DaysLeft)` | Conditional | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 12 | `(CheckNow NagForDays)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 13 | `(CheckNow BenFirst)` | Conditional | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 14 | `(CheckNow NagForBenFirst)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 15 | `(CheckNow Cap3)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 16 | `(CheckNow NagForCap3)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 17 | `(CheckStatistic SaturateAtTwo (Method Symbolic))` | Conditional | Conditional | match | 5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 18 | `(CheckNow TwoForBoth)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| ls | 19 | `(CheckStatistic SaturateAtThree (Method Symbolic))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| ls | 20 | `(CheckStatistic Deadline (Method Symbolic))` | Conditional | Conditional | match | 5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 1 | `(CheckStatistic EventStat (Method Symbolic))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 2 | `(CheckStatistic JointStat (Method Symbolic))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 3 | `(CheckStatistic NagIndex (Method Symbolic))` | Conditional | Conditional | match | 5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 4 | `(CheckNow WindowView)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| wx | 5 | `(CheckUpdates WindowView)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| wx | 6 | `(CheckStatistic Records (Method Lift))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 7 | `(CheckStatistic EngineIndex (Method Lift))` | Conditional | Conditional | match | 6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 8 | `(CheckStatistic NagIndexByKey (Method Lift))` | Conditional | Conditional | match | 5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 9 | `(CheckStatistic JointCarried (Method Symbolic))` | InvalidInput (missing: the step for snooze) | InvalidInput | match (negative fixture) | Statistic JointCarried lacks Step snooze (doc05 l.479: InvalidInput) |
+| wx | 10 | `(CheckNow CarriedIndex)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| wx | 11 | `(CheckStatistic RecordS (Method Symbolic))` | Conditional | Conditional | match | 8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 12 | `(CheckStatistic JointS (Method Symbolic))` | Conditional | Conditional | match | 8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 13 | `(CheckStatistic NagTwoIndex (Method Symbolic))` | Conditional | Conditional | match | 7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 14 | `(CheckNow TwoForThree)` | Refuted | Unsupported | GAP | Families: (For $v C) on a machine entry needs a symbol carrier C |
+| wx | 15 | `(CheckStatistic NagThreeIndex (Method Symbolic))` | Conditional | Conditional | match | 7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 16 | `(CheckStatistic RebuildFromRecords (Method Symbolic))` | Conditional | Conditional | match | 7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 17 | `(CheckStatistic RebuildEngineIndex (Method Symbolic))` | Conditional | Conditional | match | 7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 18 | `(CheckStatistic EngineIndexS (Method Lift))` | Conditional | Conditional | match | 8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+| wx | 19 | `(CheckStatistic NagIndexS (Method Lift))` | Conditional | Conditional | match | 7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked) |
+
+Totals over the 37 rows: Conditional (match) 23; InvalidInput (match (negative fixture)) 1; Unsupported (GAP) 13.
