@@ -1,0 +1,50 @@
+PASS  Canary (--beyond-release): dcalc exit 0 and 16 rows
+PASS  Canary (--beyond-release): UC S0 Checked, 2 classes, 0 rounds, replayed
+PASS  Canary (--beyond-release): UC S1 Checked, 3 classes, 1 rounds, replayed
+PASS  Canary (--beyond-release): UC S3 Checked, 5 classes, 3 rounds, replayed
+PASS  Canary (--beyond-release): UC S4 Checked, 6 classes, 4 rounds, replayed
+PASS  Canary (--beyond-release): UC S9 Checked, 6 classes, 4 rounds, replayed
+PASS  Canary (--beyond-release): UC S1 partition {s0 s1 s2 s3} {s4} {s5}
+PASS  Canary (--beyond-release): UC S1Machine Refuted (s0, s3) step -> (s1, s4)
+PASS  Canary (--beyond-release): UC S3Machine Refuted (s0, s1) step -> (s1, s2)
+PASS  Canary (--beyond-release): UC S9Machine Checked, 6 states (P_9 is stable)
+PASS  Canary (--beyond-release): UC BadNeg InvalidInput (Refine: (Until (Steps k)) needs k a lite)
+PASS  Canary (--beyond-release): UC BadBig InvalidInput (Refine: (Until (Steps k)) needs k a lite)
+PASS  Canary (--beyond-release): UC BadSym InvalidInput (Refine Until: expected AllFiniteWords or)
+PASS  Canary (--beyond-release): UC BadFrac InvalidInput (Refine Until: expected AllFiniteWords or)
+PASS  Canary (--beyond-release): UC BadEmpty InvalidInput (Refine Until: expected AllFiniteWords or)
+PASS  Canary (--beyond-release): UC BadVar InvalidInput (unbound variable $k)
+PASS  Canary (--beyond-release): UC Fixpoint Checked, 6 blocks (Until Stable unchanged)
+PASS  Canary (release): dcalc exit 0 and 16 rows
+PASS  Canary (release): UC S0 InvalidInput, release reason
+PASS  Canary (release): UC S1 InvalidInput, release reason
+PASS  Canary (release): UC S3 InvalidInput, release reason
+PASS  Canary (release): UC S4 InvalidInput, release reason
+PASS  Canary (release): UC S9 InvalidInput, release reason
+PASS  Canary (release): UC BadNeg InvalidInput, release reason
+PASS  Canary (release): UC BadBig InvalidInput, release reason
+PASS  Canary (release): UC S1Machine not answered (Unsupported)
+PASS  Canary (release): UC S3Machine not answered (Unsupported)
+PASS  Canary (release): UC S9Machine not answered (Unsupported)
+PASS  Canary (release): UC Fixpoint Checked, 6 blocks (Until Stable unchanged)
+PASS  Oracle: ex1 P_0 Checked, 3 classes, classes by round [3]
+PASS  Oracle: ex1 P_1 Checked, 17 classes, classes by round [3, 17]
+PASS  Oracle: ex1 P_2 Checked, 68 classes, classes by round [3, 17, 68]
+PASS  Oracle: ex1 P_3 Checked, 144 classes, classes by round [3, 17, 68, 144]
+PASS  Oracle: ex1 P_6 Checked, 225 classes, classes by round [3, 17, 68, 144, 206, 220, 225]
+PASS  Oracle: ex1 P_7 Checked, 225 classes, classes by round [3, 17, 68, 144, 206, 220, 225]
+PASS  Oracle: ex1 P_1 machine Refuted, witness ((Tuple 0 0) (Tuple 0 2)) pos
+PASS  Oracle: ex1 P_2 machine Refuted, witness ((Tuple 0 0) (Tuple 0 1)) pos
+PASS  Oracle: ex1 P_3 machine Refuted, witness ((Tuple 0 0) (Tuple 6 6)) pos
+PASS  Oracle: ex1 P_0 machine Refuted (StatusOnly update witness (0,0) (0,3) pos)
+PASS  Oracle: ex1 P_6 machine Checked, 225 states (the quotient)
+PASS  Oracle: ex1 P_7 machine Checked, 225 states (the quotient)
+PASS  Oracle: ex1 P_2 ledger Before 11931/32768 After 3953/32768
+PASS  Docs ex1 (beyond): exit 0, 61 rows as the start table
+PASS  Docs ex1 6 (beyond): Staged2 Checked, 68 classes (doc03 Table 8)
+PASS  Docs ex1 7 (beyond): Staged2Machine Refuted ((0, 0), (0, 1)), pos (doc03 Table 8)
+PASS  Docs ex1 (beyond): rows 6 and 7 differ from the start table; any other changed row is in a plain-import module (AgentMemory GentleMemory)
+PASS  Docs ex1 (release): exit 0, 61 rows as the start table
+PASS  Docs ex1 (release): every row equals the start table
+wx-residue until gates: PASS (0 failed)
+EXIT=0

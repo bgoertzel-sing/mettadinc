@@ -129,7 +129,12 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
     int uses = 0, any = 0;
     for (size_t i = 2; i < raw->n; i++) if (sx_head_is(raw->items[i], "Use"))
         for (size_t k = 1; k < raw->items[i]->n; k++) if (sx_is_sym(raw->items[i]->items[k], "Contracts") || sx_is_sym(raw->items[i]->items[k], "Transfers")) uses = 1;   /* M6: Contracts, Transfers */
-    if (!uses) return NULL;
+    if (!uses) {   /* T-RESIDUE (beyond release, docs/PLAIN_IMPORTS.md): a same-file (Import M (Only ..)) in a module that uses
+                    * neither Contracts/Transfers nor Families is inlined by the same rule (spec grammar
+                    * import ::= (Import module-ref (Only name+))); Families keeps its own import path */
+        for (size_t i = 2; i < raw->n; i++) if (sx_head_is(raw->items[i], "Use"))
+            for (size_t k = 1; k < raw->items[i]->n; k++) if (sx_is_sym(raw->items[i]->items[k], "Families")) return NULL;
+    }
     Sx *out = sx_list();
     for (size_t i = 0; i < raw->n; i++) {
         const Sx *d = raw->items[i]; sx_push(out, sx_copy(d));

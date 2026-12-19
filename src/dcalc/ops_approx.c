@@ -70,6 +70,7 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
     mn = mrow->items[1]->text; mi = dc_find_machine(m, mn);
     if (mi < 0) return dc_invalid(m, "InduceApprox: Binding mismatch: Derive %s names no admitted machine (%s)", dn, mn);
     }
+    int hz = -1;   /* (Horizon (Steps h)), beyond release only (T-RESIDUE, docs/UNTIL_STEPS.md): the arrow defect through horizon h */
     int sel = 0, chmap = -1, hw = 0; DcRat g = {1, 1}, within = {0, 1}; char gtxt[48] = "", wtxt[48] = "0";
     for (size_t i = 2; i < q->n; i++) {
         const Sx *f = q->items[i];
@@ -81,6 +82,11 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
         }
         if (sx_head_is(f, "Within") && f->n == 2 && !hw && !dc_sx_rat(f->items[1], &within) && within.n >= 0) { hw = 1; dc_rat_str(within, wtxt, sizeof wtxt); continue; }
         if (sx_head_is(f, "Discount") && f->n == 2 && !gtxt[0] && !dc_sx_rat(f->items[1], &g) && g.n > 0 && g.n <= g.d) { dc_rat_str(g, gtxt, sizeof gtxt); continue; }
+        if (dc_eval_beyond_release() && sx_head_is(f, "Horizon") && f->n == 2 && sx_head_is(f->items[1], "Steps") && hz < 0) {
+            DcRat h;   /* ours: h a literal integer 0..4096, as in MeasureBehavioral */
+            if (f->items[1]->n == 2 && !dc_sx_rat(f->items[1]->items[1], &h) && h.d == 1 && h.n >= 0 && h.n <= 4096) { hz = (int)h.n; continue; }
+            return dc_invalid(m, "InduceApprox: (Horizon (Steps h)) needs h a literal integer from 0 to 4096");
+        }
         return dc_invalid(m, "InduceApprox: field %zu is not (Representatives Center|First|(Choose map)), (Within b) or (Discount g)", i - 1);
     }
     DcView v; dc_view_of_machine(m, mi, &v); size_t n = v.n;
@@ -129,7 +135,7 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
         for (int c = 0; c < k; c++) u.act[a][n + c] = (int)n + cls[v.act[a][rep[c]]];
     }
     DcRat *u0 = calloc(NU, sizeof *u0), *ub = calloc(NU, sizeof *ub), *ur = calloc(NU, sizeof *ur);
-    if (dc_g_seed(m, &u, u0) || dc_g_beh_bfs(&u, u0, g, -1, ub) || dc_g_beh_ref(&u, u0, g, -1, ur)) ovf = 1;
+    if (dc_g_seed(m, &u, u0) || dc_g_beh_bfs(&u, u0, g, hz, ub) || dc_g_beh_ref(&u, u0, g, hz, ur)) ovf = 1;
     int agree = 1; for (size_t i = 0; i < NU; i++) if (dc_rat_cmp(ub[i], ur[i])) agree = 0;
     DcRat radius = {0, 1}, defect = {0, 1};
     for (size_t x = 0; x < n; x++) {
@@ -154,6 +160,7 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
         dc_form("Radius", rs(radius), NULL), dc_form("Defect", dc_form("Interval", rs(defect), rs(defect), NULL), NULL),
         dc_form("Bound", bound, NULL), dc_form("AbstractionMap", dc_form("Kind", dc_sym("Graded"), NULL), dc_form("Defect", rs(defect), NULL), NULL), NULL);
     if (hw) sx_push(valx, dc_form("Within", dc_sym(wtxt), NULL));
+    if (hz >= 0) sx_push(valx, dc_form("Horizon", dc_form("Steps", dc_int(hz), NULL), NULL));
     Sx *ev = dc_form("Evidence", dc_form("Certificate", dc_form("Kind", dc_sym("InducedMachine"), NULL), dc_form("Discount", rs(g), NULL), upd, NULL), NULL);
     for (size_t p = 0; p < u.nobs; p++) free(u.obs[p]);
     for (size_t a = 0; a < u.nact; a++) free(u.act[a]);
