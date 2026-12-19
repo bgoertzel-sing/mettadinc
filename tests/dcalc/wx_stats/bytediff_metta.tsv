@@ -1,4 +1,4 @@
-# byte-diff of 362 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxst/dcalc_start, after /hive/protomega2/work/tmp/wxst/dcalc_e2e
+# byte-diff of 362 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxst/dcalc_start, after /hive/protomega2/work/tmp/wxst/f1/dcalc_f1
 file	mode	line	request	status_before	status_after
 docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	1	LiveOpenItems (CheckStatistic EventStat (Method Symbolic))	Unsupported	Conditional
 docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	2	LiveOpenItems (CheckStatistic JointStat (Method Symbolic))	Unsupported	Conditional
@@ -48,6 +48,9 @@ tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	9	SC (CheckStatistic Sat
 tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	10	SC (CheckStatistic Sat8 (Method Symbolic))	Unsupported	Refuted
 tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	11	SC (CheckStatistic KI (Method Lift))	Unsupported	Conditional
 tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	12	SC (CheckStatistic Good (Method Exhaustive))	Unsupported	Unsupported
-tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	13	SCP (CheckStatistic Good (Method Symbolic))	Unsupported	Unsupported
-tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	14	SCB (CheckStatistic Good (Method Symbolic))	Unsupported	Unsupported
-# summary: 721 file-modes identical, 3 differ (50 changed lines)
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	13	SC (CheckStatistic LikeGood (Method Symbolic))	Unsupported	Conditional
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	14	SC (CheckStatistic LikeEdge (Method Symbolic))	Unsupported	Refuted
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	15	SC (CheckStatistic LikeBare (Method Symbolic))	Unsupported	InvalidInput
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	16	SCP (CheckStatistic Good (Method Symbolic))	Unsupported	Unsupported
+tests/dcalc/wx_stats/fixtures/stats_canary.metta	beyond	17	SCB (CheckStatistic Good (Method Symbolic))	Unsupported	Unsupported
+# summary: 721 file-modes identical, 3 differ (53 changed lines)
