@@ -1,9 +1,11 @@
 ;; T-STATS known-answer canaries (docs/STATISTICS.md).  Every answer here is known by hand:
 ;; Good, Sat7, KI: Conditional.  Edge: Refuted, witness age exactly 7 (Le vs Lt).
-;; Half: Refuted, witness age exactly 1/2 (no float could hit it).  Stale: Refuted on "step wait".
+;; Half: Refuted, witness age exactly 1/2.  Third: Refuted, witness age exactly 1/3 (no float is 1/3).  Stale: Refuted on "step wait".
 ;; Leaky: Refuted on "closed shrink" (the machine leaves its carrier).  Sat8: Refuted on "step wait".
 ;; NoClose: InvalidInput (no Step for close).  Square: Unsupported (nonlinear).
 ;; Good (Method Exhaustive): Unsupported (not implemented).
+;; SCP / SCB: the same Good statistic in modules that also use Parallel / BoundedSets: Unsupported naming
+;; that library in both modes (stop-lines: neither is admitted).
 (DC.Module SC
   (Profile (Dynamics Deterministic) (Values Crisp) (Carriers Symbolic))
   (Use RationalArith Families Statistics)
@@ -28,6 +30,10 @@
     (Cases ((Tuple $a $c) (And (Not $c) (Le $a 7) (Not (Eq (Mul 2 $a) 1))))))
   (Statistic Half (Of M) (Encode id)
     (Step (wait $d) (wait $d) (For $d Days)) (Step close close) (Read live live-half))
+  (Map live-third (From Item) (To Bool)
+    (Cases ((Tuple $a $c) (And (Not $c) (Le $a 7) (Not (Eq (Mul 3 $a) 1))))))
+  (Statistic Third (Of M) (Encode id)
+    (Step (wait $d) (wait $d) (For $d Days)) (Step close close) (Read live live-third))
   (Map wait-bad (Parameters ($d Days)) (From Item) (To Item) (Cases ((Tuple $a $c) (Tuple $a $c))))
   (Statistic Stale (Of M) (Encode id)
     (Step (wait $d) (wait-bad $d) (For $d Days)) (Step close close) (Read live live-s))
@@ -55,9 +61,47 @@
   (Store S (Keys K) (Of M) (Global wait))
   (Keyed KI (Of S) (Item Sat7)))
 
+
+(DC.Module SCP
+  (Profile (Dynamics Deterministic) (Values Crisp) (Carriers Symbolic))
+  (Use RationalArith Families Statistics Parallel)
+  (Carrier Rat (Of Rational) (All))
+  (Carrier Flag (Of Bool) (Enum False True))
+  (Map nonnegative (From Rational) (To Bool) (Body ($x) (Le 0 $x)))
+  (Carrier Days (Of Rational) (Subset Rat nonnegative))
+  (Carrier Item (Of (Tuple Rational Bool)) (Product Days Flag))
+  (Map wait (Parameters ($d Days)) (From Item) (To Item) (Cases ((Tuple $a $c) (Tuple (Add $a $d) $c))))
+  (Map close (From Item) (To Item) (Cases ((Tuple $a $c) (Tuple $a True))))
+  (Map live (From Item) (To Bool) (Cases ((Tuple $a $c) (And (Not $c) (Le $a 7)))))
+  (Machine M (States Item) (Observe live live)
+    (Action (wait $d) (wait $d) (For $d Days)) (Action close close))
+  (Map id (From Item) (To Item) (Body ($x) $x))
+  (Map live-s (From Item) (To Bool) (Cases ((Tuple $a $c) (And (Not $c) (Le $a 7)))))
+  (Statistic Good (Of M) (Encode id)
+    (Step (wait $e) (wait $e) (For $e Days)) (Step close close) (Read live live-s)))
+
+(DC.Module SCB
+  (Profile (Dynamics Deterministic) (Values Crisp) (Carriers Symbolic))
+  (Use RationalArith Families Statistics BoundedSets)
+  (Carrier Rat (Of Rational) (All))
+  (Carrier Flag (Of Bool) (Enum False True))
+  (Map nonnegative (From Rational) (To Bool) (Body ($x) (Le 0 $x)))
+  (Carrier Days (Of Rational) (Subset Rat nonnegative))
+  (Carrier Item (Of (Tuple Rational Bool)) (Product Days Flag))
+  (Map wait (Parameters ($d Days)) (From Item) (To Item) (Cases ((Tuple $a $c) (Tuple (Add $a $d) $c))))
+  (Map close (From Item) (To Item) (Cases ((Tuple $a $c) (Tuple $a True))))
+  (Map live (From Item) (To Bool) (Cases ((Tuple $a $c) (And (Not $c) (Le $a 7)))))
+  (Machine M (States Item) (Observe live live)
+    (Action (wait $d) (wait $d) (For $d Days)) (Action close close))
+  (Map id (From Item) (To Item) (Body ($x) $x))
+  (Map live-s (From Item) (To Bool) (Cases ((Tuple $a $c) (And (Not $c) (Le $a 7)))))
+  (Statistic Good (Of M) (Encode id)
+    (Step (wait $e) (wait $e) (For $e Days)) (Step close close) (Read live live-s)))
+
 !(dc.run SC (CheckStatistic Good (Method Symbolic)))
 !(dc.run SC (CheckStatistic Edge (Method Symbolic)))
 !(dc.run SC (CheckStatistic Half (Method Symbolic)))
+!(dc.run SC (CheckStatistic Third (Method Symbolic)))
 !(dc.run SC (CheckStatistic Stale (Method Symbolic)))
 !(dc.run SC (CheckStatistic NoClose (Method Symbolic)))
 !(dc.run SC (CheckStatistic Square (Method Symbolic)))
@@ -66,3 +110,5 @@
 !(dc.run SC (CheckStatistic Sat8 (Method Symbolic)))
 !(dc.run SC (CheckStatistic KI (Method Lift)))
 !(dc.run SC (CheckStatistic Good (Method Exhaustive)))
+!(dc.run SCP (CheckStatistic Good (Method Symbolic)))
+!(dc.run SCB (CheckStatistic Good (Method Symbolic)))
