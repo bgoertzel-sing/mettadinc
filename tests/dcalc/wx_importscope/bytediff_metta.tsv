@@ -1,4 +1,4 @@
-# byte-diff of 361 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxin/dcalc_start, after /hive/protomega2/work/tmp/wxin/dcalc_s3a
+# byte-diff of 361 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxin/dcalc_start, after /hive/protomega2/work/tmp/wxin/dcalc_f1
 file	mode	line	request	status_before	status_after
 tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	1	IsLocal (CheckBlockPartition WalkLawful (Of WalkLaw))	Unsupported	Refuted
 tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	2	IsLocal (CheckBlockPartition StayLawful (Of StayLaw))	Unsupported	Checked
@@ -7,4 +7,8 @@ tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	4	IsSame (CheckBlockPa
 tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	5	IsAtom (CheckBlockPartition FlipAll (Of FlipLaw))	Unsupported	Unsupported
 tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	7	IsQual (CheckBlockPartition WalkAtA (Of WalkLaw))	Unsupported	Unsupported
 tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	8	IsPlain (CheckBlockPartition WalkAtA (Of WalkLaw))	InvalidInput	Refuted
-# summary: 721 file-modes identical, 1 differ (7 changed lines)
+tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	9	IsTwo (CheckBlockPartition BAtA (Of BLaw))	InvalidInput	Unsupported
+tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	10	IsTwoRev (CheckBlockPartition BAtA (Of BLaw))	InvalidInput	Unsupported
+tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	11	IsTwoOnly (CheckBlockPartition BAtA (Of BLaw))	InvalidInput	Unsupported
+tests/dcalc/wx_importscope/fixtures/is_gates.metta	beyond	12	IsOneB (CheckBlockPartition BAtA (Of BLaw))	InvalidInput	Refuted
+# summary: 721 file-modes identical, 1 differ (11 changed lines)
