@@ -30,7 +30,7 @@ MUTANTS = [
     ('union_evalue_first', 'ops_mon.c', 'mn_qsx(mix ? stat : E[endj])', 'mn_qsx(mix ? stat : E[0])'),
     # admission and dispatch
     ('not_dispatched', 'ops_dispatch.c', 'm->monitors && !m->profile_unsupported[0]) return dc_req_monitors(r, q, h);', '0 && m->monitors && !m->profile_unsupported[0]) return dc_req_monitors(r, q, h);'),
-    ('not_admitted', 'admit.c', '"NatArith", "Laws", "Monitors", "RationalArith", NULL };', '"NatArith", "Laws", "RationalArith", NULL };'),  # wx-ratarith: site moved (RationalArith appended to M4_LIBS)
+    ('not_admitted', 'admit.c', '"NatArith", "Laws", "Monitors", "RationalArith", "Statistics", NULL };', '"NatArith", "Laws", "RationalArith", "Statistics", NULL };'),  # wx-ratarith, wx-stats: site moved (RationalArith, Statistics appended to M4_LIBS)
     # t-2026-12-02-mettadinc-wx-mon: context binding, Shiryaev-Roberts threshold/start/restart, non-finite context
     # wx-mon review 1 F1 (the order's named mutant): an imported name bound to another carrier of the home module
     ('ctx_binding_wrong_carrier', 'binding.c', '            return decl_local(m, head, name);\n    }\n    return NULL;\n}\nstatic const char *field1(', '            { for (size_t k = 2; k < m->n; k++) if (sx_head_is(m->items[k], head) && m->items[k]->n > 1) return m->items[k]; return NULL; }\n    }\n    return NULL;\n}\nstatic const char *field1('),

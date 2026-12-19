@@ -1,23 +1,23 @@
 module	request	status	reason
-WMTMStore	(CheckStatistic EventStat (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMStore	(CheckStatistic JointStat (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMStore	(CheckNow WindowView)	Unsupported	library Statistics is outside the first release
-WMTMStore	(CheckUpdates WindowView)	Unsupported	library Statistics is outside the first release
-WMTMStore	(CheckStatistic Records (Method Lift))	Unsupported	library Statistics is outside the first release
-WMTMStore	(CheckStatistic EngineIndex (Method Lift))	Unsupported	library Statistics is outside the first release
-WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckNow CarriedIndex)	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic JointS (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckNow TwoForThree)	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic EngineIndexS (Method Lift))	Unsupported	library Statistics is outside the first release
-WMTMRelease	(CheckStatistic NagIndexS (Method Lift))	Unsupported	library Statistics is outside the first release
+WMTMStore	(CheckStatistic EventStat (Method Symbolic))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMStore	(CheckStatistic JointStat (Method Symbolic))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMStore	(CheckNow WindowView)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+WMTMStore	(CheckUpdates WindowView)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+WMTMStore	(CheckStatistic Records (Method Lift))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMStore	(CheckStatistic EngineIndex (Method Lift))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	InvalidInput	Statistic JointCarried lacks Step snooze (doc05 l.479: InvalidInput)
+WMTMRelease	(CheckNow CarriedIndex)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckStatistic JointS (Method Symbolic))	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckNow TwoForThree)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckStatistic EngineIndexS (Method Lift))	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
+WMTMRelease	(CheckStatistic NagIndexS (Method Lift))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMReceipts	(CheckMonitor MissTenth)	Checked	
 WMTMReceipts	(CheckMonitor MissFifth)	Checked	
 WMTMReceipts	(CheckMonitor MissTwoFifths)	Checked	

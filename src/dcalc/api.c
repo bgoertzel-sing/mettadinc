@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ops_stats.h"
 void dc_sha256_hex(const char *data, size_t n, char out[65]);
 
 static Sx *bare(const char *status, const char *mod, const char *reason) {
@@ -290,6 +291,9 @@ Sx *dc_eval_request(const Sx *all, const char *basedir, const char *mn, const Sx
     if (dc_binding_request(raw, bad, nbad, req, why, sizeof why)) res = bare("InvalidInput", mn, why);
     else if ((adm = m1_admission(all, mn, req, why, sizeof why)) != 0) res = bare(adm == 1 ? "InvalidInput" : "Unsupported", mn, why);
     else if (m6_only_redeclared(raw, why, sizeof why)) res = bare("InvalidInput", mn, why);   /* WX-TRANSFER-2; review 5: every module, both modes */
+    else if (g_beyond && sx_head_is(req, "CheckStatistic")) {   /* T-STATS (ours, beyond release): on the module source, docs/STATISTICS.md */
+        res = dc_req_statistic(all, raw, mn, req);
+    }
     else {
         DcModule *m = calloc(1, sizeof *m); char err[512];
         Sx *inl = g_beyond ? m6_inline_imports(all, raw) : NULL;   /* M6 opt-in */
