@@ -459,6 +459,15 @@ static const Sx *named(const Sx *mod, const char *nm, int skip_import) {
         if (e->kind == SX_LIST && e->n >= 2 && sx_is_sym(e->items[1], nm) && !sx_head_is(e, "Use") && !sx_head_is(e, "Profile")) return e; }
     return NULL;
 }
+/* IMPORT-NAMECLASH review 1 F1: the module an import line names, and the home module of an imported declaration */
+static const Sx *imp_all;   /* set per call of dc_families_expand; like imp_order's arrays, not reentrant (single-threaded CLI) */
+static const char *imp_mod(const Sx *imp) { return imp && imp->n >= 2 && imp->items[1]->kind == SX_SYM ? imp->items[1]->text : "?"; }
+static const char *imp_home(const Sx *raw, const Sx *d) {
+    for (size_t k = 0; imp_all && k < imp_all->n; k++) { const Sx *m = imp_all->items[k];
+        if (m == raw || !sx_head_is(m, "DC.Module") || m->n < 2 || m->items[1]->kind != SX_SYM) continue;
+        for (size_t q = 2; q < m->n; q++) if (m->items[q] == d) return m->items[1]->text; }
+    return "this module";
+}
 /* IMPORT-NAMECLASH (t-2026-12-18-mettadinc-wx-import-nameclash; beyond release; docs/IMPORT-SCOPE.md) */
 static void imp_deps(Fe *f, const Sx *raw, const Sx *src, const Sx *imp) {
     for (int i = 0; i < f->nd && !f->bad; i++) {
@@ -480,8 +489,16 @@ static void imp_deps(Fe *f, const Sx *raw, const Sx *src, const Sx *imp) {
                 if (f->nd < FE_MAXD) f->d[f->nd++] = h; else { fe_fail(f, "Families: too many declarations"); return; }
                 continue;
             }
-            int dup = 0; for (int j = 0; j < f->nd && !dup; j++) if (f->d[j]->n >= 2 && sx_is_sym(f->d[j]->items[1], sy[k]) && !sx_head_is(f->d[j], "Use")) dup = 1;
-            if (dup) continue;
+            int dup = -1; for (int j = 0; j < f->nd && dup < 0; j++) if (f->d[j]->n >= 2 && sx_is_sym(f->d[j]->items[1], sy[k]) && !sx_head_is(f->d[j], "Use")) dup = j;
+            if (dup >= 0) {
+                /* IMPORT-NAMECLASH review 1 F1 (beyond release, ours): a declaration of that name brought in by another Import
+                 * is a different object; reusing it would change the meaning of M's declaration.  Refused, naming both. */
+                int same = 0; for (size_t q = 2; q < src->n && !same; q++) if (src->items[q] == f->d[dup]) same = 1;
+                if (!same) { fe_fail(f, "Families: (Import %s (Only ..)): %s of %s, which the imported %s uses, and %s of %s, brought in by another Import, "
+                        "are two declarations with one name (beyond release, ours)", imp_mod(imp), sy[k], imp_mod(imp),
+                        f->d[i]->items[1]->kind == SX_SYM ? f->d[i]->items[1]->text : "?", sy[k], imp_home(raw, f->d[dup])); return; }
+                continue;
+            }
             if (f->nd < FE_MAXD) f->d[f->nd++] = h; else { fe_fail(f, "Families: too many declarations"); return; }
         }
     }
@@ -589,10 +606,28 @@ static void imp_order(Fe *f, const Sx *all, const Sx *raw) {
     for (int j = 0; j < n; j++) { f->d[j] = nd[j]; f->dsrc[j] = ns[j]; f->dorig[j] = no[j]; }
     f->nd = n;
 }
+/* IMPORT-NAMECLASH review 1 F1 (beyond release, ours): two imports that bring in two different declarations with one name
+ * (Only-listed or helper, in either order) would let one module's declaration stand for the other's: refused, naming both. */
+static int in_mod(const Sx *m, const Sx *d) { for (size_t q = 2; m && q < m->n; q++) if (m->items[q] == d) return 1; return 0; }
+static void imp_twins(Fe *f, const Sx *raw) {
+    for (int i = 0; i < f->nd && !f->bad; i++) {
+        const Sx *a = f->d[i];
+        if (in_mod(raw, a) || a->n < 2 || a->items[1]->kind != SX_SYM || sx_head_is(a, "Use") || sx_head_is(a, "Profile")) continue;
+        for (int j = i + 1; j < f->nd; j++) {
+            const Sx *b = f->d[j];
+            if (b == a || in_mod(raw, b) || b->n < 2 || !sx_is_sym(b->items[1], a->items[1]->text) || sx_head_is(b, "Use") || sx_head_is(b, "Profile")) continue;
+            const char *ha = imp_home(raw, a), *hb = imp_home(raw, b);
+            fe_fail(f, "Families: %s of %s and %s of %s, both brought in by Import, are two declarations with one name (beyond release, ours)",
+                    a->items[1]->text, ha, b->items[1]->text, hb);
+            return;
+        }
+    }
+}
 int dc_families_expand(const Sx *all, const Sx *raw, Sx **out, char *why, size_t wn) {
     *out = NULL;
     if (!raw || !uses_families(raw)) return 0;
     Fe *f = calloc(1, sizeof *f); f->why = why; f->wn = wn;
+    imp_all = all;   /* IMPORT-NAMECLASH review 1 F1 */
     for (size_t i = 2; i < raw->n && !f->bad; i++) {
         const Sx *d = raw->items[i];
         if (!sx_head_is(d, "Import")) { if (f->nd < FE_MAXD) f->d[f->nd++] = d; else fe_fail(f, "Families: too many declarations"); continue; }
@@ -607,6 +642,7 @@ int dc_families_expand(const Sx *all, const Sx *raw, Sx **out, char *why, size_t
         }
         if (dc_eval_beyond_release()) imp_deps(f, raw, src, d);   /* WX-DPROC */
     }
+    if (!f->bad && dc_eval_beyond_release()) imp_twins(f, raw);   /* IMPORT-NAMECLASH review 1 F1 */
     if (!f->bad && f->ncl) imp_rename(f, raw);
     if (!f->bad && dc_eval_beyond_release()) imp_order(f, all, raw);   /* IMPORT-NAMECLASH */   /* IMPORT-NAMECLASH: clashes are recorded only by imp_deps, which runs beyond release only */
     Sx *o = sx_list(); sx_push(o, sx_copy(raw->items[0])); sx_push(o, sx_copy(raw->items[1]));

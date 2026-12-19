@@ -49,7 +49,18 @@ Beyond release only (`--beyond-release`); release 1 is unchanged. Rules that Ben
    home module's order. Reason: the engine admits a declaration only after the ones it names, and the helpers were
    appended after their users, so an imported machine whose carrier is a helper was refused InvalidInput ("names no
    declared carrier") although the documents accept it. This also changes imports without any clash (gate G6).
-7. In release mode none of this runs: the import of helpers itself is beyond release (WX-DPROC), and release output
+7. **ours** (review 1, F1): two imports that bring in two different declarations with one name (helper next to
+   helper, or an Only name next to another module's helper, in either order) are refused, Unsupported, naming both
+   declarations and both modules. Reason: the engine kept the first one and let the second module's declarations
+   run on it, so the same request answered Checked or Refuted depending on import order (a wrong Checked). By
+   ls_eval.py `find` the two are different objects, so qualifying both would also follow the documents; we refuse
+   because the order asks that a clash that changes meaning stay refused naming both, no document module has two
+   Import lines (no row needs it), and Unsupported (not InvalidInput) because spec l.1753's "conflicting imports"
+   concerns the names an import makes visible, and helpers are not visible. One declaration of one module reached
+   through two of its imports is one object, and this rule does not fire on it (the admission check may still
+   refuse the repeated name, InvalidInput). Gates G7, mutants `import_dup_reuses_first` and
+   `twins_unchecked`.
+8. In release mode none of this runs: the import of helpers itself is beyond release (WX-DPROC), and release output
    is unchanged.
 
 ## Choices the documents leave, and why this one

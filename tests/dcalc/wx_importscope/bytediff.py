@@ -3,7 +3,8 @@
 usage: bytediff.py BEFORE_DCALC AFTER_DCALC OUT_TSV
 Each tracked *.metta is run alone (cwd = its directory), --beyond-release and release, by both binaries; stdout is
 compared byte for byte.  OUT_TSV lists every file and mode whose output differs, with the number of changed lines
-and, per changed line, the request and the status before -> after.  The last line is a summary."""
+and, per changed line, the request and the status before -> after.  The last line is a summary.
+Slow: about 1450 engine calls in sequence; 15 minutes or more on a loaded host."""
 import os, re, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 B, A, OUT = sys.argv[1], sys.argv[2], sys.argv[3]

@@ -108,6 +108,54 @@
     (Block A (Body ($x) (Eq $x a)) a)
     (Successor Any A A)))
 
+;; G7 (review 1 F1): two imported modules, IsTwinA and IsTwinB, both declare S, step and bad; IsTwinA's step is the
+;; identity, IsTwinB's walks a -> b -> c.  An import must not let one module's helper stand for the other's, in either order.
+(DC.Module IsTwinA
+  (Profile Crisp)
+  (Use Families)
+  (Carrier S (Of Symbol) (Enum a b c))
+  (Map step (From S) (To S) (Cases (a a) (b b) (c c)))
+  (Map bad (From S) (To Bool) (Cases (a False) (b False) (c True)))
+  (Machine WalkA (States S) (Observe bad bad) (Action go step)))
+(DC.Module IsTwinB
+  (Profile Crisp)
+  (Use Families)
+  (Carrier S (Of Symbol) (Enum a b c))
+  (Map step (From S) (To S) (Cases (a b) (b c) (c c)))
+  (Map bad (From S) (To Bool) (Cases (a False) (b False) (c True)))
+  (Machine WalkB (States S) (Observe bad bad) (Action go step)))
+(DC.Module IsTwo
+  (Profile Crisp)
+  (Use Families)
+  (Import IsTwinA (Only WalkA))
+  (Import IsTwinB (Only WalkB))
+  (Carrier LiveB (Of Symbol) (Reach WalkB (From a)))
+  (Machine BLaw (States LiveB) (Like WalkB))
+  (BlockPartition BAtA (On LiveB) (Block A (Body ($x) (Eq $x a)) a) (Successor Any A A)))
+(DC.Module IsTwoRev
+  (Profile Crisp)
+  (Use Families)
+  (Import IsTwinB (Only WalkB))
+  (Import IsTwinA (Only WalkA))
+  (Carrier LiveB (Of Symbol) (Reach WalkB (From a)))
+  (Machine BLaw (States LiveB) (Like WalkB))
+  (BlockPartition BAtA (On LiveB) (Block A (Body ($x) (Eq $x a)) a) (Successor Any A A)))
+(DC.Module IsTwoOnly
+  (Profile Crisp)
+  (Use Families)
+  (Import IsTwinB (Only WalkB))
+  (Import IsTwinA (Only S))
+  (Carrier LiveB (Of Symbol) (Reach WalkB (From a)))
+  (Machine BLaw (States LiveB) (Like WalkB))
+  (BlockPartition BAtA (On LiveB) (Block A (Body ($x) (Eq $x a)) a) (Successor Any A A)))
+(DC.Module IsOneB
+  (Profile Crisp)
+  (Use Families)
+  (Import IsTwinB (Only WalkB))
+  (Carrier LiveB (Of Symbol) (Reach WalkB (From a)))
+  (Machine BLaw (States LiveB) (Like WalkB))
+  (BlockPartition BAtA (On LiveB) (Block A (Body ($x) (Eq $x a)) a) (Successor Any A A)))
+
 !(dc.run IsLocal (CheckBlockPartition WalkLawful (Of WalkLaw)))
 !(dc.run IsLocal (CheckBlockPartition StayLawful (Of StayLaw)))
 !(dc.run IsSame (CheckBlockPartition WalkAtA (Of WalkLaw)))
@@ -116,3 +164,7 @@
 !(dc.run IsDup (CheckBlockPartition WalkLawful (Of WalkLaw)))
 !(dc.run IsQual (CheckBlockPartition WalkAtA (Of WalkLaw)))
 !(dc.run IsPlain (CheckBlockPartition WalkAtA (Of WalkLaw)))
+!(dc.run IsTwo (CheckBlockPartition BAtA (Of BLaw)))
+!(dc.run IsTwoRev (CheckBlockPartition BAtA (Of BLaw)))
+!(dc.run IsTwoOnly (CheckBlockPartition BAtA (Of BLaw)))
+!(dc.run IsOneB (CheckBlockPartition BAtA (Of BLaw)))

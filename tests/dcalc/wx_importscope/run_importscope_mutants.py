@@ -39,6 +39,13 @@ MUTANTS = [
     # imported declarations left after their users (no reordering)
     ('no_home_order', [('    if (!f->bad && dc_eval_beyond_release()) imp_order(f, all, raw);', '')],
      [GB + 'G6 IsPlain no clash, order Refuted']),
+    # review 1 F1: a helper of a second import whose name an earlier import already brought in silently reuses the
+    # earlier module's declaration (the shipped defect: IsTwo answers Checked)
+    ('import_dup_reuses_first', [('                if (!same) { fe_fail(', '                if (0) { fe_fail(')],
+     [GB + 'G7 IsTwo import-vs-import helper clash refused Unsupported', GB + 'G7 IsTwoRev same, imports reversed Unsupported']),
+    # review 1 F1: two imported declarations with one name (Only-listed next to a helper) not checked
+    ('twins_unchecked', [('    if (!f->bad && dc_eval_beyond_release()) imp_twins(f, raw);', '')],
+     [GB + 'G7 IsTwoOnly Only-listed vs helper refused Unsupported']),
 ]
 fails = 0
 def report(name, ok, det=''):

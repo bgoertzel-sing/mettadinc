@@ -9,6 +9,10 @@
      G4 IsDup: a name on the Only list also declared here: InvalidInput (admission, unchanged).
      G5 IsQual: the qualified name IsHome.step is declared here: Unsupported naming it.
      G6 IsPlain: no clash; the imported Walk's carrier S comes before Walk: Refuted (was InvalidInput, order).
+     G7 (review 1 F1) IsTwo/IsTwoRev: IsTwinA and IsTwinB both declare S, step, bad; importing WalkA and WalkB, in either
+        order, is refused naming both S's (was: the second machine silently ran on the first module's helpers, Checked
+        with one order, Refuted with the other).  IsTwoOnly: an Only-listed S of IsTwinA next to the helper S of IsTwinB:
+        refused naming both.  IsOneB: control, IsTwinB alone: Refuted (WalkB reaches b, c).
   Gates (release): every request answers as at the start commit 4061bc5 (the table below, recorded with it).
   Ls: doc05 ls rows 21-24 (LiveArbitration): beyond = the next cause, (For $v C) on a non-symbol carrier; release =
      the start commit's RationalArith reason; row 25 InvalidInput in both modes, as at the start.
@@ -34,6 +38,7 @@ def run(args, cwd, timeout=900):
     p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
     return p.returncode, [l for l in p.stdout.splitlines() if ' => (Result ' in l]
 TWO = 'which the imported %s uses, and %s of this module are two declarations'
+BOTH = 'brought in by another Import, are two declarations with one name (beyond release, ours)'
 BEYOND = [('G1 IsLocal Walk keeps IsHome step', 'Refuted', None),
           ('G1 IsLocal Stay keeps local step', 'Checked', None),
           ('G2 IsSame Walk (same-text carrier)', 'Refuted', None),
@@ -44,11 +49,19 @@ BEYOND = [('G1 IsLocal Walk keeps IsHome step', 'Refuted', None),
            'Import IsHome: Only names Walk, which this module also declares (Machine Walk); an imported name must not be redeclared'),
           ('G5 IsQual qualified name taken', 'Unsupported',
            'Families: (Import IsHome (Only ..)): the name IsHome.step for step of IsHome is also declared in this module (beyond release, ours)'),
-          ('G6 IsPlain no clash, order', 'Refuted', None)]
+          ('G6 IsPlain no clash, order', 'Refuted', None),
+          ('G7 IsTwo import-vs-import helper clash refused', 'Unsupported',
+           'Families: (Import IsTwinB (Only ..)): S of IsTwinB, which the imported WalkB uses, and S of IsTwinA, ' + BOTH),
+          ('G7 IsTwoRev same, imports reversed', 'Unsupported',
+           'Families: (Import IsTwinA (Only ..)): S of IsTwinA, which the imported WalkA uses, and S of IsTwinB, ' + BOTH),
+          ('G7 IsTwoOnly Only-listed vs helper refused', 'Unsupported',
+           'Families: S of IsTwinB and S of IsTwinA, both brought in by Import, are two declarations with one name (beyond release, ours)'),
+          ('G7 IsOneB control, one import', 'Refuted', None)]
 NODECL = 'Machine Walk: field States names no declared carrier (S)'
 NOBODY = 'Families: the map of port %s is not a declared map with a Body'
 RELEASE = [('InvalidInput', NODECL), ('InvalidInput', NODECL), ('Unsupported', NOBODY % 'bad'), ('Unsupported', NOBODY % 'bad'),
-           ('Unsupported', NOBODY % 'go'), ('InvalidInput', BEYOND[5][2]), ('Unsupported', NOBODY % 'bad'), ('Unsupported', NOBODY % 'bad')]
+           ('Unsupported', NOBODY % 'go'), ('InvalidInput', BEYOND[5][2]), ('Unsupported', NOBODY % 'bad'), ('Unsupported', NOBODY % 'bad'),
+           ('Unsupported', NOBODY % 'bad'), ('Unsupported', NOBODY % 'bad'), ('Unsupported', NOBODY % 'bad'), ('Unsupported', NOBODY % 'bad')]
 rc, out = run(['--beyond-release', 'is_gates.metta'], FX)
 report('Gates (beyond): %d results' % len(BEYOND), len(out) == len(BEYOND), len(out))
 for (nm, st, rs), l in zip(BEYOND, out):
