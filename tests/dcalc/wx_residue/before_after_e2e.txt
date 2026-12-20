@@ -1,4 +1,4 @@
-| document | mode | before (start 241d7be) | after (this branch) |
+| document | mode | before (start 9db0c33) | after (this branch) |
 |---|---|---|---|
 | ex1 | release | Unsupported 61 | Unsupported 61 |
 | ex1 | beyond | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 |
