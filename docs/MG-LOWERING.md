@@ -92,3 +92,13 @@ m0_body_maps BU3 (Sub) still answers Unsupported in both modes. wx_checkinterp's
 environment has none on the default PATH, so I ran with PATH=/hive/protomega/work/cetta-toolchain/env/bin:$PATH (gcc-nm).
 That is an environment fix, not a code change. Results with the after binary: m0_gap_g, m0_body_maps, m0_bool_observe,
 wx_checkinterp, wx_graded all PASS (0 failing). Logs: tests/dcalc/mg_lowering/older_runners_after.log.
+
+## Byte-diff: rows whose output changed but whose status did not (step 5, disclosure)
+
+bytediff2 (bins/dcalc_before vs bins/dcalc_after2, which is built from the source at HEAD eff1967) covers 367 files x 2 modes: 724 identical, 10 differing, 0 timeouts. Every difference is in beyond mode. 21 rows changed output but kept their status (the `line` column in tests/dcalc/mg_lowering/bytediff_metta.tsv numbers dcalc output result lines, not source lines), all in memory_goals.metta in the doc04, doc05 and doc06 bundles (identical copies):
+
+| output line (bytediff_metta.tsv `line`) | status (both) | what changed | why |
+|---|---|---|---|
+| 24, 37, 39, 42 | Unsupported | Reason: "... is outside the M2 fragment" -> "more than 256 states is outside the M2 table engine" | lowered now; refused later at the M2 256-state cap (step 15 RESIDUE) |
+| 78 (LawfulWeighted), 80 (Agreement) | Refuted | first Coverage witness: (Tuple high False False calm) -> (Tuple low False False deadline) | different enumeration order. Hand-checked against L600-666: both states are reachable from start (by the evidence or deadline action). Both have throughput=consolidate with k=False, so forbidden and conflict both hold. Both witnesses are valid. |
+| 79 (LawfulNormFirst) | Checked | ObligationDigest 5e20eb58... -> 53e20dcf... only | the obligation now holds the lowered forms; Blocks, SuccessorMap and Replayed True are byte-identical |
