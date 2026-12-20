@@ -25,7 +25,7 @@ MUTANTS = [
      [C + '(CheckNow OpenForClo)', D + '15 ']),
     ('bool_polarity_flip', [('model.c', 'static int bool_of(const Sx *v) { return sx_is_sym(v, "True") ? 1 : sx_is_sym(v, "False") ? 0 : -1; }',
                              'static int bool_of(const Sx *v) { return sx_is_sym(v, "True") ? 0 : sx_is_sym(v, "False") ? 1 : -1; }')],
-     [C + '(CheckNow BothAsNag)', C + 'BothMemory']),
+     [C + '(CheckNow OldOpenForBoth)', C + 'BothMemory', C + 'AntiMemory']),
     ('release_admits_L1_L3', [('model.c', MG, 'static int mg_beyond(const DcModule *m) { return !strcmp(m->profile, "Crisp"); }')],
      [R + 'BothMemory', R + 'AntiMemory', R + '(CheckNow StAsOpen)']),
     ('release_admits_L2', [('model.c', 'builtin_bool && !dc_eval_beyond_release()) {', 'builtin_bool && 0) {')],
