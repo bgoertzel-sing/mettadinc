@@ -857,12 +857,12 @@ static Sx *defect_result(St *s, const char *mn, const char *rq, const Sx *rd) {
     Obl o; memset(&o, 0, sizeof o); o.wi = -1;
     { const Sx *sv = s->cur; defect_obligations(s, rq, rd, &o); s->cur = sv; }
     if (s->bad == 2 && (!strcmp(s->err, "unknown carrier Int") || !strcmp(s->err, "unknown carrier Nat"))) {   /* a builtin type outside the fragment */
-        char r[300]; snprintf(r, sizeof r, "symbolic For: the carrier type %s is outside the dcalc-lra fragment (Rational, Bool, enumerated symbols); integer arithmetic is not built (ours, docs/FOR_SYMBOLIC.md)", s->err + 16);
+        char r[400]; snprintf(r, sizeof r, "symbolic For: the carrier type %.40s is outside the dcalc-lra fragment (Rational, Bool, enumerated symbols); integer arithmetic is not built (ours, docs/FOR_SYMBOLIC.md)", s->err + 16);
         return result("Unsupported", mn, r); }
     if (s->bad) return result(s->bad == 2 ? "InvalidInput" : s->bad == 3 ? "Unknown" : "Unsupported", mn, s->err);
     int unk = 0; for (int i = 0; i < o.nobl; i++) if (o.res[i] < 0) unk = 1;
     int closed = o.wi >= 0 && !strncmp(o.name[o.wi], "closed ", 7);
-    const char *status = closed ? "InvalidInput" : o.wi >= 0 ? "Refuted" : unk ? "Unknown" : "Conditional";
+    const char *status = closed ? "InvalidInput" : o.wi >= 0 ? "Refuted" : !unk ? "Conditional" : "Unknown";
     Sx *res = result(status, mn, NULL), *b = sx_find(res, "Binding", 1);
     sx_push(b, L2("Subject", sx_sym(rd->items[1]->text))); sx_push(b, L2("Machine", sx_sym(fsym(rd, "Of"))));
     sx_push(b, L2("Request", sx_sym(rq))); sx_push(b, L2("Method", sx_sym("SymbolicFor")));

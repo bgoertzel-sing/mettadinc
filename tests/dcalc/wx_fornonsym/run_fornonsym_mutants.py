@@ -14,7 +14,7 @@ OUT = os.path.join(ROOT, 'build', 'fornonsym_mutants')
 CB, CR, D, SL = 'FAIL  Canary (beyond): ', 'FAIL  Canary (release): ', 'FAIL  Docs ', 'FAIL  Stop-lines (beyond)'
 LIBS = '"RationalArith", "Statistics", NULL }'
 PDOM = '                T *pv = fresh_m(s, om, c, v); pdom = t_and2(s, pdom, member_m(s, om, c, pv)); bind(s, &e, v, pv); }\n            if (s->bad) return;\n            T *F, *tx'
-STATUS = 'const char *status = closed ? "InvalidInput" : o.wi >= 0 ? "Refuted" : unk ? "Unknown" : "Conditional";'
+STATUS = 'const char *status = closed ? "InvalidInput" : o.wi >= 0 ? "Refuted" : !unk ? "Conditional" : "Unknown";'
 MUTANTS = [
     ('control', None, None, None, []),
     # a finite prefix 0..100 of every rational parameter carrier instead of the universally quantified variable
@@ -27,7 +27,7 @@ MUTANTS = [
      'return result(s->bad == 2 ? "InvalidInput" : s->bad == 3 ? "Unknown" : "Conditional", mn, s->err);', [CB + 'CheckUpdates SwGrow']),
     ('parallel_admitted', 'admit.c', LIBS, '"RationalArith", "Statistics", "Parallel", NULL }', [SL]),
     ('boundedsets_admitted', 'admit.c', LIBS, '"RationalArith", "Statistics", "BoundedSets", NULL }', [SL]),
-    ('conditional_as_checked', 'ops_stats.c', STATUS, STATUS.replace(': "Conditional";', ': "Checked";'),
+    ('conditional_as_checked', 'ops_stats.c', STATUS, STATUS.replace('!unk ? "Conditional"', '!unk ? "Checked"'),
      [CB + 'CheckNow LowGate', D + 'ls 11']),
     ('closure_skipped', 'ops_stats.c', '    for (int pass = 0; pass < 2 && !s->bad; pass++)\n        for (int i = 0; i < ne',
      '    for (int pass = 1; pass < 2 && !s->bad; pass++)\n        for (int i = 0; i < ne', [CB + 'CheckUpdates SwOnly']),
