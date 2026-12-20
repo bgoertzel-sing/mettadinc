@@ -1,0 +1,63 @@
+PASS  Canary (--beyond-release): 12 answers, exit 0
+PASS  Canary (--beyond-release): (CheckNow NagAsNag) Checked
+PASS  Canary (--beyond-release): (CheckNow AntiAsNag) Checked
+PASS  Canary (--beyond-release): (CheckNow BothAsNag) Refuted
+PASS  Canary (--beyond-release): (CheckNow IsOpenNag) Refuted
+PASS  Canary (--beyond-release): (CheckNow CloForClo) Checked
+PASS  Canary (--beyond-release): (CheckNow OpenForClo) Refuted
+PASS  Canary (--beyond-release): (CheckNow YoungClo) Refuted
+PASS  Canary (--beyond-release): (CheckNow OldOpenForBoth) Refuted
+PASS  Canary (--beyond-release): BothMemory Checked, 2 classes
+PASS  Canary (--beyond-release): AntiMemory Checked, 3 classes
+PASS  Canary (--beyond-release): CloMemory Checked, 2 classes
+PASS  Canary (--beyond-release): OldOpenMemory Checked, 3 classes
+PASS  Canary (release): every answer Unsupported (Families/NatArith are beyond release)
+PASS  Release guard (release): OpenMemory Checked
+PASS  Release guard (release): BothMemory Unsupported
+PASS  Release guard (release): AntiMemory Unsupported
+PASS  Release guard (release): (CheckNow OpenAsOpen) Unsupported
+PASS  Release guard (release): (CheckNow AntiAsOpen) Unsupported
+PASS  Release guard (release): (CheckNow StAsOpen) Unsupported
+PASS  Release guard (--beyond-release): OpenMemory Checked
+PASS  Release guard (--beyond-release): BothMemory Checked
+PASS  Release guard (--beyond-release): AntiMemory Checked
+PASS  Release guard (--beyond-release): (CheckNow OpenAsOpen) Checked
+PASS  Release guard (--beyond-release): (CheckNow AntiAsOpen) Checked
+PASS  Release guard (--beyond-release): (CheckNow StAsOpen) Checked
+PASS  Docs mg beyond: 92 answers as at start, exit 0
+PASS  Docs mg beyond: no row outside the 25 changes status or reason
+PASS  Docs mg 37 EvidenceMemory (CheckBehavioral MinimalAll) (outside the 25): still Unsupported, now at the M2 state cap
+PASS  Docs mg 39 EvidenceMemory EffMemory (outside the 25): still Unsupported, now at the M2 state cap
+PASS  Docs mg 42 EvidenceMemory FullMemory (outside the 25): still Unsupported, now at the M2 state cap
+PASS  Docs mg 27 EvidenceMemory (CheckNow CountsE) (outside the 25, lifted too): Refuted (doc04)
+PASS  Docs mg 34 EvidenceMemory (CheckNow ProtectedE) (outside the 25, lifted too): Refuted (doc04)
+PASS  Docs mg 35 EvidenceMemory (CheckUpdates ProvenanceAll) (outside the 25, lifted too): Checked (doc04)
+PASS  Docs mg 36 EvidenceMemory (CheckUpdates MinimalAll) (outside the 25, lifted too): Checked (doc04)
+PASS  Docs mg 12 ContextBlock (CheckNow RecencyF): Refuted (doc04)
+PASS  Docs mg 13 ContextBlock (CheckNow RecencyO): Refuted (doc04)
+PASS  Docs mg 14 ContextBlock (CheckNow RecencyA): Refuted (doc04)
+PASS  Docs mg 15 ContextBlock (CheckNow RelevanceF): Checked (doc04)
+PASS  Docs mg 16 ContextBlock (CheckNow RelevanceO): Refuted (doc04)
+PASS  Docs mg 17 ContextBlock (CheckNow RelevanceA): Refuted (doc04)
+PASS  Docs mg 18 ContextBlock (CheckNow ProtectedF): Refuted (doc04)
+PASS  Docs mg 19 ContextBlock (CheckNow ProtectedO): Refuted (doc04)
+PASS  Docs mg 20 ContextBlock (CheckNow ProtectedA): Checked (doc04)
+PASS  Docs mg 21 ContextBlock (CheckNow ConsumerF): Checked (doc04)
+PASS  Docs mg 22 ContextBlock (CheckNow ConsumerO): Refuted (doc04)
+PASS  Docs mg 23 ContextBlock (CheckNow ConsumerA): Checked (doc04)
+PASS  Docs mg 24 EvidenceMemory (Defects MajorityC): Unsupported only at the M2 state cap (residue, doc04 value: least witness empty memory vs one supporting + one contradicting report from c (no status word))
+PASS  Docs mg 57 ItemGoals (CheckNow NagForDays): Refuted (doc04)
+PASS  Docs mg 58 ItemGoals (CheckNow BenFirst): Checked (doc04)
+PASS  Docs mg 59 ItemGoals (CheckNow NagForBenFirst): Refuted (doc04)
+PASS  Docs mg 60 ItemGoals (CheckNow Cap3): Refuted (doc04)
+PASS  Docs mg 61 ItemGoals (CheckNow NagForCap3): Refuted (doc04)
+PASS  Docs mg 63 ItemGoals BenFirstMemory: Checked, 7 classes (doc04)
+PASS  Docs mg 67 ItemGoals (CheckNow AntiAsNag): Checked (doc04)
+PASS  Docs mg 68 ItemGoals (CheckNow NagForAntiNag): Checked (doc04)
+PASS  Docs mg 69 ItemGoals AntiNagMemory: Checked, 4 classes (doc04)
+PASS  Docs mg 71 ItemGoals (CheckInterpretation NagFollowUps BenFirstFollowUps): Checked (doc04)
+PASS  Docs mg 74 ItemGoals (CheckInterpretation NagFollowUps AntiNagFollowUps): Refuted (doc04)
+PASS  Docs mg 75 ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits): Checked (doc04)
+PASS  Docs mg release: 92 answers as at start, exit 0
+PASS  Docs mg release: every row unchanged (status and reason)
+PASS  mg_lowering gates: 0 failing
