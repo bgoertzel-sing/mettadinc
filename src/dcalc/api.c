@@ -129,7 +129,24 @@ static Sx *m6_inline_imports(const Sx *all, const Sx *raw) {
     int uses = 0, any = 0;
     for (size_t i = 2; i < raw->n; i++) if (sx_head_is(raw->items[i], "Use"))
         for (size_t k = 1; k < raw->items[i]->n; k++) if (sx_is_sym(raw->items[i]->items[k], "Contracts") || sx_is_sym(raw->items[i]->items[k], "Transfers")) uses = 1;   /* M6: Contracts, Transfers */
-    if (!uses) return NULL;
+    if (!uses) {   /* T-RESIDUE (beyond release, docs/PLAIN_IMPORTS.md): a same-file (Import M (Only ..)) in a module that uses
+                    * neither Contracts/Transfers nor Families is inlined by the same rule (spec grammar
+                    * import ::= (Import module-ref (Only name+))); Families keeps its own import path */
+        for (size_t i = 2; i < raw->n; i++) if (sx_head_is(raw->items[i], "Use"))
+            for (size_t k = 1; k < raw->items[i]->n; k++) if (sx_is_sym(raw->items[i]->items[k], "Families")) return NULL;
+        /* the rule does not copy a Machine: an Only that names a Machine of its home module keeps the previous
+         * path (the engine reads the home machine itself, e.g. fixture forty_bits FortyBitsScreens) */
+        for (size_t i = 2; i < raw->n; i++) {
+            const Sx *d = raw->items[i], *hm = NULL;
+            if (!sx_head_is(d, "Import") || d->n < 3 || d->items[1]->kind != SX_SYM) continue;
+            for (size_t k = 0; all && k < all->n && !hm; k++)
+                if (sx_head_is(all->items[k], "DC.Module") && all->items[k]->n >= 2 && sx_is_sym(all->items[k]->items[1], d->items[1]->text)) hm = all->items[k];
+            if (!hm) continue;
+            for (size_t k = 2; k < d->n; k++) if (sx_head_is(d->items[k], "Only"))
+                for (size_t j = 1; j < d->items[k]->n; j++) for (size_t q = 2; q < hm->n; q++)
+                    if (sx_head_is(hm->items[q], "Machine") && hm->items[q]->n >= 2 && sx_equal(hm->items[q]->items[1], d->items[k]->items[j])) return NULL;
+        }
+    }
     Sx *out = sx_list();
     for (size_t i = 0; i < raw->n; i++) {
         const Sx *d = raw->items[i]; sx_push(out, sx_copy(d));

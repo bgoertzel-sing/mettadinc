@@ -4,6 +4,7 @@
  * are at distance 0 and their observations are at distance 0. */
 #include "graded.h"
 #include "ops_run.h"
+#include "api.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -198,6 +199,63 @@ static Sx *split_tree(const DcModule *m, const DcView *v, const DcMerges *mg, in
     free(T.t); free(T.lab); free(T.leaf); return res;
 }
 
+/* T-RESIDUE (beyond release; docs/UNTIL_STEPS.md): (Refine Rep (Preserve Encoding) (Until (Steps k)) [(Under Law)])
+ * returns the staged partition P_k (doc03 3.13 and its registry row "Refine Until": "(Steps k) for the staged
+ * partition P_k, which need not be update-compatible"): P0 refined by k rounds, i.e. agreement through
+ * horizon k.  Rounds stop early once stable (P_j = P_r for j >= r).  Ours: the certificate (Kind StagedRounds)
+ * with the class count of every round, and the cross-check below. */
+#define STAGED_SIG_MAX 4096
+static Sx *refine_staged(DcModule *m, const Sx *q, int slot, const char *nm, int ri, int law, int k, DcView *v) {
+    const DcRepr *R = &m->rep[ri]; size_t n = v->n, N = n ? n * n : 1, nb = n ? n : 1;
+    DcRat *d0 = calloc(N, sizeof *d0), *dq = calloc(N, sizeof *dq);
+    int *p0 = malloc(nb * sizeof *p0), *cls = malloc(nb * sizeof *cls), *nx = malloc(nb * sizeof *nx), ovf = 0, rounds = 0;
+    if (dc_g_seed(m, v, d0) || dc_g_codes(m, ri, dq)) ovf = 1;
+    initial_blocks(n, d0, dq, p0); memcpy(cls, p0, n * sizeof *cls);
+    Sx *hist = dc_form("ClassesByRound", NULL);
+    size_t nc = 0; for (size_t i = 0; i < n; i++) if (cls[i] == (int)i) nc++;
+    sx_push(hist, dc_int((long)nc));
+    while (rounds < k && refine_round(v, NULL, cls, nx)) {
+        memcpy(cls, nx, n * sizeof *cls); rounds++;
+        nc = 0; for (size_t i = 0; i < n; i++) if (cls[i] == (int)i) nc++;
+        sx_push(hist, dc_int((long)nc));
+    }
+    /* cross-check, independent of the rounds: x ~ y iff p0 agrees on T_w x and T_w y for every word |w| <= h,
+     * h = the rounds actually taken (P_h is already stable when h < k). */
+    int rep = 0; size_t L = 0, pw = 1, A = v->nact;
+    for (int h = 0; h <= rounds && L <= STAGED_SIG_MAX; h++) { L += pw; pw *= A ? A : 1; }
+    if (L <= STAGED_SIG_MAX) {
+        int *sig = malloc(nb * L * sizeof *sig);
+        if (sig) {
+            for (size_t x = 0; x < n; x++) {
+                int *s = sig + x * L; size_t lo = 0, hi = 1; s[0] = (int)x;
+                for (int h = 1; h <= rounds; h++) { size_t w = hi; for (size_t j = lo; j < hi; j++) for (size_t a = 0; a < A; a++) s[w++] = v->act[a][s[j]]; lo = hi; hi = w; }
+                for (size_t j = 0; j < L; j++) s[j] = p0[s[j]];
+            }
+            rep = 1;
+            for (size_t x = 0; x < n && rep; x++) for (size_t y = 0; y < x && rep; y++)
+                if ((cls[x] == cls[y]) != !memcmp(sig + x * L, sig + y * L, L * sizeof *sig)) rep = 0;
+            free(sig);
+        }
+    }
+    for (size_t i = 0; i < n && rep; i++) if (p0[cls[i]] != p0[i]) rep = 0;
+    const DcCarrier *S = &m->car[v->states];
+    nc = 0; for (size_t i = 0; i < n; i++) if (cls[i] == (int)i) nc++;
+    Sx *val = dc_form("Refinement", dc_form("Representation", dc_sym(slot >= 0 ? m->der[slot].name : "?"), NULL),
+                      dc_blocks_sx(S, n, cls, "Partition"), dc_form("Until", dc_form("Steps", dc_int(k), NULL), NULL),
+                      dc_form("Classes", dc_int((long)nc), NULL), NULL);
+    if (law >= 0)
+        sx_push(val, dc_form("Ledger", dc_form("Under", dc_sym(m->meas[law].name), NULL),
+                             dc_form("Before", rs(weakness_uniform(n, p0, &ovf)), NULL),
+                             dc_form("After", rs(weakness_uniform(n, cls, &ovf)), NULL), NULL));
+    Sx *ev = dc_form("Evidence", dc_form("Certificate", dc_form("Kind", dc_sym("StagedRounds"), NULL),
+                     dc_form("Rounds", dc_int(rounds), NULL), hist, NULL), NULL);
+    free(d0); free(dq); free(p0); free(cls); free(nx);
+    if (ovf) { sx_free(val); sx_free(ev); return dc_unsupported(m, "Refine: a rational left the 64-bit exact range"); }
+    DcScope sc = {"M2-GradedDeterministic", -1, ""};
+    Sx *subj = dc_form("Subject", dc_form("Representation", dc_sym(nm), NULL), dc_form("Machine", dc_sym(m->mach[R->machine].name), NULL), NULL);
+    return dc_envelope_scoped(m, VERDICT_HOLDS, rep, dc_claim_of(q, "Literal"), subj, dc_form("Value", val, NULL), ev, NULL, &sc);
+}
+
 /* (Refine Rep (Preserve Encoding) (Until Stable) [(Under Law)]) */
 Sx *dc_req_refine(DcRun *run, const Sx *q, int slot) {
     DcModule *m = run->m;
@@ -205,11 +263,16 @@ Sx *dc_req_refine(DcRun *run, const Sx *q, int slot) {
     const char *nm = q->items[1]->text; int ri = dc_find_repr(m, nm);
     if (ri < 0) return dc_declared_unsupported(m, nm) ? dc_unsupported(m, "Refine: Representation %s is outside the M2 fragment", nm)
                                                       : dc_invalid(m, "Refine: field Representation names no declared representation (%s)", nm);
-    int pres = 0, until = 0, law = -1;
+    int pres = 0, until = 0, law = -1, steps = -1;   /* steps >= 0: (Until (Steps k)), beyond release only (T-RESIDUE, docs/UNTIL_STEPS.md) */
     for (size_t i = 2; i < q->n; i++) {
         const Sx *f = q->items[i];
         if (sx_head_is(f, "Preserve") && f->n == 2 && sx_is_sym(f->items[1], "Encoding") && !pres) { pres = 1; continue; }
         if (sx_head_is(f, "Until") && f->n == 2 && sx_is_sym(f->items[1], "Stable") && !until) { until = 1; continue; }
+        if (dc_eval_beyond_release() && sx_head_is(f, "Until") && f->n == 2 && sx_head_is(f->items[1], "Steps") && !until) {
+            DcRat k;   /* ours: k must be a literal integer 0..4096, as (Horizon (Steps h)) */
+            if (f->items[1]->n == 2 && !dc_sx_rat(f->items[1]->items[1], &k) && k.d == 1 && k.n >= 0 && k.n <= 4096) { steps = (int)k.n; until = 1; continue; }
+            return dc_invalid(m, "Refine: (Until (Steps k)) needs k a literal integer from 0 to 4096");
+        }
         if (sx_head_is(f, "Under") && f->n == 2 && f->items[1]->kind == SX_SYM && law < 0) {
             law = dc_find_meas(m, f->items[1]->text);
             if (law < 0) return dc_declared_unsupported(m, f->items[1]->text) ? dc_unsupported(m, "Refine: law %s is outside the M2 fragment", f->items[1]->text)
@@ -224,6 +287,10 @@ Sx *dc_req_refine(DcRun *run, const Sx *q, int slot) {
     if (law >= 0 && m->meas[law].on != m->mach[R->machine].states) return dc_invalid(m, "Refine: law %s is not on the state carrier", m->meas[law].name);
     DcView v; dc_view_of_machine(m, R->machine, &v); size_t n = v.n, N = n ? n * n : 1;
     if (n > 256) { dc_view_free(&v); return dc_unsupported(m, "Refine: more than 256 states is outside the M2 table engine"); }
+    if (steps >= 0) {
+        if (m->mach[R->machine].nmerge) { dc_view_free(&v); return dc_unsupported(m, "Refine: (Until (Steps k)) on a machine with Merge ports is outside the staged form (ours)"); }
+        Sx *r = refine_staged(m, q, slot, nm, ri, law, steps, &v); dc_view_free(&v); return r;
+    }
     DcRat *d0 = calloc(N, sizeof *d0), *dq = calloc(N, sizeof *dq);
     int *p0 = malloc((n ? n : 1) * sizeof *p0), *cls = malloc((n ? n : 1) * sizeof *cls), ovf = 0;
     if (dc_g_seed(m, &v, d0) || dc_g_codes(m, ri, dq)) ovf = 1;

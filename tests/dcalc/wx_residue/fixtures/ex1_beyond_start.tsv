@@ -1,0 +1,62 @@
+module	request	status	reason
+BeliefMemory	DecisionQuotient	Checked	
+BeliefMemory	StatusRepair	Checked	
+BeliefMemory	(CheckUpdates StatusOnly)	Refuted	
+BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 0)))	Checked	
+BeliefMemory	(CheckBehavioral StatusOnly (Horizon (Steps 1)))	Refuted	
+BeliefMemory	Staged2	InvalidInput	Refine: field 2 is not (Preserve Encoding), (Until Stable) or (Under Law)
+BeliefMemory	Staged2Machine	InvalidInput	InduceExact: Output projects only from Checked results (Derive Staged2 is InvalidInput)
+BeliefMemory	(Defects RoundedTV20)	Checked	
+BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Checked	
+BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 2)))	Checked	
+BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 3)))	Checked	
+BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 6)))	Checked	
+BeliefMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	MeasureBehavioral: a rational left the 64-bit exact range
+BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	Refuted	
+BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 2)))	Refuted	
+BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)) (Horizon (Steps 1)))	Checked	
+BeliefMemory	(Defects RoundedTV10)	Checked	
+BeliefMemory	(Defects Buckets7)	Checked	
+BeliefMemory	(Defects Capped7)	Checked	
+BeliefMemory	FewestAtFifth	InvalidInput	WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
+BeliefMemory	FewestAtHalf	InvalidInput	WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
+GentleMemory	DecisionQuotient	Unsupported	MinimizeForQueries: Machine Decide is outside the M2 fragment
+GentleMemory	(Defects RoundedTV20)	Unsupported	Defects: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Unsupported	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 4)))	Unsupported	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 5)))	Unsupported	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	MeasureBehavioral: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	Unsupported	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 3 20)))	Unsupported	CheckBehavioral: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	(CheckBehavioral Grid10x7 (Within (Rat 1 5)))	Unsupported	CheckBehavioral: Representation Grid10x7 is outside the M2 fragment
+GentleMemory	(Defects RoundedTV10)	Unsupported	Defects: Representation RoundedTV10 is outside the M2 fragment
+GentleMemory	(Defects Buckets7)	Unsupported	Defects: Representation Buckets7 is outside the M2 fragment
+GentleMemory	(Defects Capped7)	Unsupported	Defects: Representation Capped7 is outside the M2 fragment
+GentleMemory	BestBuckets	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
+GentleMemory	BestGrid	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
+GentleMemory	Fewest	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
+GentleMemory	WeakestGreedy	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
+GentleMemory	FewestDiscounted	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
+GentleMemory	ColdStore	Unsupported	InduceApprox: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	ColdStoreGrid	Unsupported	InduceApprox: Representation Grid10x7 is outside the M2 fragment
+GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	Unsupported	InduceApprox: Representation RoundedTV20 is outside the M2 fragment
+GentleMemory	ColdStoreBest	Unsupported	InduceApprox: premise Derive Fewest is outside the M2 fragment
+GentleMemory	FewestCenters	Unsupported	WeakestWithin: Machine Report is outside the M2 fragment
+GentleMemory	ColdStoreCenters	Unsupported	InduceApprox: premise Derive FewestCenters is outside the M2 fragment
+AgentMemory	(CheckBehavioral Grid6 (Within (Rat 1 5)))	Unsupported	library Parallel is outside the first release
+AgentMemory	(CheckBehavioral Fewest6 (Within (Rat 1 5)))	Unsupported	library Parallel is outside the first release
+AgentMemory	(MeasureBehavioral Grid6 (Discount (Rat 9 10)))	Unsupported	library Parallel is outside the first release
+ReceiptLedger	(CheckNow Counts)	Checked	
+ReceiptLedger	(CheckUpdates Counts)	Refuted	
+ReceiptLedger	(MeasureBehavioral Counts)	Unsupported	MeasureBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment
+ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 6 35)))	Checked	
+ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 1 6)))	Refuted	an audited pair violates the affine bound
+ReceiptLedger	(CheckImplementation MaxMerge (Grade 1 (Rat 1 6)))	Refuted	an audited pair violates the affine bound
+ReceiptLedger	(CheckImplementation ThreeWay (Grade 1 0))	Unsupported	CheckImplementation: Implementation ThreeWay: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ReceiptLedger	(CheckImplementation ThreeWayClean (Grade 1 0))	Unsupported	CheckImplementation: Implementation ThreeWayClean: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ReceiptLedger	(CheckUpdates Compacted)	Refuted	
+ReceiptLedger	(CheckBehavioral Compacted (Within (Rat 1 10)))	Unsupported	CheckBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment
+ReceiptLedger	(CheckUpdates CompactedSettled)	Checked	
+ReceiptLedger	(MeasureBehavioral CompactedSettled)	Checked	
+ReceiptLedger	(CheckImplementation CompactMerge (Grade 1 0))	Refuted	an audited pair violates the affine bound
+ReceiptLedger	(CheckImplementation CompactMergeSettled (Grade 1 0))	Checked	

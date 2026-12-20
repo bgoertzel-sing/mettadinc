@@ -22,9 +22,9 @@ RUNS = [  # (id, document, bundle dir, module, libs)
 LINE = re.compile(r'^(\S+) (.*?) => \(Result \(Status (\w+)\)')
 REASON = re.compile(r'\(Reason "((?:[^"\\]|\\.)*)"\)')
 
-def run(dc, d, mod, libs, beyond):
+def run(dc, d, mod, libs, beyond, timeout=3600):
     cmd = [dc] + (['--beyond-release'] if beyond else []) + [mod] + libs
-    p = subprocess.run(cmd, cwd=os.path.join(E, d), capture_output=True, text=True, timeout=900)
+    p = subprocess.run(cmd, cwd=os.path.join(E, d), capture_output=True, text=True, timeout=timeout)
     rows = []
     for l in p.stdout.splitlines():
         m = LINE.match(l)
@@ -37,12 +37,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dcalc', default=os.path.join(ROOT, 'build/dcalc/dcalc'))
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'))
+    ap.add_argument('--timeout', type=int, default=3600, help='seconds per dcalc run (ex1 beyond takes about 20 min since wx-residue step 3: GentleMemory/AgentMemory rows are computed)')
     ap.add_argument('--raw', default='', help='also write each run\'s full dcalc stdout to RAW/<tag>.out (for value checks)')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     dc = os.path.abspath(a.dcalc)
     for rid, doc, d, mod, libs in RUNS:
         for beyond in (0, 1):
-            cmd, rc, rows, raw = run(dc, d, mod, libs, beyond)
+            cmd, rc, rows, raw = run(dc, d, mod, libs, beyond, a.timeout)
             tag = '%s_%s' % (rid, 'beyond' if beyond else 'release')
             if a.raw:
                 os.makedirs(a.raw, exist_ok=True)

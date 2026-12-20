@@ -1,0 +1,44 @@
+| document | mode | before (start 9db0c33) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 17, InvalidInput 4, Refuted 9, Unsupported 31 | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Conditional 9, Estimated 6, InvalidInput 2, Unsupported 19 | Checked 1, Conditional 9, Estimated 6, InvalidInput 2, Unsupported 19 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Unsupported 4 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Unsupported 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex1	beyond	6	BeliefMemory	Staged2	InvalidInput	Checked	Checked		equals document
+ex1	beyond	7	BeliefMemory	Staged2Machine	InvalidInput	Refuted	Refuted		equals document
+ex1	beyond	22	GentleMemory	DecisionQuotient	Unsupported	Checked	Checked		equals document
+ex1	beyond	23	GentleMemory	(Defects RoundedTV20)	Unsupported	Checked	value: now 5/104 (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex1	beyond	24	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Unsupported	Checked	value: 3/22 (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex1	beyond	25	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 4)))	Unsupported	Checked	not stated (between 3/20 and 1/5)		DIFFERS FROM DOCUMENT
+ex1	beyond	26	GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 5)))	Unsupported	Checked	value: 6/35 (inferred from length-five witness)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex1	beyond	27	GentleMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	Unsupported	value: 27/220 (no status word)	MeasureBehavioral: a rational left the 64-bit exact range	not answered
+ex1	beyond	28	GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	Unsupported	Checked	Checked		equals document
+ex1	beyond	29	GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 3 20)))	Unsupported	Refuted	Refuted		equals document
+ex1	beyond	30	GentleMemory	(CheckBehavioral Grid10x7 (Within (Rat 1 5)))	Unsupported	Checked	Checked (inferred: all-futures defect 1/5 <= 1/5)		equals document
+ex1	beyond	31	GentleMemory	(Defects RoundedTV10)	Unsupported	Checked	value: now 33/340 (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex1	beyond	32	GentleMemory	(Defects Buckets7)	Unsupported	Checked	value: now 1/5 (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex1	beyond	33	GentleMemory	(Defects Capped7)	Unsupported	Checked	value: now 4/11 (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex1	beyond	34	GentleMemory	BestBuckets	Unsupported	InvalidInput	Checked	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value	DIFFERS FROM DOCUMENT
+ex1	beyond	35	GentleMemory	BestGrid	Unsupported	InvalidInput	Checked	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value	DIFFERS FROM DOCUMENT
+ex1	beyond	36	GentleMemory	Fewest	Unsupported	InvalidInput	Checked (Conditional without proof replay)	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value	DIFFERS FROM DOCUMENT
+ex1	beyond	37	GentleMemory	WeakestGreedy	Unsupported	Unsupported	Checked	WeakestWithin: search Greedy is outside the M2 fragment	not answered
+ex1	beyond	38	GentleMemory	FewestDiscounted	Unsupported	InvalidInput	not stated (no sentence on FewestDiscounted found)	WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value	DIFFERS FROM DOCUMENT
+ex1	beyond	39	GentleMemory	ColdStore	Unsupported	Checked	Checked		equals document
+ex1	beyond	40	GentleMemory	ColdStoreGrid	Unsupported	Checked	not stated (cold store on Grid10x7; no status sentence)		DIFFERS FROM DOCUMENT
+ex1	beyond	41	GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	Unsupported	Checked	Checked		equals document
+ex1	beyond	42	GentleMemory	ColdStoreBest	Unsupported	InvalidInput	not stated (cold store on best buckets; no status sentence)	InduceApprox: Output projects only from Checked results (Derive Fewest is InvalidInput)	DIFFERS FROM DOCUMENT
+ex1	beyond	43	GentleMemory	FewestCenters	Unsupported	Unsupported	Checked	WeakestWithin: defect kind Radius is outside the M2 fragment	not answered
+
+changed rows: 24; DIFFERS FROM DOCUMENT 7, VALUE 6, equals document 8, not answered 3

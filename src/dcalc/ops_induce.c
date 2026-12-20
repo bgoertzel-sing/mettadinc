@@ -71,13 +71,26 @@ static Sx *induce_exact_output(DcRun *r, const Sx *q) {
     }
     for (size_t i = 0; i < n && ok; i++) if (cls[i] < 0) ok = 0;
     if (!ok) { free(cls); return dc_invalid(m, "InduceExact: the Representation output of %s is not a partition of %s", o->items[1]->text, S->name); }
-    int cong = 1;
-    for (size_t p = 0; p < mc->nact && cong; p++) { const int *a = m->map[mc->act[p].map].table;
-        for (size_t s = 0; s < n && cong; s++) for (size_t t = 0; t < n && cong; t++)
-            if (cls[s] == cls[t] && cls[a[s]] != cls[a[t]]) cong = 0; }
+    /* canonical update witness (T-RESIDUE, doc03 ex1lib.update_witness): the least same-block pair in carrier
+     * order, then the first action in declaration order whose successors fall in different blocks */
+    int cong = 1; size_t ws = 0, wt = 0, wp = 0;
+    for (size_t s = 0; s < n && cong; s++) for (size_t t = s + 1; t < n && cong; t++) {
+        if (cls[s] != cls[t]) continue;
+        for (size_t p = 0; p < mc->nact && cong; p++) { const int *a = m->map[mc->act[p].map].table;
+            if (cls[a[s]] != cls[a[t]]) { cong = 0; ws = s; wt = t; wp = p; } } }
     free(cls);
     Sx *subject = dc_form("Subject", dc_form("Representation", dc_sym(rn->items[1]->text), NULL), dc_form("Machine", dc_sym(mc->name), NULL), NULL);
-    if (!cong) return dc_invalid(m, "InduceExact: the refined partition of %s is not closed under the actions", o->items[1]->text);
+    if (!cong) {
+        /* reachable only from a staged partition, (Until (Steps k)) (beyond release): a Refine Until Stable result is
+         * closed under the actions by construction.  The staged partition is not a machine (doc03 ex1, Staged2Machine): Refuted. */
+        const int *a = m->map[mc->act[wp].map].table;
+        Sx *w = dc_form("UpdateWitness", dc_form("Pair", sx_copy(S->elems[ws]), sx_copy(S->elems[wt]), NULL),
+                        dc_form("Do", dc_sym(mc->act[wp].label), NULL),
+                        dc_form("Results", sx_copy(S->elems[a[ws]]), sx_copy(S->elems[a[wt]]), NULL), NULL);
+        return dc_envelope(m, VERDICT_FAILS, 1, dc_claim_of(q, "Literal"), subject,
+            dc_form("Value", dc_form("Refutation", dc_form("Obligation", dc_sym(dc_obl_name(OBL_UPDATE)), NULL), NULL), NULL),
+            dc_form("Evidence", dc_form("Witness", w, NULL), NULL), NULL);
+    }
     Sx *cert = dc_form("Certificate", dc_form("Kind", dc_sym("rule"), NULL), dc_form("Rule", dc_sym("RefinedQuotient"), NULL), sx_copy(part), NULL);
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subject,
         dc_form("Value", dc_form("ExactAbstraction", dc_form("Defect", dc_form("Interval", dc_int(0), dc_int(0), NULL), NULL),
