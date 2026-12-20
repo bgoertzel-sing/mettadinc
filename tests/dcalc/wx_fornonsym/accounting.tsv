@@ -1,0 +1,23 @@
+doc	row	module	request	carrier	answer_at_head	document	verdict	next_cause_if_refused
+ls	4	LiveOpenItems	(CheckNow WindowView)	Days	Refuted	Refuted	equals document	-
+ls	5	LiveOpenItems	(CheckUpdates WindowView)	Days	Refuted	Refuted	equals document	-
+ls	11	LiveGoals	(CheckNow DaysLeft)	Days	Conditional	Conditional	equals document	-
+ls	12	LiveGoals	(CheckNow NagForDays)	Days	Refuted	Refuted	equals document	-
+ls	13	LiveGoals	(CheckNow BenFirst)	Days	Conditional	Conditional	equals document	-
+ls	14	LiveGoals	(CheckNow NagForBenFirst)	Days	Refuted	Refuted	equals document	-
+ls	15	LiveGoals	(CheckNow Cap3)	Days	Refuted	Refuted	equals document	-
+ls	16	LiveGoals	(CheckNow NagForCap3)	Days	Refuted	Refuted	equals document	-
+ls	18	LiveGoals	(CheckNow TwoForBoth)	Days	Refuted	Refuted	equals document	-
+ls	21	LiveArbitration	(CheckSimulation StutterWeighted)	Unit	Unsupported	Conditional	still refused	(d) symbolic CheckSimulation over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation; estimate 3-5 days (needs a nonlinear procedure)
+ls	22	LiveArbitration	(CheckSimulation StutterNormFirst)	Unit	Unsupported	Conditional	still refused	(d) symbolic CheckSimulation over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation; estimate 3-5 days (needs a nonlinear procedure)
+ls	23	LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	Unit	Unsupported	Conditional	still refused	(d) symbolic CheckSafety over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation; estimate 3-5 days (needs a nonlinear procedure)
+ls	24	LiveArbitration	(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))	Unit	Unsupported	Refuted	still refused	(d) symbolic CheckSafety over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation; estimate 3-5 days (needs a nonlinear procedure)
+ls	26	LiveMotivation	(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Bit	Unsupported	Refuted	still refused	(d) symbolic CheckBlockPartition on real states: the inductive-invariant check (W05 l.1869-1879) and, for Refuted, a bounded search for a reachable run; estimate 2-3 days
+ls	27	LiveMotivation	(CheckBlockPartition SafeFloor (Of FloorWatch))	Bit	Unsupported	Conditional	still refused	(d) symbolic CheckBlockPartition on real states: the inductive-invariant check (W05 l.1869-1879) and, for Refuted, a bounded search for a reachable run; estimate 2-3 days
+ls	28	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Bit	Unsupported	Conditional	still refused	(d) symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887); estimate 2-3 days
+ls	29	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Bit	Unsupported	Refuted	still refused	(d) symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887); estimate 2-3 days
+ls	30	LiveMotivation	(CheckImplementation OrderSwapSettled (Grade 1 0))	Bit	Unsupported	Conditional	still refused	(d) symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887); estimate 2-3 days
+wx	4	WMTMStore	(CheckNow WindowView)	Days	Refuted	Refuted	equals document	-
+wx	5	WMTMStore	(CheckUpdates WindowView)	Days	Refuted	Refuted	equals document	-
+wx	10	WMTMRelease	(CheckNow CarriedIndex)	Days	Refuted	Refuted	equals document	-
+wx	14	WMTMRelease	(CheckNow TwoForThree)	Days	Refuted	Refuted	equals document	-

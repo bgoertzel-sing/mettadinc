@@ -14,10 +14,10 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ex2 (doc03 ex2) | 0 | 0 | 0 | 0 | 0 |
 | ex3 (doc03 ex3) | 0 | 0 | 0 | 8 | 8 |
 | ex4 (doc03 ex4) | 0 | 0 | 0 | 0 | 0 |
-| ls (doc05) | 0 | 1 | 18 | 0 | 19 |
+| ls (doc05) | 0 | 1 | 0 | 9 | 10 |
 | mg (doc04) | 0 | 0 | 0 | 45 | 45 |
-| wx (doc06) | 0 | 0 | 4 | 0 | 4 |
-| all | 0 | 4 | 22 | 62 | 88 |
+| wx (doc06) | 0 | 0 | 0 | 0 | 0 |
+| all | 0 | 4 | 0 | 71 | 75 |
 
 ## Rows
 
@@ -43,25 +43,16 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ex3 | 18 | SkillShare | `(CheckKernelCoherence (Output SaturatedCopied Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
 | ex3 | 19 | SkillShare | `(CheckKernelCoherence (Output SaturatedTransported Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
 | ex3 | 28 | SkillShareDock | `(CheckKernelCoherence (Output DockSaturated Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
-| ls | 4 | LiveOpenItems | `(CheckNow WindowView)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 5 | LiveOpenItems | `(CheckUpdates WindowView)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
 | ls | 10 | LiveEvidence | `(CheckStatistic FirstOrMore (Method Symbolic))` | b | library BoundedSets (Decision 4: "Parallel and BoundedSets still wait") | - |
-| ls | 11 | LiveGoals | `(CheckNow DaysLeft)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 12 | LiveGoals | `(CheckNow NagForDays)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 13 | LiveGoals | `(CheckNow BenFirst)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 14 | LiveGoals | `(CheckNow NagForBenFirst)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 15 | LiveGoals | `(CheckNow Cap3)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 16 | LiveGoals | `(CheckNow NagForCap3)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 18 | LiveGoals | `(CheckNow TwoForBoth)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 21 | LiveArbitration | `(CheckSimulation StutterWeighted)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 22 | LiveArbitration | `(CheckSimulation StutterNormFirst)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 23 | LiveArbitration | `(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 24 | LiveArbitration | `(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 26 | LiveMotivation | `(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 27 | LiveMotivation | `(CheckBlockPartition SafeFloor (Of FloorWatch))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 28 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 29 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| ls | 30 | LiveMotivation | `(CheckImplementation OrderSwapSettled (Grade 1 0))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
+| ls | 21 | LiveArbitration | `(CheckSimulation StutterWeighted)` | d | symbolic CheckSimulation over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
+| ls | 22 | LiveArbitration | `(CheckSimulation StutterNormFirst)` | d | symbolic CheckSimulation over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
+| ls | 23 | LiveArbitration | `(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))` | d | symbolic CheckSafety over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
+| ls | 24 | LiveArbitration | `(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))` | d | symbolic CheckSafety over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
+| ls | 26 | LiveMotivation | `(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))` | d | symbolic CheckBlockPartition on real states: the inductive-invariant check (W05 l.1869-1879) and, for Refuted, a bounded search for a reachable run | 2-3 days |
+| ls | 27 | LiveMotivation | `(CheckBlockPartition SafeFloor (Of FloorWatch))` | d | symbolic CheckBlockPartition on real states: the inductive-invariant check (W05 l.1869-1879) and, for Refuted, a bounded search for a reachable run | 2-3 days |
+| ls | 28 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
+| ls | 29 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
+| ls | 30 | LiveMotivation | `(CheckImplementation OrderSwapSettled (Grade 1 0))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
 | mg | 12 | ContextBlock | `(CheckNow RecencyF)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
 | mg | 13 | ContextBlock | `(CheckNow RecencyO)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
 | mg | 14 | ContextBlock | `(CheckNow RecencyA)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
@@ -107,7 +98,3 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | mg | 87 | MotivationGrid | `(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
 | mg | 88 | MotivationGrid | `(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
 | mg | 89 | MotivationGrid | `(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
-| wx | 4 | WMTMStore | `(CheckNow WindowView)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| wx | 5 | WMTMStore | `(CheckUpdates WindowView)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| wx | 10 | WMTMRelease | `(CheckNow CarriedIndex)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| wx | 14 | WMTMRelease | `(CheckNow TwoForThree)` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |

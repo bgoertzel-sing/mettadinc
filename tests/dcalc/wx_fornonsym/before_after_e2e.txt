@@ -1,0 +1,42 @@
+| document | mode | before (start c189a58) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Conditional 9, Estimated 6, InvalidInput 2, Unsupported 19 | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Unsupported 4 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ls	beyond	4	LiveOpenItems	(CheckNow WindowView)	Unsupported	Refuted	Refuted	obligation now suggest fails; the witness was replayed by evaluation	equals document
+ls	beyond	5	LiveOpenItems	(CheckUpdates WindowView)	Unsupported	Refuted	Refuted	obligation update wait fails; the witness was replayed by evaluation	equals document
+ls	beyond	11	LiveGoals	(CheckNow DaysLeft)	Unsupported	Conditional	Conditional	1 obligations over the symbolic carrier, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	12	LiveGoals	(CheckNow NagForDays)	Unsupported	Refuted	Refuted	obligation now days fails; the witness was replayed by evaluation	equals document
+ls	beyond	13	LiveGoals	(CheckNow BenFirst)	Unsupported	Conditional	Conditional	1 obligations over the symbolic carrier, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	14	LiveGoals	(CheckNow NagForBenFirst)	Unsupported	Refuted	Refuted	obligation now first fails; the witness was replayed by evaluation	equals document
+ls	beyond	15	LiveGoals	(CheckNow Cap3)	Unsupported	Refuted	Refuted	obligation now nag fails; the witness was replayed by evaluation	equals document
+ls	beyond	16	LiveGoals	(CheckNow NagForCap3)	Unsupported	Refuted	Refuted	obligation now nag3 fails; the witness was replayed by evaluation	equals document
+ls	beyond	18	LiveGoals	(CheckNow TwoForBoth)	Unsupported	Refuted	Refuted	obligation now nag3 fails; the witness was replayed by evaluation	equals document
+ls	beyond	21	LiveArbitration	(CheckSimulation StutterWeighted)	Unsupported	Unsupported	Conditional	symbolic For (beyond release): CheckSimulation on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and CheckU	not answered
+ls	beyond	22	LiveArbitration	(CheckSimulation StutterNormFirst)	Unsupported	Unsupported	Conditional	symbolic For (beyond release): CheckSimulation on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and CheckU	not answered
+ls	beyond	23	LiveArbitration	(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))	Unsupported	Unsupported	Conditional	symbolic For (beyond release): CheckSafety on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and CheckUpdat	not answered
+ls	beyond	24	LiveArbitration	(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))	Unsupported	Unsupported	Refuted	symbolic For (beyond release): CheckSafety on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and CheckUpdat	not answered
+ls	beyond	26	LiveMotivation	(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Unsupported	Unsupported	Refuted	symbolic For (beyond release): CheckBlockPartition on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and Ch	not answered
+ls	beyond	27	LiveMotivation	(CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	Unsupported	Conditional	symbolic For (beyond release): CheckBlockPartition on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and Ch	not answered
+ls	beyond	28	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Unsupported	Unsupported	Conditional	symbolic For (beyond release): CheckImplementation on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and Ch	not answered
+ls	beyond	29	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Unsupported	Unsupported	Refuted	symbolic For (beyond release): CheckImplementation on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and Ch	not answered
+ls	beyond	30	LiveMotivation	(CheckImplementation OrderSwapSettled (Grade 1 0))	Unsupported	Unsupported	Conditional	symbolic For (beyond release): CheckImplementation on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and Ch	not answered
+wx	beyond	4	WMTMStore	(CheckNow WindowView)	Unsupported	Refuted	Refuted	obligation now suggest fails; the witness was replayed by evaluation	equals document
+wx	beyond	5	WMTMStore	(CheckUpdates WindowView)	Unsupported	Refuted	Refuted	obligation update wait fails; the witness was replayed by evaluation	equals document
+wx	beyond	10	WMTMRelease	(CheckNow CarriedIndex)	Unsupported	Refuted	Refuted	obligation now suggest fails; the witness was replayed by evaluation	equals document
+wx	beyond	14	WMTMRelease	(CheckNow TwoForThree)	Unsupported	Refuted	Refuted	obligation now nag fails; the witness was replayed by evaluation	equals document
+
+changed rows: 22; equals document 13, not answered 9

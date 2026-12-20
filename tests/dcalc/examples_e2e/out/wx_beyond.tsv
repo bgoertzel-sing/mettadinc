@@ -2,17 +2,17 @@ module	request	status	reason
 WMTMStore	(CheckStatistic EventStat (Method Symbolic))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMStore	(CheckStatistic JointStat (Method Symbolic))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMStore	(CheckStatistic NagIndex (Method Symbolic))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
-WMTMStore	(CheckNow WindowView)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
-WMTMStore	(CheckUpdates WindowView)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+WMTMStore	(CheckNow WindowView)	Refuted	obligation now suggest fails; the witness was replayed by evaluation
+WMTMStore	(CheckUpdates WindowView)	Refuted	obligation update wait fails; the witness was replayed by evaluation
 WMTMStore	(CheckStatistic Records (Method Lift))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMStore	(CheckStatistic EngineIndex (Method Lift))	Conditional	6 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMStore	(CheckStatistic NagIndexByKey (Method Lift))	Conditional	5 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMRelease	(CheckStatistic JointCarried (Method Symbolic))	InvalidInput	Statistic JointCarried lacks Step snooze (doc05 l.479: InvalidInput)
-WMTMRelease	(CheckNow CarriedIndex)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+WMTMRelease	(CheckNow CarriedIndex)	Refuted	obligation now suggest fails; the witness was replayed by evaluation
 WMTMRelease	(CheckStatistic RecordS (Method Symbolic))	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMRelease	(CheckStatistic JointS (Method Symbolic))	Conditional	8 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMRelease	(CheckStatistic NagTwoIndex (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
-WMTMRelease	(CheckNow TwoForThree)	Unsupported	Families: (For $v C) on a machine entry needs a symbol carrier C
+WMTMRelease	(CheckNow TwoForThree)	Refuted	obligation now nag fails; the witness was replayed by evaluation
 WMTMRelease	(CheckStatistic NagThreeIndex (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMRelease	(CheckStatistic RebuildFromRecords (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
 WMTMRelease	(CheckStatistic RebuildEngineIndex (Method Symbolic))	Conditional	7 obligations, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)
