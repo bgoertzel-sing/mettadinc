@@ -1,4 +1,4 @@
-# byte-diff of 367 tracked .metta files x 2 modes: before /hive/protomega/work/mg-lowering/bins/dcalc_before, after /hive/protomega/work/mg-lowering/bins/dcalc_after
+# byte-diff of 367 tracked .metta files x 2 modes: before /hive/protomega/work/mg-lowering/bins/dcalc_before, after /hive/protomega/work/mg-lowering/bins/dcalc_after2
 file	mode	line	request	status_before	status_after
 docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	12	ContextBlock (CheckNow RecencyF)	Unsupported	Refuted
 docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	13	ContextBlock (CheckNow RecencyO)	Unsupported	Refuted
@@ -105,15 +105,11 @@ docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	
 docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	78	ClaimArbitration (CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	Refuted
 docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	79	ClaimArbitration (CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	Checked
 docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	80	ClaimArbitration (CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	Refuted
-docs/review/inputs/mut_m7_partial.metta	beyond	1	Availability (CheckNow DefaultZero)	Refuted	InvalidInput
-docs/review/inputs/mut_m7_partial.metta	beyond	2	Availability (CheckNow Bias)	InvalidInput	InvalidInput
 tests/dcalc/m0_body_maps/fixtures/body_unsupported.metta	beyond	1	BU1 (CheckNow R)	Unsupported	Checked
 tests/dcalc/m0_body_maps/fixtures/body_unsupported.metta	beyond	2	BU2 (CheckNow R)	Unsupported	Checked
 tests/dcalc/m0_bool_observe/fixtures/bool_observe_gates.metta	beyond	23	BU1 (CheckNow RB)	Unsupported	Checked
 tests/dcalc/m0_gap_g/fixtures/gapg_negative.metta	beyond	9	NE1 (CheckNow R)	Unsupported	Checked
 tests/dcalc/m0_gap_g/fixtures/gapg_negative.metta	beyond	10	NU1 (CheckNow R)	Unsupported	Checked
-tests/dcalc/maprules/fixtures/m7_rules.metta	beyond	1	M7EncPartial (CheckNow Bias)	InvalidInput	InvalidInput
-tests/dcalc/maprules/fixtures/m7_rules.metta	beyond	3	M7EncCodomain (CheckNow Bias)	InvalidInput	InvalidInput
 tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	1	MgCanary (CheckNow NagAsNag)	Unsupported	Checked
 tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	2	MgCanary (CheckNow AntiAsNag)	Unsupported	Checked
 tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	3	MgCanary (CheckNow BothAsNag)	Unsupported	Refuted
@@ -131,8 +127,6 @@ tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	3	MgRelease AntiMemory	
 tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	4	MgRelease (CheckNow OpenAsOpen)	Unsupported	Checked
 tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	5	MgRelease (CheckNow AntiAsOpen)	Unsupported	Checked
 tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	6	MgRelease (CheckNow StAsOpen)	Unsupported	Checked
-tests/dcalc/review_fixes/fixtures/mut_m7_partial.metta	beyond	1	Availability (CheckNow DefaultZero)	Refuted	InvalidInput
-tests/dcalc/review_fixes/fixtures/mut_m7_partial.metta	beyond	2	Availability (CheckNow Bias)	InvalidInput	InvalidInput
 tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	10	Lamps (CheckInterpretation Shows NotShows)	Unsupported	Checked
 tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	8	WSC1 (CheckNow NagForDays)	Unsupported	Refuted
 tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	9	WSC1 (CheckNow BenFirst)	Unsupported	Checked
@@ -158,4 +152,4 @@ tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	48	WSC1 AntiNagMemory	Unsup
 tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	50	WSC1 (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Checked
 tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	53	WSC1 (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Refuted
 tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	54	WSC1 (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Checked
-# summary: 721 file-modes identical, 13 differ, 0 timed out (158 rows)
+# summary: 724 file-modes identical, 10 differ, 0 timed out (152 rows)
