@@ -1,0 +1,42 @@
+# byte-diff of 368 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxfn/dcalc_start, after /hive/protomega2/work/tmp/wxfn/dcalc_v2
+file	mode	line	request	status_before	status_after
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	4	LiveOpenItems (CheckNow WindowView)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	5	LiveOpenItems (CheckUpdates WindowView)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	11	LiveGoals (CheckNow DaysLeft)	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	12	LiveGoals (CheckNow NagForDays)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	13	LiveGoals (CheckNow BenFirst)	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	14	LiveGoals (CheckNow NagForBenFirst)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	15	LiveGoals (CheckNow Cap3)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	16	LiveGoals (CheckNow NagForCap3)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	18	LiveGoals (CheckNow TwoForBoth)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	26	LiveMotivation (CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	27	LiveMotivation (CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	28	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	29	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	30	LiveMotivation (CheckImplementation OrderSwapSettled (Grade 1 0))	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	4	LiveOpenItems (CheckNow WindowView)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	5	LiveOpenItems (CheckUpdates WindowView)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	11	LiveGoals (CheckNow DaysLeft)	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	12	LiveGoals (CheckNow NagForDays)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	13	LiveGoals (CheckNow BenFirst)	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	14	LiveGoals (CheckNow NagForBenFirst)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	15	LiveGoals (CheckNow Cap3)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	16	LiveGoals (CheckNow NagForCap3)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	18	LiveGoals (CheckNow TwoForBoth)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	26	LiveMotivation (CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	27	LiveMotivation (CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	28	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	29	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	30	LiveMotivation (CheckImplementation OrderSwapSettled (Grade 1 0))	Unsupported	Unsupported
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	1	FnCanary (CheckNow LowGate)	Unsupported	Conditional
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	2	FnCanary (CheckUpdates LowGate)	Unsupported	Refuted
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	3	FnCanary (CheckNow Exact)	Unsupported	Conditional
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	4	FnCanary (CheckUpdates Exact)	Unsupported	Conditional
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	5	FnCanary (CheckNow LowForHalf)	Unsupported	Refuted
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	6	FnCanary (CheckUpdates SwOnly)	Unsupported	InvalidInput
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	7	FnCanary (CheckUpdates SwGrow)	Unsupported	Unsupported
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	8	FnCanary (CheckUpdates Le5)	Unsupported	Refuted
+tests/dcalc/wx_fornonsym/fixtures/fn_canary.metta	beyond	9	FnCanary (MinimizeForQueries Pusher)	Unsupported	Unsupported
+tests/dcalc/wx_fornonsym/fixtures/fn_release.metta	beyond	1	FnRel (CheckNow R)	Unsupported	Conditional
+tests/dcalc/wx_fornonsym/fixtures/fn_release.metta	beyond	2	FnRel (CheckUpdates R)	Unsupported	Unsupported
+# summary: 732 file-modes identical, 4 differ, 0 timed out (39 rows)

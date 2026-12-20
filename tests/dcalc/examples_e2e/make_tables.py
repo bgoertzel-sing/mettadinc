@@ -105,6 +105,10 @@ def classify(rid, mode, st, reason, doc):
     # t-2026-12-19-mettadinc-wx-stats: with Statistics admitted, doc05/doc06 rows stop first at the Families (For $v C) symbol-carrier limit (For-nonsym is a stop-line of that order); name it before the generic carrier rule
     if st == 'Unsupported' and 'Families: (For $v C) on a machine entry needs a symbol carrier C' in reason:
         return 'GAP: Families (For $v C) on a machine entry needs a symbol carrier (For over a non-symbol carrier not implemented); Unsupported, not InvalidInput'
+    # t-2026-12-19-mettadinc-wx-for-nonsym: the symbolic-For path names a request it does not build (docs/FOR_SYMBOLIC.md)
+    m = re.match(r'symbolic For \(beyond release\): (\w+) on a machine with', reason)
+    if st == 'Unsupported' and m:
+        return 'GAP: symbolic For: %s over a non-symbol carrier not built (only CheckNow/CheckUpdates); Unsupported, not InvalidInput' % m.group(1)
     if 'Reach' in reason or 'carrier' in reason.lower(): return 'BUG: stochastic reader rejects Reach carrier (stoch.c:52)'
     if 'Import of unknown module' in reason: return 'CLI: release mode ignores LIBS (main.c:129)'
     m = re.search(r'library (\w+) is outside', reason)

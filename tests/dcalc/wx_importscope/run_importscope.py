@@ -71,7 +71,7 @@ rc, out = run(['is_gates.metta'], FX)
 report('Gates (release): %d results' % len(RELEASE), len(out) == len(RELEASE), len(out))
 for i, ((st, rs), l) in enumerate(zip(RELEASE, out)):
     report('Gates (release): %s as at the start commit (%s)' % (BEYOND[i][0], st), status(l) == st and reason(l) == rs, l[-300:])
-NEXT = 'Families: (For $v C) on a machine entry needs a symbol carrier C'
+NEXT = 'symbolic For (beyond release): '   # t-2026-12-19-mettadinc-wx-for-nonsym: was the Families For refusal; now the symbolic-For path names the unbuilt request (docs/FOR_SYMBOLIC.md)
 RAT = 'library RationalArith is outside the first release'
 for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
     rc, out = run(args + ['live_memory.metta', 'memory_goals.metta'], LS)
@@ -79,7 +79,8 @@ for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
     report('Ls (%s): 5 LiveArbitration rows (21-25)' % mode, len(arb) == 5, len(arb))
     for k, l in enumerate(arb[:4]):
         want = ('Unsupported', NEXT) if mode == 'beyond' else ('Unsupported', RAT)
-        report('Ls (%s): row %d %s, %s' % (mode, 21 + k, want[0], want[1][:40]), (status(l), reason(l)) == want, l[-300:])
+        ok = status(l) == want[0] and (reason(l).startswith(NEXT) and 'is not built' in reason(l) if mode == 'beyond' else reason(l) == want[1])
+        report('Ls (%s): row %d %s, %s' % (mode, 21 + k, want[0], want[1][:40]), ok, l[-300:])
     if len(arb) == 5:
         want = 'InvalidInput'
         report('Ls (%s): row 25 %s as at the start' % (mode, want), status(arb[4]) == want, arb[4][-200:])

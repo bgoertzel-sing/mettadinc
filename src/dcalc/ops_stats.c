@@ -797,3 +797,112 @@ Sx *dc_req_statistic(const Sx *all, const Sx *mod, const char *mn, const Sx *req
     (void)mark;
     return res;
 }
+
+/* ---------- T-FOR-NONSYM (worked examples step 15, beyond release only): CheckNow and
+ * CheckUpdates on a Representation whose machine has (For $v C) over a non-symbol carrier.
+ * The bound variable is universally quantified; each obligation's negation is decided by the
+ * procedure above (never by enumerating C).  W05 l.361-368, l.423-431; docs/FOR_SYMBOLIC.md ---------- */
+static void defect_obligations(St *s, const char *rq, const Sx *rd, Obl *o) {
+    const Sx *rm = modof(s, rd); s->cur = rm;
+    const char *mach = fsym(rd, "Of"); const Sx *ef = fld(rd, "Encode"), *enc = ef && ef->n == 2 ? ef->items[1] : NULL;
+    const Sx *md = mach ? decl(s, "Machine", mach) : NULL; const char *states = fsym(md, "States");
+    if (!md || !enc || !states) { st_fail(s, 2, "Representation %s: needs (Of <machine>) and (Encode <map>) naming declared ones", rd->items[1]->text); return; }
+    for (size_t j = 2; j < rd->n; j++) if (!sx_head_is(rd->items[j], "Of") && !sx_head_is(rd->items[j], "Encode")) {
+        st_fail(s, 1, "symbolic For: a Representation field other than Of and Encode (%s) is not built (ours, docs/FOR_SYMBOLIC.md)", lhead(rd->items[j])); return; }
+    const Sx *mm = modof(s, md); Ent ents[64]; char nm2[64];
+    if (entries(s, mach, "Merge", ents, 0, 0) > 0) { st_fail(s, 1, "symbolic For: a machine with Merge entries is not built (ours, docs/FOR_SYMBOLIC.md)"); return; }
+    if (s->bad) return;
+    if (!strcmp(rq, "CheckNow")) {   /* (R): e(x) = e(y) -> o_q(x) = o_q(y), every query q */
+        int nq = entries(s, mach, "Observe", ents, 0, 0);
+        for (int i = 0; i < nq && !s->bad; i++) {
+            const Sx *en = ents[i].ent, *om = modof(s, ents[i].owner);
+            if (en->n < 3) { st_fail(s, 2, "machine %s: a malformed Observe entry", mach); return; }
+            reset_vars(s); Env e = { 0 };
+            T *x = fresh_m(s, mm, states, "x"), *y = fresh_m(s, mm, states, "y"); if (s->bad) return;
+            T *dom = t_and2(s, member_m(s, mm, states, x), member_m(s, mm, states, y));
+            T *same = t_eq(s, call_map_in(s, rm, enc, &e, x), call_map_in(s, rm, enc, &e, y));
+            T *diff = t_not(s, t_eq(s, call_map_in(s, om, en->items[2], &e, x), call_map_in(s, om, en->items[2], &e, y)));
+            if (s->bad) return;
+            snprintf(nm2, sizeof nm2, "now %s", lhead(en->items[1])); run_obl(s, o, nm2, t_and2(s, t_and2(s, dom, same), diff));
+        }
+        return;
+    }
+    /* (U): closure of every action family first, then e(x) = e(y) -> e(T_a(x,p)) = e(T_a(y,p)) */
+    int ne = entries(s, mach, "Action", ents, 0, 0);
+    for (int pass = 0; pass < 2 && !s->bad; pass++)
+        for (int i = 0; i < ne && !s->bad; i++) {
+            const Sx *en = ents[i].ent, *om = modof(s, ents[i].owner);
+            if (en->n < 3) { st_fail(s, 2, "machine %s: a malformed Action entry", mach); return; }
+            reset_vars(s); Env e = { 0 }; T *pdom = bconst(s, 1);
+            T *x = fresh_m(s, mm, states, "x"), *y = pass ? fresh_m(s, mm, states, "y") : NULL;
+            for (size_t j = 3; j < en->n; j++) {
+                if (!sx_head_is(en->items[j], "For") || en->items[j]->n != 3 || en->items[j]->items[1]->kind != SX_SYM || en->items[j]->items[2]->kind != SX_SYM) {
+                    st_fail(s, 1, "symbolic For: an Action field other than (For $v C) is not built (ours)"); return; }
+                const char *v = en->items[j]->items[1]->text, *c = en->items[j]->items[2]->text;
+                T *pv = fresh_m(s, om, c, v); pdom = t_and2(s, pdom, member_m(s, om, c, pv)); bind(s, &e, v, pv); }
+            if (s->bad) return;
+            T *F, *tx = call_map_in(s, om, en->items[2], &e, x);
+            if (!pass) F = t_and2(s, t_and2(s, member_m(s, mm, states, x), pdom), t_not(s, member_m(s, mm, states, tx)));
+            else {
+                T *ty = call_map_in(s, om, en->items[2], &e, y);
+                T *dom = t_and2(s, t_and2(s, member_m(s, mm, states, x), member_m(s, mm, states, y)), pdom);
+                T *same = t_eq(s, call_map_in(s, rm, enc, &e, x), call_map_in(s, rm, enc, &e, y));
+                T *diff = t_not(s, t_eq(s, call_map_in(s, rm, enc, &e, tx), call_map_in(s, rm, enc, &e, ty)));
+                F = t_and2(s, t_and2(s, dom, same), diff); }
+            if (s->bad) return;
+            snprintf(nm2, sizeof nm2, "%s %s", pass ? "update" : "closed", lhead(en->items[1])); run_obl(s, o, nm2, F);
+        }
+}
+static Sx *defect_result(St *s, const char *mn, const char *rq, const Sx *rd) {
+    Obl o; memset(&o, 0, sizeof o); o.wi = -1;
+    { const Sx *sv = s->cur; defect_obligations(s, rq, rd, &o); s->cur = sv; }
+    if (s->bad == 2 && (!strcmp(s->err, "unknown carrier Int") || !strcmp(s->err, "unknown carrier Nat"))) {   /* a builtin type outside the fragment */
+        char r[400]; snprintf(r, sizeof r, "symbolic For: the carrier type %.40s is outside the dcalc-lra fragment (Rational, Bool, enumerated symbols); integer arithmetic is not built (ours, docs/FOR_SYMBOLIC.md)", s->err + 16);
+        return result("Unsupported", mn, r); }
+    if (s->bad) return result(s->bad == 2 ? "InvalidInput" : s->bad == 3 ? "Unknown" : "Unsupported", mn, s->err);
+    int unk = 0; for (int i = 0; i < o.nobl; i++) if (o.res[i] < 0) unk = 1;
+    int closed = o.wi >= 0 && !strncmp(o.name[o.wi], "closed ", 7);
+    const char *status = closed ? "InvalidInput" : o.wi >= 0 ? "Refuted" : !unk ? "Conditional" : "Unknown";
+    Sx *res = result(status, mn, NULL), *b = sx_find(res, "Binding", 1);
+    sx_push(b, L2("Subject", sx_sym(rd->items[1]->text))); sx_push(b, L2("Machine", sx_sym(fsym(rd, "Of"))));
+    sx_push(b, L2("Request", sx_sym(rq))); sx_push(b, L2("Method", sx_sym("SymbolicFor")));
+    Sx *ob = L2("Obligations", NULL);
+    for (int i = 0; i < o.nobl; i++) { Sx *e = sx_list(); sx_push(e, sx_str(o.name[i]));
+        sx_push(e, sx_sym(o.res[i] == 0 ? "Unsat" : o.res[i] == 1 ? "Sat" : "Unknown")); sx_push(ob, e); }
+    sx_push(res, ob);
+    if (o.wi >= 0) {
+        Sx *w = L2("Witness", L2("Obligation", sx_str(o.name[o.wi]))), *vals = L2("Values", NULL);
+        for (int i = 0; i < o.wnrv; i++) { Sx *e = sx_list(); sx_push(e, sx_str(o.wrvn[i])); sx_push(e, qval(o.wrv[i])); sx_push(vals, e); }
+        for (int i = 0; i < o.wnbv; i++) { Sx *e = sx_list(); sx_push(e, sx_str(o.wbvn[i]));
+            sx_push(e, o.wsym[i] ? sx_sym(o.wdom[i]->items[1 + o.wbv[i]]->text) : sx_sym(o.wbv[i] ? "True" : "False")); sx_push(vals, e); }
+        sx_push(w, vals); sx_push(res, w);
+        Sx *au = L2("Assurance", L2("Ground", sx_sym("Witness"))); sx_push(au, L2("Replayed", sx_sym("True"))); sx_push(res, au);
+        char r[240];
+        if (closed) snprintf(r, sizeof r, "obligation %s fails: the action leaves the States carrier (ours: the update defect needs maps into X); the witness was replayed by evaluation", o.name[o.wi]);
+        else snprintf(r, sizeof r, "obligation %s fails; the witness was replayed by evaluation", o.name[o.wi]);
+        sx_push(res, L2("Reason", sx_str(r)));
+    } else if (unk) {
+        char r[480]; snprintf(r, sizeof r, "an obligation reached a limit of the decision procedure: %s", s->err[0] ? s->err : "limit");
+        sx_push(res, L2("Reason", sx_str(r)));
+    } else {
+        Sx *a = L2("Assumptions", NULL), *tb = L2("TrustedBackend", sx_sym("dcalc-lra"));
+        sx_push(tb, sx_sym("stats-1")); sx_push(tb, sx_sym("FourierMotzkin")); sx_push(a, tb); sx_push(res, a);
+        Sx *au = L2("Assurance", L2("Ground", sx_sym("TrustedBackend"))); sx_push(au, L2("Replayed", sx_sym("False"))); sx_push(res, au);
+        char r[220]; snprintf(r, sizeof r, "%d obligations over the symbolic carrier, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)", o.nobl);
+        sx_push(res, L2("Reason", sx_str(r)));
+    }
+    return res;
+}
+Sx *dc_req_for_symbolic(const Sx *all, const Sx *mod, const char *mn, const Sx *req) {
+    St s; memset(&s, 0, sizeof s); s.all = all; s.mod = s.cur = mod;
+    const char *h = req->n && req->items[0]->kind == SX_SYM ? req->items[0]->text : "";
+    if (strcmp(h, "CheckNow") && strcmp(h, "CheckUpdates")) {
+        char r[300]; snprintf(r, sizeof r, "symbolic For (beyond release): %s on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and CheckUpdates are (docs/FOR_SYMBOLIC.md)", h);
+        return result("Unsupported", mn, r); }
+    if (req->n != 2 || req->items[1]->kind != SX_SYM) return NULL;
+    const Sx *rd = decl(&s, "Representation", req->items[1]->text);
+    if (!rd) return NULL;   /* not a Representation: keep the release path's answer */
+    Sx *res = defect_result(&s, mn, h, rd);
+    st_free_terms(&s);
+    return res;
+}
