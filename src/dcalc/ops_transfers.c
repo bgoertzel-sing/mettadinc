@@ -358,13 +358,88 @@ static Sx *th_subj(const char *hn) { return dc_form("Subject", dc_form("Transfer
 static Sx *th_fail(DcModule *m, const Sx *q, const char *hn, Sx *wit) {
     return dc_envelope(m, VERDICT_FAILS, 1, dc_claim_of(q, "Literal"), th_subj(hn), NULL, dc_form("Evidence", wit, NULL), NULL);
 }
+/* wx-ex3-graded: (GaugeFrom Member Symmetry ...) on a TransferHive (doc03 l.1931-1936, l.2131-2132, registry entry l.4476-4480):
+ * the gauge declared at one member is carried along the declared edges by conjugation, methods iota o g o iota^-1
+ * (doc03 l.1762-1763, oracle transport()) and states phi^-1 o g o phi (ours: the state part of the same conjugation;
+ * phi and iota must be bijections, otherwise Unsupported), and the transport around each declared Cycle must return the
+ * declared group.  On entry th_m[base] holds the closed declared group and every other member the identity group.
+ * Returns 0 (gauges filled), 1 (*wit = transport witness), -1 invalid, -2 unsupported. */
+static int th_conj(const ThEdge *E, const ThMem *A, const ThMem *B, const int *phinv, const int *ionv, int fwd, const Perm *p, Perm *q) {
+    if (fwd) { for (int a = 0; a < A->na; a++) q->a[E->iota[a]] = E->iota[p->a[a]]; for (int y = 0; y < B->ns; y++) q->s[y] = phinv[p->s[E->phi[y]]]; }
+    else     { for (int a = 0; a < A->na; a++) q->a[a] = ionv[p->a[E->iota[a]]];     for (int x = 0; x < A->ns; x++) q->s[x] = E->phi[p->s[phinv[x]]]; }
+    return 0;
+}
+static int th_gfrom(const DcModule *m, const Sx *d, int nm, int base, const char *hn, Sx **wit, char *why, size_t wn) {
+    static ThEdge E[TH_MAXE]; static int phinv[TH_MAXE][TH_MAXV], ionv[TH_MAXE][TH_MAXV]; static Perm tmp[TH_MAXG]; int ne = 0, reached[TH_MAXM] = {0};
+    for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Edge")) {
+        const Sx *x = d->items[i]; ThEdge *e = &E[ne];
+        if (x->n != 2) TR_FAIL(-1, "TransferHive %s: expected (Edge Transfer)", hn);
+        if (ne >= TH_MAXE) TR_FAIL(-2, "TransferHive %s: more than %d edges", hn, TH_MAXE);
+        int rc = tr_load(m, x->items[1], &e->t, why, wn); if (rc) return rc;
+        if ((e->src = th_mi(nm, e->t.a.name)) < 0 || (e->tgt = th_mi(nm, e->t.b.name)) < 0) TR_FAIL(-1, "TransferHive %s: Edge %s joins a non-member", hn, e->t.name);
+        if (th_tab(m, e->t.phi, e->t.b.xs, e->t.a.xs, e->phi) || th_tab(m, e->t.iota, e->t.a.ms, e->t.b.ms, e->iota)) TR_FAIL(-1, "TransferHive %s: Edge %s maps are not total", hn, e->t.name);
+        const ThMem *A = &th_m[e->src], *B = &th_m[e->tgt]; int hs[TH_MAXV] = {0}, ha[TH_MAXV] = {0}, bij = A->ns == B->ns && A->na == B->na;
+        for (int y = 0; bij && y < B->ns; y++) { if (hs[e->phi[y]]++) bij = 0; phinv[ne][e->phi[y]] = y; }
+        for (int a = 0; bij && a < A->na; a++) { if (ha[e->iota[a]]++) bij = 0; ionv[ne][e->iota[a]] = a; }
+        if (!bij) TR_FAIL(-2, "TransferHive %s: GaugeFrom transports a gauge by conjugation, which needs a bijective pullback and pushforward; Edge %s is not bijective", hn, e->t.name);
+        ne++;
+    }
+    reached[base] = 1;
+    for (int changed = 1; changed; ) {
+        changed = 0;
+        for (int e = 0; e < ne; e++) {
+            int fwd = reached[E[e].src] && !reached[E[e].tgt], bwd = !reached[E[e].src] && reached[E[e].tgt];
+            if (!fwd && !bwd) continue;
+            ThMem *A = &th_m[E[e].src], *B = &th_m[E[e].tgt], *F = fwd ? A : B, *T = fwd ? B : A;
+            for (int g = 0; g < F->ng; g++) th_conj(&E[e], A, B, phinv[e], ionv[e], fwd, &F->g[g], &T->g[g]);
+            T->ng = F->ng; reached[fwd ? E[e].tgt : E[e].src] = 1; changed = 1;
+        }
+    }
+    for (int i = 0; i < nm; i++) if (!reached[i]) TR_FAIL(-2, "TransferHive %s: GaugeFrom: member %s is not reached from %s along the declared edges", hn, th_m[i].sys.name, th_m[base].sys.name);
+    for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Cycle")) {
+        const Sx *x = d->items[i]; int k = (int)x->n - 1, cyc[TH_MAXM * 4] = {0}, ng;
+        if (k < 2 || k > TH_MAXM * 4) TR_FAIL(-1, "TransferHive %s: a Cycle needs 2 or more members", hn);
+        for (int j = 0; j < k; j++) if (x->items[j + 1]->kind != SX_SYM || (cyc[j] = th_mi(nm, x->items[j + 1]->text)) < 0) TR_FAIL(-1, "TransferHive %s: Cycle entry %d is not a member", hn, j + 1);
+        const ThMem *U = &th_m[cyc[0]]; ng = U->ng;
+        for (int g = 0; g < ng; g++) tmp[g] = U->g[g];
+        for (int j = 0; j < k; j++) {
+            int e = -1; for (int f = 0; f < ne && e < 0; f++) if (E[f].src == cyc[j] && E[f].tgt == cyc[(j + 1) % k]) e = f;
+            if (e < 0) TR_FAIL(-1, "TransferHive %s: no Edge from %s to %s on the Cycle", hn, th_m[cyc[j]].sys.name, th_m[cyc[(j + 1) % k]].sys.name);
+            for (int g = 0; g < ng; g++) { Perm q; th_conj(&E[e], &th_m[E[e].src], &th_m[E[e].tgt], phinv[e], ionv[e], 1, &tmp[g], &q); tmp[g] = q; }
+        }
+        int same = 1;
+        for (int g = 0; g < ng && same; g++) if (th_find(U, &tmp[g]) < 0) same = 0;
+        if (!same) {
+            Sx *ret = dc_form("Returned", NULL);
+            for (int g = 0; g < ng; g++) sx_push(ret, dc_form("Methods", th_ent(m, U->sys.ms, tmp[g].a), NULL));
+            Sx *dec = dc_form("Declared", NULL);
+            for (int g = 0; g < ng; g++) sx_push(dec, dc_form("Methods", th_ent(m, U->sys.ms, U->g[g].a), NULL));
+            *wit = dc_form("Witness", dc_form("GaugeTransport", sx_copy(x), NULL), dc_form("Member", dc_sym(U->sys.name), NULL), dec, ret, NULL);
+            return 1;
+        }
+    }
+    return 0;
+}
+/* the transported gauges as reported in the certificate: (TransportedGauges (Member (Methods (Entries ..)) ...) ...) */
+static Sx *th_gauges(const DcModule *m, int nm) {
+    Sx *r = dc_form("TransportedGauges", NULL);
+    for (int i = 0; i < nm; i++) {
+        Sx *g = dc_form(th_m[i].sys.name, NULL);
+        for (int k = 0; k < th_m[i].ng; k++) sx_push(g, dc_form("Methods", th_ent(m, th_m[i].sys.ms, th_m[i].g[k].a), NULL));
+        sx_push(r, g);
+    }
+    return r;
+}
 static Sx *tr_hive(DcRun *r, const Sx *q) {
     DcModule *m = r->m; char why[300]; int nm = 0, ne = 0, ovf = 0, ngen[TH_MAXM] = {0};
     if (q->n != 2 || q->items[1]->kind != SX_SYM) return dc_invalid(m, "CheckTransferHive: expected (CheckTransferHive Name)");
     const Sx *d = decl(m, "TransferHive", q->items[1]->text);
     if (!d) return dc_invalid(m, "CheckTransferHive: %s names no declared TransferHive", q->items[1]->text);
     const char *hn = d->items[1]->text;
-    if (kid(d, "GaugeFrom")) return dc_unsupported(m, "CheckTransferHive %s: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED)", hn);   /* WX-TRANSFER-2: never read as if absent */
+    int gfrom = -1; const Sx *gfd = kid(d, "GaugeFrom");   /* wx-ex3-graded: GaugeFrom, beyond only (the Hives library has no release) */
+    if (gfd && kid(d, "Gauge")) return dc_invalid(m, "CheckTransferHive %s: declare either (Gauge ...) fields or one (GaugeFrom ...), not both", hn);
+    { int ngf = 0; for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "GaugeFrom")) ngf++;
+      if (ngf > 1) return dc_invalid(m, "CheckTransferHive %s: more than one (GaugeFrom ...)", hn); }
     for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Member")) {
         const Sx *x = d->items[i];
         if (x->n != 2 || x->items[1]->kind != SX_SYM) return dc_invalid(m, "CheckTransferHive %s: expected (Member MethodSystem)", hn);
@@ -380,10 +455,11 @@ static Sx *tr_hive(DcRun *r, const Sx *q) {
         nm++;
     }
     if (nm < 2) return dc_invalid(m, "CheckTransferHive %s: needs at least two Members", hn);
-    for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Gauge")) {
+    for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Gauge") || sx_head_is(d->items[i], "GaugeFrom")) {
         const Sx *x = d->items[i]; int mi;
         if (x->n < 3 || !th_syms(x) || (mi = th_mi(nm, x->items[1]->text)) < 0)
-            return dc_invalid(m, "CheckTransferHive %s: expected (Gauge Member Symmetry ...) on a declared member", hn);
+            return dc_invalid(m, "CheckTransferHive %s: expected (%s Member Symmetry ...) on a declared member", hn, x->items[0]->text);
+        if (sx_head_is(x, "GaugeFrom")) gfrom = mi;
         ThMem *M = &th_m[mi];
         for (size_t g = 2; g < x->n; g++) {   /* WX-TRANSFER-2: (Gauge Member Symmetry ...), doc03 FullGauge: each symmetry generates the gauge group */
         const char *syn = x->items[g]->text; const Sx *sy = decl(m, "Symmetry", syn);
@@ -428,6 +504,12 @@ static Sx *tr_hive(DcRun *r, const Sx *q) {
         }
         ne++;
     }
+    if (gfrom >= 0) {   /* wx-ex3-graded: transport the declared gauge, then the usual checks run on the transported gauges */
+        Sx *wit = NULL; int grc = th_gfrom(m, d, nm, gfrom, hn, &wit, why, sizeof why);
+        if (grc == 1) return th_fail(m, q, hn, wit);
+        if (grc == -2) return dc_unsupported(m, "CheckTransferHive: %s", why);
+        if (grc) return dc_invalid(m, "CheckTransferHive: %s", why);
+    }
     for (int e = 0; e < ne; e++) {   /* intertwining: every gauge element on either end has a partner on the other */
         const ThEdge *E = &th_e[e]; const ThMem *A = &th_m[E->src], *B = &th_m[E->tgt];
         for (int side = 0; side < 2; side++) {
@@ -464,19 +546,21 @@ static Sx *tr_hive(DcRun *r, const Sx *q) {
     Sx *ord = dc_form("GaugeOrders", NULL);
     for (int i = 0; i < nm; i++) sx_push(ord, dc_form(th_m[i].sys.name, dc_int(th_m[i].ng), NULL));
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), th_subj(hn), hols,
-                       dc_form("Evidence", dc_form("ExactEdges", dc_int(ne), NULL), dc_form("Intertwined", dc_sym("True"), NULL), dc_form("Cycles", dc_int(ncyc), NULL), ord, NULL), NULL);
+                       dc_form("Evidence", dc_form("ExactEdges", dc_int(ne), NULL), dc_form("Intertwined", dc_sym("True"), NULL), dc_form("Cycles", dc_int(ncyc), NULL), ord, gfrom >= 0 ? th_gauges(m, nm) : NULL, NULL), NULL);
 }
 /* ---- KernelOf (spec 10.4, derived kernel hive of a transfer hive), crisp case.
- * Nodes are (member, state).  Member tolerance alpha(x, x') = 1 - max_m |r(x, m) - r(x', m)|; an Edge T (A -> B)
- * gives the correspondence c(x, y) = 1 - max_m |r_A(x, m) - r_B(y, iota m)|.  With (Saturate Gauge) the member
- * tolerance is alpha^G(x, x') = max over the gauge group g of 1 - max_m |r(x, m) - r(x', g m)|, and the cross block is
+ * Nodes are (member, state).  Member tolerance alpha(x, x') = 1 - max_m d(r(x, m), r(x', m)); an Edge T (A -> B)
+ * gives the correspondence c(x, y) = 1 - max_m d(r_A(x, m), r_B(y, iota m)), d = RewardLawTV (wx-ex3-graded, see kd).
+ * With (Saturate Gauge) the member tolerance is alpha^G(x, x') = max over the gauge group g of 1 - max_m d(r(x, m), r(x', g m)), and the cross block is
  * the crisp composite alpha_A o c o alpha_B.  Degrees other than 0/1 answer Unsupported (-2). */
 static int kd(const DcModule *m, const TrSys *A, int x, const TrSys *B, int y, const int *f, int *out) {
+    /* wx-ex3-graded: d is the RewardLawTV distance between response laws (spec Def 10.3 l.2851-2858, l.2784; doc03 oracle
+     * hive.py kernel_hive), 0/1 for point responses; it was the ExpectedReward distance |r - r'|, which is not doc03's reading
+     * (docs/EX3_GRADED_KERNEL.md).  A degree outside {0, 1} is outside Proposition 10.4 and answers -3, never rounded. */
     const DcCarrier *MA = &m->car[A->ms], *MB = &m->car[B->ms]; DcRat worst = rq(0, 1); int ovf = 0;
     for (size_t a = 0; a < MA->n; a++) {
-        DcRat p, q;
-        if (dc_sx_rat(tr_resp(m, A, m->car[A->xs].elems[x], MA->elems[a]), &p) || dc_sx_rat(tr_resp(m, B, m->car[B->xs].elems[y], MB->elems[f ? f[a] : (int)a]), &q)) return -2;
-        DcRat dd = dc_rat_abs(dc_rat_sub(p, q, &ovf));
+        DcRat dd;
+        if (tr_dist(0, tr_resp(m, A, m->car[A->xs].elems[x], MA->elems[a]), tr_resp(m, B, m->car[B->xs].elems[y], MB->elems[f ? f[a] : (int)a]), &dd, &ovf)) return -2;
         if (dc_rat_cmp(dd, worst) > 0) worst = dd;
     }
     if (ovf) return -2;
@@ -497,7 +581,8 @@ int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars
     const Sx *d = decl(m, "TransferHive", req->items[1]->text);
     if (!d) TR_FAIL(-1, "KernelOf: %s names no declared TransferHive", req->items[1]->text);
     const char *hn = d->items[1]->text;
-    if (kid(d, "GaugeFrom")) TR_FAIL(-2, "KernelOf %s: (GaugeFrom ...) is not evaluated by the transfer table engine (doc03 marks it PROPOSED)", hn);   /* WX-TRANSFER-2 */
+    int gfrom = -1;   /* wx-ex3-graded: (GaugeFrom ..) transported as in CheckTransferHive */
+    if (kid(d, "GaugeFrom") && kid(d, "Gauge")) TR_FAIL(-1, "KernelOf %s: declare either (Gauge ...) fields or one (GaugeFrom ...), not both", hn);
     for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Member")) {
         const Sx *x = d->items[i];
         if (x->n != 2 || x->items[1]->kind != SX_SYM) TR_FAIL(-1, "KernelOf %s: expected (Member MethodSystem)", hn);
@@ -512,9 +597,10 @@ int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars
     }
     if (nm < 2) TR_FAIL(-1, "KernelOf %s: needs at least two Members", hn);
     if (sat) {
-        for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Gauge")) {
+        for (size_t i = 2; i < d->n; i++) if (sx_head_is(d->items[i], "Gauge") || sx_head_is(d->items[i], "GaugeFrom")) {
             const Sx *x = d->items[i]; int mi, seen[TH_MAXV];
-            if (x->n < 3 || !th_syms(x) || (mi = th_mi(nm, x->items[1]->text)) < 0) TR_FAIL(-1, "KernelOf %s: expected (Gauge Member Symmetry ...)", hn);
+            if (x->n < 3 || !th_syms(x) || (mi = th_mi(nm, x->items[1]->text)) < 0) TR_FAIL(-1, "KernelOf %s: expected (%s Member Symmetry ...)", hn, x->items[0]->text);
+            if (sx_head_is(x, "GaugeFrom")) { if (gfrom >= 0) TR_FAIL(-1, "KernelOf %s: more than one (GaugeFrom ...)", hn); gfrom = mi; }
             ThMem *M = &th_m[mi];
         for (size_t g = 2; g < x->n; g++) {   /* WX-TRANSFER-2: (Gauge Member Symmetry ...), doc03 FullGauge: each symmetry generates the gauge group */
         const char *syn = x->items[g]->text; const Sx *sy = decl(m, "Symmetry", syn);
@@ -539,6 +625,11 @@ int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars
                 if (th_find(M, &p) < 0) { if (M->ng >= TH_MAXG) TR_FAIL(-2, "KernelOf %s: gauge group above %d elements", hn, TH_MAXG); M->g[M->ng++] = p; }
             }
         }
+        if (gfrom >= 0) {   /* wx-ex3-graded */
+            Sx *wit = NULL; int grc = th_gfrom(m, d, nm, gfrom, hn, &wit, why, wn);
+            if (grc == 1) { sx_free(wit); TR_FAIL(-2, "KernelOf %s: GaugeFrom: the gauge transported around a Cycle does not return the declared gauge (CheckTransferHive %s refutes it)", hn, hn); }
+            if (grc) return grc;
+        }
     }
     for (int a = 0; a < 64; a++) for (int b = 0; b < 64; b++) H[a][b] = -1;
     for (int i = 0; i < nm; i++) {
@@ -548,7 +639,7 @@ int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars
             for (int g = 0; g < (sat ? M->ng : 1); g++) {
                 rc = kd(m, &M->sys, x, &M->sys, y, M->g[g].a, &v);
                 if (rc == -2) TR_FAIL(-2, "KernelOf %s: member tolerances need rational responses", hn);
-                if (rc == -3) TR_FAIL(-2, "KernelOf %s: graded member tolerance (crisp 0/1 degrees only)", hn);
+                if (rc == -3) TR_FAIL(-2, "KernelOf %s: graded member tolerance (a degree outside {0, 1} is outside the hypotheses of Proposition 10.4)", hn);
                 best |= v;
             }
             al[i][x][y] = (unsigned char)best; H[base[i] + x][base[i] + y] = (signed char)best;
@@ -579,7 +670,7 @@ int dc_kernel_of(const DcModule *m, const Sx *req, const char **names, int *cars
         for (int a = 0; a < A->ns; a++) for (int b = 0; b < B->ns; b++) {
             rc = kd(m, &t.a, a, &t.b, b, iot, &v);
             if (rc == -2) TR_FAIL(-2, "KernelOf %s: correspondences need rational responses", hn);
-            if (rc == -3) TR_FAIL(-2, "KernelOf %s: graded correspondence on Edge %s (crisp 0/1 degrees only)", hn, t.name);
+            if (rc == -3) TR_FAIL(-2, "KernelOf %s: graded correspondence on Edge %s (a degree outside {0, 1} is outside the hypotheses of Proposition 10.4)", hn, t.name);
             cc[a][b] = (unsigned char)v;
         }
         for (int a = 0; a < A->ns; a++) for (int b = 0; b < B->ns; b++) {

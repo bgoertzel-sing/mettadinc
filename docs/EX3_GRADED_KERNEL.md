@@ -21,7 +21,9 @@ A grep for "kernel hive", "KernelOf", "GaugeFrom" and "response tolerance" finds
   `F(int(a != b))` for point rewards.
 
 Rule. KernelOf computes every degree with d = RewardLawTV, as the documents above write it. For point-valued responses
-this distance is 0 when the rewards are equal as rationals and 1 otherwise. Every degree is an exact rational.
+this distance is 0 when the rewards are equal as rationals and 1 otherwise.
+The engine's tr_dist(RewardLawTV) is the same distance CheckTransfer uses. It also compares non-rational rewards (by
+equality), so KernelOf no longer refuses them with "member tolerances need rational responses". Every degree is an exact rational.
 A degree outside {0, 1} (not reachable with point responses) answers Unsupported: "outside the hypotheses of
 Proposition 10.4". It is never rounded.
 
@@ -64,7 +66,9 @@ declared group, compared as groups.
 **ours**:
 - phi_T and iota_T must be bijections, otherwise Unsupported. The conjugation needs inverses.
 - (GaugeFrom ..) together with a (Gauge ..) field is InvalidInput, because the two declarations would compete.
-- The answer reports the transported generators per member in a (Gauges ...) certificate field.
+- The Checked answer reports every member's transported gauge group in an Evidence field
+  `(TransportedGauges (Member (Methods (Entries ..)) ..) ..)`. Only the method parts are shown, which keeps the answer
+  short; the state parts follow from phi.
 - Rather than a separate "transport consistency" status, an inconsistency answers Refuted with the cycle, the
   declared group and the returned group.
 
