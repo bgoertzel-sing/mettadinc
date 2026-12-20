@@ -1,0 +1,4 @@
+# dcalc-run-all at head 8251915, 2026-12-20 — run from mg-lowering wt
+# result: rc=2 at preflight; proof tools not present in this run env (no cadical/cake_lpr/prooftools.env under /hive/protomega, find maxdepth 7)
+# raw log:
+dcalc-run-all: DCALC_CADICAL and DCALC_CAKE_LPR must name the pinned proof tools (docs/PROOF-BACKEND.md)
