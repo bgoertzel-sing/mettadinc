@@ -50,7 +50,20 @@ instantiates them into fam-inst-*/fam-call-* maps. L1+L3 are what make those ins
 
 mg 24 now passes the Encode gate and stops at the M2 state cap: EvidenceMemory has 3^6 = 729 states, which
 is the same cause as mg 41/42 and is out of scope (step 15 RESIDUE: an M2 engine beyond 256 states).
-It stays in RESIDUE.md with this new reason. No other row changes status (checked across all 92).
+It stays in RESIDUE.md with this new reason.
+
+Rows outside the 25 that L3 also moves (disclosed; each has its own gate line in run_mg_lowering.py). L3 admits
+EvidenceMemory's Observe map eff, (To Nat) (W04 l.1207), so:
+
+| row | request | before | after | doc04 |
+|---|---|---|---|---|
+| mg 27 | (CheckNow CountsE) | Unsupported | Refuted | Refuted |
+| mg 34 | (CheckNow ProtectedE) | Unsupported | Refuted | Refuted |
+| mg 35 | (CheckUpdates ProvenanceAll) | Unsupported | Checked | Checked |
+| mg 36 | (CheckUpdates MinimalAll) | Unsupported | Checked | Checked |
+| mg 37, 39, 42 | (CheckBehavioral MinimalAll), EffMemory, FullMemory | Unsupported (eff refused) | Unsupported: more than 256 states | Table 5 |
+
+No other mg row changes status or reason, and in release mode no mg row changes at all (gate lines "Docs mg ...").
 
 ## Release mode
 
