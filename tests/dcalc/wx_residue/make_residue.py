@@ -32,16 +32,9 @@ RULES = [
 # Rows whose refusal names only the declaration (dcalc gives no finer reason): the piece is read from the module
 # source.  Keyed by (doc, row); the gate below checks that the refusal still has the expected terse form.
 ANNOT = {}
-for r in range(12, 24):
-    ANNOT[('mg', r)] = ('Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; ' + BODY, '1-2 days')
-ANNOT[('mg', 24)] = ('Encode map majority uses Lt in a Cases body, which the M2 lowering does not take (source reading)', '0.5-1 day')
-for r in (27, 34, 35, 36, 37):
-    ANNOT[('mg', r)] = ('the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading)', '0.5-1 day')
-ANNOT[('mg', 39)] = ANNOT[('mg', 27)]; ANNOT[('mg', 42)] = ANNOT[('mg', 27)]
-ANNOT[('mg', 60)] = ('Encode map nag-cap3 targets Bool; a (To Bool) map is lowered only as an Observe (as mg 57 and 61 say)', '0.5 day')
-ANNOT[('mg', 63)] = ('Machine BenFirstGoal: Map nag-ben-first: Body uses And (as mg 58 and 59 say); ' + BODY, '0.5-1 day')
-ANNOT[('mg', 69)] = ('Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not (as mg 68 says); ' + BODY, '0.5-1 day')
-ANNOT[('mg', 67)] = ('Encode map anti-nag targets Bool and its Body uses Not (as mg 68 says)', '0.5-1 day')
+# T-MG-LOWERING (t-2026-12-20-mettadinc-wx-mg-lowering) lowered mg 12-23, 57-61, 63, 67-69, 71, 74, 75 and, as a side
+# effect, 27, 34-36; mg 24, 37, 39 and 42 now reach the M2 state cap (RULES above).  Their annotations are removed:
+# none of these rows has a terse refusal any more.
 TERSE = r'^(\w+): (Representation|Machine) \S+ is outside the M[02] fragment$'
 
 def classify(doc, row, reason):

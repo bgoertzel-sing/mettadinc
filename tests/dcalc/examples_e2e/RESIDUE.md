@@ -15,9 +15,9 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ex3 (doc03 ex3) | 0 | 0 | 0 | 8 | 8 |
 | ex4 (doc03 ex4) | 0 | 0 | 0 | 0 | 0 |
 | ls (doc05) | 0 | 1 | 18 | 0 | 19 |
-| mg (doc04) | 0 | 0 | 0 | 45 | 45 |
+| mg (doc04) | 0 | 0 | 0 | 17 | 17 |
 | wx (doc06) | 0 | 0 | 4 | 0 | 4 |
-| all | 0 | 4 | 22 | 62 | 88 |
+| all | 0 | 4 | 22 | 34 | 60 |
 
 ## Rows
 
@@ -62,44 +62,16 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ls | 28 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
 | ls | 29 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
 | ls | 30 | LiveMotivation | `(CheckImplementation OrderSwapSettled (Grade 1 0))` | c | T-FOR-NONSYM: a For over a non-symbol carrier; approved by andy 12-19, step 15 builds it | - |
-| mg | 12 | ContextBlock | `(CheckNow RecencyF)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 13 | ContextBlock | `(CheckNow RecencyO)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 14 | ContextBlock | `(CheckNow RecencyA)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 15 | ContextBlock | `(CheckNow RelevanceF)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 16 | ContextBlock | `(CheckNow RelevanceO)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 17 | ContextBlock | `(CheckNow RelevanceA)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 18 | ContextBlock | `(CheckNow ProtectedF)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 19 | ContextBlock | `(CheckNow ProtectedO)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 20 | ContextBlock | `(CheckNow ProtectedA)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 21 | ContextBlock | `(CheckNow ConsumerF)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 22 | ContextBlock | `(CheckNow ConsumerO)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 23 | ContextBlock | `(CheckNow ConsumerA)` | d | Encode map block-* (ContextBlock) calls the parameterised maps block, hidden-slot, key and rank, with Switch, If, Le and And, in a Body; the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 1-2 days |
-| mg | 24 | EvidenceMemory | `(Defects MajorityC)` | d | Encode map majority uses Lt in a Cases body, which the M2 lowering does not take (source reading) | 0.5-1 day |
+| mg | 24 | EvidenceMemory | `(Defects MajorityC)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 25 | EvidenceMemory | `(CheckBehavioral CountsC)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 27 | EvidenceMemory | `(CheckNow CountsE)` | d | the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading) | 0.5-1 day |
 | mg | 30 | EvidenceMemory | `(CheckBehavioral DistinctR)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 32 | EvidenceMemory | `(CheckBehavioral ProtectedR)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 34 | EvidenceMemory | `(CheckNow ProtectedE)` | d | the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading) | 0.5-1 day |
-| mg | 35 | EvidenceMemory | `(CheckUpdates ProvenanceAll)` | d | the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading) | 0.5-1 day |
-| mg | 36 | EvidenceMemory | `(CheckUpdates MinimalAll)` | d | the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading) | 0.5-1 day |
-| mg | 37 | EvidenceMemory | `(CheckBehavioral MinimalAll)` | d | the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading) | 0.5-1 day |
+| mg | 37 | EvidenceMemory | `(CheckBehavioral MinimalAll)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 38 | EvidenceMemory | `ContraMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 39 | EvidenceMemory | `EffMemory` | d | the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading) | 0.5-1 day |
+| mg | 39 | EvidenceMemory | `EffMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 40 | EvidenceMemory | `RegenMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 41 | EvidenceMemory | `AnchorMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 42 | EvidenceMemory | `FullMemory` | d | the machine (Eff, or AllThree which observes eff) has the Observe map eff, (Min 2 (Add (seen ..) ..)): Min over map calls; the same module answers machines without eff (CountsR, DistinctR) (source reading) | 0.5-1 day |
-| mg | 57 | ItemGoals | `(CheckNow NagForDays)` | d | lowering: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port | 0.5-1 day |
-| mg | 58 | ItemGoals | `(CheckNow BenFirst)` | d | lowering: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies | 0.5-1 day |
-| mg | 59 | ItemGoals | `(CheckNow NagForBenFirst)` | d | lowering: Machine BenFirstGoal: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies | 0.5-1 day |
-| mg | 60 | ItemGoals | `(CheckNow Cap3)` | d | Encode map nag-cap3 targets Bool; a (To Bool) map is lowered only as an Observe (as mg 57 and 61 say) | 0.5 day |
-| mg | 61 | ItemGoals | `(CheckNow NagForCap3)` | d | lowering: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port | 0.5-1 day |
-| mg | 63 | ItemGoals | `BenFirstMemory` | d | Machine BenFirstGoal: Map nag-ben-first: Body uses And (as mg 58 and 59 say); the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 0.5-1 day |
-| mg | 67 | ItemGoals | `(CheckNow AntiAsNag)` | d | Encode map anti-nag targets Bool and its Body uses Not (as mg 68 says) | 0.5-1 day |
-| mg | 68 | ItemGoals | `(CheckNow NagForAntiNag)` | d | lowering: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies | 0.5-1 day |
-| mg | 69 | ItemGoals | `AntiNagMemory` | d | Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not (as mg 68 says); the M0 Body evaluator admits Tuple, Add and Mul only (model.c) | 0.5-1 day |
-| mg | 71 | ItemGoals | `(CheckInterpretation NagFollowUps BenFirstFollowUps)` | d | lowering: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies | 0.5-1 day |
-| mg | 74 | ItemGoals | `(CheckInterpretation NagFollowUps AntiNagFollowUps)` | d | lowering: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies | 0.5-1 day |
-| mg | 75 | ItemGoals | `(CheckInterpretation NagFollowUps AntiNagWaits)` | d | lowering: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies | 0.5-1 day |
+| mg | 42 | EvidenceMemory | `FullMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 83 | MotivationGrid | `(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
 | mg | 84 | MotivationGrid | `(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
 | mg | 85 | MotivationGrid | `(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
