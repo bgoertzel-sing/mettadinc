@@ -29,6 +29,7 @@ X is the machine's States carrier, and membership is given by its Product/Subset
 ## What answers Unsupported (with the reason)
 
 - A term outside the fragment: non-linear products of two variables, or a carrier form that is not All/Enum/Subset/Product. The doc05 arbitration rows are an example: their evidence update "multiplies the state variable c by the parameter lambda" (W05 l.1733-1735).
+- A carrier of type Int or Nat, for example a parameter `(For $k N)` with `(Carrier N (Of Int) (All))`. (ours: dcalc-lra is linear rational arithmetic. Integer arithmetic is not built, and reading Int as Rational would not be sound.)
 - A request other than CheckNow and CheckUpdates on such a machine: CheckSimulation, CheckSafety, CheckBlockPartition and CheckImplementation. These stay Unsupported with a reason naming the request. See RESIDUE.md for the next cause of each row.
 - A machine with Merge entries, or a Representation with fields other than Of and Encode (for example Under, a law). (ours: the documents give no symbolic reading of these in the For rows.)
 - Parallel and BoundedSets are still refused before this path is reached (Decision 4).
@@ -39,3 +40,13 @@ X is the machine's States carrier, and membership is given by its Product/Subset
 - The closure obligation in CheckUpdates. If it is satisfiable, the answer is InvalidInput with the replayed state and parameter. Reason: the update defect is defined only for maps into X, and the finite path refuses such a machine at admission.
 - The witness form `(Witness (Obligation ..) (Values (name value) ..))`, with values as exact rationals, Bools and symbols. It has the same form as the CheckStatistic witness. Our witnesses need not be the documents' hand-designed ones. W05 l.1194-1195 says the solvers "found others of the same shape".
 - The obligation names: `now q` for each query, and `closed a` and `update a` for each action family.
+
+## Gates
+
+- `tests/dcalc/wx_fornonsym/run_fornonsym.py` checks:
+  - a canary with known answers in both modes (`fixtures/fn_canary.metta`). `Le5` is refuted only by a parameter above 1000, so no finite prefix of the carrier finds it;
+  - a first-release fixture (`fn_release.metta`), whose release answer stays the Families refusal;
+  - the stop-lines (`fn_stoplines.metta`);
+  - the 22 document rows in both modes. Every Refuted witness is replayed independently by Ben's reference evaluator `ls_eval.py` on exact `Fraction` values (`replay_witness.py`);
+  - that the added code names no declaration of the documents.
+- Mutants: `tests/dcalc/wx_fornonsym/run_fornonsym_mutants.py`.
