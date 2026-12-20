@@ -1139,7 +1139,12 @@ static int admit_typed_map(DcModule *m, const Sx *d, const char *nm, char *err, 
         }
     }
     if (m->ntmap >= sizeof m->tmap / sizeof m->tmap[0]) return fail(err, es, "Map %s: too many maps", nm);
-    if (fr->kind == SX_SYM && typed_map_on(m, nm, dc_find_carrier(m, fr->text), -1, err, es) < 0) return -1;
+    if (fr->kind == SX_SYM && typed_map_on(m, nm, dc_find_carrier(m, fr->text), -1, err, es) < 0) {
+        /* T-MG-LOWERING: a base-To map (no carrier) that fails eager tabulation, e.g. a partial Cases map, keeps its
+         * pre-lowering refusal, so per-request handling (ops_m7 partial-Cases InvalidInput) is unchanged */
+        if (to->kind == SX_SYM && mg_base_to(m, to)) return fail(err, es, "Map %s: field To names no declared carrier (%s)", nm, to->text);
+        return -1;
+    }
     snprintf(m->tmap[m->ntmap++], DC_MAX_NAME, "%s", nm);
     return 0;
 }
