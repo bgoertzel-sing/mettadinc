@@ -1,0 +1,58 @@
+# T-MG-LOWERING: the 25 doc04 rows beyond release (t-2026-12-20-mettadinc-wx-mg-lowering)
+
+MeTTaDinC step 16. Base: main 68c5a15, which contains c189a58 (PR #87, WX-RESIDUE) and so is not stacked.
+Scope: `dcalc --beyond-release` only. With the flag off (release 1) every answer must be byte-identical.
+The "after" columns in the tables below come from a prototype run on 2026-12-20 and are confirmed again by the
+gates in step 4. W04 = docs/e0/docs/04_omega_memory_goals_part1/mettadinc_omega_memory_goals.txt (line).
+`ours` marks a choice made in this lowering that the document does not state.
+
+## Rows and first causes at 68c5a15 (beyond)
+
+Step 1 (tests/dcalc/mg_lowering/step1_rows.tsv) has the reported reasons. The table below gives the real first
+cause, found by tracing every skipped declaration.
+
+| rows | module | first cause at base | doc source |
+|---|---|---|---|
+| mg 12-23 | ContextBlock | block-recency/-relevance/-protected/-consumer: Body uses And; under them, the To Nat maps (fam-inst-k, *-rank) name no declared carrier | W04 l.990-1049 |
+| mg 24 | EvidenceMemory | Encode map majority is (To Symbol), which is no declared carrier | W04 l.1228-1231, 1261 |
+| mg 57, 60, 61, 67 | ItemGoals | the Encode maps nag, nag-cap3 and anti-nag are (To Bool), lowered only as an Observe port | W04 l.1617, 1652-1653 |
+| mg 58, 59, 63, 71 | ItemGoals | Map nag-ben-first: Body uses And | W04 l.1615-1616, 1620, 1629 |
+| mg 68, 69, 74, 75 | ItemGoals | Map anti-nag: Body uses Not | W04 l.1652-1656 |
+
+## Lowering (three rules, all gated by `mg_beyond(m)` = Crisp profile and `--beyond-release`)
+
+L1, crisp logic in Body maps (`ours`). A Crisp Body map is checked and evaluated with the Cases-body logic,
+which is If/Eq/And/Or/Not, plus Le/Lt through NatArith when the module uses it. Spec 5.4 reads (Body ($v) e)
+as the one-case map (Cases ($v e)), so a Body map gets the operators a Cases body already has. Before this,
+only Families instances (fam-inst-*) and Graded beyond-release maps had this. Evaluation is the existing
+eval_body, unchanged; tabulation does logic_on for these maps.
+
+L2, Bool Encode maps (`ours`). A (To Bool) map is accepted as the Encode map of a Representation, on the
+implicit Bool carrier. WX-GRADED already did this for Graded beyond release; the gate now holds for Crisp
+beyond release too. The map is tabulated on the machine's states, and its values must be True or False.
+
+L3, base-type To (`ours`). A map whose To is Nat, Int or Symbol, with no declared carrier of that name,
+takes the type-form path (spec 5.1 type-form To). It is tabulated where it is used, and its values are
+collected in the image carrier named by the type. A call's result is checked against the type itself, not
+the (growing) image carrier, so a value seen for the first time is admitted. Parameterised maps such as
+latest, block, rank, key and hidden-slot (W04 l.999-1037) are unchanged: the Families elaborator already
+instantiates them into fam-inst-*/fam-call-* maps. L1+L3 are what make those instances admissible.
+
+## Outcome (prototype, full memory_goals.metta, 92 rows)
+
+| rows | before | after | doc04 |
+|---|---|---|---|
+| mg 12-23 | Unsupported | as doc04 (Table 4) | Table 4 |
+| mg 57-61, 67, 68, 71, 74, 75 | Unsupported | as doc04 | Tables 6/7 |
+| mg 63 BenFirstMemory | Unsupported | Checked, 7 classes | 7 classes (Table 6) |
+| mg 69 AntiNagMemory | Unsupported | Checked, 4 classes | 4 classes (Table 6) |
+| mg 24 MajorityC (Defects) | Unsupported (Encode) | Unsupported: more than 256 states is outside the M2 table engine | Refuted |
+
+mg 24 now passes the Encode gate and stops at the M2 state cap: EvidenceMemory has 3^6 = 729 states, which
+is the same cause as mg 41/42 and is out of scope (step 15 RESIDUE: an M2 engine beyond 256 states).
+It stays in RESIDUE.md with this new reason. No other row changes status (checked across all 92).
+
+## Release mode
+
+Every rule tests dc_eval_beyond_release(), so release-1 lowering is unchanged. Step 5 byte-diffs every .metta
+in both modes.
