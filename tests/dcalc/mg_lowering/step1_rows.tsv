@@ -1,0 +1,25 @@
+12	ContextBlock	(CheckNow RecencyF)	Unsupported	CheckNow: Representation RecencyF is outside the M0 fragment
+13	ContextBlock	(CheckNow RecencyO)	Unsupported	CheckNow: Representation RecencyO is outside the M0 fragment
+14	ContextBlock	(CheckNow RecencyA)	Unsupported	CheckNow: Representation RecencyA is outside the M0 fragment
+15	ContextBlock	(CheckNow RelevanceF)	Unsupported	CheckNow: Representation RelevanceF is outside the M0 fragment
+16	ContextBlock	(CheckNow RelevanceO)	Unsupported	CheckNow: Representation RelevanceO is outside the M0 fragment
+17	ContextBlock	(CheckNow RelevanceA)	Unsupported	CheckNow: Representation RelevanceA is outside the M0 fragment
+18	ContextBlock	(CheckNow ProtectedF)	Unsupported	CheckNow: Representation ProtectedF is outside the M0 fragment
+19	ContextBlock	(CheckNow ProtectedO)	Unsupported	CheckNow: Representation ProtectedO is outside the M0 fragment
+20	ContextBlock	(CheckNow ProtectedA)	Unsupported	CheckNow: Representation ProtectedA is outside the M0 fragment
+21	ContextBlock	(CheckNow ConsumerF)	Unsupported	CheckNow: Representation ConsumerF is outside the M0 fragment
+22	ContextBlock	(CheckNow ConsumerO)	Unsupported	CheckNow: Representation ConsumerO is outside the M0 fragment
+23	ContextBlock	(CheckNow ConsumerA)	Unsupported	CheckNow: Representation ConsumerA is outside the M0 fragment
+24	EvidenceMemory	(Defects MajorityC)	Unsupported	Defects: Representation MajorityC is outside the M2 fragment
+57	ItemGoals	(CheckNow NagForDays)	Unsupported	CheckNow: Representation NagForDays is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
+58	ItemGoals	(CheckNow BenFirst)	Unsupported	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+59	ItemGoals	(CheckNow NagForBenFirst)	Unsupported	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+60	ItemGoals	(CheckNow Cap3)	Unsupported	CheckNow: Representation Cap3 is outside the M0 fragment
+61	ItemGoals	(CheckNow NagForCap3)	Unsupported	CheckNow: Representation NagForCap3 is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
+63	ItemGoals	BenFirstMemory	Unsupported	MinimizeForQueries: Machine BenFirstGoal is outside the M2 fragment
+67	ItemGoals	(CheckNow AntiAsNag)	Unsupported	CheckNow: Representation AntiAsNag is outside the M0 fragment
+68	ItemGoals	(CheckNow NagForAntiNag)	Unsupported	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+69	ItemGoals	AntiNagMemory	Unsupported	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment
+71	ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	CheckInterpretation: Consumer BenFirstFollowUps: Machine BenFirstGoal is outside the M2 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+74	ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	CheckInterpretation: Consumer AntiNagFollowUps: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+75	ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	CheckInterpretation: Consumer AntiNagWaits: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
