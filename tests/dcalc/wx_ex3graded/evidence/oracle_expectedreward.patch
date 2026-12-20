@@ -1,0 +1,20 @@
+--- docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/hive.py
++++ (ExpectedReward reading) hive.py
+@@ -104,7 +104,7 @@
+     G = {r.name: group_closure((gauges or {}).get(r.name, [])) for r in robots}
+     def alpha(r, x, xp, sat):
+         gs = G[r.name] if sat else ["id"]
+-        return max(1 - max(F(int(r.resp(x, m) != r.resp(xp, dir_map(g)[m]))) for m in DIRS) for g in gs)
++        return max(1 - max(abs(r.resp(x, m) - r.resp(xp, dir_map(g)[m])) for m in DIRS) for g in gs)
+     nodes = [(r.name, x) for r in robots for x in r.states]
+     rob = {r.name: r for r in robots}
+     A = {}
+@@ -117,7 +117,7 @@
+         i, j = t.src, t.tgt
+         for x in i.states:
+             for y in j.states:
+-                corr[(i.name, x, j.name, y)] = 1 - max(F(int(i.resp(x, m) != j.resp(y, t.iota[m]))) for m in DIRS)
++                corr[(i.name, x, j.name, y)] = 1 - max(abs(i.resp(x, m) - j.resp(y, t.iota[m])) for m in DIRS)
+     def raw(a, b):
+         (i, x), (j, y) = a, b
+         if i == j:
