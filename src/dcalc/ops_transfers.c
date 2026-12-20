@@ -411,9 +411,9 @@ static int th_gfrom(const DcModule *m, const Sx *d, int nm, int base, const char
         for (int g = 0; g < ng && same; g++) if (th_find(U, &tmp[g]) < 0) same = 0;
         if (!same) {
             Sx *ret = dc_form("Returned", NULL);
-            for (int g = 0; g < ng; g++) sx_push(ret, dc_form("Methods", th_ent(m, U->sys.ms, tmp[g].a), NULL));
+            for (int g = 0; g < ng; g++) sx_push(ret, dc_form("Element", dc_form("States", th_ent(m, U->sys.xs, tmp[g].s), NULL), dc_form("Methods", th_ent(m, U->sys.ms, tmp[g].a), NULL), NULL));
             Sx *dec = dc_form("Declared", NULL);
-            for (int g = 0; g < ng; g++) sx_push(dec, dc_form("Methods", th_ent(m, U->sys.ms, U->g[g].a), NULL));
+            for (int g = 0; g < ng; g++) sx_push(dec, dc_form("Element", dc_form("States", th_ent(m, U->sys.xs, U->g[g].s), NULL), dc_form("Methods", th_ent(m, U->sys.ms, U->g[g].a), NULL), NULL));
             *wit = dc_form("Witness", dc_form("GaugeTransport", sx_copy(x), NULL), dc_form("Member", dc_sym(U->sys.name), NULL), dec, ret, NULL);
             return 1;
         }
