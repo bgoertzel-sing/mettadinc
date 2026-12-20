@@ -318,11 +318,46 @@ def gauge(M, th, nm, S):
                 p = (tuple(s[dict(zip(S['X'], gs))[x_]] for x_ in S['X']), tuple(a[dict(zip(S['A'], ga))[m]] for m in S['A']))
                 if p not in G: G.add(p); grow = True
     return [(dict(zip(S['X'], gs)), dict(zip(S['A'], ga))) for gs, ga in G]
+def gauge_from(M, th, mem, S):
+    """wx-ex3-graded (doc03 l.1931-1936, registry GaugeFrom): the gauge declared at one member, carried along every declared
+    edge by conjugation (methods iota g iota^-1, states phi^-1 g phi), forward or backward from members already reached;
+    None if a member is not reached, an edge map is not a bijection, or the transport around a declared cycle does not
+    return the declared group.  Written separately from the engine's th_gfrom."""
+    gfs = [x for x in th[2:] if head(x) == 'GaugeFrom']; need(len(gfs) == 1, 'one GaugeFrom')
+    base = gfs[0][1]
+    G = {base: gauge(M, ['TransferHive', th[1], ['Gauge'] + list(gfs[0][1:])], base, S[base])}
+    if G[base] is None: return None
+    E = [tload(M, x[1]) for x in th[2:] if head(x) == 'Edge']
+    for T in E:   # edge maps may be lazy (LMap): tabulate them on the target states / source methods first
+        T['phi'] = {y: T['phi'][y] for y in S[T['bn']]['X']}; T['iota'] = {m: T['iota'][m] for m in S[T['an']]['A']}
+    for T in E:
+        if sorted(T['phi'].values(), key=repr) != sorted(S[T['an']]['X'], key=repr) or sorted(T['iota'].values(), key=repr) != sorted(S[T['bn']]['A'], key=repr): return None
+    def fwd(T, g):
+        s, a = g; pinv = {v: k for k, v in T['phi'].items()}
+        return ({y: pinv[s[T['phi'][y]]] for y in T['phi']}, {T['iota'][m]: T['iota'][a[m]] for m in a})
+    def bwd(T, g):
+        s, a = g; pinv = {v: k for k, v in T['phi'].items()}; iinv = {v: k for k, v in T['iota'].items()}
+        return ({x: T['phi'][s[pinv[x]]] for x in pinv}, {m: iinv[a[T['iota'][m]]] for m in T['iota']})
+    grow = True
+    while grow:
+        grow = False
+        for T in E:
+            if T['an'] in G and T['bn'] not in G: G[T['bn']] = [fwd(T, g) for g in G[T['an']]]; grow = True
+            elif T['bn'] in G and T['an'] not in G: G[T['an']] = [bwd(T, g) for g in G[T['bn']]]; grow = True
+    if any(n not in G for n in mem): return None
+    for x in th[2:]:
+        if head(x) != 'Cycle': continue
+        cyc = x[1:]; cur = G[cyc[0]]
+        for j in range(len(cyc)):
+            T = next(T for T in E if T['an'] == cyc[j] and T['bn'] == cyc[(j + 1) % len(cyc)]); cur = [fwd(T, g) for g in cur]
+        if any(g not in G[cyc[0]] for g in cur): return None
+    return G
 def thive(M, name):
     """own verdict for a transfer hive: (coherent, {cycle tuple: (state map, method map)})"""
     th = M.raw[('TransferHive', name)]; mem = [x[1] for x in th[2:] if head(x) == 'Member']; S = {n: msys(M, n) for n in mem}
     G = {n: gauge(M, th, n, S[n]) for n in mem}
-    if any(g is None for g in G.values()): return False, {}
+    if any(head(x) == 'GaugeFrom' for x in th[2:]): G = gauge_from(M, th, mem, S)   # wx-ex3-graded
+    if G is None or any(g is None for g in G.values()): return False, {}
     E = [tload(M, x[1]) for x in th[2:] if head(x) == 'Edge']
     for T in E:
         need(T['an'] in S and T['bn'] in S, 'edge joins a non-member')
@@ -353,13 +388,15 @@ def kernel_of(M, kreq):
     th = M.raw[('TransferHive', kreq[1])]; sat = any(head(o) == 'Saturate' for o in kreq[2:])
     mem = [x[1] for x in th[2:] if head(x) == 'Member']; S = {n: msys(M, n) for n in mem}
     G = {n: (gauge(M, th, n, S[n]) if sat else [({x: x for x in S[n]['X']}, {m: m for m in S[n]['A']})]) for n in mem}
+    if sat and any(head(x) == 'GaugeFrom' for x in th[2:]):   # wx-ex3-graded
+        G = gauge_from(M, th, mem, S); need(G is not None, 'GaugeFrom transport around a cycle does not return the declared gauge')
     need(all(g is not None for g in G.values()), 'declared gauge is not a symmetry')
-    al = {n: {(x, y): max(1 - max(abs(S[n]['r'][(x, m)] - S[n]['r'][(y, g[1][m])]) for m in S[n]['A']) for g in G[n]) for x in S[n]['X'] for y in S[n]['X']} for n in mem}
+    al = {n: {(x, y): max(1 - max(tdist('RewardLawTV', S[n]['r'][(x, m)], S[n]['r'][(y, g[1][m])]) for m in S[n]['A']) for g in G[n]) for x in S[n]['X'] for y in S[n]['X']} for n in mem}   # wx-ex3-graded: d = RewardLawTV (spec Def 10.3, doc03 oracle)
     H = {((n, x), (n, y)): v for n in mem for (x, y), v in al[n].items()}
     for x in th[2:]:
         if head(x) != 'Edge': continue
         T = tload(M, x[1]); i, j = T['an'], T['bn']
-        c = {(u, v): 1 - max(abs(S[i]['r'][(u, m)] - S[j]['r'][(v, T['iota'][m])]) for m in S[i]['A']) for u in S[i]['X'] for v in S[j]['X']}
+        c = {(u, v): 1 - max(tdist('RewardLawTV', S[i]['r'][(u, m)], S[j]['r'][(v, T['iota'][m])]) for m in S[i]['A']) for u in S[i]['X'] for v in S[j]['X']}
         for u in S[i]['X']:
             for v in S[j]['X']:
                 k = max(min(al[i][(u, p)], c[(p, q)], al[j][(q, v)]) for p in S[i]['X'] for q in S[j]['X']) if sat else c[(u, v)]

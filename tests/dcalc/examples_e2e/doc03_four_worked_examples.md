@@ -92,13 +92,13 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex3 | 10 | SkillShare | `(CheckTransferHive FullGauge)` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 11 | SkillShare | `(CheckTransferHive Copied)` | Refuted | doc03 Table 14 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 12 | SkillShare | `(CheckTransferHive Transported)` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
-| ex3 | 13 | SkillShare | `(CheckTransferHive FromBase)` | Checked | doc03 Table 14 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckTransferHive FromBase: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED) |
-| ex3 | 14 | SkillShare | `(CheckKernelCoherence (Output Unsaturated Hive))` | Refuted (incoherent) | doc03 s5.6 l.1943 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only) |
-| ex3 | 15 | SkillShare | `(Holonomy (Output Unsaturated Hive) (Cycle A B C))` | value: exceeds tolerance at 12 pairs (no status word) | doc03 s5.6 l.1945 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | Holonomy: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only) |
-| ex3 | 16 | SkillShare | `(ConsensusCost (Output Unsaturated Hive))` | value: 4/147 (no status word) | doc03 s5.6 l.1946 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | ConsensusCost: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only) |
-| ex3 | 17 | SkillShare | `(CheckKernelCoherence (Output SaturatedFull Hive))` | Checked (coherent) | doc03 s5.6 l.1949 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only) |
-| ex3 | 18 | SkillShare | `(CheckKernelCoherence (Output SaturatedCopied Hive))` | Refuted (incoherent) | doc03 s5.6 l.1950 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only) |
-| ex3 | 19 | SkillShare | `(CheckKernelCoherence (Output SaturatedTransported Hive))` | Checked (coherent) | doc03 s5.6 l.1949 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only) |
+| ex3 | 13 | SkillShare | `(CheckTransferHive FromBase)` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
+| ex3 | 14 | SkillShare | `(CheckKernelCoherence (Output Unsaturated Hive))` | Refuted (incoherent) | doc03 s5.6 l.1943 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
+| ex3 | 15 | SkillShare | `(Holonomy (Output Unsaturated Hive) (Cycle A B C))` | value: exceeds tolerance at 12 pairs (no status word) | doc03 s5.6 l.1945 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
+| ex3 | 16 | SkillShare | `(ConsensusCost (Output Unsaturated Hive))` | value: 4/147 (no status word) | doc03 s5.6 l.1946 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
+| ex3 | 17 | SkillShare | `(CheckKernelCoherence (Output SaturatedFull Hive))` | Checked (coherent) | doc03 s5.6 l.1949 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
+| ex3 | 18 | SkillShare | `(CheckKernelCoherence (Output SaturatedCopied Hive))` | Refuted (incoherent) | doc03 s5.6 l.1950 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
+| ex3 | 19 | SkillShare | `(CheckKernelCoherence (Output SaturatedTransported Hive))` | Checked (coherent) | doc03 s5.6 l.1949 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 20 | SkillShare | `SkillRoundTrip` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 21 | SkillShare | `UpRoundTrip` | Checked | doc03 Table 14 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 22 | SkillShareDock | `(CheckTransfer CAold)` | Refuted | doc03 Table 12 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
@@ -107,7 +107,7 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex3 | 25 | SkillShareDock | `(CheckTransferHive StaleGauge)` | Refuted | doc03 Table 12 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 26 | SkillShareDock | `(CheckTransferHive OldLibrary)` | Refuted | doc03 Table 12 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 27 | SkillShareDock | `(CheckTransferHive Docking)` | Checked | doc03 Table 12 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
-| ex3 | 28 | SkillShareDock | `(CheckKernelCoherence (Output DockSaturated Hive))` | Checked | doc03 Table 12 | Unsupported | Unsupported | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | UNCLASSIFIED | CheckKernelCoherence: KernelOf Docking: graded member tolerance (crisp 0/1 degrees only) |
+| ex3 | 28 | SkillShareDock | `(CheckKernelCoherence (Output DockSaturated Hive))` | Checked | doc03 Table 12 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 29 | PalletBay | `(CheckTransfer ACp)` | Refuted | doc03 Table 13 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 30 | PalletBay | `(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))` | Checked | doc03 Table 13 | Unsupported | Checked | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
 | ex3 | 31 | PalletBay | `(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))` | Refuted | doc03 Table 13 | Unsupported | Refuted | match: doc03 s2.6 says ex3 is a M6 target, Unsupported in the first release | match |  |
@@ -153,9 +153,9 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 - beyond GAP: 7
 - beyond GATED: 3
-- beyond UNCLASSIFIED: 21
-- beyond VALUE: 13
-- beyond match: 100
+- beyond UNCLASSIFIED: 13
+- beyond VALUE: 15
+- beyond match: 106
 - release GAP: 9
 - release GATED: 61
 - release match: 74

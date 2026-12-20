@@ -12,12 +12,12 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 |---|---|---|---|---|---|
 | ex1 (doc03 ex1) | 0 | 3 | 0 | 9 | 12 |
 | ex2 (doc03 ex2) | 0 | 0 | 0 | 0 | 0 |
-| ex3 (doc03 ex3) | 0 | 0 | 0 | 8 | 8 |
+| ex3 (doc03 ex3) | 0 | 0 | 0 | 0 | 0 |
 | ex4 (doc03 ex4) | 0 | 0 | 0 | 0 | 0 |
 | ls (doc05) | 0 | 1 | 0 | 9 | 10 |
 | mg (doc04) | 0 | 0 | 0 | 45 | 45 |
 | wx (doc06) | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 4 | 0 | 71 | 75 |
+| all | 0 | 4 | 0 | 63 | 67 |
 
 ## Rows
 
@@ -35,14 +35,6 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ex1 | 54 | ReceiptLedger | `(CheckImplementation ThreeWay (Grade 1 0))` | d | a fork-union Map as Ideal/Actual in CheckImplementation (the implementation engine takes single-state maps) | 1-2 days |
 | ex1 | 55 | ReceiptLedger | `(CheckImplementation ThreeWayClean (Grade 1 0))` | d | a fork-union Map as Ideal/Actual in CheckImplementation (the implementation engine takes single-state maps) | 1-2 days |
 | ex1 | 57 | ReceiptLedger | `(CheckBehavioral Compacted (Within (Rat 1 10)))` | d | behavioral (word) defects on a machine with Merge ports: the M2 words are Action words; the documents give no word semantics for Merge | 1-2 days once the semantics is written |
-| ex3 | 13 | SkillShare | `(CheckTransferHive FromBase)` | d | (GaugeFrom ..) in the transfer table engine: a gauge transported from one member | 1-2 days |
-| ex3 | 14 | SkillShare | `(CheckKernelCoherence (Output Unsaturated Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
-| ex3 | 15 | SkillShare | `(Holonomy (Output Unsaturated Hive) (Cycle A B C))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
-| ex3 | 16 | SkillShare | `(ConsensusCost (Output Unsaturated Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
-| ex3 | 17 | SkillShare | `(CheckKernelCoherence (Output SaturatedFull Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
-| ex3 | 18 | SkillShare | `(CheckKernelCoherence (Output SaturatedCopied Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
-| ex3 | 19 | SkillShare | `(CheckKernelCoherence (Output SaturatedTransported Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
-| ex3 | 28 | SkillShareDock | `(CheckKernelCoherence (Output DockSaturated Hive))` | d | graded member tolerances in KernelOf: the kernel engines take crisp 0/1 degrees only | 2-3 days |
 | ls | 10 | LiveEvidence | `(CheckStatistic FirstOrMore (Method Symbolic))` | b | library BoundedSets (Decision 4: "Parallel and BoundedSets still wait") | - |
 | ls | 21 | LiveArbitration | `(CheckSimulation StutterWeighted)` | d | symbolic CheckSimulation over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
 | ls | 22 | LiveArbitration | `(CheckSimulation StutterNormFirst)` | d | symbolic CheckSimulation over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
