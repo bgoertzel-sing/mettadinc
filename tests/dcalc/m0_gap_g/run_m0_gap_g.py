@@ -93,6 +93,9 @@ NEG = {
     'NU1': ('Unsupported', 'Observe live: Map live: Body uses Eq, an operator outside the M0 fragment'),
     'NU2': ('Unsupported', 'Observe live: Map live: Cases row 0 uses an operator outside the M0 fragment'),
 }
+# t-2026-12-20-mettadinc-wx-mg-lowering (docs/MG-LOWERING.md, L1 Body logic / L2 Bool Encode): beyond release only,
+# NE1 (Bool Encode map) and NU1 (Eq in a Body) are now lowered and answer Checked; release keeps the refusal above.
+MG_LOWERED = {'NE1': 'Checked', 'NU1': 'Checked'}
 # doc04 s6.4: NaiveMigration Refuted (l.1422), CellMigration Checked (l.1425); witness as mg_results.json records it
 DOC04_AM = {'(CheckAbstractionMap NaiveMigration)': ('Refuted', ['(CommutationWitness (State (Tuple absent none)) (Action repair) (Left (Tuple present new)) (Right (Tuple present old)))']),
             '(CheckAbstractionMap CellMigration)': ('Checked', ['(Table (Row (Tuple present old) (Tuple present new)) (Row (Tuple absent none) (Tuple absent none)))'])}
@@ -164,6 +167,7 @@ for mode in ([], ['--beyond-release']):
     # near misses
     r = rows_text(neg_text, mode); rt = rows_text(neg_twin, mode)
     for mod, (st, why) in NEG.items():
+        if mode and mod in MG_LOWERED: st, why = MG_LOWERED[mod], ''
         g, t = r.get('%s (CheckNow R)' % mod), rt.get('%s (CheckNow R)' % mod)
         report('%s -> %s "%s"%s' % (mod, st, why[:80], tag), g is not None and g[0] == st and why in g[1], g)
         report('%s answers with the status of its declared-carrier twin (%s)%s' % (mod, st, tag), g is not None and t is not None and g[0] == t[0], (g, t))

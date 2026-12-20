@@ -69,3 +69,26 @@ No other mg row changes status or reason, and in release mode no mg row changes 
 
 Every rule tests dc_eval_beyond_release(), so release-1 lowering is unchanged. Step 5 byte-diffs every .metta
 in both modes.
+
+## Older runners re-pinned (step 5e, disclosure)
+
+Five older runners were run against the after binary (bins/dcalc_after2, sha256 83b0701d...). Eight beyond-mode pins failed
+because they pinned refusals of forms this order now lowers. Each runner passed unchanged against the before binary
+(bins/dcalc_before, sha256 5cd574af...). Only the --beyond-release expectations changed; release pins are untouched.
+
+| runner | row | old pin (beyond) | new pin (beyond) | lowering |
+|---|---|---|---|---|
+| m0_gap_g | NE1 | Unsupported (To Bool Encode) | Checked | L2 Bool Encode |
+| m0_gap_g | NU1 | Unsupported (Eq in Body) | Checked | L1 Body logic |
+| m0_body_maps | BU1 | Unsupported (If Body) | Checked | L1 |
+| m0_body_maps | BU2 | Unsupported (GetTuple Body) | Checked | L1 |
+| m0_bool_observe | BU1 | Unsupported (Encode into Bool) | Checked | L2 |
+| wx_checkinterp | Gates Shows/NotShows | Unsupported (Not Body) | Checked (ours) | L1 |
+| wx_checkinterp | Mg row 71 | Unsupported | Checked (ours) | L1 |
+| wx_checkinterp | Mg row 74 | Unsupported | Refuted at (Tuple open 0 ben normal) (ours) | L1 |
+| wx_checkinterp | Mg row 75 | Unsupported | Checked (ours) | L1 |
+
+m0_body_maps BU3 (Sub) still answers Unsupported in both modes. wx_checkinterp's Nosym gate needs `nm` on PATH; this run
+environment has none on the default PATH, so I ran with PATH=/hive/protomega/work/cetta-toolchain/env/bin:$PATH (gcc-nm).
+That is an environment fix, not a code change. Results with the after binary: m0_gap_g, m0_body_maps, m0_bool_observe,
+wx_checkinterp, wx_graded all PASS (0 failing). Logs: tests/dcalc/mg_lowering/older_runners_after.log.
