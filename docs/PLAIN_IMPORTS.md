@@ -14,6 +14,8 @@ In beyond mode, a module that uses neither Contracts/Transfers nor Families has 
 
 **ours**: the choice of the M6 rule (and not the Families one) for these modules. The two rules agree on every document module they both cover. The Families one also elaborates `For`, which these modules do not use.
 
+Exception: when an `Only` list names a `Machine` declared in the home module, the import keeps the path it had before. The M6 rule does not copy Machines, so inlining such an import would lose the machine. The validation fixture `forty_bits.metta` has such a module: `FortyBitsScreens` imports `ZeroMachine` and `ParityMachine`, and its `ClockRates` rows answer as at the start commit: Checked beyond release, and at release Unsupported (library Discovery is outside the first release). The bytediff of step 5 caught this. The gates check it as a regression row.
+
 ## Which document modules
 
 Only two document modules have a same-file Import and none of Contracts, Transfers or Families: GentleMemory and AgentMemory, both in doc03 ex1. AgentMemory uses `Parallel` and is still refused at admission (Decision 4).

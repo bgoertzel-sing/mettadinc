@@ -44,6 +44,20 @@ for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
     l = g('GuestMissing', '(CheckNow FlagOnly3)')
     report(tag + 'GuestMissing InvalidInput (step is not on the Only list)', status(l) == 'InvalidInput' and 'undeclared name step' in reason(l), (status(l), reason(l)))
 
+# Regression (step 5 bytediff): an Only list naming a home Machine keeps its previous path (the M6 rule copies no
+# Machine).  Validation fixture forty_bits.metta FortyBitsScreens ZeroRates/ParityRates answer as at the start commit 9db0c33:
+# beyond Checked; release Unsupported 'library Discovery is outside the first release' (release was never on the plain-import path).
+VP = os.path.join(ROOT, 'docs', 'e0', 'docs', '01_language_specification', 'validation_package', 'fixtures')
+FB_EXPECT = {'beyond': ('Checked', None), 'release': ('Unsupported', 'library Discovery is outside the first release')}
+for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
+    rc, rows = run(args + ['forty_bits.metta'], VP)
+    R = {(a, b): l for a, b, l in rows}
+    est, ers = FB_EXPECT[mode]
+    for rq in ('ZeroRates', 'ParityRates'):
+        l = R.get(('FortyBitsScreens', rq), '')
+        ok = status(l) == est and (ers is None or ers in reason(l))
+        report('forty_bits (%s): FortyBitsScreens %s %s as at the start commit (Only names a home Machine)' % (mode, rq, est), ok, (status(l), reason(l)))
+
 # doc03 ex1 GentleMemory rows (Table 5: defects under the gentle rule; Table 8: statuses; row 41: doc03 l.847 'drift is 3/22, 3/22, 3/20 and 6/35 at horizons one to four')
 DOC = {22: ('status', 'Checked'), 23: ('current', '5/104'), 24: ('defect', '3/22'), 27: ('defect', '27/220'),
        28: ('status', 'Checked'), 29: ('status', 'Refuted'), 30: ('status', 'Checked'), 31: ('current', '33/340'),
