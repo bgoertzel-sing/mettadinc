@@ -1,0 +1,23 @@
+# byte-diff of 369 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxg/dcalc_start, after /hive/protomega2/work/tmp/wxg/dcalc_v1
+file	mode	line	request	status_before	status_after
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	13	SkillShare (CheckTransferHive FromBase)	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	14	SkillShare (CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	Refuted
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	15	SkillShare (Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	16	SkillShare (ConsensusCost (Output Unsaturated Hive))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	17	SkillShare (CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	18	SkillShare (CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	Refuted
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	19	SkillShare (CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta	beyond	28	SkillShareDock (CheckKernelCoherence (Output DockSaturated Hive))	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	1	KgHive (CheckKernelCoherence (Output KS Hive))	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	2	KgHive (ConsensusCost (Output KS Hive))	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	3	KgHive (CheckKernelCoherence (Output KU Hive))	Unsupported	Refuted
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	4	KgHive (ConsensusCost (Output KU Hive))	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	5	KgHive (Holonomy (Output KU Hive) (Cycle A B C))	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	6	KgHive (CheckKernelCoherence (Output KG Hive))	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	8	KgHive (CheckTransferHive TwistedFrom)	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	9	KgHive (CheckKernelCoherence (Output KF Hive))	Unsupported	Checked
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	10	KgHive (CheckTransferHive TwistedBad)	Unsupported	Refuted
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	11	KgHive (CheckKernelCoherence (Output KB Hive))	Unsupported	Unsupported
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	12	KgHive (CheckTransferHive TwistedBoth)	Unsupported	InvalidInput
+tests/dcalc/wx_ex3graded/fixtures/kg_canary.metta	beyond	14	KgNear (KernelOf Near)	Unsupported	Checked
+# summary: 736 file-modes identical, 2 differ, 0 timed out (20 rows)

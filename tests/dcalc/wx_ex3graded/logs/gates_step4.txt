@@ -1,0 +1,31 @@
+PASS  Canary (beyond): exit 0, 14 results
+PASS  Canary (beyond): Straight unsaturated coherent (Checked)
+PASS  Canary (beyond): Straight consensus cost 0
+PASS  Canary (beyond): Twisted unsaturated incoherent (Refuted with a Triple)
+PASS  Canary (beyond): Twisted consensus cost 8/25
+PASS  Canary (beyond): Twisted holonomy on A swaps row types P and Q (25 entries)
+PASS  Canary (beyond): TwistedG saturated coherent (Checked)
+PASS  Canary (beyond): TwistedG CheckTransferHive Checked
+PASS  Canary (beyond): TwistedFrom (GaugeFrom B G-B) Checked, transported method parts {id, swap} at A, B, C
+PASS  Canary (beyond): TwistedFrom saturated kernel coherent (Checked)
+PASS  Canary (beyond): TwistedBad (GaugeFrom A T-A) Refuted by the transport around the cycle
+PASS  Canary (beyond): TwistedBad KernelOf Unsupported (GaugeFrom inconsistent)
+PASS  Canary (beyond): Gauge and GaugeFrom together InvalidInput
+PASS  Canary (beyond): Twisted CheckTransferHive Refuted (holonomy outside the trivial gauge)
+PASS  Canary (beyond): KgNear: 1/3 and 333333/1000000 are different rewards (Related 6)
+PASS  Canary (release): exit 0, 14 results, all Unsupported (Transfers outside the first release)
+PASS  Ex3 (beyond): exit 0, 32 results
+PASS  Ex3 (beyond): every row outside 13-19, 28 equals the committed ex3_beyond.tsv
+PASS  Ex3 row 13 FromBase: Checked (doc03 Table 11/14), gauges A mh, B mv, C mv
+PASS  Ex3 row 14 Unsaturated: Refuted, least witness ((A,(0,1)),(B,(1,4)),(C,(1,0))) (doc03 l.1943)
+PASS  Ex3 row 15 Holonomy: exceeds A's tolerance at 12 pairs, least ((0,1),(4,1)) (doc03 l.1945)
+PASS  Ex3 row 16 ConsensusCost: 4/147 (doc03 l.1946)
+PASS  Ex3 row 17 SaturatedFull: Checked (doc03 l.1949)
+PASS  Ex3 row 18 SaturatedCopied: Refuted, witness ((A,(0,0)),(B,(0,0)),(A,(0,4))) (doc03 l.1950)
+PASS  Ex3 row 19 SaturatedTransported: Checked (doc03 l.1949)
+PASS  Ex3 row 28 DockSaturated: Checked (doc03 Table 12)
+PASS  Ex3 (beyond): among rows 13-19, 28 only 13, 17, 19, 28 (doc03 Checked) and the value rows 15, 16 answer Checked
+PASS  Ex3 (release): every row equals the committed ex3_release.tsv
+PASS  Names: no string literal in ops_transfers.c / ops_hives.c names an ex3 declaration
+run_ex3graded: PASS
+EXIT=0
