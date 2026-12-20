@@ -1,0 +1,50 @@
+# byte-diff of 365 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxre/dcalc_start, after /hive/protomega2/work/tmp/wxre/dcalc_e2e
+file	mode	line	request	status_before	status_after
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	6	BeliefMemory Staged2	InvalidInput	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	7	BeliefMemory Staged2Machine	InvalidInput	Refuted
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	22	GentleMemory DecisionQuotient	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	23	GentleMemory (Defects RoundedTV20)	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	24	GentleMemory (MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	25	GentleMemory (MeasureBehavioral RoundedTV20 (Horizon (Steps 4)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	26	GentleMemory (MeasureBehavioral RoundedTV20 (Horizon (Steps 5)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	27	GentleMemory (MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	Unsupported
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	28	GentleMemory (CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	29	GentleMemory (CheckBehavioral RoundedTV20 (Within (Rat 3 20)))	Unsupported	Refuted
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	30	GentleMemory (CheckBehavioral Grid10x7 (Within (Rat 1 5)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	31	GentleMemory (Defects RoundedTV10)	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	32	GentleMemory (Defects Buckets7)	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	33	GentleMemory (Defects Capped7)	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	34	GentleMemory BestBuckets	Unsupported	InvalidInput
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	35	GentleMemory BestGrid	Unsupported	InvalidInput
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	36	GentleMemory Fewest	Unsupported	InvalidInput
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	37	GentleMemory WeakestGreedy	Unsupported	Unsupported
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	38	GentleMemory FewestDiscounted	Unsupported	InvalidInput
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	39	GentleMemory ColdStore	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	40	GentleMemory ColdStoreGrid	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	41	GentleMemory (InduceApprox RoundedTV20 (Horizon (Steps 4)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	42	GentleMemory ColdStoreBest	Unsupported	InvalidInput
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	43	GentleMemory FewestCenters	Unsupported	Unsupported
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	44	GentleMemory ColdStoreCenters	Unsupported	Unsupported
+tests/dcalc/m6/fixtures/wx2_only_dup_crisp.metta	beyond	1	UseOk (CheckNow R)	Checked	Checked
+tests/dcalc/review_fixes/fixtures/lowering_kind/st_choice_imp.metta	beyond	1	R LM	Unsupported	Unsupported
+tests/dcalc/review_fixes/fixtures/lowering_kind/st_from_k_imp.metta	beyond	1	R LM	InvalidInput	InvalidInput
+tests/dcalc/review_fixes/fixtures/lowering_kind/st_table_imp.metta	beyond	1	R LM	Unsupported	Unsupported
+tests/dcalc/review_fixes/fixtures/lowering_kind/st_to_k_imp.metta	beyond	1	R LM	InvalidInput	InvalidInput
+tests/dcalc/review_fixes/fixtures/lowering_kind/sy_from_map_imp.metta	beyond	1	Q D	InvalidInput	InvalidInput
+tests/dcalc/review_fixes/fixtures/lowering_kind/sy_table_imp.metta	beyond	1	Q D	Unsupported	Unsupported
+tests/dcalc/review_fixes/fixtures/lowering_kind/sy_to_pm_imp.metta	beyond	1	Q D	InvalidInput	InvalidInput
+tests/dcalc/review_fixes/fixtures/release_libs/single_ok.metta	beyond	1	UsesLibCar (MinimizeForQueries M)	Unsupported	Checked
+tests/dcalc/wx_residue/fixtures/plain_import_canary.metta	beyond	1	Guest (CheckNow FlagOnly)	Unsupported	Checked
+tests/dcalc/wx_residue/fixtures/plain_import_canary.metta	beyond	2	Guest (CheckUpdates FlagOnly)	Unsupported	Refuted
+tests/dcalc/wx_residue/fixtures/plain_import_canary.metta	beyond	3	Guest Quotient	Unsupported	Checked
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	1	StagedCanary S0	InvalidInput	Checked
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	2	StagedCanary S1	InvalidInput	Checked
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	3	StagedCanary S3	InvalidInput	Checked
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	4	StagedCanary S4	InvalidInput	Checked
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	5	StagedCanary S9	InvalidInput	Checked
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	7	StagedCanary S1Machine	InvalidInput	Refuted
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	8	StagedCanary S3Machine	InvalidInput	Refuted
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	9	StagedCanary S9Machine	InvalidInput	Checked
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	11	StagedBadNeg BadNeg	InvalidInput	InvalidInput
+tests/dcalc/wx_residue/fixtures/until_canary.metta	beyond	14	StagedBadBig BadBig	InvalidInput	InvalidInput
+# summary: 718 file-modes identical, 12 differ, 0 timed out (47 rows)
