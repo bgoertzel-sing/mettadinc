@@ -1,0 +1,10 @@
+# ex3 rows (doc03 ex3) whose first refusal in beyond mode is graded KernelOf member tolerance or GaugeFrom, at start commit 851e7a3 (from tests/dcalc/examples_e2e/out/ex3_beyond.tsv)
+row	module	request	piece	reason_at_start
+13	SkillShare	(CheckTransferHive FromBase)	GaugeFrom	CheckTransferHive FromBase: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED)
+14	SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	graded KernelOf tolerance	CheckKernelCoherence: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+15	SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	graded KernelOf tolerance	Holonomy: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+16	SkillShare	(ConsensusCost (Output Unsaturated Hive))	graded KernelOf tolerance	ConsensusCost: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
+17	SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	graded KernelOf tolerance	CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only)
+18	SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	graded KernelOf tolerance	CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only)
+19	SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	graded KernelOf tolerance	CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only)
+28	SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	graded KernelOf tolerance	CheckKernelCoherence: KernelOf Docking: graded member tolerance (crisp 0/1 degrees only)
