@@ -1,4 +1,4 @@
-PASS  Canary (--beyond-release): 12 answers, exit 0
+PASS  Canary (--beyond-release): 14 answers, exit 0
 PASS  Canary (--beyond-release): (CheckNow NagAsNag) Checked
 PASS  Canary (--beyond-release): (CheckNow AntiAsNag) Checked
 PASS  Canary (--beyond-release): (CheckNow BothAsNag) Refuted
@@ -7,6 +7,8 @@ PASS  Canary (--beyond-release): (CheckNow CloForClo) Checked
 PASS  Canary (--beyond-release): (CheckNow OpenForClo) Refuted
 PASS  Canary (--beyond-release): (CheckNow YoungClo) Refuted
 PASS  Canary (--beyond-release): (CheckNow OldOpenForBoth) Refuted
+PASS  Canary (--beyond-release): (CheckNow LtAsYoung) Checked
+PASS  Canary (--beyond-release): (CheckNow LtForNag) Refuted
 PASS  Canary (--beyond-release): BothMemory Checked, 2 classes
 PASS  Canary (--beyond-release): AntiMemory Checked, 3 classes
 PASS  Canary (--beyond-release): CloMemory Checked, 2 classes
@@ -61,3 +63,4 @@ PASS  Docs mg 75 ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits): Chec
 PASS  Docs mg release: 92 answers as at start, exit 0
 PASS  Docs mg release: every row unchanged (status and reason)
 PASS  mg_lowering gates: 0 failing
+EXIT 0

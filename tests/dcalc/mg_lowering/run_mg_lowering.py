@@ -43,6 +43,7 @@ def run(args, f, cwd):
 CAN = [('(CheckNow NagAsNag)', 'Checked', None), ('(CheckNow AntiAsNag)', 'Checked', None), ('(CheckNow BothAsNag)', 'Refuted', None),
        ('(CheckNow IsOpenNag)', 'Refuted', None), ('(CheckNow CloForClo)', 'Checked', None), ('(CheckNow OpenForClo)', 'Refuted', None),
        ('(CheckNow YoungClo)', 'Refuted', None), ('(CheckNow OldOpenForBoth)', 'Refuted', None),
+       ('(CheckNow LtAsYoung)', 'Checked', None), ('(CheckNow LtForNag)', 'Refuted', None),
        ('BothMemory', 'Checked', 2), ('AntiMemory', 'Checked', 3), ('CloMemory', 'Checked', 2), ('OldOpenMemory', 'Checked', 3)]
 rc, out = run(['--beyond-release'], 'mg_canary.metta', FX)
 got = {r: l for _, r, l in out}
