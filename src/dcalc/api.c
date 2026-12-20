@@ -286,6 +286,12 @@ static Sx *m7_expand(const Sx *all, const Sx *raw) {
     return out;
 }
 
+/* T-FOR-NONSYM: the answer is exactly the Families refusal of (For $v C) over a non-symbol carrier */
+static int for_nonsym_refusal(const Sx *res) {
+    const Sx *st = sx_find(res, "Status", 1), *rs = sx_find(res, "Reason", 1);
+    return st && st->n == 2 && sx_is_sym(st->items[1], "Unsupported") && rs && rs->n == 2 && rs->items[1]->text
+        && !strcmp(rs->items[1]->text, "Families: (For $v C) on a machine entry needs a symbol carrier C");
+}
 Sx *dc_eval_request(const Sx *all, const char *basedir, const char *mn, const Sx *req) {
     const Sx *raw = NULL;
     for (size_t i = 0; all && i < all->n; i++) {
@@ -336,6 +342,10 @@ Sx *dc_eval_request(const Sx *all, const char *basedir, const char *mn, const Sx
                    if (m->monitors) m->raw_source = sx_copy(raw); }   /* Monitors: ops_mon.c reads the Parameters/Table maps Families elaborates away */
                DcRun *run = dc_run_new(m); res = dc_run(run, req); dc_run_free(run); dc_module_free(m); }
         free(m); if (inl) sx_free(inl);
+    }
+    if (g_beyond && res && for_nonsym_refusal(res)) {   /* T-FOR-NONSYM (beyond release only): docs/FOR_SYMBOLIC.md */
+        Sx *r2 = dc_req_for_symbolic(all, raw, mn, req);
+        if (r2) { sx_free(res); res = r2; }
     }
     free(bad);
     return res;

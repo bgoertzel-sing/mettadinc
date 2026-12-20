@@ -89,7 +89,8 @@ for doc, (d, files) in DOCS.items():
             n = NOBL.get((doc, i)); ok = ok and (n is None or len(obls(l)) == n)
             report('Docs %s %d (beyond): Conditional%s, every obligation unsat' % (doc, i, ' with %d obligations' % n if n else ''), ok, (status(l), reason(l)[:160], len(obls(l))))
         for i in FORROWS[doc]:
-            l = row(i); report('Docs %s %d (beyond): still Unsupported on the For-nonsym refusal (stop-line)' % (doc, i), status(l) == 'Unsupported' and reason(l) == FOR, (status(l), reason(l)[:160]))
+            # t-2026-12-19-mettadinc-wx-for-nonsym: these rows now go to the symbolic-For path (docs/FOR_SYMBOLIC.md); their answers are gated by wx_fornonsym/run_fornonsym.py
+            l = row(i); report('Docs %s %d (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked' % (doc, i), '(Method SymbolicFor)' in l and status(l) in ('Conditional', 'Refuted'), (status(l), reason(l)[:160]))
         report('Docs %s (beyond): no CheckStatistic row answers Checked or Estimated' % doc,
                not any('CheckStatistic' in l and status(l) in ('Checked', 'Estimated') for l in lines))
         if doc == 'wx':
