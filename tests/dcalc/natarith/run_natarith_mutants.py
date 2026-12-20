@@ -28,11 +28,12 @@ MUTANTS = [
      [V + 'NR CheckNow R']),
     ('negative_divisor_admitted', 'model.c', 'if (c <= 0) { Sx *f = sx_list();', 'if (c == 0) { Sx *f = sx_list();',
      [V + 'NNQ CheckNow R']),
-    # the Body-map path (model.c, Crisp (Body ...) maps) calls eval_body without logic_on, so NIF's If is the
-    # NatArith lazy If block, not eval_logic's If: mutate that block to evaluate the untaken branch first
-    ('if_strict_untaken_branch', 'model.c', '        return eval_body(b->items[t ? 2 : 3], e, ok);\n',
-     '        { Sx *u = eval_body(b->items[t ? 3 : 2], e, ok); if (nat_failed(u)) return u; sx_free(u); }\n'
-     '        return eval_body(b->items[t ? 2 : 3], e, ok);\n',
+    # T-MG-LOWERING: beyond release, Crisp (Body ...) maps now run under logic_on (L1), so NIF's If is eval_logic's
+    # If (logic_arg), not the NatArith lazy If block (that block is now reached only on the Graded beyond path):
+    # mutate eval_logic's If to evaluate the untaken branch first
+    ('if_strict_untaken_branch', 'model.c', '        return logic_arg(h, b->items[t ? 2 : 3], e, ok);\n',
+     '        { Sx *u = logic_arg(h, b->items[t ? 3 : 2], e, ok); if (*ok != 1 || nat_failed(u)) return u; sx_free(u); }\n'
+     '        return logic_arg(h, b->items[t ? 2 : 3], e, ok);\n',
      [V + 'NIF CheckNow R']),
     ('sym_le_as_lt', 'ops_sym.c', 'o->b[0] = le ? dc_bdd_not(bm, bdd_ult(bm, b.b, a.b, w)) :', 'o->b[0] = le ? bdd_ult(bm, a.b, b.b, w) :',
      [A + 'D_le4']),
