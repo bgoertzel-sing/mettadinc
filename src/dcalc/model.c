@@ -108,6 +108,9 @@ static const Sx *decl_field(const Sx *d, const char *h) { for (size_t i = 2; i <
 /* 1: v is in domain t; 0: it is not; -1: t names nothing this engine knows (Unsupported) */
 static int in_dom(const DcModule *m, const Sx *t, const Sx *v) {
     if (t->kind == SX_SYM) {
+        { int qi = dc_find_carrier(m, t->text);
+          if (qi >= 0 && dc_eval_beyond_release() && m->car[qi].image && (!strcmp(t->text, "Nat") || !strcmp(t->text, "Int") || !strcmp(t->text, "Symbol")))
+            return has_type(v, t); }   /* T-MG-LOWERING: a base type, also when its image carrier exists */
         int q = dc_find_carrier(m, t->text);
         if (q >= 0) return dc_carrier_index(&m->car[q], v) >= 0;
         if (!strcmp(t->text, "Nat") || !strcmp(t->text, "Int") || !strcmp(t->text, "Bool") || !strcmp(t->text, "Symbol")) return has_type(v, t);
@@ -169,6 +172,14 @@ static const DcModule *call_mod;   /* WX-MAPCALL: module whose maps a body may c
  * Crisp (the condition tests observed values; only the map output is graded). Beyond release only, so release-1
  * answers stay byte-identical. */
 static int logic_profile(const DcModule *m) { return !strcmp(m->profile, "Crisp") || (!strcmp(m->profile, "Graded") && dc_eval_beyond_release()); }
+static int mg_beyond(const DcModule *m) { return !strcmp(m->profile, "Crisp") && dc_eval_beyond_release(); }
+/* T-MG-LOWERING (ours): beyond release, a Crisp map whose To is a base type (Nat, Int, Symbol) and no declared
+ * carrier takes the type-form path: tabulated where used, its values collected in an image carrier of that type. */
+static int mg_base_to(const DcModule *m, const Sx *t) {
+    if (!mg_beyond(m) || t->kind != SX_SYM) return 0;
+    int q = dc_find_carrier(m, t->text);   /* absent, or the image carrier an earlier such map made */
+    return (q < 0 || m->car[q].image) && (!strcmp(t->text, "Nat") || !strcmp(t->text, "Int") || !strcmp(t->text, "Symbol"));
+}
 static int graded_beyond(const DcModule *m) { return !strcmp(m->profile, "Graded") && dc_eval_beyond_release(); }   /* WX-GRADED: widenings for Graded beyond release only, never Crisp */
 static void logic_on(const DcModule *m) { allow_logic = logic_profile(m); logic_mod = m; call_mod = m; logic_why[0] = 0; }   /* around eval_body only */
 static void logic_off(void) { allow_logic = 0; logic_mod = NULL; call_mod = NULL; }
@@ -967,7 +978,7 @@ static int body_check(const DcModule *m, const char *nm, const Sx *body, char *e
     if (!var) return fail(err, es, "Map %s: a Body must be (Body ($v) expr), one variable binding the argument", nm);
     const char *fv = body_free_var(body->items[2], var);
     if (fv) return fail(err, es, "Map %s: Body uses %s, which it does not bind (it binds %s)", nm, fv, var);
-    const char *op = body_foreign(m, body->items[2], !strncmp(nm, "fam-inst-", 9) || graded_beyond(m));   /* WX-GRADED: user Body maps in a Graded module (beyond release only) take crisp conditions too; Crisp Body maps keep the base fragment */   /* WX-MAPCALL: widen only for Families instances */
+    const char *op = body_foreign(m, body->items[2], !strncmp(nm, "fam-inst-", 9) || graded_beyond(m) || mg_beyond(m));   /* T-MG-LOWERING L1: Crisp Body maps beyond release too. WX-GRADED: user Body maps in a Graded module (beyond release only) take crisp conditions too; Crisp Body maps keep the base fragment */   /* WX-MAPCALL: widen only for Families instances */
     if (op) {
         fail(err, es, "[M0] Map %s: Body uses %s, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies", nm, op);
         snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1;
@@ -1020,7 +1031,7 @@ static int typed_map_on(DcModule *m, const char *nm, int dom, int tgt, char *err
             free(a); free(b); return -1;
         }
     }
-    const Sx *totype = to->kind == SX_LIST ? to : NULL; int tc;
+    const Sx *totype = to->kind == SX_LIST || mg_base_to(m, to) ? to : NULL; int tc;   /* T-MG-LOWERING: base To type -> image carrier */
     if (tgt >= 0) {
         if (totype) {
             const Sx *tt = carrier_type(m, tgt);
@@ -1141,9 +1152,9 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
     const Sx *fr = d->items[2], *to = d->items[3], *body = d->items[4];
     /* M0: a type form in From or To, the other side a type form or a declared carrier (Crisp) */
     if ((!strcmp(m->profile, "Crisp") || (graded_beyond(m) && !sx_head_is(fr->items[1], "Product") && !sx_head_is(to->items[1], "Product"))) && sx_head_is(fr, "From") && fr->n == 2 && sx_head_is(to, "To") && to->n == 2   /* WX-GRADED: type-form maps also in a Graded module (beyond; a Product side keeps the carrier path) release */
-        && (fr->items[1]->kind == SX_LIST || to->items[1]->kind == SX_LIST)
+        && (fr->items[1]->kind == SX_LIST || to->items[1]->kind == SX_LIST || mg_base_to(m, to->items[1]))
         && (fr->items[1]->kind == SX_LIST || (name_ok(fr->items[1]) && dc_find_carrier(m, fr->items[1]->text) >= 0))
-        && (to->items[1]->kind == SX_LIST || (name_ok(to->items[1]) && dc_find_carrier(m, to->items[1]->text) >= 0)
+        && (to->items[1]->kind == SX_LIST || mg_base_to(m, to->items[1]) || (name_ok(to->items[1]) && dc_find_carrier(m, to->items[1]->text) >= 0)
             || (allow_bool && fr->items[1]->kind == SX_LIST && sx_is_sym(to->items[1], "Bool"))))   /* gap g: a (To Bool) Observe map with a type-form From */
         return admit_typed_map(m, d, nm, err, es);
     int fprod = -1;
@@ -1213,7 +1224,7 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
         Env e = {0}; e.var[0] = body_var(body); e.n = 1;
         for (size_t i = 0; i < F->n; i++) {
             int ok = 1; e.val[0] = F->elems[i]; bv_why[0] = 0; logic_why[0] = 0;   /* wx-small Do 4b: logic_on may not run below, so clear a stale Eq reason */
-            allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0; allow_ratar = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
+            allow_xor = m->neural; allow_nat = m->natarith; allow_ratar = m->ratarith; allow_rat = graded_beyond(m) ? T->value : 0; if (!strncmp(nm, "fam-inst-", 9) || graded_beyond(m) || mg_beyond(m)) logic_on(m); else call_mod = m; /* WX-GRADED: Graded Body maps beyond release (was fam-inst-* only) */ Sx *v = eval_body(body->items[2], &e, &ok); logic_off(); allow_rat = 0; allow_xor = 0; allow_nat = 0; allow_ratar = 0;   /* WX-MAPCALL: user Body maps stay as at base (no logic_on: NatArith lazy If, no If/Eq/GetTuple), only map calls enabled; Families fam-inst-* get Crisp logic */
             char *xs = sx_print(F->elems[i]);
             if (ok == 2) { fail(err, es, "[M0] Map %s: Body uses an operator outside the M0 fragment on %s", nm, xs); snprintf(pending_why, sizeof pending_why, "%s", err + 5); }
             else if (ok == 3) fail(err, es, "Map %s: Body on %s: integer overflow or out-of-range literal in Add/Mul", nm, xs);
@@ -1445,7 +1456,7 @@ static int admit_repr(DcModule *m, const Sx *d, char *err, size_t es) {
         if ((r->encode = typed_map_on(m, en->items[1]->text, m->mach[r->machine].states, -1, err, es)) < 0) return -1;
     } else {
         int bm = -2;
-        if (en && en->n == 2 && name_ok(en->items[1]) && dc_find_map(m, en->items[1]->text) < 0 && !strcmp(m->profile, "Graded") && dc_eval_beyond_release()) {   /* WX-GRADED (Graded only): a skipped (To Bool) map used as an Encode map is admitted on the implicit Bool carrier, as for an Observe port */
+        if (en && en->n == 2 && name_ok(en->items[1]) && dc_find_map(m, en->items[1]->text) < 0 && (!strcmp(m->profile, "Graded") || !strcmp(m->profile, "Crisp")) && dc_eval_beyond_release()) {   /* T-MG-LOWERING L2: Crisp too, beyond release. WX-GRADED (Graded only): a skipped (To Bool) map used as an Encode map is admitted on the implicit Bool carrier, as for an Observe port */
             bm = admit_bool_observe_map(m, en->items[1]->text, m->mach[r->machine].states, err, es);
             if (bm == -1) { if (strstr(err, "[M0] ")) snprintf(pending_why, sizeof pending_why, "Encode %s: %s", en->items[1]->text, strstr(err, "[M0] ") + 5); return -1; }
         }
@@ -1456,7 +1467,7 @@ static int admit_repr(DcModule *m, const Sx *d, char *err, size_t es) {
     }
     if (m->map[r->encode].from != m->mach[r->machine].states)
         return fail(err, es, "Representation %s: field Encode map does not start at the states of %s", nm, m->mach[r->machine].name);
-    if (m->car[m->map[r->encode].to].builtin_bool && !(!strcmp(m->profile, "Graded") && dc_eval_beyond_release())) {   /* WX-GRADED: Crisp modules keep the base gate in both modes */   /* only the Observe use of a Bool map is lowered (release); WX-GRADED: beyond release a Bool Encode map gives exact codes over {False, True} */
+    if (m->car[m->map[r->encode].to].builtin_bool && !dc_eval_beyond_release()) {   /* WX-GRADED; T-MG-LOWERING L2: beyond release a Bool Encode map is admitted in Crisp too; release 1 keeps the base gate */   /* only the Observe use of a Bool map is lowered (release); WX-GRADED: beyond release a Bool Encode map gives exact codes over {False, True} */
         snprintf(pending_why, sizeof pending_why, "Encode map %s targets Bool; a (To Bool) map is lowered only as an Observe port", m->map[r->encode].name);
         return -2;
     }
