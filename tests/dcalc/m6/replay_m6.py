@@ -196,7 +196,10 @@ def need(c, msg):
 HIVE_OPS = ('CheckKernelCoherence', 'Holonomy', 'ConsensusCost', 'LeastCoherentRefinement')
 def hive(M, name):
     if isinstance(name, list):
-        need(head(name) == 'Output' and name[2] == 'Hive' and head(M.derive[name[1]]) == 'KernelOf', 'not a derived kernel hive'); return kernel_of(M, M.derive[name[1]])
+        need(head(name) == 'Output' and name[2] == 'Hive' and head(M.derive[name[1]]) == 'KernelOf', 'not a derived kernel hive')
+        memo = M.__dict__.setdefault('_kmemo', {}); k = repr(M.derive[name[1]])   # wx-ex3-graded speed fix: one derived kernel per module
+        if k not in memo: memo[k] = kernel_of(M, M.derive[name[1]])
+        return memo[k]
     d = M.raw[('KernelHive', name)]; mem = [x for x in d[2:] if head(x) == 'Member']; names = [x[1] for x in mem]
     W = field(d, 'Weights'); w = {e[0]: val(e[1]) for e in W[1:]} if W else {n: Q(1, len(mem)) for n in names}
     need(set(w) == set(names) and sum(w.values()) == 1, 'member weights')
@@ -220,13 +223,25 @@ def holo(car, H, cyc):
     for v in cyc[1:] + [s]:
         R = {(a, c): any(R[(a, b)] and H[((u, b), (v, c))] == 1 for b in car[u]) for a in car[s] for c in car[v]}; u = v
     return R
+def trans_bad(nodes, H):
+    """[] if H(a,c) >= H(a,b) + H(b,c) - 1 for every triple, else [first failing (a, b, c)]; exact (common denominator)"""
+    D = 1
+    for v in H.values(): q = Q(v); D = D * q.denominator // __import__('math').gcd(D, q.denominator)
+    R = [[int(Q(H[(a, c)]) * D) for c in nodes] for a in nodes]
+    for ia, a in enumerate(nodes):
+        ra = R[ia]
+        for ib, b in enumerate(nodes):
+            hab = ra[ib] - D; rb = R[ib]
+            if any(x < hab + y for x, y in zip(ra, rb)):
+                ic = next(ic for ic in range(len(nodes)) if ra[ic] < hab + rb[ic]); return [(a, b, nodes[ic])]
+    return []
 def kern_ok(K, R): return {(val(e[0]), val(e[1])): val(e[2]) == 1 for e in field(K, 'Entries')[1:]} == R
 def node(n): need(head(n) == 'Node', 'not a Node'); return (n[1], val(n[2]))
 def replay_hive(M, req, res, st):
     h = head(req); names, car, nodes, wt, H = hive(M, req[1]); ev = field(res, 'Evidence')
     if h != 'CheckKernelCoherence': need(st == 'Checked', '%s replays Checked rows only' % h)
     if h == 'CheckKernelCoherence':
-        bad = [(a, b, c) for a in nodes for b in nodes for c in nodes if H[(a, c)] < H[(a, b)] + H[(b, c)] - 1]
+        bad = trans_bad(nodes, H)   # wx-ex3-graded speed fix: same test H(a,c) < H(a,b) + H(b,c) - 1, exact integers, first witness only
         if st == 'Checked': need(not bad, 'Checked but %s is not transitive' % (bad[:1],)); return 'transitive over %d triples' % len(nodes) ** 3
         need(bad, 'Refuted but the kernel is transitive'); a, b, c = map(node, field(field(ev, 'Witness'), 'Triple')[1:4])
         need(H[(a, c)] < H[(a, b)] + H[(b, c)] - 1, 'witness triple is transitive')
@@ -397,9 +412,11 @@ def kernel_of(M, kreq):
         if head(x) != 'Edge': continue
         T = tload(M, x[1]); i, j = T['an'], T['bn']
         c = {(u, v): 1 - max(tdist('RewardLawTV', S[i]['r'][(u, m)], S[j]['r'][(v, T['iota'][m])]) for m in S[i]['A']) for u in S[i]['X'] for v in S[j]['X']}
+        # wx-ex3-graded speed fix: max over (p, q) of min(al_i, c, al_j) taken in two stages (min distributes over max; same values)
+        t = {(u, q): max(min(al[i][(u, p)], c[(p, q)]) for p in S[i]['X']) for u in S[i]['X'] for q in S[j]['X']} if sat else None
         for u in S[i]['X']:
             for v in S[j]['X']:
-                k = max(min(al[i][(u, p)], c[(p, q)], al[j][(q, v)]) for p in S[i]['X'] for q in S[j]['X']) if sat else c[(u, v)]
+                k = max(min(t[(u, q)], al[j][(q, v)]) for q in S[j]['X']) if sat else c[(u, v)]
                 H[((i, u), (j, v))] = H[((j, v), (i, u))] = k
     car = {n: S[n]['X'] for n in mem}; nodes = [(n, x) for n in mem for x in car[n]]; wt = {(n, x): Q(1, len(mem)) / len(car[n]) for n, x in nodes}
     need(all((a, b) in H for a in nodes for b in nodes), 'derived kernel not fully measured')
