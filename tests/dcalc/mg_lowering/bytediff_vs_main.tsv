@@ -1,0 +1,157 @@
+# byte-diff of 371 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/rbmg/dcalc_base, after /hive/protomega2/work/tmp/rbmg/dcalc_m1
+file	mode	line	request	status_before	status_after
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	12	ContextBlock (CheckNow RecencyF)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	13	ContextBlock (CheckNow RecencyO)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	14	ContextBlock (CheckNow RecencyA)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	15	ContextBlock (CheckNow RelevanceF)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	16	ContextBlock (CheckNow RelevanceO)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	17	ContextBlock (CheckNow RelevanceA)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	18	ContextBlock (CheckNow ProtectedF)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	19	ContextBlock (CheckNow ProtectedO)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	20	ContextBlock (CheckNow ProtectedA)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	21	ContextBlock (CheckNow ConsumerF)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	22	ContextBlock (CheckNow ConsumerO)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	23	ContextBlock (CheckNow ConsumerA)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	24	EvidenceMemory (Defects MajorityC)	Unsupported	Unsupported
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	27	EvidenceMemory (CheckNow CountsE)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	34	EvidenceMemory (CheckNow ProtectedE)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	35	EvidenceMemory (CheckUpdates ProvenanceAll)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	36	EvidenceMemory (CheckUpdates MinimalAll)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	37	EvidenceMemory (CheckBehavioral MinimalAll)	Unsupported	Unsupported
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	39	EvidenceMemory EffMemory	Unsupported	Unsupported
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	42	EvidenceMemory FullMemory	Unsupported	Unsupported
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	57	ItemGoals (CheckNow NagForDays)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	58	ItemGoals (CheckNow BenFirst)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	59	ItemGoals (CheckNow NagForBenFirst)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	60	ItemGoals (CheckNow Cap3)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	61	ItemGoals (CheckNow NagForCap3)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	63	ItemGoals BenFirstMemory	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	67	ItemGoals (CheckNow AntiAsNag)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	68	ItemGoals (CheckNow NagForAntiNag)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	69	ItemGoals AntiNagMemory	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	71	ItemGoals (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	74	ItemGoals (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	75	ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	78	ClaimArbitration (CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	79	ClaimArbitration (CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	80	ClaimArbitration (CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	12	ContextBlock (CheckNow RecencyF)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	13	ContextBlock (CheckNow RecencyO)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	14	ContextBlock (CheckNow RecencyA)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	15	ContextBlock (CheckNow RelevanceF)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	16	ContextBlock (CheckNow RelevanceO)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	17	ContextBlock (CheckNow RelevanceA)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	18	ContextBlock (CheckNow ProtectedF)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	19	ContextBlock (CheckNow ProtectedO)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	20	ContextBlock (CheckNow ProtectedA)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	21	ContextBlock (CheckNow ConsumerF)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	22	ContextBlock (CheckNow ConsumerO)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	23	ContextBlock (CheckNow ConsumerA)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	24	EvidenceMemory (Defects MajorityC)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	27	EvidenceMemory (CheckNow CountsE)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	34	EvidenceMemory (CheckNow ProtectedE)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	35	EvidenceMemory (CheckUpdates ProvenanceAll)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	36	EvidenceMemory (CheckUpdates MinimalAll)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	37	EvidenceMemory (CheckBehavioral MinimalAll)	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	39	EvidenceMemory EffMemory	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	42	EvidenceMemory FullMemory	Unsupported	Unsupported
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	57	ItemGoals (CheckNow NagForDays)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	58	ItemGoals (CheckNow BenFirst)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	59	ItemGoals (CheckNow NagForBenFirst)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	60	ItemGoals (CheckNow Cap3)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	61	ItemGoals (CheckNow NagForCap3)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	63	ItemGoals BenFirstMemory	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	67	ItemGoals (CheckNow AntiAsNag)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	68	ItemGoals (CheckNow NagForAntiNag)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	69	ItemGoals AntiNagMemory	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	71	ItemGoals (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	74	ItemGoals (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	75	ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	78	ClaimArbitration (CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	79	ClaimArbitration (CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	80	ClaimArbitration (CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	12	ContextBlock (CheckNow RecencyF)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	13	ContextBlock (CheckNow RecencyO)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	14	ContextBlock (CheckNow RecencyA)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	15	ContextBlock (CheckNow RelevanceF)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	16	ContextBlock (CheckNow RelevanceO)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	17	ContextBlock (CheckNow RelevanceA)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	18	ContextBlock (CheckNow ProtectedF)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	19	ContextBlock (CheckNow ProtectedO)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	20	ContextBlock (CheckNow ProtectedA)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	21	ContextBlock (CheckNow ConsumerF)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	22	ContextBlock (CheckNow ConsumerO)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	23	ContextBlock (CheckNow ConsumerA)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	24	EvidenceMemory (Defects MajorityC)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	27	EvidenceMemory (CheckNow CountsE)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	34	EvidenceMemory (CheckNow ProtectedE)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	35	EvidenceMemory (CheckUpdates ProvenanceAll)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	36	EvidenceMemory (CheckUpdates MinimalAll)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	37	EvidenceMemory (CheckBehavioral MinimalAll)	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	39	EvidenceMemory EffMemory	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	42	EvidenceMemory FullMemory	Unsupported	Unsupported
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	57	ItemGoals (CheckNow NagForDays)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	58	ItemGoals (CheckNow BenFirst)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	59	ItemGoals (CheckNow NagForBenFirst)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	60	ItemGoals (CheckNow Cap3)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	61	ItemGoals (CheckNow NagForCap3)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	63	ItemGoals BenFirstMemory	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	67	ItemGoals (CheckNow AntiAsNag)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	68	ItemGoals (CheckNow NagForAntiNag)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	69	ItemGoals AntiNagMemory	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	71	ItemGoals (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	74	ItemGoals (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	75	ItemGoals (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	78	ClaimArbitration (CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	79	ClaimArbitration (CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	80	ClaimArbitration (CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	Refuted
+tests/dcalc/m0_body_maps/fixtures/body_unsupported.metta	beyond	1	BU1 (CheckNow R)	Unsupported	Checked
+tests/dcalc/m0_body_maps/fixtures/body_unsupported.metta	beyond	2	BU2 (CheckNow R)	Unsupported	Checked
+tests/dcalc/m0_bool_observe/fixtures/bool_observe_gates.metta	beyond	23	BU1 (CheckNow RB)	Unsupported	Checked
+tests/dcalc/m0_gap_g/fixtures/gapg_negative.metta	beyond	9	NE1 (CheckNow R)	Unsupported	Checked
+tests/dcalc/m0_gap_g/fixtures/gapg_negative.metta	beyond	10	NU1 (CheckNow R)	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	1	MgCanary (CheckNow NagAsNag)	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	2	MgCanary (CheckNow AntiAsNag)	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	3	MgCanary (CheckNow BothAsNag)	Unsupported	Refuted
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	4	MgCanary (CheckNow IsOpenNag)	Unsupported	Refuted
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	5	MgCanary (CheckNow CloForClo)	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	6	MgCanary (CheckNow OpenForClo)	Unsupported	Refuted
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	7	MgCanary (CheckNow YoungClo)	Unsupported	Refuted
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	8	MgCanary (CheckNow OldOpenForBoth)	Unsupported	Refuted
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	9	MgCanary (CheckNow LtAsYoung)	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	10	MgCanary (CheckNow LtForNag)	Unsupported	Refuted
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	11	MgCanary BothMemory	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	12	MgCanary AntiMemory	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	13	MgCanary CloMemory	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_canary.metta	beyond	14	MgCanary OldOpenMemory	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	2	MgRelease BothMemory	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	3	MgRelease AntiMemory	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	4	MgRelease (CheckNow OpenAsOpen)	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	5	MgRelease (CheckNow AntiAsOpen)	Unsupported	Checked
+tests/dcalc/mg_lowering/fixtures/mg_release.metta	beyond	6	MgRelease (CheckNow StAsOpen)	Unsupported	Checked
+tests/dcalc/wx_checkinterp/fixtures/ci_gates.metta	beyond	10	Lamps (CheckInterpretation Shows NotShows)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	8	WSC1 (CheckNow NagForDays)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	9	WSC1 (CheckNow BenFirst)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	10	WSC1 (CheckNow NagForBenFirst)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	11	WSC1 (CheckNow Cap3)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	12	WSC1 (CheckNow NagForCap3)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	14	WSC1 BenFirstMemory	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	18	WSC1 (CheckNow AntiAsNag)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	19	WSC1 (CheckNow NagForAntiNag)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	20	WSC1 AntiNagMemory	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	22	WSC1 (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	25	WSC1 (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	26	WSC1 (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	36	WSC1 (CheckNow NagForDays)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	37	WSC1 (CheckNow BenFirst)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	38	WSC1 (CheckNow NagForBenFirst)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	39	WSC1 (CheckNow Cap3)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	40	WSC1 (CheckNow NagForCap3)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	42	WSC1 BenFirstMemory	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	46	WSC1 (CheckNow AntiAsNag)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	47	WSC1 (CheckNow NagForAntiNag)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	48	WSC1 AntiNagMemory	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	50	WSC1 (CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Checked
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	53	WSC1 (CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Refuted
+tests/dcalc/wx_graded/fixtures/ws_crisp.metta	beyond	54	WSC1 (CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Checked
+# summary: 732 file-modes identical, 10 differ, 0 timed out (154 rows)
