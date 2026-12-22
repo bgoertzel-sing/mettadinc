@@ -196,7 +196,10 @@ def need(c, msg):
 HIVE_OPS = ('CheckKernelCoherence', 'Holonomy', 'ConsensusCost', 'LeastCoherentRefinement')
 def hive(M, name):
     if isinstance(name, list):
-        need(head(name) == 'Output' and name[2] == 'Hive' and head(M.derive[name[1]]) == 'KernelOf', 'not a derived kernel hive'); return kernel_of(M, M.derive[name[1]])
+        need(head(name) == 'Output' and name[2] == 'Hive' and head(M.derive[name[1]]) == 'KernelOf', 'not a derived kernel hive')
+        memo = M.__dict__.setdefault('_kmemo', {}); k = repr(M.derive[name[1]])   # wx-ex3-graded speed fix: one derived kernel per module
+        if k not in memo: memo[k] = kernel_of(M, M.derive[name[1]])
+        return memo[k]
     d = M.raw[('KernelHive', name)]; mem = [x for x in d[2:] if head(x) == 'Member']; names = [x[1] for x in mem]
     W = field(d, 'Weights'); w = {e[0]: val(e[1]) for e in W[1:]} if W else {n: Q(1, len(mem)) for n in names}
     need(set(w) == set(names) and sum(w.values()) == 1, 'member weights')
@@ -220,13 +223,25 @@ def holo(car, H, cyc):
     for v in cyc[1:] + [s]:
         R = {(a, c): any(R[(a, b)] and H[((u, b), (v, c))] == 1 for b in car[u]) for a in car[s] for c in car[v]}; u = v
     return R
+def trans_bad(nodes, H):
+    """[] if H(a,c) >= H(a,b) + H(b,c) - 1 for every triple, else [first failing (a, b, c)]; exact (common denominator)"""
+    D = 1
+    for v in H.values(): q = Q(v); D = D * q.denominator // __import__('math').gcd(D, q.denominator)
+    R = [[int(Q(H[(a, c)]) * D) for c in nodes] for a in nodes]
+    for ia, a in enumerate(nodes):
+        ra = R[ia]
+        for ib, b in enumerate(nodes):
+            hab = ra[ib] - D; rb = R[ib]
+            if any(x < hab + y for x, y in zip(ra, rb)):
+                ic = next(ic for ic in range(len(nodes)) if ra[ic] < hab + rb[ic]); return [(a, b, nodes[ic])]
+    return []
 def kern_ok(K, R): return {(val(e[0]), val(e[1])): val(e[2]) == 1 for e in field(K, 'Entries')[1:]} == R
 def node(n): need(head(n) == 'Node', 'not a Node'); return (n[1], val(n[2]))
 def replay_hive(M, req, res, st):
     h = head(req); names, car, nodes, wt, H = hive(M, req[1]); ev = field(res, 'Evidence')
     if h != 'CheckKernelCoherence': need(st == 'Checked', '%s replays Checked rows only' % h)
     if h == 'CheckKernelCoherence':
-        bad = [(a, b, c) for a in nodes for b in nodes for c in nodes if H[(a, c)] < H[(a, b)] + H[(b, c)] - 1]
+        bad = trans_bad(nodes, H)   # wx-ex3-graded speed fix: same test H(a,c) < H(a,b) + H(b,c) - 1, exact integers, first witness only
         if st == 'Checked': need(not bad, 'Checked but %s is not transitive' % (bad[:1],)); return 'transitive over %d triples' % len(nodes) ** 3
         need(bad, 'Refuted but the kernel is transitive'); a, b, c = map(node, field(field(ev, 'Witness'), 'Triple')[1:4])
         need(H[(a, c)] < H[(a, b)] + H[(b, c)] - 1, 'witness triple is transitive')
@@ -318,11 +333,46 @@ def gauge(M, th, nm, S):
                 p = (tuple(s[dict(zip(S['X'], gs))[x_]] for x_ in S['X']), tuple(a[dict(zip(S['A'], ga))[m]] for m in S['A']))
                 if p not in G: G.add(p); grow = True
     return [(dict(zip(S['X'], gs)), dict(zip(S['A'], ga))) for gs, ga in G]
+def gauge_from(M, th, mem, S):
+    """wx-ex3-graded (doc03 l.1931-1936, registry GaugeFrom): the gauge declared at one member, carried along every declared
+    edge by conjugation (methods iota g iota^-1, states phi^-1 g phi), forward or backward from members already reached;
+    None if a member is not reached, an edge map is not a bijection, or the transport around a declared cycle does not
+    return the declared group.  Written separately from the engine's th_gfrom."""
+    gfs = [x for x in th[2:] if head(x) == 'GaugeFrom']; need(len(gfs) == 1, 'one GaugeFrom')
+    base = gfs[0][1]
+    G = {base: gauge(M, ['TransferHive', th[1], ['Gauge'] + list(gfs[0][1:])], base, S[base])}
+    if G[base] is None: return None
+    E = [tload(M, x[1]) for x in th[2:] if head(x) == 'Edge']
+    for T in E:   # edge maps may be lazy (LMap): tabulate them on the target states / source methods first
+        T['phi'] = {y: T['phi'][y] for y in S[T['bn']]['X']}; T['iota'] = {m: T['iota'][m] for m in S[T['an']]['A']}
+    for T in E:
+        if sorted(T['phi'].values(), key=repr) != sorted(S[T['an']]['X'], key=repr) or sorted(T['iota'].values(), key=repr) != sorted(S[T['bn']]['A'], key=repr): return None
+    def fwd(T, g):
+        s, a = g; pinv = {v: k for k, v in T['phi'].items()}
+        return ({y: pinv[s[T['phi'][y]]] for y in T['phi']}, {T['iota'][m]: T['iota'][a[m]] for m in a})
+    def bwd(T, g):
+        s, a = g; pinv = {v: k for k, v in T['phi'].items()}; iinv = {v: k for k, v in T['iota'].items()}
+        return ({x: T['phi'][s[pinv[x]]] for x in pinv}, {m: iinv[a[T['iota'][m]]] for m in T['iota']})
+    grow = True
+    while grow:
+        grow = False
+        for T in E:
+            if T['an'] in G and T['bn'] not in G: G[T['bn']] = [fwd(T, g) for g in G[T['an']]]; grow = True
+            elif T['bn'] in G and T['an'] not in G: G[T['an']] = [bwd(T, g) for g in G[T['bn']]]; grow = True
+    if any(n not in G for n in mem): return None
+    for x in th[2:]:
+        if head(x) != 'Cycle': continue
+        cyc = x[1:]; cur = G[cyc[0]]
+        for j in range(len(cyc)):
+            T = next(T for T in E if T['an'] == cyc[j] and T['bn'] == cyc[(j + 1) % len(cyc)]); cur = [fwd(T, g) for g in cur]
+        if any(g not in G[cyc[0]] for g in cur): return None
+    return G
 def thive(M, name):
     """own verdict for a transfer hive: (coherent, {cycle tuple: (state map, method map)})"""
     th = M.raw[('TransferHive', name)]; mem = [x[1] for x in th[2:] if head(x) == 'Member']; S = {n: msys(M, n) for n in mem}
     G = {n: gauge(M, th, n, S[n]) for n in mem}
-    if any(g is None for g in G.values()): return False, {}
+    if any(head(x) == 'GaugeFrom' for x in th[2:]): G = gauge_from(M, th, mem, S)   # wx-ex3-graded
+    if G is None or any(g is None for g in G.values()): return False, {}
     E = [tload(M, x[1]) for x in th[2:] if head(x) == 'Edge']
     for T in E:
         need(T['an'] in S and T['bn'] in S, 'edge joins a non-member')
@@ -353,16 +403,20 @@ def kernel_of(M, kreq):
     th = M.raw[('TransferHive', kreq[1])]; sat = any(head(o) == 'Saturate' for o in kreq[2:])
     mem = [x[1] for x in th[2:] if head(x) == 'Member']; S = {n: msys(M, n) for n in mem}
     G = {n: (gauge(M, th, n, S[n]) if sat else [({x: x for x in S[n]['X']}, {m: m for m in S[n]['A']})]) for n in mem}
+    if sat and any(head(x) == 'GaugeFrom' for x in th[2:]):   # wx-ex3-graded
+        G = gauge_from(M, th, mem, S); need(G is not None, 'GaugeFrom transport around a cycle does not return the declared gauge')
     need(all(g is not None for g in G.values()), 'declared gauge is not a symmetry')
-    al = {n: {(x, y): max(1 - max(abs(S[n]['r'][(x, m)] - S[n]['r'][(y, g[1][m])]) for m in S[n]['A']) for g in G[n]) for x in S[n]['X'] for y in S[n]['X']} for n in mem}
+    al = {n: {(x, y): max(1 - max(tdist('RewardLawTV', S[n]['r'][(x, m)], S[n]['r'][(y, g[1][m])]) for m in S[n]['A']) for g in G[n]) for x in S[n]['X'] for y in S[n]['X']} for n in mem}   # wx-ex3-graded: d = RewardLawTV (spec Def 10.3, doc03 oracle)
     H = {((n, x), (n, y)): v for n in mem for (x, y), v in al[n].items()}
     for x in th[2:]:
         if head(x) != 'Edge': continue
         T = tload(M, x[1]); i, j = T['an'], T['bn']
-        c = {(u, v): 1 - max(abs(S[i]['r'][(u, m)] - S[j]['r'][(v, T['iota'][m])]) for m in S[i]['A']) for u in S[i]['X'] for v in S[j]['X']}
+        c = {(u, v): 1 - max(tdist('RewardLawTV', S[i]['r'][(u, m)], S[j]['r'][(v, T['iota'][m])]) for m in S[i]['A']) for u in S[i]['X'] for v in S[j]['X']}
+        # wx-ex3-graded speed fix: max over (p, q) of min(al_i, c, al_j) taken in two stages (min distributes over max; same values)
+        t = {(u, q): max(min(al[i][(u, p)], c[(p, q)]) for p in S[i]['X']) for u in S[i]['X'] for q in S[j]['X']} if sat else None
         for u in S[i]['X']:
             for v in S[j]['X']:
-                k = max(min(al[i][(u, p)], c[(p, q)], al[j][(q, v)]) for p in S[i]['X'] for q in S[j]['X']) if sat else c[(u, v)]
+                k = max(min(t[(u, q)], al[j][(q, v)]) for q in S[j]['X']) if sat else c[(u, v)]
                 H[((i, u), (j, v))] = H[((j, v), (i, u))] = k
     car = {n: S[n]['X'] for n in mem}; nodes = [(n, x) for n in mem for x in car[n]]; wt = {(n, x): Q(1, len(mem)) / len(car[n]) for n, x in nodes}
     need(all((a, b) in H for a in nodes for b in nodes), 'derived kernel not fully measured')

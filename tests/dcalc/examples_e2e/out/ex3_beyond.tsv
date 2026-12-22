@@ -11,13 +11,13 @@ SkillShare	(CheckTransferHive Strict)	Refuted
 SkillShare	(CheckTransferHive FullGauge)	Checked	
 SkillShare	(CheckTransferHive Copied)	Refuted	
 SkillShare	(CheckTransferHive Transported)	Checked	
-SkillShare	(CheckTransferHive FromBase)	Unsupported	CheckTransferHive FromBase: (GaugeFrom ...) is not evaluated by the transfer table engine (a gauge transported from one member; doc03 marks it PROPOSED)
-SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	CheckKernelCoherence: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
-SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Holonomy: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
-SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	ConsensusCost: KernelOf Strict: graded member tolerance (crisp 0/1 degrees only)
-SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	CheckKernelCoherence: KernelOf FullGauge: graded member tolerance (crisp 0/1 degrees only)
-SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	CheckKernelCoherence: KernelOf Copied: graded member tolerance (crisp 0/1 degrees only)
-SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	CheckKernelCoherence: KernelOf Transported: graded member tolerance (crisp 0/1 degrees only)
+SkillShare	(CheckTransferHive FromBase)	Checked	
+SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Refuted	
+SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Checked	
+SkillShare	(ConsensusCost (Output Unsaturated Hive))	Checked	
+SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Checked	
+SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Refuted	
+SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Checked	
 SkillShare	SkillRoundTrip	Checked	
 SkillShare	UpRoundTrip	Checked	
 SkillShareDock	(CheckTransfer CAold)	Refuted	
@@ -26,7 +26,7 @@ SkillShareDock	(CheckTransfer CAnew)	Checked
 SkillShareDock	(CheckTransferHive StaleGauge)	Refuted	
 SkillShareDock	(CheckTransferHive OldLibrary)	Refuted	
 SkillShareDock	(CheckTransferHive Docking)	Checked	
-SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Unsupported	CheckKernelCoherence: KernelOf Docking: graded member tolerance (crisp 0/1 degrees only)
+SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Checked	
 PalletBay	(CheckTransfer ACp)	Refuted	
 PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 2)))	Checked	
 PalletBay	(CheckTransfer ACp (Metric ExpectedReward) (Within (Rat 1 4)))	Refuted	

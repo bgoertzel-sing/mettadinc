@@ -1,0 +1,28 @@
+| document | mode | before (start 851e7a3) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 22, Refuted 10 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex3	beyond	13	SkillShare	(CheckTransferHive FromBase)	Unsupported	Checked	Checked		equals document
+ex3	beyond	14	SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	Unsupported	Refuted	Refuted (incoherent)		equals document
+ex3	beyond	15	SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	Unsupported	Checked	value: exceeds tolerance at 12 pairs (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex3	beyond	16	SkillShare	(ConsensusCost (Output Unsaturated Hive))	Unsupported	Checked	value: 4/147 (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+ex3	beyond	17	SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	Unsupported	Checked	Checked (coherent)		equals document
+ex3	beyond	18	SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	Unsupported	Refuted	Refuted (incoherent)		equals document
+ex3	beyond	19	SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	Unsupported	Checked	Checked (coherent)		equals document
+ex3	beyond	28	SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	Unsupported	Checked	Checked		equals document
+
+changed rows: 8; VALUE 2, equals document 6

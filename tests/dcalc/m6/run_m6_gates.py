@@ -33,9 +33,9 @@ CASES = (('affine_contracts.metta', 'AffineContracts', ['Checked', 'Checked', 'R
          (os.path.join(HERE, 'fixtures', 'wx2_only_dup.metta'), 'DupOk|DupMs|DupMap|DupSym|DupHid', ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'Refuted']),
          # WX-TRANSFER-2: Ben's doc03 Example 3 module, unedited; every answered row equals doc03 Tables 12-14 and is replayed
          (os.path.join(ROOT, 'docs/e0/docs/03_four_worked_examples/validation_bundles/ex3_skill_share/skill_share.metta'), 'SkillShare|SkillShareDock|PalletBay',
-          ['Checked', 'Checked', 'Checked', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Unsupported',
-           'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Checked', 'Checked',   # WX-FINDTRANSFERS: rows 5, 20, 21 (doc03 Table 14)
-           'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Unsupported', 'Refuted', 'Checked', 'Refuted', 'Checked']))   # wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
+          ['Checked', 'Checked', 'Checked', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Checked',
+           'Refuted', 'Checked', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Checked',   # WX-FINDTRANSFERS: rows 5, 20, 21 (doc03 Table 14); wx-ex3-graded: rows 13-19 (doc03 Table 11, l.1943-1950)
+           'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked']))   # wx-ex3-graded: row 28 (doc03 Table 12).  wx-transfer review 1 F1: an identical importer Transfer over a differently declared A is not reused (deep closure)
 ismod = lambda l, mod: l.split(' ', 1)[0] in mod.split('|')   # mod may name several modules: 'A|B'
 mine = lambda ls, mod: [l for l in ls if ismod(l, mod)]
 for fx, mod, want in CASES:

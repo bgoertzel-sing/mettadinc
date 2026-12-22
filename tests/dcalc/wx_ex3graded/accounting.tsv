@@ -1,0 +1,9 @@
+row	module	request	piece	at_start_beyond	at_head_beyond	at_head_release	document	document_source	comparison	next_cause
+13	SkillShare	(CheckTransferHive FromBase)	GaugeFrom	Unsupported	Checked	Unsupported	Checked	doc03 Table 14	equals document (gate: Ex3 row 13 FromBase)	-
+14	SkillShare	(CheckKernelCoherence (Output Unsaturated Hive))	graded KernelOf tolerance	Unsupported	Refuted	Unsupported	Refuted (incoherent)	doc03 s5.6 l.1943	equals document (gate: Ex3 row 14 Unsaturated)	-
+15	SkillShare	(Holonomy (Output Unsaturated Hive) (Cycle A B C))	graded KernelOf tolerance	Unsupported	Checked	Unsupported	value: exceeds tolerance at 12 pairs (no status word)	doc03 s5.6 l.1945	equals document (gate: Ex3 row 15 Holonomy)	-
+16	SkillShare	(ConsensusCost (Output Unsaturated Hive))	graded KernelOf tolerance	Unsupported	Checked	Unsupported	value: 4/147 (no status word)	doc03 s5.6 l.1946	equals document (gate: Ex3 row 16 ConsensusCost)	-
+17	SkillShare	(CheckKernelCoherence (Output SaturatedFull Hive))	graded KernelOf tolerance	Unsupported	Checked	Unsupported	Checked (coherent)	doc03 s5.6 l.1949	equals document (gate: Ex3 row 17 SaturatedFull)	-
+18	SkillShare	(CheckKernelCoherence (Output SaturatedCopied Hive))	graded KernelOf tolerance	Unsupported	Refuted	Unsupported	Refuted (incoherent)	doc03 s5.6 l.1950	equals document (gate: Ex3 row 18 SaturatedCopied)	-
+19	SkillShare	(CheckKernelCoherence (Output SaturatedTransported Hive))	graded KernelOf tolerance	Unsupported	Checked	Unsupported	Checked (coherent)	doc03 s5.6 l.1949	equals document (gate: Ex3 row 19 SaturatedTransported)	-
+28	SkillShareDock	(CheckKernelCoherence (Output DockSaturated Hive))	graded KernelOf tolerance	Unsupported	Checked	Unsupported	Checked	doc03 Table 12	equals document (gate: Ex3 row 28 DockSaturated)	-

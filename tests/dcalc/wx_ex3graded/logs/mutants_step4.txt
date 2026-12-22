@@ -1,0 +1,10 @@
+PASS  control (unpatched copy): run_ex3graded PASS (exit 0)
+PASS  mutant crisp_rounding: caught by run_ex3graded (exit 1, 12 FAIL lines; required Canary (beyond): Straight unsaturated coherent; Canary (beyond): Straight consensus cost 0; Ex3 row 16 ConsensusCost)
+PASS  mutant wrong_member_tolerance: caught by run_ex3graded (exit 1, 11 FAIL lines; required Canary (beyond): Straight unsaturated coherent)
+PASS  mutant wrong_gauge_member: caught by run_ex3graded (exit 1, 1 FAIL lines; required Canary (beyond): TwistedFrom (GaugeFrom B G-B) Checked)
+PASS  mutant float_reward: caught by run_ex3graded (exit 1, 1 FAIL lines; required Canary (beyond): KgNear)
+PASS  mutant release_admitted: caught by run_ex3graded (exit 1, 2 FAIL lines; required Canary (release); Ex3 (release))
+PASS  mutant expectedreward_distance: caught by run_ex3graded (exit 1, 16 FAIL lines; required Canary (beyond): Twisted consensus cost 8/25; Ex3 row 16 ConsensusCost)
+PASS  mutant gauge_copied: caught by run_ex3graded (exit 1, 4 FAIL lines; required Ex3 row 13 FromBase)
+PASS  mutant name_special_case: caught by run_ex3graded (exit 1, 1 FAIL lines; required Names)
+run_ex3graded_mutants: PASS

@@ -1,0 +1,34 @@
+PASS  merge model: Measured fork == fork-free module, byte for byte up to the module Digest  ['Checked', 'Refuted', 'Checked']
+PASS  merge model control: Unmeasured fork answers Unknown x3 through the Fork  
+PASS  merge model neg: ReceiptIdentities flag -> InvalidInput naming the merge model  ['InvalidInput', 'InvalidInput', 'InvalidInput']
+PASS  merge model neg: Fork naming no Merge port of its machine -> InvalidInput  ['InvalidInput', 'InvalidInput', 'InvalidInput']
+PASS  merge model neg: forked machine without a Merge port -> InvalidInput (nothing reconciles the forks)  ['InvalidInput', 'InvalidInput', 'InvalidInput']
+PASS  LCR exact LP fixtures replay (Fractions)  ['replay_m6: 3 rows, 0 not accepted -> PASS']
+PASS  CompleteHive statuses: Chain Checked, Split Checked, ParityFull Unsupported, ConsensusCost on unmeasured Unsupported  ['Checked', 'Checked', 'Unsupported', 'Unsupported']
+PASS  CompleteHive certificates replay (Fractions: Fill paths, NoPath rows, transitivity, alignment cost)  ['replay_m6: 2 rows, 0 not accepted -> PASS']
+PASS  CompleteHive neg: non-Lipschitz measured hive -> Unsupported naming the measured path  CompleteFx (CompleteHive ParityFull) => (Result (Status Unsupported) (Claim) (Binding (Module CompleteFx) (Digest "2e5f615cef04bc96bb806de133f77e1e5b134f5abdc65
+PASS  CompleteHive neg: ConsensusCost refuses unmeasured entries and points to CompleteHive (no zero fill)  
+PASS  CompleteHive neg: zero-filled completion (no Fill rows, cost 0) is rejected by the replayer  ['REJECT    CompleteFx (CompleteHive ChainHive): Fill rows differ from the fills transitivity forces']
+PASS  CompleteHive output: (CheckKernelCoherence (Output ChainDone Hive)) Checked; (Output SplitDone Hive) and SplitHive Unknown  ['Checked', 'Unknown', 'Unknown']
+PASS  CompleteHive output: NoPath entries are not zero-filled (SplitDone answer is Unknown via an Unmeasured correspondence, naming M3)  CompleteOutFx (CheckKernelCoherence (Output SplitDone Hive)) => (Result (Status Unknown) (Claim (CheckKernelCoherence (Output SplitDone Hive)) (Equality Literal)) (Binding (Module CompleteOutFx) (Dige
+PASS  LCR args: default and (Search LinearProgram) Checked and identical up to the claim  ['Checked', 'Checked', 'Unsupported', 'Unsupported', 'InvalidInput']
+PASS  LCR args neg: (Search Exhaustive) and (Budget ..) -> Unsupported with a reason (no silent fallback)  ['Checked', 'Checked', 'Unsupported', 'Unsupported', 'InvalidInput']
+PASS  LCR args neg: unregistered Search value -> InvalidInput  ['Checked', 'Checked', 'Unsupported', 'Unsupported', 'InvalidInput']
+PASS  Associator statuses: Parity Checked, Coherent Checked, Partial Unsupported, repeated/unknown member InvalidInput  ['Checked', 'Checked', 'Unsupported', 'InvalidInput', 'InvalidInput']
+PASS  Associator: parity triangle nonzero, coherent hive zero  
+PASS  Associator entries replay (recomputed c_ik - c_ij o c_jk)  ['replay_m6: 2 rows, 0 not accepted -> PASS']
+PASS  Associator neg: flipped Zero flag is rejected by the replayer  ['REJECT    AssocFx (Associator Parity M1 M2 M3): Zero flag differs']
+PASS  Associator neg: unmeasured entry points to CompleteHive (no zero fill)  
+PASS  arrow kinds neg: Then over two affine contracts (AffineContract kind) -> InvalidInput naming the type mismatch, never coerced  ['InvalidInput', 'InvalidInput', 'InvalidInput', 'InvalidInput']
+PASS  spec P12/P13 with a Measured fork (merge machine imported): byte for byte the spec answers up to the PacketMerges Digest  ['Checked', 'Refuted']
+PASS  spec P1-P11 (HyperseedMemory) unchanged byte for byte including its Digest when PacketMerges carries a Measured or Unmeasured fork  
+PASS  spec P12/P13 with an Unmeasured fork -> Unknown x2  ['Unknown', 'Unknown']
+PASS  spec P12/P13 neg: Fork naming a machine not in the Import Only list -> InvalidInput  ['InvalidInput', 'InvalidInput']
+PASS  release mode: associator.metta answers only Unsupported/InvalidInput  ['InvalidInput', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'InvalidInput']
+PASS  release mode: complete_hive.metta answers only Unsupported/InvalidInput  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  release mode: complete_hive_output.metta answers only Unsupported/InvalidInput  ['Unsupported', 'Unsupported', 'Unsupported']
+PASS  release mode: lcr_lp.metta answers only Unsupported/InvalidInput  ['Unsupported', 'Unsupported', 'Unsupported']
+PASS  release mode: packets_fork_measured.metta answers only Unsupported/InvalidInput  ['InvalidInput', 'InvalidInput']
+PASS  release mode: packets_fork_unmeasured.metta answers only Unsupported/InvalidInput  ['InvalidInput', 'InvalidInput']
+PASS  release mode: packets fork fixture leaves HyperseedMemory answers identical to the spec fixture  
+m6rest_gates: PASS
