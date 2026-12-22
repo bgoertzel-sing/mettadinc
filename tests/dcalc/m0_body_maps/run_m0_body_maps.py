@@ -123,6 +123,10 @@ UNSUP = {'BU1': 'Map flip: Body uses If, an operator outside the M0 fragment',
          'BU2': 'Map link: Body uses GetTuple, an operator outside the M0 fragment',
          'BU3': 'Map dec: Body uses Sub, an operator outside the M0 fragment'}
 
+# t-2026-12-20-mettadinc-wx-mg-lowering (docs/MG-LOWERING.md L1): beyond release only, If and GetTuple Bodies are
+# now lowered, so BU1/BU2 answer Checked; release keeps the refusal; BU3 (Sub) stays Unsupported in both modes.
+MG_LOWERED = {'BU1': 'Checked', 'BU2': 'Checked'}
+
 DOC04_TR = {'(CheckNow NoReadSets)': 'Checked', '(CheckUpdates NoReadSets)': 'Refuted', '(CheckBehavioral NoReadSets)': 'Refuted',
             '(CheckBehavioral ReadSets)': 'Checked', 'ResumeMemory': 'Checked'}   # doc04 s7.3 l.1518-1524
 DOC04_AM = {'(CheckAbstractionMap NaiveMigration)': 'Refuted', '(CheckAbstractionMap CellMigration)': 'Checked'}   # doc04 s6.4 l.1422, l.1425
@@ -201,6 +205,9 @@ for mode in ([], ['--beyond-release']):
     r = rows(os.path.join(FX, 'body_unsupported.metta'), mode)
     for mod, why in UNSUP.items():
         g = r.get('%s (CheckNow R)' % mod)
+        if mode and mod in MG_LOWERED:
+            report('%s -> %s (lowered beyond release by mg-lowering L1)%s' % (mod, MG_LOWERED[mod], tag), g is not None and g[0] == MG_LOWERED[mod], g)
+            continue
         report('%s -> Unsupported naming the form%s' % (mod, tag), g is not None and g[0] == 'Unsupported' and why in g[1], g)
 print('m0_body_maps: %s (%d failing)' % ('PASS' if not fails else 'FAIL', fails))
 sys.exit(1 if fails else 0)

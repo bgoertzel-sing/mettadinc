@@ -1,0 +1,52 @@
+| document | mode | before (start 68c5a15) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 16, Refuted 8, Unsupported 8 | Checked 16, Refuted 8, Unsupported 8 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 30, Estimated 2, InvalidInput 2, Refuted 13, Unsupported 45 | Checked 43, Estimated 2, InvalidInput 2, Refuted 28, Unsupported 17 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Conditional 9, Estimated 6, InvalidInput 2, Unsupported 19 | Checked 1, Conditional 9, Estimated 6, InvalidInput 2, Unsupported 19 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Unsupported 4 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Unsupported 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+mg	beyond	12	ContextBlock	(CheckNow RecencyF)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	13	ContextBlock	(CheckNow RecencyO)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	14	ContextBlock	(CheckNow RecencyA)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	15	ContextBlock	(CheckNow RelevanceF)	Unsupported	Checked	Checked		equals document
+mg	beyond	16	ContextBlock	(CheckNow RelevanceO)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	17	ContextBlock	(CheckNow RelevanceA)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	18	ContextBlock	(CheckNow ProtectedF)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	19	ContextBlock	(CheckNow ProtectedO)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	20	ContextBlock	(CheckNow ProtectedA)	Unsupported	Checked	Checked		equals document
+mg	beyond	21	ContextBlock	(CheckNow ConsumerF)	Unsupported	Checked	Checked		equals document
+mg	beyond	22	ContextBlock	(CheckNow ConsumerO)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	23	ContextBlock	(CheckNow ConsumerA)	Unsupported	Checked	Checked		equals document
+mg	beyond	24	EvidenceMemory	(Defects MajorityC)	Unsupported	Unsupported	value: least witness empty memory vs one supporting + one contradicting report from c (no status word)	Defects: more than 256 states is outside the M2 table engine	not answered
+mg	beyond	27	EvidenceMemory	(CheckNow CountsE)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	34	EvidenceMemory	(CheckNow ProtectedE)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	35	EvidenceMemory	(CheckUpdates ProvenanceAll)	Unsupported	Checked	Checked		equals document
+mg	beyond	36	EvidenceMemory	(CheckUpdates MinimalAll)	Unsupported	Checked	Checked		equals document
+mg	beyond	37	EvidenceMemory	(CheckBehavioral MinimalAll)	Unsupported	Unsupported	Checked	CheckBehavioral: more than 256 states is outside the M2 table engine	not answered
+mg	beyond	39	EvidenceMemory	EffMemory	Unsupported	Unsupported	value: 5 classes (no status word)	MinimizeForQueries: more than 256 states is outside the M2 table engine	not answered
+mg	beyond	42	EvidenceMemory	FullMemory	Unsupported	Unsupported	value: 25 classes (no status word)	MinimizeForQueries: more than 256 states is outside the M2 table engine	not answered
+mg	beyond	57	ItemGoals	(CheckNow NagForDays)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	58	ItemGoals	(CheckNow BenFirst)	Unsupported	Checked	Checked		equals document
+mg	beyond	59	ItemGoals	(CheckNow NagForBenFirst)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	60	ItemGoals	(CheckNow Cap3)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	61	ItemGoals	(CheckNow NagForCap3)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	63	ItemGoals	BenFirstMemory	Unsupported	Checked	value: 7 classes (no status word)		equals document (value: 7 classes; dcalc Checked, Partition of 7 blocks)
+mg	beyond	67	ItemGoals	(CheckNow AntiAsNag)	Unsupported	Checked	Checked		equals document
+mg	beyond	68	ItemGoals	(CheckNow NagForAntiNag)	Unsupported	Checked	Checked		equals document
+mg	beyond	69	ItemGoals	AntiNagMemory	Unsupported	Checked	value: 4 classes (no status word)		equals document (value: 4 classes; dcalc Checked, Partition of 4 blocks)
+mg	beyond	71	ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	Checked	Checked		equals document
+mg	beyond	74	ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	Refuted	Refuted		equals document
+mg	beyond	75	ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	Checked	Checked		equals document
+
+changed rows: 32; equals document 28, not answered 4

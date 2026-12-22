@@ -74,7 +74,10 @@ for mode in ([], ['--beyond-release']):
     status(r, 'BY (CheckNow R1)', 'InvalidInput', 'BY: no case for q -> InvalidInput' + tag, 'Map live: not total; no value for q')
     status(r, 'BW (CheckNow R1)', 'InvalidInput', 'BW: overlapping cases -> InvalidInput' + tag, 'overlapping cases are rejected')
     status(r, 'BZ (CheckNow R)', 'InvalidInput', 'BZ: Bool map from another carrier -> InvalidInput' + tag, 'field Observe map live does not start at the state carrier')
-    status(r, 'BU1 (CheckNow RB)', 'Unsupported', 'BU1: Encode into Bool -> Unsupported naming the form' + tag, 'a (To Bool) map is lowered only as an Observe port')
+    if mode:   # t-2026-12-20-mettadinc-wx-mg-lowering L2 (docs/MG-LOWERING.md): Bool Encode lowered beyond release only
+        status(r, 'BU1 (CheckNow RB)', 'Checked', 'BU1: Encode into Bool -> Checked (lowered beyond release by mg-lowering L2)' + tag)
+    else:
+        status(r, 'BU1 (CheckNow RB)', 'Unsupported', 'BU1: Encode into Bool -> Unsupported naming the form' + tag, 'a (To Bool) map is lowered only as an Observe port')
     status(r, 'BU2 (CheckNow R1)', 'Unsupported', 'BU2: an operator outside the Cases fragment (Xor) in a Bool Observe case -> Unsupported naming the form' + tag, 'Observe live: Map live: Cases row 0 uses an operator outside the M0 fragment')
     status(r, 'BU3 (CheckNow R1)', 'Unsupported', 'BU3: Bool Observe in a Graded module -> Unsupported naming the form' + tag, 'lowered only in a Crisp module')
     d = rows(DSG, mode)
