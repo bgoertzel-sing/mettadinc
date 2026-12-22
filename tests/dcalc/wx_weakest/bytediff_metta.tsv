@@ -1,0 +1,12 @@
+# byte-diff of 372 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/wxw/dcalc_base, after /hive/protomega2/work/tmp/wxw/dcalc_after
+file	mode	line	request	status_before	status_after
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	37	GentleMemory WeakestGreedy	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	43	GentleMemory FewestCenters	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	44	GentleMemory ColdStoreCenters	Unsupported	Checked
+tests/dcalc/wx_weakest/fixtures/weakest_canary.metta	beyond	1	WeakestCanary GreedyL	Unsupported	Checked
+tests/dcalc/wx_weakest/fixtures/weakest_canary.metta	beyond	3	WeakestCanary CentersP	Unsupported	Checked
+tests/dcalc/wx_weakest/fixtures/weakest_canary.metta	beyond	4	WeakestCanary ColdCenters	Unsupported	Checked
+tests/dcalc/wx_weakest/fixtures/weakest_canary.metta	beyond	5	WeakestCanary RadiusNoObj	Unsupported	Unsupported
+tests/dcalc/wx_weakest/fixtures/weakest_canary.metta	beyond	6	WeakestCanary RadiusGreedy	Unsupported	Unsupported
+tests/dcalc/wx_weakest/fixtures/weakest_canary.metta	beyond	7	WeakestCanary ChooseOther	InvalidInput	InvalidInput
+# summary: 742 file-modes identical, 2 differ, 0 timed out (9 rows)
