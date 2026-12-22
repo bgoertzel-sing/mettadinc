@@ -1,0 +1,22 @@
+== tests/dcalc/m0_gap_g/run_m0_gap_g.py
+rc=0
+m0_gap_g: PASS (0 failing)
+== tests/dcalc/m0_body_maps/run_m0_body_maps.py
+rc=0
+m0_body_maps: PASS (0 failing)
+== tests/dcalc/m0_bool_observe/run_m0_bool_observe.py
+rc=0
+m0_bool_observe: PASS (0 failing)
+== tests/dcalc/wx_checkinterp/run_checkinterp.py
+rc=1
+FAIL  Nosym: nm and ops_interp.o present  :: (None, '/hive/protomega/work/mg-lowering/wt/build/dcalc/ops_interp.o')
+FAIL run_checkinterp: 1 failure(s)
+FAIL run_checkinterp: 1 failure(s)
+== tests/dcalc/wx_graded/run_wx_graded.py
+rc=0
+wx_graded: PASS (0 failures)
+ALLDONE
+== wx_checkinterp with nm on PATH
+PASS  Nosym: ops_interp.c (code, comments stripped) names nothing of the symbolic engine
+PASS  Nosym: ops_interp.o has no undefined symbol of the symbolic engine (62 undefined)
+rc=0

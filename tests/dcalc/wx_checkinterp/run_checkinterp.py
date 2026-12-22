@@ -53,12 +53,17 @@ GATES = [('Shows/UnlitHides renaming', 'Checked', None),
          ('Shows/Missing', 'InvalidInput', 'undeclared name Missing (expected Consumer)'),
          ('Shows/Shows2 Via NoSuchMap', 'InvalidInput', 'undeclared name NoSuchMap (expected AbstractionMap)'),
          ('Shows/Shows2Hides Via ToLit', 'Refuted', '(Tuple on day)')]
+# t-2026-12-20-mettadinc-wx-mg-lowering (docs/MG-LOWERING.md L1, Not/And Bodies): beyond release only, the Not Body of
+# NotShine and the AntiNag/BenFirst goal machines are now lowered, so these rows are answered (ours); release unchanged.
+MG_LOWERED_GATES = {'Shows/NotShows machine refused': ('Checked', None)}
+MG_LOWERED_MGX = {71: ('Checked', None), 74: ('Refuted', '(Tuple open 0 ben normal)'), 75: ('Checked', None)}
 for mode in ('--beyond-release', 'release'):
     a = [mode] if mode != 'release' else []
     rc, lines = run(a + ['ci_gates.metta'], FX)
     tag = 'beyond' if a else 'release'
     report('Gates (%s): dcalc exit 0, %d requests' % (tag, len(GATES)), rc == 0 and len(lines) == len(GATES), (rc, len(lines)))
     for (nm, st, det), l in zip(GATES, lines):
+        if a and nm in MG_LOWERED_GATES: st, det = MG_LOWERED_GATES[nm]
         if a:
             ok = status(l) == st and (st != 'Checked' or ours(l)) and (st != 'Refuted' or (ours(l) and wit(l) == det)) \
                  and (st in ('Checked', 'Refuted') or det in reason(l))
@@ -90,7 +95,7 @@ for mode in ('--beyond-release', 'release'):
     for row in range(70, 78):
         l = lines[row - 1]
         if a:
-            st, det = MGX[row]
+            st, det = MG_LOWERED_MGX.get(row, MGX[row])
             ok = status(l) == st and (st not in ('Checked', 'Refuted') or ours(l)) and (st != 'Refuted' or wit(l) == det) \
                  and (st in ('Checked', 'Refuted') or det in reason(l))
             report('Mg (beyond): row %d %s%s' % (row, st, ' at ' + det if st == 'Refuted' else ''), ok, (status(l), wit(l), reason(l)[:160]))

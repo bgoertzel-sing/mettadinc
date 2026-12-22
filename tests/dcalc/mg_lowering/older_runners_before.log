@@ -1,0 +1,38 @@
+== tests/dcalc/m0_gap_g/run_m0_gap_g.py
+rc=0
+PASS  NU2 answers with the status of its declared-carrier twin (Unsupported) [--beyond-release]
+m0_gap_g: PASS (0 failing)
+== tests/dcalc/m0_body_maps/run_m0_body_maps.py
+rc=0
+PASS  BU3 -> Unsupported naming the form [--beyond-release]
+m0_body_maps: PASS (0 failing)
+== tests/dcalc/m0_bool_observe/run_m0_bool_observe.py
+rc=1
+FAIL  BU1: Encode into Bool -> Unsupported naming the form [--beyond-release]  :: ('Checked', '', '(Result (Status Checked) (Claim (CheckNow RB) (Equality Literal)) (Binding (Module BU1) (Digest "278d
+m0_bool_observe: FAIL (1 failing)
+PASS  doc04 desugared ResumeMemory -> Checked, 11 classes on 12 states (doc04 s7.3 l.1524) [--beyond-release]
+m0_bool_observe: FAIL (1 failing)
+== tests/dcalc/wx_checkinterp/run_checkinterp.py
+rc=1
+FAIL  Gates (beyond): Shows/NotShows machine refused Unsupported  :: ('Checked', None, '')
+FAIL  Mg (beyond): row 71 Unsupported  :: ('Checked', None, '')
+FAIL  Mg (beyond): row 74 Unsupported  :: ('Refuted', '(Tuple open 0 ben normal)', '')
+FAIL  Mg (beyond): row 75 Unsupported  :: ('Checked', None, '')
+FAIL  Nosym: nm and ops_interp.o present  :: (None, '/hive/protomega/work/mg-lowering/wt/build/dcalc/ops_interp.o')
+FAIL run_checkinterp: 5 failure(s)
+PASS  Names: no string literal of ops_interp.c is one of the 289 declared consumer/machine/map/port names
+FAIL run_checkinterp: 5 failure(s)
+== tests/dcalc/wx_graded/run_wx_graded.py
+rc=0
+PASS wg_fail.metta release: every row Unsupported
+wx_graded: PASS (0 failures)
+ALLDONE
+== tests/dcalc/m0_bool_observe/_tmp_before.py
+rc=0
+m0_bool_observe: PASS (0 failing)
+== tests/dcalc/wx_checkinterp/run_checkinterp.py
+rc=1
+FAIL  Nosym: nm and ops_interp.o present  :: (None, '/hive/protomega/work/mg-lowering/bins/before_build/ops_interp.o')
+FAIL run_checkinterp: 1 failure(s)
+FAIL run_checkinterp: 1 failure(s)
+ALLDONE

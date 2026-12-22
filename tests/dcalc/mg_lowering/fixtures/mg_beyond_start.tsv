@@ -1,0 +1,93 @@
+module	request	status	reason
+OpenItems	(CheckNow WindowView)	Refuted	
+OpenItems	(CheckUpdates WindowView)	Refuted	
+OpenItems	(CheckBehavioral EventView)	Checked	
+OpenItems	(CheckUpdates EventView)	Checked	
+OpenItems	EngineMemory	Checked	
+OpenItems	CommitmentMemory	Checked	
+OpenItems	JointMemory	Checked	
+OpenItems	(CheckBehavioral CapForEngine)	Checked	
+OpenItems	(CheckNow CapForCommitments)	Refuted	
+SuggestionDedupe	(CheckBlockPartition OnceByTopic (Of TopicWatch))	Refuted	
+SuggestionDedupe	(CheckBlockPartition OnceByQuestion (Of QuestionWatch))	Checked	
+ContextBlock	(CheckNow RecencyF)	Unsupported	CheckNow: Representation RecencyF is outside the M0 fragment
+ContextBlock	(CheckNow RecencyO)	Unsupported	CheckNow: Representation RecencyO is outside the M0 fragment
+ContextBlock	(CheckNow RecencyA)	Unsupported	CheckNow: Representation RecencyA is outside the M0 fragment
+ContextBlock	(CheckNow RelevanceF)	Unsupported	CheckNow: Representation RelevanceF is outside the M0 fragment
+ContextBlock	(CheckNow RelevanceO)	Unsupported	CheckNow: Representation RelevanceO is outside the M0 fragment
+ContextBlock	(CheckNow RelevanceA)	Unsupported	CheckNow: Representation RelevanceA is outside the M0 fragment
+ContextBlock	(CheckNow ProtectedF)	Unsupported	CheckNow: Representation ProtectedF is outside the M0 fragment
+ContextBlock	(CheckNow ProtectedO)	Unsupported	CheckNow: Representation ProtectedO is outside the M0 fragment
+ContextBlock	(CheckNow ProtectedA)	Unsupported	CheckNow: Representation ProtectedA is outside the M0 fragment
+ContextBlock	(CheckNow ConsumerF)	Unsupported	CheckNow: Representation ConsumerF is outside the M0 fragment
+ContextBlock	(CheckNow ConsumerO)	Unsupported	CheckNow: Representation ConsumerO is outside the M0 fragment
+ContextBlock	(CheckNow ConsumerA)	Unsupported	CheckNow: Representation ConsumerA is outside the M0 fragment
+EvidenceMemory	(Defects MajorityC)	Unsupported	Defects: Representation MajorityC is outside the M2 fragment
+EvidenceMemory	(CheckBehavioral CountsC)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckUpdates CountsC)	Checked	
+EvidenceMemory	(CheckNow CountsE)	Unsupported	CheckNow: Representation CountsE is outside the M0 fragment
+EvidenceMemory	(CheckNow CountsR)	Refuted	
+EvidenceMemory	(CheckNow DistinctR)	Checked	
+EvidenceMemory	(CheckBehavioral DistinctR)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckUpdates DistinctC)	Refuted	
+EvidenceMemory	(CheckBehavioral ProtectedR)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckUpdates ProtectedR)	Checked	
+EvidenceMemory	(CheckNow ProtectedE)	Unsupported	CheckNow: Representation ProtectedE is outside the M0 fragment
+EvidenceMemory	(CheckUpdates ProvenanceAll)	Unsupported	CheckUpdates: Representation ProvenanceAll is outside the M0 fragment
+EvidenceMemory	(CheckUpdates MinimalAll)	Unsupported	CheckUpdates: Representation MinimalAll is outside the M0 fragment
+EvidenceMemory	(CheckBehavioral MinimalAll)	Unsupported	CheckBehavioral: Representation MinimalAll is outside the M2 fragment
+EvidenceMemory	ContraMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
+EvidenceMemory	EffMemory	Unsupported	MinimizeForQueries: Machine Eff is outside the M2 fragment
+EvidenceMemory	RegenMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
+EvidenceMemory	AnchorMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
+EvidenceMemory	FullMemory	Unsupported	MinimizeForQueries: Machine AllThree is outside the M2 fragment
+AnchorMigration	(CheckAbstractionMap NaiveMigration)	Refuted	
+AnchorMigration	(CheckAbstractionMap CellMigration)	Checked	
+TaskResume	(CheckNow NoReadSets)	Checked	
+TaskResume	(CheckUpdates NoReadSets)	Refuted	
+TaskResume	(CheckBehavioral NoReadSets)	Refuted	
+TaskResume	(CheckBehavioral ReadSets)	Checked	
+TaskResume	ResumeMemory	Checked	
+ItemGoals	ReplyMemory	Checked	
+ItemGoals	NagMemory	Checked	
+ItemGoals	TriageMemory	Checked	
+ItemGoals	ReplyNagMemory	Checked	
+ItemGoals	AllGoalsMemory	Checked	
+ItemGoals	ReplyTriageMemory	Checked	
+ItemGoals	(CheckNow DaysLeft)	Checked	
+ItemGoals	(CheckNow NagForDays)	Unsupported	CheckNow: Representation NagForDays is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
+ItemGoals	(CheckNow BenFirst)	Unsupported	CheckNow: Representation BenFirst is outside the M0 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckNow NagForBenFirst)	Unsupported	CheckNow: Representation NagForBenFirst is outside the M0 fragment: Machine BenFirstGoal: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckNow Cap3)	Unsupported	CheckNow: Representation Cap3 is outside the M0 fragment
+ItemGoals	(CheckNow NagForCap3)	Unsupported	CheckNow: Representation NagForCap3 is outside the M0 fragment: Encode map nag targets Bool; a (To Bool) map is lowered only as an Observe port
+ItemGoals	DaysMemory	Checked	
+ItemGoals	BenFirstMemory	Unsupported	MinimizeForQueries: Machine BenFirstGoal is outside the M2 fragment
+ItemGoals	Cap3Memory	Checked	
+ItemGoals	(CheckAbstractionMap ToDeadline)	Checked	
+ItemGoals	DeadlineMemory	Checked	
+ItemGoals	(CheckNow AntiAsNag)	Unsupported	CheckNow: Representation AntiAsNag is outside the M0 fragment
+ItemGoals	(CheckNow NagForAntiNag)	Unsupported	CheckNow: Representation NagForAntiNag is outside the M0 fragment: Machine AntiNagGoal: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	AntiNagMemory	Unsupported	MinimizeForQueries: Machine AntiNagGoal is outside the M2 fragment
+ItemGoals	(CheckInterpretation NagFollowUps DaysFollowUps)	Checked	
+ItemGoals	(CheckInterpretation NagFollowUps BenFirstFollowUps)	Unsupported	CheckInterpretation: Consumer BenFirstFollowUps: Machine BenFirstGoal is outside the M2 fragment: Map nag-ben-first: Body uses And, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckInterpretation NagFollowUps Cap3FollowUps)	Refuted	
+ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps (Via ToDeadline))	Checked	
+ItemGoals	(CheckInterpretation NagFollowUps AntiNagFollowUps)	Unsupported	CheckInterpretation: Consumer AntiNagFollowUps: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckInterpretation NagFollowUps AntiNagWaits)	Unsupported	CheckInterpretation: Consumer AntiNagWaits: Machine AntiNagGoal is outside the M2 fragment: Observe anti: Map anti-nag: Body uses Not, an operator outside the M0 fragment, which admits Tuple, Add and Mul in map bodies
+ItemGoals	(CheckInterpretation NagFollowUps DeadlineFollowUps)	InvalidInput	CheckInterpretation: Machine Nag of NagFollowUps reads carrier Record and Machine NagByDeadline of DeadlineFollowUps reads carrier DeadlineRecord; records of different schemas need (Via AbstractionMap)
+ItemGoals	(CheckInterpretation DaysFollowUps DeadlineFollowUps (Via ToDeadline))	InvalidInput	CheckInterpretation: Via ToDeadline: its Source Nag is not Machine DaysGoal of the old consumer DaysFollowUps
+ClaimArbitration	(CheckBlockPartition LawfulWeighted (Of WeightedLaw))	Refuted	
+ClaimArbitration	(CheckBlockPartition LawfulNormFirst (Of NormFirstLaw))	Checked	
+ClaimArbitration	(CheckBlockPartition Agreement (Of ConflictWatch))	Refuted	
+MotivationGrid	(CheckBlockPartition SafePlain (Of PlainWatch))	Refuted	
+MotivationGrid	(CheckBlockPartition SafeFloor (Of FloorWatch))	Checked	
+MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapFloor: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapDamped: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	CheckImplementation: Implementation OrderSwapSettled: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	CheckImplementation: Implementation OrderSwapSettled: (Pairs same-stimulus) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	CheckImplementation: Implementation NearBoundaryFloor: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	CheckImplementation: Implementation NearBoundaryFloor: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	CheckImplementation: Implementation NearBoundaryDamped: (Pairs near-boundary) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)
+StaleMonitor	(CheckMonitor Stale)	Checked	
+StaleMonitor	(Detect Stale (On LiveSuggestions) (Level (Rat 1 100)))	Estimated	
+StaleMonitor	(Detect Stale (On QuietSuggestions) (Level (Rat 1 100)))	Estimated	
