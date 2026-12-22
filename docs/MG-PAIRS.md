@@ -1,0 +1,27 @@
+# MG-PAIRS: CheckImplementation restricted by (Pairs P) (t-2026-12-22-mettadinc-wx-mg-pairs, beyond release only)
+
+## Source
+- doc04 field table, l.3745-3750: `Implementation Pairs` is optional, type ref:Map, "a map from ordered audit
+  pairs (x-hat, x) to Bool; only pairs it accepts are audited ... Without the field every ordered pair of the
+  audit carrier is audited, as in the base registry".
+- doc04 l.2218-2243 (bundle memory_goals.metta l.757-784): the maps `same-stimulus` (Cases) and `near-boundary`
+  (Body, calls same-stimulus and gi-of), From `(Tuple S S)` with S the 6-tuple state, To Bool; the five
+  Implementations OrderSwapFloor/Damped/Settled and NearBoundaryFloor/Damped carry `(Pairs ...)`.
+- doc04 l.2274-2289 (section 10.3): the expected verdicts, recorded in examples_e2e/doc_expected.tsv mg 83-89.
+
+## Semantics (what the engine implements)
+(CheckImplementation I (Grade L eta)) with I declaring (Pairs P):
+1. P must name a declared Map with Cases or Body whose From is a Tuple of two values of the audit carrier and
+   whose To is Bool; otherwise InvalidInput (the declaration is malformed, as for a missing Ideal).
+2. For each ordered pair (xh, x) of the audit carrier, in the base loop order (xh outer, x inner), P is read at
+   `(Tuple xh x)` with the module's map-body logic (dc_eval_map_at_logic: Crisp, or Graded beyond release).
+   - True: the pair is audited exactly as without Pairs: E(f-hat(xh), f(x)) <= L * D(xh, x) + eta.
+   - False: the pair is skipped.
+   - no value in this engine, or a non-Bool value: Unsupported, naming P and the pair (never a guess).
+3. Refuted carries the first audited violating pair; the witness is therefore always a pair P accepts.
+4. Checked carries `(Evidence (AuditedPairs k))` with k the number of accepted pairs, not n*n.
+5. Release mode is unchanged: Pairs is PROPOSED (doc04 l.2231), not in the base registry.
+Without Pairs nothing changes (same loop, AuditedPairs n*n).
+
+## Rows
+mg 83-89 are exactly the rows whose first refusal before this change is the Pairs refusal (STEP1.md).
