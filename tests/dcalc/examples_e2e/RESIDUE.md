@@ -15,9 +15,9 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ex3 (doc03 ex3) | 0 | 0 | 0 | 0 | 0 |
 | ex4 (doc03 ex4) | 0 | 0 | 0 | 0 | 0 |
 | ls (doc05) | 0 | 1 | 0 | 9 | 10 |
-| mg (doc04) | 0 | 0 | 0 | 17 | 17 |
+| mg (doc04) | 0 | 0 | 0 | 10 | 10 |
 | wx (doc06) | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 4 | 0 | 35 | 39 |
+| all | 0 | 4 | 0 | 28 | 32 |
 
 ## Rows
 
@@ -55,10 +55,3 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | mg | 40 | EvidenceMemory | `RegenMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 41 | EvidenceMemory | `AnchorMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 42 | EvidenceMemory | `FullMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 83 | MotivationGrid | `(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 84 | MotivationGrid | `(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 85 | MotivationGrid | `(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 86 | MotivationGrid | `(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 87 | MotivationGrid | `(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 88 | MotivationGrid | `(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 89 | MotivationGrid | `(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
