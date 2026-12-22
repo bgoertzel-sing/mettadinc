@@ -35,14 +35,14 @@ GentleMemory	(Defects Capped7)	Checked
 GentleMemory	BestBuckets	InvalidInput	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
 GentleMemory	BestGrid	InvalidInput	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
 GentleMemory	Fewest	InvalidInput	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
-GentleMemory	WeakestGreedy	Unsupported	WeakestWithin: search Greedy is outside the M2 fragment
+GentleMemory	WeakestGreedy	Checked	
 GentleMemory	FewestDiscounted	InvalidInput	WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
 GentleMemory	ColdStore	Checked	
 GentleMemory	ColdStoreGrid	Checked	
 GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	Checked	
 GentleMemory	ColdStoreBest	InvalidInput	InduceApprox: Output projects only from Checked results (Derive Fewest is InvalidInput)
-GentleMemory	FewestCenters	Unsupported	WeakestWithin: defect kind Radius is outside the M2 fragment
-GentleMemory	ColdStoreCenters	Unsupported	InduceApprox: premise Derive FewestCenters is outside the M2 fragment
+GentleMemory	FewestCenters	Checked	
+GentleMemory	ColdStoreCenters	Checked	
 AgentMemory	(CheckBehavioral Grid6 (Within (Rat 1 5)))	Unsupported	library Parallel is outside the first release
 AgentMemory	(CheckBehavioral Fewest6 (Within (Rat 1 5)))	Unsupported	library Parallel is outside the first release
 AgentMemory	(MeasureBehavioral Grid6 (Discount (Rat 9 10)))	Unsupported	library Parallel is outside the first release

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """t-2026-12-22-mettadinc-wx-ex1-weakest step 5 (copied from wx_residue/before_after.py, unchanged logic): per-document before/after table and the list
 usage: before_after.py BEFORE_OUT_DIR AFTER_OUT_DIR [AFTER_RAW_DIR]
-  (run_e2e.py --out directories: start commit 9db0c33 and this branch; AFTER_RAW_DIR = this branch's run_e2e.py --raw directory)
+  (run_e2e.py --out directories: base commit d4e379e and this branch; AFTER_RAW_DIR = this branch's run_e2e.py --raw directory)
 Prints, per document and mode, the status counts before and after, then every row whose status or reason changed with the
 document's expected answer (doc_expected.tsv) and how the new answer compares to it:
   equals document        the status word equals the document's, or the document gives a value 'value: N classes' and the
@@ -49,7 +49,7 @@ def compare(doc, mode, mod, req, st, expd):
             return 'DIFFERS FROM DOCUMENT (document %s classes; dcalc %s, Partition of %s blocks)' % (m.group(1), st, k)
         return 'VALUE (not compared): the document gives a value, not a status word; dcalc answers %s' % st
     return 'DIFFERS FROM DOCUMENT'
-print('| document | mode | before (start 9db0c33) | after (this branch) |'); print('|---|---|---|---|')
+print('| document | mode | before (base d4e379e) | after (this branch) |'); print('|---|---|---|---|')
 changed = []
 for doc in ('ex1', 'ex2', 'ex3', 'ex4', 'mg', 'ls', 'wx'):
     for mode in ('release', 'beyond'):
