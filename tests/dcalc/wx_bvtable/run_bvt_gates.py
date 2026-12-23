@@ -25,7 +25,7 @@ NEG = [('BvtBadIndex', 'InvalidInput', '(SetBit v i b): bit index 4 is not a bit
        ('BvtAboveBound', 'Unsupported', None),
        ('BvtAboveBoundRep', 'Unsupported', '(BitVector 13) (All) has 2^13 elements, above the table engine bound of 2^12 = 4096 elements'),
        ('BvtBadMeet', 'Unsupported', 'Tolerance M'),
-       ('BvtPairs', 'Unsupported', '(Pairs diag) restricts the claim to a pair relation')]
+       ('BvtPairs', 'Unsupported', 'Pairs Map diag has no Bool value')]
 fails = 0
 def report(name, ok, det=''):
     global fails; fails += 0 if ok else 1

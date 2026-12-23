@@ -57,8 +57,9 @@
   (Map f (From W) (To W) (Body ($w) $w))
   (Implementation i (Ideal f) (Actual f) (Audit W) (InputDistance SameW) (OutputDistance M)))
 !(dc.run BvtBadMeet (CheckImplementation i (Grade 1 0)))
-;; review-1 F1: an Implementation with (Pairs P) claims the bound only over the pairs P.  The table engine audits all
-;; pairs of Audit, so it refuses instead of answering (here Actual differs from Ideal on every pair, diagonal included).
+;; review-1 F1, updated by MG-PAIRS (t-2026-12-22-mettadinc-wx-mg-pairs): an Implementation with (Pairs P) claims the bound
+;; only over the pairs P accepts.  The engine now evaluates diag at each audit pair, but diag's From (Tuple (BitVector 2) (BitVector 2))
+;; does not admit BitVector values in this engine, so it still refuses (Unsupported: Pairs Map diag has no Bool value).
 (DC.Module BvtPairs (Profile Graded) (Use BitVectors Contracts)
   (Carrier W (Of (BitVector 2)) (All)) (Tolerance SameW (On W) (Discrete))
   (Map f (From W) (To W) (Body ($w) $w))

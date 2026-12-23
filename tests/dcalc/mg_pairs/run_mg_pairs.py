@@ -34,4 +34,17 @@ print('%-4s all-True Pairs gives the same witness as no Pairs' % ('ok' if same e
 rc, lines = run([])   # release guard: Contracts is outside the first release, Pairs changes nothing there
 rel = rc == 0 and len(lines) == 7 and all('(Status Unsupported)' in l and 'outside the first release' in l for l in lines[:6]) and '(Status InvalidInput)' in lines[6]
 print('%-4s release: 6x Unsupported (Contracts outside first release) + load-time InvalidInput' % ('ok' if rel else 'FAIL')); bad += not rel
+# doc04 rows 83-89 (memory_goals bundle, --beyond-release): status must equal doc_expected.tsv; Refuted rows name the affine bound
+import csv
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+BUNDLE = os.path.join(ROOT, 'docs', 'e0', 'docs', '04_omega_memory_goals_part1', 'validation_bundle')
+exp = {int(r[1]): r[2].split()[0] for r in csv.reader(open(os.path.join(ROOT, 'tests', 'dcalc', 'examples_e2e', 'doc_expected.tsv')), delimiter='\t') if r and r[0] == 'mg'}
+r = subprocess.run([DC, '--beyond-release', 'memory_goals.metta'], cwd=BUNDLE, capture_output=True, text=True, timeout=1800)
+rows = [l for l in r.stdout.splitlines() if re.match(r'(\S+) (.*?) => ', l)]
+if r.returncode != 0 or len(rows) < 89: print('FAIL doc04 mg rc=%d rows=%d' % (r.returncode, len(rows))); bad += 1
+else:
+    for i in range(83, 90):
+        l = rows[i - 1]; st = field(r'\(Result \(Status (\w+)\)', l); why = field(r'\(Reason "([^"]*)"', l) or ''
+        ok = st == exp.get(i) and (st != 'Refuted' or 'violates the affine bound' in why)
+        print('%-4s doc04 mg %d %-9s (doc04 %s)' % ('ok' if ok else 'FAIL', i, st, exp.get(i))); bad += not ok
 print('mg_pairs: %d failures' % bad); sys.exit(1 if bad else 0)
