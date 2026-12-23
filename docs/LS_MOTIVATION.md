@@ -13,21 +13,22 @@ W03 = docs/e0/docs/03_four_worked_examples/mettadinc_worked_examples.txt, W04 = 
 
 ## Semantics: CheckBlockPartition P (Of M) [(Budget (Unrollings k))]
 
-Applies when M's States carrier is `(Reach M0 (From s ..))` (or an ordinary carrier) over a type the step 15 fragment reads, and the release path's answer is the Families refusal of For over a non-symbol carrier (the same trigger as step 15). C is the States carrier of M0 (of M when M has no Reach carrier); the actions and observations are M's, with `Like` followed as in step 15. J is the Invariant map if P has one, else true. Every universal obligation below is negated and decided by dcalc-lra over a symbolic x (and y) in C, and over every action parameter in its For carrier:
+Applies when M's States carrier is `(Reach M0 (From s ..))` over a type the step 15 fragment reads, and the release path's answer is the Families refusal of For over a non-symbol carrier (the same trigger as step 15). C is the States carrier of M0; the actions and observations are M's, with `Like` followed as in step 15, and M must have the same action entries as M0. J is the Invariant map if P has one, else true. Every universal obligation below is negated and decided by dcalc-lra over a symbolic x in C, and over every action parameter in its For carrier:
 
 1. Init: C(s) and J(s) for every start s. Ground: decided by evaluation.
 2. Step (one per action family a): C(x), J(x), p in its carriers, and not (C(T_a(x,p)) and J(T_a(x,p))). This is closure and induction together. If 1 and 2 hold, I = C and J contains every reachable state (W03 l.1260).
-3. On I (G l.568-572): Coverage (some block holds), Disjointness (no two blocks hold), Constancy (x, y in I and in the same block give every observation the same value), Stability (x in I and in block B gives T_a(x,p) in the block that B's Successor names for a; `Any` matches every action). Membership: each listed representative r is in C and in its block (ground).
+3. On I (G l.568-572): Coverage (some block holds), Disjointness (no two blocks hold), Constancy (x in I and in block B gives every observation the value it has at B's representative), Stability (x in I and in block B gives T_a(x,p) in the block that B's Successor names for a; `Any` matches every action). Membership: each block's representative is in C and in its block (ground), and is reachable: it is a start state or the search below reaches it (G l.571-572, existential obligations "need reachability words").
 
 - All negations unsatisfiable: Conditional with `(Assumptions (TrustedBackend dcalc-lra ..))`, `(Assurance (Ground TrustedBackend) (Replayed False))`, as in step 15. Never Checked: the backend is not proof-checked.
 - A negation of 1-3 satisfiable: a counterexample to induction, which may be unreachable, so it never refutes by itself (W03 l.1262-1264). With a Budget, the reachable states are searched (below). A reachable violation is Refuted with the run. No reachable violation within the bound is Unknown, with the counterexample to induction and the search size, as W03 l.1448-1458. Without a Budget it is Unknown with the counterexample to induction and no search.
-- A ground representative outside its block (Membership) is Refuted at once: the representative is a stated member.
+- A representative outside its block or C (Membership) is Refuted at once, by evaluation. One not shown reachable gives Unknown.
+- A start state outside C is InvalidInput. A reachable state outside C is InvalidInput with its run, as step 15's closure obligation.
 
-Bounded search: breadth first from the start states under every action and every parameter value, at most k actions, every state an exact rational tuple, duplicates merged by exact equality. It is exhaustive up to the bound, never sampled. At each reached state it checks, by evaluation, Coverage, Disjointness, Stability of each of its successors, and Constancy against the first reached state of the same block. The first violation in breadth-first order gives a shortest run (W04 l.431-432).
+Bounded search: breadth first from the start states under every action and every parameter value, at most k actions, every state an exact rational tuple, duplicates merged by exact equality. It is exhaustive up to the bound, never sampled. At each reached state it checks, by evaluation, Coverage, Disjointness, Stability of each of its successors, and Constancy against the block's representative. The first violation in breadth-first order gives a shortest run (W04 l.431-432).
 
 ## Semantics: CheckImplementation I (Grade L eta)
 
-I = (Implementation (Ideal f) (Actual g) (Audit A) (InputDistance D) (OutputDistance E) [(Pairs P)]), L and eta rational constants >= 0. The claim (W04 l.434) is: for every ordered pair (xh, x) of A accepted by P, E(g(xh), f(x)) <= L D(xh, x) + eta. Its negation, exists xh, x in A with P((xh, x)) and E(g(xh), f(x)) > L D(xh, x) + eta, is one dcalc-lra query. Distances are terms, not enumerations: OneMinusAbsoluteDifference gives |p - q| = Max(p - q, q - p); (Pullback h T) gives T's distance of h(p), h(q); (Meet T1 .. Tn) gives the Max of the distances; Trivial gives 0; Discrete gives If (Eq p q) 0 1. So the sup over all real states is decided, never estimated from sampled states.
+I = (Implementation (Ideal f) (Actual g) (Audit A) (InputDistance D) (OutputDistance E) [(Pairs P)]), L and eta rational constants >= 0. The claim (W04 l.434) is: for every ordered pair (xh, x) of A accepted by P, E(g(xh), f(x)) <= L D(xh, x) + eta. Its negation, exists xh, x in A with P((xh, x)) and E(g(xh), f(x)) > L D(xh, x) + eta, is one dcalc-lra query. Distances are terms, not enumerations: OneMinusAbsoluteDifference gives min(1, |p - q|) with |p - q| = Max(p - q, q - p), that is one minus the closeness max(0, 1 - |p - q|) of Ben's evaluator (doc05 bundle ls_eval.py, tol_body); on Rational01 values it is |p - q|; (Pullback h T) gives T's distance of h(p), h(q); (Meet T1 .. Tn) gives the Max of the distances; Trivial gives 0; Discrete gives If (Eq p q) 0 1. So the sup over all real states is decided, never estimated from sampled states.
 
 - Unsatisfiable: Conditional on dcalc-lra, as above. Satisfiable: Refuted with the pair (xh, x), their images and both distances, replayed by evaluation.
 
@@ -35,16 +36,25 @@ I = (Implementation (Ideal f) (Actual g) (Audit A) (InputDistance D) (OutputDist
 
 - A term outside the dcalc-lra fragment (a product of two variables, Int or Nat carriers, a carrier form other than All/Enum/Subset/Product/Reach), as in step 15.
 - A distance other than OneMinusAbsoluteDifference, Pullback, Meet, Trivial and Discrete; a Grade whose L or eta is not a rational constant.
-- A Reach carrier whose From word is not a ground value of C, or a machine with Merge entries (as in step 15).
-- In the bounded search, a parameter carrier with more than 64 values, or more than 200000 reached states (ours, below).
+- A BlockPartition on a carrier that is not a Reach carrier, or not the machine's own States carrier; a machine whose actions differ from the reached machine's; Merge entries; a partition field other than On, Block, Successor and Invariant.
+- In the bounded search, a parameter carrier with more than 64 values, or more than 50000 reached states (ours, below).
+
+## The decision procedure
+
+These two requests use dcalc-lra with a second elimination routine, fm2 in ops_stats.c. It is the same exact Fourier-Motzkin with three reductions that change the work and not the answer: equalities are solved and substituted, the cheapest variable is eliminated first, and of rows with equal coefficients only the tightest is kept. With step 15's routine, SafeFloor and the three CheckImplementation rows reached the row cap and answered Unknown. (ours: step 13 and step 15 requests keep the old routine, so their answers and witnesses stay byte-identical.) Every model is still replayed by substitution into the original formula. An Unsat answer is not proof-checked, hence Conditional.
+
+The term reader also gains Switch (total and exclusive, as families.c reads it) and GetTuple with a literal index. Both apply to every request on the term reader.
 
 ## Rules that are ours
 
 - Routing: only CheckBlockPartition and CheckImplementation are added to step 15's path, and only when the release answer is the Families refusal of For over a non-symbol carrier. Reason: every other row and both release outputs stay byte-identical.
 - The invariant scope uses C, the reached machine's States carrier, with closure folded into the Step obligation. Reason: the documents state closure of I (W03 l.1260) and closure of C (G l.570) separately; I = C and J must be closed for the induction to be sound, and one query per action decides both.
 - The order of obligations (Init, Step, Coverage, Disjointness, Constancy, Stability) and the report of the first failure. Reason: the documents fix no order; this is ops_sym.c's order.
+- M and M0 must have the same action entries (else Unsupported). Reason: reachability is under M0's actions and Stability is about M's; one induction covers both only when they are the same.
+- Only Reach carriers. Reason: on an ordinary carrier an Invariant would silently narrow the claim to the states that satisfy it.
+- A search that exhausts the reachable set without a violation still answers Unknown, with `(Complete True)`. Reason: it is a statement about a search, not an induction; the weaker answer is safe.
 - Unknown when induction fails and no reachable violation is found (W03 l.1448 gives this answer for the bit-vector engine; we use it for real states too). Reason: an undecided claim must not be Conditional or Refuted.
 - Parameter values in the search: a For carrier on a rational type is enumerated by asking dcalc-lra for a member, excluding it, and asking again, at most 64 times; a carrier with more values is Unsupported. Reason: Bit is (Subset Rat bit), finite only through its predicate; the search must cover every value, so it may not guess them.
-- The search caps (64 values, 200000 states). Reason: a work limit (W03 l.4464 "never a semantic horizon"); reaching one is Unsupported, never a weaker answer.
+- The search caps (64 values, 50000 states). Reason: a work limit (W03 l.4464 "never a semantic horizon"); reaching one is Unsupported, never a weaker answer.
 - The pair order (xh, x) = (GetTuple 0, GetTuple 1) for the Pairs map. Reason: W04 l.3746 names "ordered audit pairs (x-hat, x)" but no projection. The table engine does not evaluate Pairs at the start commit (ops_contracts.c refuses it), so there is nothing to agree with yet; a parallel task (mg 83-89) adds it there.
 - The witness forms: `(Witness (Obligation ..) (Values ..))` as in step 15, and for a reachable violation `(Witness (Run (Path a1 .. an) (States s0 .. sn)) (Obligation ..))`. Reason: the documents give the answers' content (a state, a run, a difference) in prose, not a result form. Our witnesses need not be the documents' (W05 l.1874-1877, l.1883-1884); any one that replays is valid, and the replay checks it.
