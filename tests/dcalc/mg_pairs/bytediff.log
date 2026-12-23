@@ -1,4 +1,10 @@
-Wed Dec 23 01:46:23 UTC 2026
-bytediff: 739 identical, 5 differ, 0 timed out, 27 rows
+start 06:54:45 adea433df5cb1826f2add7ff1b0b50ded60e11bf
+4b29882e7c1681bfc9dcc1ac740da3612bb8304f5d54765a02324ca85f8003ab  build/dcalc/dcalc
+91a8d77bb92bcba26fdc958d4bd3130a072379e1861333eee2f6b7eda9f18e56  /hive/protomega/work/mg-pairs/base_9889c5e/build/dcalc
+== regen 06:55:05
+== before_after vs committed 9889c5e tables 07:25:02
 rc=0
-Wed Dec 23 02:41:20 UTC 2026
+== bytediff 07:25:02
+bytediff: 741 identical, 5 differ, 0 timed out, 27 rows
+bytediff rc=0
+after_until done 08:30:50

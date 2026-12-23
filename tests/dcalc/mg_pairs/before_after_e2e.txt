@@ -1,7 +1,7 @@
-| document | mode | before (start d4e379e) | after (this branch) |
+| document | mode | before (main 9889c5e) | after (this branch) |
 |---|---|---|---|
 | ex1 | release | Unsupported 61 | Unsupported 61 |
-| ex1 | beyond | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 |
+| ex1 | beyond | Checked 34, InvalidInput 7, Refuted 11, Unsupported 9 | Checked 34, InvalidInput 7, Refuted 11, Unsupported 9 |
 | ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
 | ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
 | ex3 | release | Unsupported 32 | Unsupported 32 |
