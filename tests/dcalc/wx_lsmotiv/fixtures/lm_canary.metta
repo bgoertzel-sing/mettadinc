@@ -75,6 +75,8 @@
   (Tolerance D01 (On Rational01) (OneMinusAbsoluteDifference))
   (Tolerance DUnit (On Unit) (Pullback id01 D01))
   (Implementation Tent (Ideal zero) (Actual tent) (Audit Unit) (InputDistance DUnit) (OutputDistance D01) (Pairs same))
+  ;; TwiceSame: on equal states the two sides agree; over all pairs they differ by up to 1
+  (Implementation TwiceSame (Ideal twice) (Actual twice) (Audit Unit) (InputDistance DUnit) (OutputDistance D01) (Pairs same))
   (Implementation Twice (Ideal twice) (Actual twice) (Audit Unit) (InputDistance DUnit) (OutputDistance D01))
   (Implementation Square (Ideal square) (Actual id01) (Audit Unit) (InputDistance DUnit) (OutputDistance D01) (Pairs same)))
 
@@ -93,6 +95,7 @@
 !(dc.run LmTank (CheckImplementation Twice (Grade 2 0)))
 !(dc.run LmTank (CheckImplementation Twice (Grade (Rat 3 2) 0)))
 !(dc.run LmTank (CheckImplementation Square (Grade 1 (Rat 1 4))))
+!(dc.run LmTank (CheckImplementation TwiceSame (Grade 0 0)))
 !(dc.run LmTank (CheckBlockPartition Fine (Of WFine)))
 !(dc.run LmTank (CheckBlockPartition Twin (Of WMix)))
 !(dc.run LmTank (CheckBlockPartition Split (Of WMix)))

@@ -49,6 +49,7 @@ CANARY = [
     (CI('Twice', 2, 0), 'Conditional', None),
     (CI('Twice', '(Rat 3 2)', 0), 'Refuted', None),
     (CI('Square', 1, '(Rat 1 4)'), 'Unsupported', lambda l: 'nonlinear' in reason(l)),
+    (CI('TwiceSame', 0, 0), 'Conditional', None),
     # each fails one obligation only: every other one is Unsat
     (BP('Fine', 'WFine'), 'Unknown', lambda l: obl(l, 'constant fine Low') == 'Sat' and l.count('" Sat)') == 1),
     (BP('Twin', 'WMix'), 'Unknown', lambda l: obl(l, 'disjoint One Two') == 'Sat' and l.count('" Sat)') == 1),

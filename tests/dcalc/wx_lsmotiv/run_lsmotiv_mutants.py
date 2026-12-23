@@ -30,7 +30,7 @@ MUTANTS = [
     ('disjointness_skipped', B, 'for (int j = i + 1; j < p->nb; j++) {', 'for (int j = p->nb; j < p->nb; j++) {', [C + 'CheckBlockPartition Twin']),
     ('stability_skipped', B, 'for (int i = 0; i < p->nb; i++) for (int a = 0; a < p->na; a++) {\n        x = NEWX()', 'for (int i = 0; i < p->nb; i++) for (int a = p->na; a < p->na; a++) {\n        x = NEWX()', [C + 'CheckBlockPartition Split']),
     ('coverage_skipped', B, 'lra_and(c, in_scope(p, x), lra_not(c, u))', 'lra_and(c, lra_bool(c, 0), lra_not(c, u))', [C + 'CheckBlockPartition Hole']),
-    ('pairs_ignored', I, '    if (pairs) {', '    if (0) {', [C + 'CheckImplementation Tent (Grade 1 (Rat 1 2))']),
+    ('pairs_ignored', I, '    if (pairs) {', '    if (0) {', [C + 'CheckImplementation TwiceSame (Grade 0 0)']),
     ('fm2_keeps_loosest', S, '    int c = dc_q_cmp(y->k, x->k); if (c) return c;', '    int c = dc_q_cmp(x->k, y->k); if (c) return c;', ['FAIL  fm2: ']),
     ('name_special_case', B, '    else res = partition(p, budget);', '    else if (!strcmp(p->pn, "SafeFloor")) res = result("Conditional", mn, "special-cased");\n    else res = partition(p, budget);', ['FAIL  Names: ', D + '27']),
 ]
