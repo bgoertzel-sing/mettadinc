@@ -77,7 +77,7 @@ for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
         if (s[0], s[1], s[2], s[3]) != (mod, req, status(l), reason(l)): moved.append((i, s[2], status(l), reason(l)[:100]))
     report('Docs mg %s: no row outside the 25 changes status or reason' % mode if mode == 'beyond' else 'Docs mg release: every row unchanged (status and reason)', not moved, moved[:8])
     if mode != 'beyond': continue
-    for i in M2L:   # T-M2-LARGE lifted the M2 state cap beyond release (docs/M2_LARGE.md); full checks in wx_m2large/run_m2_large.py
+    for i in M2L:   # T-M2-LARGE lifted the M2 state cap beyond release (docs/M2_LARGE.md); full checks in wx_m2large/run_m2large_mg.py
         mod, req, l = out[i - 1]
         e = exp.get(i, ''); m = re.match(r'value: (\d+) classes', e)
         want = 'Checked' if (m or i == 24) else e

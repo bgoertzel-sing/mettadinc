@@ -36,6 +36,11 @@ state bound either (same grep, sha256 lines excluded).
   pairs x 16 B = 16 MiB per table, about 5 tables per request, far under the 2 GB peak memory
   limit, with 729 inside it. Above 1024 the request stays Unsupported and the reason names the
   cap ("more than 1024 states is outside the M2 table engine").
+- The bound only ever guarded the table path. On a crisp Representation, CheckNow and CheckUpdates
+  are answered without the n x n tables: they had no 256 bound at base and answer in release at
+  300, 1024 and 1025 states, unchanged here (gate `tests/dcalc/wx_m2large`).
+- Pair indices in the BFS queues are `int` (x*n+y < 2^20 at the cap), so the cap also keeps them
+  far from the 31-bit limit.
 - **ours**: release keeps 256 (`DC_M2_RELEASE_MAX_STATES`). Reason: release must not change.
 - **ours**: the other 256 guards (BehavioralTolerance, Refine, InduceApprox, WeakestWithin) are
   not in this task's rows and stay at 256 in both modes. Merge-port caps (32/64) are unchanged.
@@ -46,3 +51,12 @@ state bound either (same grep, sha256 lines excluded).
 - **ours**: certificates are unchanged in shape. At 729 states the Prefixpoint kernel lists every
   nonzero entry x<y, so a behavioral row is several MB of text (up to 9 MB for MinimalAll).
   Reason: the certificate is what a replay checks; shortening it would drop evidence.
+
+## How it is checked
+- `tests/dcalc/wx_m2large/run_m2large_mg.py`: a Python model of EvidenceMemory (729 states), written from the
+  bundle text, decides each row by Moore partition refinement, a different method from the engine's. The five
+  partitions, the five behavioral kernels (every pair) and all witnesses are compared with it.
+- `tests/dcalc/wx_m2large/run_m2large.py`: a counter with hand-computed answers at 300 states, at the cap (1024)
+  and one above it (1025), both modes, with a peak-memory limit of 2 GiB.
+- `run_m2large_mutants.py`: 8-bit successor truncation, a pair decoded mod 256, the cap off by one in either
+  direction, and the cap admitted in release must each fail the counter gate.
