@@ -1,0 +1,11 @@
+# ex1 beyond timing (T-EX1-WEAKEST, owner thr-wxw-main), sequential, same host, idle (no other dcalc)
+# file: docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta, flag --beyond-release
+# base = d4e379e binary sha256 501a4ef1a81278643235f661f364b10773405df7fe1829522c40667fc2f81e7c
+# after = f0dab12 binary sha256 4b3836cf5892c7219d0dda241cf1db677a1eab2bab186a02567619ed4129ad9f
+# output bytes: base 27853065, after 30388180
+03:00:47 base start sha=501a4ef1a8127864
+base rc=0 wall 1646.4 s user 1283.9 s sys 2.3 s maxrss 44472 KiB
+03:28:14 base rc=0 elapsed 1647 s
+03:28:14 after start sha=4b3836cf5892c721
+after rc=0 wall 2082.3 s user 1495.3 s sys 3.5 s maxrss 76224 KiB
+04:02:56 after rc=0 elapsed 2082 s

@@ -40,14 +40,14 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex1 | 34 | GentleMemory | `BestBuckets` | Checked | doc03 Table 8 | Unsupported | InvalidInput | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED | WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value |
 | ex1 | 35 | GentleMemory | `BestGrid` | Checked | doc03 Table 8 | Unsupported | InvalidInput | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED | WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value |
 | ex1 | 36 | GentleMemory | `Fewest` | Checked (Conditional without proof replay) | doc03 Table 8 | Unsupported | InvalidInput | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED | WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value |
-| ex1 | 37 | GentleMemory | `WeakestGreedy` | Checked | doc03 Table 8 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: the request, Machine or Representation is outside the M0/M2 fragment the checker decides (engine limit, not a lowering blocker); Unsupported, not InvalidInput | WeakestWithin: search Greedy is outside the M2 fragment |
+| ex1 | 37 | GentleMemory | `WeakestGreedy` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | ex1 | 38 | GentleMemory | `FewestDiscounted` | not stated (no sentence on FewestDiscounted found) | doc03 s3.8 | Unsupported | InvalidInput | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED | WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value |
 | ex1 | 39 | GentleMemory | `ColdStore` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | ex1 | 40 | GentleMemory | `ColdStoreGrid` | not stated (cold store on Grid10x7; no status sentence) | doc03 s3.9 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED |  |
 | ex1 | 41 | GentleMemory | `(InduceApprox RoundedTV20 (Horizon (Steps 4)))` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | ex1 | 42 | GentleMemory | `ColdStoreBest` | not stated (cold store on best buckets; no status sentence) | doc03 s3.9 | Unsupported | InvalidInput | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED | InduceApprox: Output projects only from Checked results (Derive Fewest is InvalidInput) |
-| ex1 | 43 | GentleMemory | `FewestCenters` | Checked | doc03 Table 8 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: the request, Machine or Representation is outside the M0/M2 fragment the checker decides (engine limit, not a lowering blocker); Unsupported, not InvalidInput | WeakestWithin: defect kind Radius is outside the M2 fragment |
-| ex1 | 44 | GentleMemory | `ColdStoreCenters` | value: 10 centers at 1/5, 19.9 bits for six beliefs (no status word) | doc03 l.901 + Table 7 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: an InduceApprox premise is outside the M2 fragment; Unsupported, not InvalidInput | InduceApprox: premise Derive FewestCenters is outside the M2 fragment |
+| ex1 | 43 | GentleMemory | `FewestCenters` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
+| ex1 | 44 | GentleMemory | `ColdStoreCenters` | value: 10 centers at 1/5, 19.9 bits for six beliefs (no status word) | doc03 l.901 + Table 7 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
 | ex1 | 45 | AgentMemory | `(CheckBehavioral Grid6 (Within (Rat 1 5)))` | Checked | doc03 Table 8 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GATED: PROPOSED library Parallel admitted by no milestone | library Parallel is outside the first release |
 | ex1 | 46 | AgentMemory | `(CheckBehavioral Fewest6 (Within (Rat 1 5)))` | Checked (inferred: product rule, Fewest is within 1/5; 26.4 bits) | doc03 l.959 + Table 7 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GATED: PROPOSED library Parallel admitted by no milestone | library Parallel is outside the first release |
 | ex1 | 47 | AgentMemory | `(MeasureBehavioral Grid6 (Discount (Rat 9 10)))` | not stated (no discounted Grid6 value given) | doc03 s3.9 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GATED: PROPOSED library Parallel admitted by no milestone | library Parallel is outside the first release |
@@ -151,11 +151,11 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 ## Class totals (mode, class): count
 
-- beyond GAP: 7
+- beyond GAP: 4
 - beyond GATED: 3
 - beyond UNCLASSIFIED: 13
-- beyond VALUE: 15
-- beyond match: 106
+- beyond VALUE: 16
+- beyond match: 108
 - release GAP: 9
 - release GATED: 61
 - release match: 74

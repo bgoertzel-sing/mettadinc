@@ -71,7 +71,7 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
     if (mi < 0) return dc_invalid(m, "InduceApprox: Binding mismatch: Derive %s names no admitted machine (%s)", dn, mn);
     }
     int hz = -1;   /* (Horizon (Steps h)), beyond release only (T-RESIDUE, docs/UNTIL_STEPS.md): the arrow defect through horizon h */
-    int sel = 0, chmap = -1, hw = 0; DcRat g = {1, 1}, within = {0, 1}; char gtxt[48] = "", wtxt[48] = "0";
+    const Sx *chreps = NULL; int sel = 0, chmap = -1, hw = 0; DcRat g = {1, 1}, within = {0, 1}; char gtxt[48] = "", wtxt[48] = "0";
     for (size_t i = 2; i < q->n; i++) {
         const Sx *f = q->items[i];
         if (sx_head_is(f, "Representatives") && f->n == 2) {
@@ -79,6 +79,16 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
             if (sx_is_sym(s, "Center")) { sel = 0; continue; }
             if (sx_is_sym(s, "First")) { sel = 1; continue; }
             if (sx_head_is(s, "Choose") && s->n == 2 && s->items[1]->kind == SX_SYM && (chmap = dc_find_map(m, s->items[1]->text)) >= 0) { sel = 2; continue; }
+            /* T-EX1-WEAKEST (beyond, docs/WEAKEST_GREEDY_RADIUS.md): the centers listed by the same Derive D */
+            if (dc_eval_beyond_release() && sx_head_is(s, "Choose") && s->n == 2 && sx_head_is(s->items[1], "Output") && s->items[1]->n == 3
+                && s->items[1]->items[1]->kind == SX_SYM && sx_is_sym(s->items[1]->items[2], "Representatives")) {
+                if (bare >= 0 || strcmp(s->items[1]->items[1]->text, dn))
+                    return dc_invalid(m, "InduceApprox: (Choose (Output %s Representatives)) must name the Derive of field 1", s->items[1]->items[1]->text);
+                const Sx *pv2 = sx_find(pr, "Value", 1); pv2 = pv2 && pv2->n == 2 ? pv2->items[1] : NULL;
+                if (!(chreps = pv2 ? sx_find(pv2, "Representatives", 1) : NULL))
+                    return dc_invalid(m, "InduceApprox: Derive %s lists no Representatives", dn);
+                sel = 3; continue;
+            }
         }
         if (sx_head_is(f, "Within") && f->n == 2 && !hw && !dc_sx_rat(f->items[1], &within) && within.n >= 0) { hw = 1; dc_rat_str(within, wtxt, sizeof wtxt); continue; }
         if (sx_head_is(f, "Discount") && f->n == 2 && !gtxt[0] && !dc_sx_rat(f->items[1], &g) && g.n > 0 && g.n <= g.d) { dc_rat_str(g, gtxt, sizeof gtxt); continue; }
@@ -114,12 +124,16 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
         for (size_t x = 0; x < n; x++) {
             if (cls[x] != c) continue;
             if (sel == 1) { if (rep[c] < 0) rep[c] = (int)x; continue; }
+            if (sel == 3) { int hit = 0; for (size_t j = 1; j < chreps->n; j++) if (dc_carrier_index(S, chreps->items[j]) == (int)x) hit = 1;
+                            if (hit) { if (rep[c] >= 0) bad = 1; rep[c] = (int)x; } continue; }
             if (sel == 2) { int r = m->map[chmap].table[x]; if (cls[r] != c || (rep[c] >= 0 && rep[c] != r)) bad = 1; rep[c] = r; continue; }
             DcRat ecc = {0, 1};
             for (size_t y = 0; y < n; y++) if (cls[y] == c) ecc = dc_rat_max(ecc, bf[x * n + y]);
             if (rep[c] < 0 || dc_rat_cmp(ecc, best) < 0) { rep[c] = (int)x; best = ecc; }
         }
     }
+    for (int c = 0; c < k && sel == 3; c++) if (rep[c] < 0) bad = 1;
+    if (bad && sel == 3) { free(cls); free(rep); free(d0); free(bf); dc_view_free(&v); return dc_invalid(m, "InduceApprox: the Representatives of %s are not one member of each class", dn); }
     if (bad) { free(cls); free(rep); free(d0); free(bf); dc_view_free(&v); return dc_invalid(m, "InduceApprox: section map %s does not pick one member of each class", m->map[chmap].name); }
     /* the disjoint union X + classes */
     size_t U = n + (size_t)k, NU = U * U; DcView u; memset(&u, 0, sizeof u);
@@ -153,7 +167,7 @@ Sx *dc_req_induce_approx(DcRun *run, const Sx *q, int slot) {
         for (int c = 0; c < k; c++) sx_push(row, dc_form("Step", dc_int(c), dc_int(u.act[a][n + c] - (int)n), NULL));
         sx_push(upd, row);
     }
-    Sx *selx = sel == 0 ? dc_sym("Center") : sel == 1 ? dc_sym("First") : dc_form("Choose", dc_sym(m->map[chmap].name), NULL);
+    Sx *selx = sel == 0 ? dc_sym("Center") : sel == 1 ? dc_sym("First") : sel == 3 ? dc_form("Choose", dc_form("Output", dc_sym(dn), dc_sym("Representatives"), NULL), NULL) : dc_form("Choose", dc_sym(m->map[chmap].name), NULL);
     Sx *valx = dc_form("ApproximateAbstraction",
         dc_form("Machine", dc_form("Output", dc_sym(slot >= 0 ? m->der[slot].name : "?"), dc_sym("Machine"), NULL), NULL),
         dc_form("States", dc_int(k), NULL), dc_form("Selector", selx, NULL), reps,

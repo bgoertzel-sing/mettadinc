@@ -1,0 +1,23 @@
+| document | mode | before (base d4e379e) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 31, InvalidInput 7, Refuted 11, Unsupported 12 | Checked 34, InvalidInput 7, Refuted 11, Unsupported 9 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 22, Refuted 10 | Checked 22, Refuted 10 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 43, Estimated 2, InvalidInput 2, Refuted 28, Unsupported 17 | Checked 43, Estimated 2, InvalidInput 2, Refuted 28, Unsupported 17 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ex1	beyond	37	GentleMemory	WeakestGreedy	Unsupported	Checked	Checked		equals document
+ex1	beyond	43	GentleMemory	FewestCenters	Unsupported	Checked	Checked		equals document
+ex1	beyond	44	GentleMemory	ColdStoreCenters	Unsupported	Checked	value: 10 centers at 1/5, 19.9 bits for six beliefs (no status word)		VALUE (not compared): the document gives a value, not a status word; dcalc answers Checked
+
+changed rows: 3; VALUE 1, equals document 2

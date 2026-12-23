@@ -10,14 +10,14 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 
 | document | a | b | c | d | total |
 |---|---|---|---|---|---|
-| ex1 (doc03 ex1) | 0 | 3 | 0 | 9 | 12 |
+| ex1 (doc03 ex1) | 0 | 3 | 0 | 6 | 9 |
 | ex2 (doc03 ex2) | 0 | 0 | 0 | 0 | 0 |
 | ex3 (doc03 ex3) | 0 | 0 | 0 | 0 | 0 |
 | ex4 (doc03 ex4) | 0 | 0 | 0 | 0 | 0 |
 | ls (doc05) | 0 | 1 | 0 | 9 | 10 |
 | mg (doc04) | 0 | 0 | 0 | 10 | 10 |
 | wx (doc06) | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 4 | 0 | 28 | 32 |
+| all | 0 | 4 | 0 | 25 | 29 |
 
 ## Rows
 
@@ -25,9 +25,6 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 |---|---|---|---|---|---|---|
 | ex1 | 13 | BeliefMemory | `(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))` | d | exact rationals wider than 64 bits in the graded engine (DcRat is int64/int64) | 1-2 days |
 | ex1 | 27 | GentleMemory | `(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))` | d | exact rationals wider than 64 bits in the graded engine (DcRat is int64/int64) | 1-2 days |
-| ex1 | 37 | GentleMemory | `WeakestGreedy` | d | the Greedy search in WeakestWithin (only Exhaustive is built, ops_weakest.c) | 1 day |
-| ex1 | 43 | GentleMemory | `FewestCenters` | d | the Radius defect kind in WeakestWithin (not lowered to the M2 engine) | 1-2 days |
-| ex1 | 44 | GentleMemory | `ColdStoreCenters` | d | built on Derive FewestCenters, which is itself Unsupported (see its row); no further piece once that row is built | - |
 | ex1 | 45 | AgentMemory | `(CheckBehavioral Grid6 (Within (Rat 1 5)))` | b | library Parallel (Decision 4: "Parallel and BoundedSets still wait") | - |
 | ex1 | 46 | AgentMemory | `(CheckBehavioral Fewest6 (Within (Rat 1 5)))` | b | library Parallel (Decision 4: "Parallel and BoundedSets still wait") | - |
 | ex1 | 47 | AgentMemory | `(MeasureBehavioral Grid6 (Discount (Rat 9 10)))` | b | library Parallel (Decision 4: "Parallel and BoundedSets still wait") | - |
