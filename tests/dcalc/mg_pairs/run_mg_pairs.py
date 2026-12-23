@@ -13,6 +13,8 @@ BEYOND = [
     ('NoneTrue', 'Checked', '0', None),
     ('NotBool', 'InvalidInput', None, 'must map To Bool'),
     ('Partial', 'Unsupported', None, 'has no Bool value'),
+    ('NoPairs', 'Refuted', None, 'violates the affine bound'),   # Grade 0 15/16: one grid step below gap 1
+    ('NoPairs', 'Checked', '4', None),   # Grade 0 1: gap equals bound (strict >)
     ('Missing', 'InvalidInput', None, 'undeclared name nosuch'),
 ]
 def run(flags):
@@ -27,13 +29,13 @@ wit = {}
 for (name, st, ap, why), l in zip(BEYOND, lines):
     got = (field(r'\(Status (\w+)\)', l), field(r'\(AuditedPairs (\d+)\)', l), field(r'\(Reason "([^"]*)"', l) or '')
     ok = ('CheckImplementation %s ' % name) in l and got[0] == st and got[1] == ap and (why is None or why in got[2])
-    wit[name] = field(r'(\(Witness .*?\)\)\))', l)
+    wit.setdefault(name, field(r'(\(Witness .*?\)\)\))', l))
     print('%-4s %-9s %-12s AuditedPairs=%s' % ('ok' if ok else 'FAIL', name, got[0], got[1])); bad += not ok
 same = wit['NoPairs'] is not None and wit['NoPairs'] == wit['AllTrue']
 print('%-4s all-True Pairs gives the same witness as no Pairs' % ('ok' if same else 'FAIL')); bad += not same
 rc, lines = run([])   # release guard: Contracts is outside the first release, Pairs changes nothing there
-rel = rc == 0 and len(lines) == 7 and all('(Status Unsupported)' in l and 'outside the first release' in l for l in lines[:6]) and '(Status InvalidInput)' in lines[6]
-print('%-4s release: 6x Unsupported (Contracts outside first release) + load-time InvalidInput' % ('ok' if rel else 'FAIL')); bad += not rel
+rel = rc == 0 and len(lines) == 9 and all('(Status Unsupported)' in l and 'outside the first release' in l for l in lines[:8]) and '(Status InvalidInput)' in lines[8]
+print('%-4s release: 8x Unsupported (Contracts outside first release) + load-time InvalidInput' % ('ok' if rel else 'FAIL')); bad += not rel
 # doc04 rows 83-89 (memory_goals bundle, --beyond-release): status must equal doc_expected.tsv; Refuted rows name the affine bound
 import csv
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))

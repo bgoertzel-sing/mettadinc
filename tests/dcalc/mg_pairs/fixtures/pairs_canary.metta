@@ -8,6 +8,7 @@
 ;;   Missing (module PairsMissing): Pairs names no declared map -> InvalidInput (load-time, whole module).
 ;;   NotBool : Pairs map has To Rational -> InvalidInput.
 ;;   Partial : Pairs map has a value only at (0,0) -> Unsupported.
+;;   Bound edge (NoPairs): Grade (0, 15/16): gap 1 > 15/16 -> Refuted; Grade (0, 1): gap 1 = bound, not above it -> Checked, AuditedPairs 4.
 (DC.Module PairsCanary
   (Profile Graded)
   (Use Contracts)
@@ -32,6 +33,8 @@
 !(dc.run PairsCanary (CheckImplementation NoneTrue (Grade 0 0)))
 !(dc.run PairsCanary (CheckImplementation NotBool (Grade 0 0)))
 !(dc.run PairsCanary (CheckImplementation Partial (Grade 0 0)))
+!(dc.run PairsCanary (CheckImplementation NoPairs (Grade 0 (Rat 15 16))))
+!(dc.run PairsCanary (CheckImplementation NoPairs (Grade 0 1)))
 (DC.Module PairsMissing
   (Profile Graded)
   (Use Contracts)
