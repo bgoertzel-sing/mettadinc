@@ -1,0 +1,42 @@
+# byte-diff of 375 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/m2l/dcalc_base, after /hive/protomega2/work/tmp/m2l/dcalc_after
+file	mode	line	request	status_before	status_after
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	-	timeout after 3600 s	timeout	timeout
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	24	EvidenceMemory (Defects MajorityC)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	25	EvidenceMemory (CheckBehavioral CountsC)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	30	EvidenceMemory (CheckBehavioral DistinctR)	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	32	EvidenceMemory (CheckBehavioral ProtectedR)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	37	EvidenceMemory (CheckBehavioral MinimalAll)	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	38	EvidenceMemory ContraMemory	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	39	EvidenceMemory EffMemory	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	40	EvidenceMemory RegenMemory	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	41	EvidenceMemory AnchorMemory	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	42	EvidenceMemory FullMemory	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	24	EvidenceMemory (Defects MajorityC)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	25	EvidenceMemory (CheckBehavioral CountsC)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	30	EvidenceMemory (CheckBehavioral DistinctR)	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	32	EvidenceMemory (CheckBehavioral ProtectedR)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	37	EvidenceMemory (CheckBehavioral MinimalAll)	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	38	EvidenceMemory ContraMemory	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	39	EvidenceMemory EffMemory	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	40	EvidenceMemory RegenMemory	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	41	EvidenceMemory AnchorMemory	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	42	EvidenceMemory FullMemory	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	24	EvidenceMemory (Defects MajorityC)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	25	EvidenceMemory (CheckBehavioral CountsC)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	30	EvidenceMemory (CheckBehavioral DistinctR)	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	32	EvidenceMemory (CheckBehavioral ProtectedR)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	37	EvidenceMemory (CheckBehavioral MinimalAll)	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	38	EvidenceMemory ContraMemory	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	39	EvidenceMemory EffMemory	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	40	EvidenceMemory RegenMemory	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	41	EvidenceMemory AnchorMemory	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	42	EvidenceMemory FullMemory	Unsupported	Checked
+tests/dcalc/wx_m2large/fixtures/ctr_1024.metta	beyond	1	Ctr1024 CtrMemory	Unsupported	Checked
+tests/dcalc/wx_m2large/fixtures/ctr_1024.metta	beyond	3	Ctr1024 (CheckBehavioral StillRep)	Unsupported	Checked
+tests/dcalc/wx_m2large/fixtures/ctr_1025.metta	beyond	1	Ctr1025 CtrMemory	Unsupported	Unsupported
+tests/dcalc/wx_m2large/fixtures/ctr_1025.metta	beyond	3	Ctr1025 (CheckBehavioral StillRep)	Unsupported	Unsupported
+tests/dcalc/wx_m2large/fixtures/ctr_300.metta	beyond	1	Ctr300 CtrMemory	Unsupported	Checked
+tests/dcalc/wx_m2large/fixtures/ctr_300.metta	beyond	3	Ctr300 (CheckBehavioral StillRep)	Unsupported	Checked
+tests/dcalc/wx_m2large/fixtures/ctr_300.metta	beyond	5	Ctr300 (CheckBehavioral TopRep)	Unsupported	Refuted
+tests/dcalc/wx_m2large/fixtures/ctr_300.metta	beyond	8	Ctr300 (CheckBehavioral IdRep)	Unsupported	Checked
+# summary: 743 file-modes identical, 6 differ, 1 timed out (39 rows)
