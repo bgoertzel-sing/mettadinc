@@ -22,25 +22,25 @@ ContextBlock	(CheckNow ProtectedA)	Checked
 ContextBlock	(CheckNow ConsumerF)	Checked	
 ContextBlock	(CheckNow ConsumerO)	Refuted	
 ContextBlock	(CheckNow ConsumerA)	Checked	
-EvidenceMemory	(Defects MajorityC)	Unsupported	Defects: more than 256 states is outside the M2 table engine
-EvidenceMemory	(CheckBehavioral CountsC)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(Defects MajorityC)	Checked	
+EvidenceMemory	(CheckBehavioral CountsC)	Checked	
 EvidenceMemory	(CheckUpdates CountsC)	Checked	
 EvidenceMemory	(CheckNow CountsE)	Refuted	
 EvidenceMemory	(CheckNow CountsR)	Refuted	
 EvidenceMemory	(CheckNow DistinctR)	Checked	
-EvidenceMemory	(CheckBehavioral DistinctR)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckBehavioral DistinctR)	Refuted	
 EvidenceMemory	(CheckUpdates DistinctC)	Refuted	
-EvidenceMemory	(CheckBehavioral ProtectedR)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckBehavioral ProtectedR)	Checked	
 EvidenceMemory	(CheckUpdates ProtectedR)	Checked	
 EvidenceMemory	(CheckNow ProtectedE)	Refuted	
 EvidenceMemory	(CheckUpdates ProvenanceAll)	Checked	
 EvidenceMemory	(CheckUpdates MinimalAll)	Checked	
-EvidenceMemory	(CheckBehavioral MinimalAll)	Unsupported	CheckBehavioral: more than 256 states is outside the M2 table engine
-EvidenceMemory	ContraMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
-EvidenceMemory	EffMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
-EvidenceMemory	RegenMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
-EvidenceMemory	AnchorMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
-EvidenceMemory	FullMemory	Unsupported	MinimizeForQueries: more than 256 states is outside the M2 table engine
+EvidenceMemory	(CheckBehavioral MinimalAll)	Checked	
+EvidenceMemory	ContraMemory	Checked	
+EvidenceMemory	EffMemory	Checked	
+EvidenceMemory	RegenMemory	Checked	
+EvidenceMemory	AnchorMemory	Checked	
+EvidenceMemory	FullMemory	Checked	
 AnchorMigration	(CheckAbstractionMap NaiveMigration)	Refuted	
 AnchorMigration	(CheckAbstractionMap CellMigration)	Checked	
 TaskResume	(CheckNow NoReadSets)	Checked	
