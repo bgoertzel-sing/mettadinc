@@ -555,7 +555,8 @@ static int fm2_norm(St *s, Con *a, int n, int nv) {   /* scale and dedupe in pla
         if (f < 0) { if (!con_holds_const(c)) return -1; continue; }
         DcQ sc = dc_q_abs(c->c[f]);
         if (dc_q_cmp(sc, qint(s, 1))) { DcQ inv = dc_q_div(qint(s, 1), sc, &s->ovf);
-            for (int v = 0; v < nv; v++) c->c[v] = qmul(s, inv, c->c[v]); c->k = qmul(s, inv, c->k); }
+            for (int v = 0; v < nv; v++) c->c[v] = qmul(s, inv, c->c[v]);
+            c->k = qmul(s, inv, c->k); }
         a[m++] = *c; }
     if (m > 1) qsort(a, (size_t)m, sizeof *a, con_cmpc);
     int w = 0;
@@ -616,12 +617,12 @@ static int fm2(St *s, const Con *in, int n, int nv, DcQ *model) {   /* 1 feasibl
                 DcQ bnd = dc_q_div(dc_q_sub(qint(s, 0), rest, &s->ovf), c->c[v], &s->ovf);
                 if (g > 0) { int cm = hu ? dc_q_cmp(bnd, U) : -1; if (cm < 0 || (cm == 0 && c->strict)) { if (cm < 0) su = 0; U = bnd; su |= c->strict; } hu = 1; }
                 else { int cm = hl ? dc_q_cmp(bnd, L) : 1; if (cm > 0 || (cm == 0 && c->strict)) { if (cm > 0) sl = 0; L = bnd; sl |= c->strict; } hl = 1; } }
-            DcQ x;
-            if (hl && hu) x = dc_q_cmp(L, U) == 0 ? L : dc_q_div(qadd(s, L, U), qint(s, 2), &s->ovf);
-            else if (hl) x = sl ? qadd(s, L, qint(s, 1)) : L;
-            else if (hu) x = su ? qadd(s, U, qint(s, -1)) : U;
-            else x = qint(s, 0);
-            model[v] = x; } }
+            DcQ pick; /* same choice as the T-STATS model builder above */
+            if (hl && hu) pick = dc_q_cmp(L, U) == 0 ? L : dc_q_div(qadd(s, L, U), qint(s, 2), &s->ovf);
+            else if (hl) pick = sl ? qadd(s, L, qint(s, 1)) : L;
+            else if (hu) pick = su ? qadd(s, U, qint(s, -1)) : U;
+            else pick = qint(s, 0);
+            model[v] = pick; } }
     for (int t = 0; t < ns; t++) if (sg[t].kind == 0) free(sg[t].rows);
     free(sg); free(a);
     if (s->ovf) { st_fail(s, 3, "exact arithmetic memory limit in the decision procedure"); return -1; }
