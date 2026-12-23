@@ -1,0 +1,8 @@
+PASS  control (unpatched copy): run_m2large PASS (exit 0)
+PASS  mutant trunc8_successor: caught by run_m2large (exit 1, 2 FAIL lines; required Ctr300 (--beyond-release): CheckBehavioral TopRep Refuted with a WordWitness)
+PASS  mutant pair_mod256: caught by run_m2large (exit 1, 1 FAIL lines; required Ctr300 (--beyond-release): CheckBehavioral TopRep Refuted, WordWitness)
+PASS  mutant cap_off_by_one_low: caught by run_m2large (exit 1, 2 FAIL lines; required Ctr1024 (--beyond-release): CtrMemory Checked; Ctr1024 (--beyond-release): CheckBehavioral StillRep Checked)
+PASS  mutant cap_off_by_one_high: caught by run_m2large (exit 1, 2 FAIL lines; required Ctr1025 (--beyond-release): CtrMemory Unsupported; Ctr1025 (--beyond-release): (CheckBehavioral StillRep) Unsupported)
+PASS  mutant release_admitted: caught by run_m2large (exit 1, 8 FAIL lines; required Ctr300 (release): CtrMemory Unsupported; Ctr300 (release): (CheckBehavioral TopRep) Unsupported)
+run_m2large_mutants: PASS
+rc=0
