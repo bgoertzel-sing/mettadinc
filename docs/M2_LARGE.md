@@ -48,6 +48,10 @@ state bound either (same grep, sha256 lines excluded).
   fixed point `dc_g_beh_ref`) used to reset its whole N-entry distance array per source: N^2
   steps, 2.8e11 at 729 states. It now resets only the pairs it visited. Same result, cost
   O(sum of reachable pair sets).
+  Not bounded by the cap: the worst case is still N^2 pair visits per action, when almost every pair reaches
+  almost every other (about 1.1e12 at 1024 states). The counted memories here saturate, so
+  each pair reaches few others and 729 states take seconds. A strongly mixing machine near the
+  cap would be answered correctly but could run for hours; there is no time limit in the engine.
 - **ours**: certificates are unchanged in shape. At 729 states the Prefixpoint kernel lists every
   nonzero entry x<y, so a behavioral row is several MB of text (up to 9 MB for MinimalAll).
   Reason: the certificate is what a replay checks; shortening it would drop evidence.
