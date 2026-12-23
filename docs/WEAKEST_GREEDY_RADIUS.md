@@ -15,7 +15,8 @@ W05: the W05 document has no lines on greedy search, radius, dominating sets or 
 ## Shared rules
 - spec l.1920-1921: WeakestWithin answers Representation, Partition, Weakness, Defect,
   Optimality; only Within and Under are required. **ours (beyond)**: `(Kind k)` defaults to
-  Behavioral and `(Search s)` to Exhaustive, so bundle l.144 (doc03 l.3362; no Kind field) is admitted.
+  Behavioral and `(Search s)` to Exhaustive, so bundle l.144 (doc03 l.3362; no Kind field) is
+  admitted.
   Release still requires both fields, as before. Reason: bundle l.144 is the form the document
   runs, and Behavioral/Exhaustive are what release already means when the fields are given.
 - spec l.1586-1590: the defect of a returned partition is always certified; optimality is
@@ -31,8 +32,11 @@ W05: the W05 document has no lines on greedy search, radius, dominating sets or 
   declaration order. D(A,B) is the complete-linkage (max) distance.
 - Stop (doc, oracle): when no admissible pair remains.
 - **ours**: the weakness is sum_B (|B|/n)^2, the same formula the exhaustive search reports
-  (the oracle's gain |A||B| is the uniform-law gain). Any declared law on the states is
-  accepted as for Exhaustive. No 10-state cap; the M2 table limit of 256 states applies.
+  (the oracle's gain |A||B| is the uniform-law gain). Reason: one formula keeps the Greedy and
+  Exhaustive weaknesses comparable, and it gives the document's 1187/16384. The law must be a
+  declared uniform law on the state carrier; a non-uniform law is refused, as for Exhaustive (the
+  module reader admits only `(Uniform)`). No 10-state cap, since greedy does not enumerate
+  partitions; the M2 table limit of 256 states applies.
 - Result: Optimality Unknown (no lower bound); the defect is the certified diameter of the
   returned partition. Evidence: `(Certificate (Kind GreedySearch) (Linkage Complete) (Merges m))`
   plus the usual Prefixpoint kernel. **ours**: this shape is invented (the documents give the
@@ -57,7 +61,8 @@ W05: the W05 document has no lines on greedy search, radius, dominating sets or 
   covered). First in declaration order makes the assignment and the listing deterministic and
   independent of the order the solver's model lists centers in; it is the same tie rule the
   Greedy order uses.
-- Objective: only `(Objective Codes)` (fewest centers) is admitted with Radius (bundle l.150, doc03 l.3368);
+- Objective: only `(Objective Codes)` (fewest centers) is admitted with Radius (bundle l.150,
+  doc03 l.3368);
   Radius without it, or with Greedy, is Unsupported with that reason.
 - Lowering (doc03 l.903-912, oracle l.365-385): one variable per candidate center; per state a
   clause of the centers within the bound of it; a sequential-counter (Sinz) encoding of

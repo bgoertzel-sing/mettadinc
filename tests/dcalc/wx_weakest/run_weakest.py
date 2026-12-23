@@ -9,7 +9,7 @@
            backend CentersP is Unsupported.  Release: Greedy, Radius and the Choose form are refused as at base.
   docs:    doc03 ex1 GentleMemory copy with only rows 37, 43, 44 (beyond): WeakestGreedy Checked, 24 classes,
            weakness 1187/16384, Optimality Unknown, equal to greedy() replayed on the kernel (doc03 l.930);
-           FewestCenters Checked, 10 centers, 9 refuted (doc03 l.901-907), Radius replay as above, and the doc's
+           FewestCenters Checked, 10 centers, 9 refuted (doc03 l.901-913), Radius replay as above, and the doc's
            quoted ten centers cover every state; ColdStoreCenters Checked with 10 classes whose representatives
            are the centers.  Release: the three rows keep the committed release table status and reason.
 Needs the pinned proof backend (DCALC_CADICAL, DCALC_CAKE_LPR and their SHA256 pins).
@@ -114,12 +114,12 @@ if os.environ.get('DCALC_WX_NODOCS') != '1':
                val(g, 'Defect') == '(Defect (Interval %s %s))' % ((w.diameter(gb, D),) * 2) and w.diameter(gb, D) <= F(1, 5), val(g, 'Defect'))
     else: report('Docs ex1 (--beyond-release): WeakestGreedy row present', False)
     if c:
-        report('Docs ex1 (--beyond-release): FewestCenters Checked, 10 centers, 9 refuted (doc03 l.901-907, Table 8)',
+        report('Docs ex1 (--beyond-release): FewestCenters Checked, 10 centers, 9 refuted (doc03 l.901-913, Table 8)',
                status(c) == 'Checked' and val(c, 'Codes') == '(Codes 10)' and '(Refutes (Centers 9))' in c and val(c, 'Optimality') == '(Optimality Checked)', (status(c), val(c, 'Codes')))
         bad = radius_bad(c, S, F(1, 5))
         report('Docs ex1 (--beyond-release): FewestCenters Radius replay (cover, classes, defect, refuted CNF sha256)', not bad, bad)
         D = w.kernel(w.parse(c), S); q = [a * 16 + x for a, x in ((0, 0), (0, 2), (0, 8), (1, 2), (2, 0), (3, 11), (4, 2), (7, 8), (8, 0), (11, 3))]
-        report('Docs ex1 (--beyond-release): the ten centers quoted by doc03 l.907 cover every state within 1/5 on the kernel',
+        report('Docs ex1 (--beyond-release): the ten centers quoted by doc03 l.912-913 cover every state within 1/5 on the kernel',
                all(any(D[x][k] <= F(1, 5) for k in q) for x in range(256)))
     else: report('Docs ex1 (--beyond-release): FewestCenters row present', False)
     if cs and c:

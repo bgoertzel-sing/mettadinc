@@ -23,9 +23,9 @@ PASS  Docs ex1 (--beyond-release): WeakestGreedy Checked, 24 classes, 1187/16384
 PASS  Docs ex1 (--beyond-release): WeakestGreedy blocks listed in Belief declaration order (state order check)
 PASS  Docs ex1 (--beyond-release): WeakestGreedy = oracle greedy() replayed on its kernel
 PASS  Docs ex1 (--beyond-release): WeakestGreedy defect = replayed diameter, within 1/5
-PASS  Docs ex1 (--beyond-release): FewestCenters Checked, 10 centers, 9 refuted (doc03 l.901-907, Table 8)
+PASS  Docs ex1 (--beyond-release): FewestCenters Checked, 10 centers, 9 refuted (doc03 l.901-913, Table 8)
 PASS  Docs ex1 (--beyond-release): FewestCenters Radius replay (cover, classes, defect, refuted CNF sha256)
-PASS  Docs ex1 (--beyond-release): the ten centers quoted by doc03 l.907 cover every state within 1/5 on the kernel
+PASS  Docs ex1 (--beyond-release): the ten centers quoted by doc03 l.912-913 cover every state within 1/5 on the kernel
 PASS  Docs ex1 (--beyond-release): ColdStoreCenters Checked, 10 classes, representatives = the FewestCenters centers, classes = its partition
 PASS  Docs ex1 (release): WeakestGreedy = committed release table ('Unsupported', 'library NatArith is outside the first release')
 PASS  Docs ex1 (release): FewestCenters = committed release table ('Unsupported', 'library NatArith is outside the first release')
