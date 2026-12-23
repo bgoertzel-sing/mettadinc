@@ -1049,7 +1049,13 @@ int lra_entries(LraCtx *c, const char *mach, const char *kind, const Sx **ent, c
     for (int i = 0; i < n; i++) { ent[i] = e[i].ent; om[i] = modof(&c->s, e[i].owner); }
     return n;
 }
-LraT *lra_fresh(LraCtx *c, const Sx *mod, const char *carrier, const char *label) { return fresh_m(&c->s, mod, carrier, label); }
+LraT *lra_fresh(LraCtx *c, const Sx *mod, const char *carrier, const char *label) {
+    T *r = fresh_m(&c->s, mod, carrier, label); St *s = &c->s;
+    if (s->bad == 2 && (!strcmp(s->err, "unknown carrier Int") || !strcmp(s->err, "unknown carrier Nat"))) {   /* a builtin type outside the fragment, as step 15 */
+        char ty[8]; snprintf(ty, sizeof ty, "%.7s", s->err + 16); s->bad = 0;
+        st_fail(s, 1, "the carrier type %s is outside the dcalc-lra fragment (Rational, Bool, enumerated symbols); integer arithmetic is not built (ours, docs/LS_MOTIVATION.md)", ty); }
+    return r;
+}
 LraT *lra_member(LraCtx *c, const Sx *mod, const char *carrier, LraT *t) { return member_m(&c->s, mod, carrier, t); }
 LraT *lra_call(LraCtx *c, const Sx *mod, const Sx *mp, const char **names, LraT **vals, int nb, LraT *arg) {
     Env e = { 0 }; for (int i = 0; i < nb; i++) bind(&c->s, &e, names[i], vals[i]);
