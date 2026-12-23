@@ -15,7 +15,7 @@ state bound either (same grep, sha256 lines excluded).
 
 ## What the documents say
 - doc04 l.1161-1165 (s6.2): the evidence memory counts six incidents capped at two;
-  "there are 729 states" (bundle l.224-228: `(Product Count Count Count Count Count Count)`).
+  "there are 729 states" (bundle l.221 module EvidenceMemory, bundle l.228 `(Product Count Count Count Count Count Count)`; the requests are bundle l.318ff).
 - doc04 l.418-419: every Checked result in the guide "comes from exact finite enumeration in
   rational arithmetic". **doc**: so the 729-state rows are meant to be computed exactly, not
   sampled or bounded.
