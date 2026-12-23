@@ -2360,3 +2360,84 @@ __attribute__((unused)) static SymTr sym_transport_remove(const char *kind, cons
     }
     return SYM_TR_RECOMPUTE;
 }
+
+/* ---- T-EX1-WEAKEST (beyond release only, docs/WEAKEST_GREEDY_RADIUS.md): minimum dominating set ----
+ * Centers are variables 1..n; per state x a clause of the centers within the bound of x (wi[x*n+c]);
+ * "at most k centers" is the sequential-counter (Sinz) encoding. */
+static int cover_cnf(Cnf *c, int n, const unsigned char *wi, int k) {
+    if (cnf_init(c, n)) return -1;
+    for (int x = 0; x < n; x++) { for (int y = 0; y < n; y++) if (wi[x * n + y]) cnf_lit(c, y + 1); cnf_lit(c, 0); c->ncl++; }
+    if (k <= 0) { for (int i = 1; i <= n; i++) cnf_add(c, -i, 0, 0); return c->bad ? -1 : 0; }
+    if (k >= n) return c->bad ? -1 : 0;
+    int base = c->nv; c->nv += (n - 1) * k;
+#define SV(i, j) (base + ((i) - 1) * k + (j))   /* s_{i,j}, i = 1..n-1, j = 1..k */
+    cnf_add(c, -1, SV(1, 1), 0);
+    for (int j = 2; j <= k; j++) cnf_add(c, -SV(1, j), 0, 0);
+    for (int i = 2; i < n; i++) {
+        cnf_add(c, -i, SV(i, 1), 0); cnf_add(c, -SV(i - 1, 1), SV(i, 1), 0);
+        for (int j = 2; j <= k; j++) { cnf_add(c, -i, -SV(i - 1, j - 1), SV(i, j)); cnf_add(c, -SV(i - 1, j), SV(i, j), 0); }
+        cnf_add(c, -i, -SV(i - 1, k), 0);
+    }
+    cnf_add(c, -n, -SV(n - 1, k), 0);
+#undef SV
+    return c->bad ? -1 : 0;
+}
+/* 1: a model with at most k centers, written to cen and got; 0: unsatisfiable; -1: failure (why). */
+static int cover_solve(Cnf *c, int n, int *cen, int *got, char *why, size_t ws) {
+    const char *cad = penv("DCALC_CADICAL"), *dir = penv("DCALC_PROOF_DIR");
+    char d[512], cf[600], of[600]; int rc = -1;
+    snprintf(d, sizeof d, "%s/dcalc-cover-XXXXXX", dir ? dir : "/tmp");
+    if (!mkdtemp(d)) { snprintf(why, ws, "cannot create a solver directory"); return -1; }
+    snprintf(cf, sizeof cf, "%s/cover.cnf", d); snprintf(of, sizeof of, "%s/solve.out", d);
+    FILE *f = fopen(cf, "w");
+    if (!f) { snprintf(why, ws, "cannot write the CNF"); goto done; }
+    fprintf(f, "p cnf %d %zu\n", c->nv, c->ncl);
+    for (size_t i = 0; i < c->n; i++) { if (c->cl[i]) fprintf(f, "%d ", c->cl[i]); else fputs("0\n", f); }
+    if (fclose(f)) { snprintf(why, ws, "cannot write the CNF"); goto done; }
+    {
+        char *av[] = { (char *)cad, "-q", cf, NULL };
+        int r = sym_run(av, of);
+        if (r == 20) { rc = 0; goto done; }
+        if (r != 10) { snprintf(why, ws, "solver exit %d", r); goto done; }
+        FILE *o = fopen(of, "r"); char ln[8192]; *got = 0;
+        if (!o) { snprintf(why, ws, "cannot read the solver model"); goto done; }
+        while (fgets(ln, sizeof ln, o)) {
+            if (ln[0] != 'v') continue;
+            for (char *p = ln + 1, *e; ; p = e) { long l = strtol(p, &e, 10); if (e == p) break; if (l > 0 && l <= n) cen[(*got)++] = (int)l - 1; }
+        }
+        fclose(o); rc = 1;
+    }
+done:
+    if (!penv("DCALC_PROOF_KEEP")) { unlink(cf); unlink(of); rmdir(d); }
+    return rc;
+}
+int dc_sym_min_cover(int n, const unsigned char *wi, int *cen, int *k, char *dg, int *nv, size_t *ncl, char *why, size_t ws) {
+    for (;;) {
+        Cnf c; int t[256], got = 0, r;
+        if (*k <= 0) { snprintf(why, ws, "no lower bound: zero centers"); return -1; }
+        if (cover_cnf(&c, n, wi, *k - 1)) { cnf_free(&c); snprintf(why, ws, "out of memory building the CNF"); return -1; }
+        r = cover_solve(&c, n, t, &got, why, ws);
+        if (r < 0) { cnf_free(&c); return -1; }
+        if (r == 1) {   /* structural check: the model is at most k-1 centers covering every state */
+            int ok = got <= *k - 1;
+            for (int x = 0; x < n && ok; x++) { int hit = 0; for (int j = 0; j < got; j++) if (wi[x * n + t[j]]) hit = 1; ok = hit; }
+            cnf_free(&c);
+            if (!ok) { snprintf(why, ws, "solver model fails the cover check"); return -1; }
+            memcpy(cen, t, (size_t)got * sizeof *t); *k = got; continue;
+        }
+        r = sym_prove(&c, c.tru, dg, why, ws); *nv = c.nv; *ncl = c.ncl; cnf_free(&c);
+        if (r == 1) return 1;
+        if (r == 0) snprintf(why, ws, "solver disagrees with itself on %d centers", *k - 1);
+        return -1;
+    }
+}
+Sx *dc_sym_cover_proof_form(const char *dg) { return sym_proof_form(dg); }
+int dc_sym_backend_ready(char *why, size_t ws) {
+    const char *cad = penv("DCALC_CADICAL"), *cake = penv("DCALC_CAKE_LPR"), *dir = penv("DCALC_PROOF_DIR");
+    if (!cad || !cake) { snprintf(why, ws, "no proof backend configured (DCALC_CADICAL, DCALC_CAKE_LPR)"); return 0; }
+    char d[512]; snprintf(d, sizeof d, "%s/dcalc-proof-XXXXXX", dir ? dir : "/tmp");
+    if (!mkdtemp(d)) { snprintf(why, ws, "cannot create a proof directory"); return 0; }
+    int ok = sym_backend_ok(cad, cake, d); rmdir(d);
+    if (!ok) snprintf(why, ws, "%.150s", sym_be_why);
+    return ok;
+}
