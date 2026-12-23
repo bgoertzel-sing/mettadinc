@@ -37,7 +37,7 @@ static int g_repr(const DcModule *m, const Sx *q, const char *req, Sx **out) {
     if (q->n < 2 || q->items[1]->kind != SX_SYM) { *out = dc_invalid(m, "%s: field Representation missing or not a name", req); return -1; }
     const char *nm = q->items[1]->text; int ri = dc_find_repr(m, nm);
     if (ri >= 0) {
-        if (m->car[m->mach[m->rep[ri].machine].states].n > 256) { *out = dc_unsupported(m, "%s: more than 256 states is outside the M2 table engine", req); return -1; }
+        if (m->car[m->mach[m->rep[ri].machine].states].n > dc_m2_state_cap()) { *out = dc_unsupported(m, "%s: more than %zu states is outside the M2 table engine", req, dc_m2_state_cap()); return -1; }
         return ri;
     }
     *out = dc_declared_unsupported(m, nm) ? (dc_skip_why(m, nm)[0] ? dc_unsupported(m, "%s: Representation %s is outside the M2 fragment: %s", req, nm, dc_skip_why(m, nm))

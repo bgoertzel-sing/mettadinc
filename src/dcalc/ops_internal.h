@@ -25,6 +25,15 @@ typedef struct {
     int obs_tol[DC_MAX_PORTS]; /* M2: value tolerance of observation k, -1 literal */
 } DcView;
 
+/* T-M2-LARGE (ours, beyond release): the state cap of the M2 table engine for graded
+ * representation claims (Defects / Check* on a Representation) and MinimizeForQueries.
+ * Release keeps 256 (the engine as released); --beyond-release admits up to
+ * DC_M2_BEYOND_MAX_STATES states (n x n tables of 16-byte rationals: 1024 states = 16 MiB
+ * per table).  Above the cap the request stays Unsupported. */
+#define DC_M2_RELEASE_MAX_STATES 256
+#define DC_M2_BEYOND_MAX_STATES 1024
+size_t dc_m2_state_cap(void);
+
 void dc_view_of_machine(const DcModule *m, int mi, DcView *v);
 void dc_view_copy(const DcView *a, DcView *b);
 void dc_view_free(DcView *v);

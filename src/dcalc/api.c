@@ -3,6 +3,7 @@
 #include "ops.h"
 #include "binding.h"
 #include "admit.h"
+#include "ops_internal.h"
 #include "families.h"
 #include "registry.h"
 #include <stdio.h>
@@ -28,6 +29,8 @@ void dc_eval_set_source_name(const char *name) { g_source_name = name && *name ?
 static int g_beyond = 0;   /* M4 opt-in, see api.h */
 void dc_eval_set_beyond_release(int on) { g_beyond = on ? 1 : 0; }
 int dc_eval_beyond_release(void) { return g_beyond; }
+/* T-M2-LARGE (ours): ops_internal.h */
+size_t dc_m2_state_cap(void) { return g_beyond ? DC_M2_BEYOND_MAX_STATES : DC_M2_RELEASE_MAX_STATES; }
 
 static int m1_admission(const Sx *all, const char *mn, const Sx *req, char *why, size_t wn) {
     DcAdmission a; int rc = 0;
