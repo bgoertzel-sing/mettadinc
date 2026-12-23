@@ -39,6 +39,8 @@ ANNOT = {}
 # T-MG-LOWERING (t-2026-12-20-mettadinc-wx-mg-lowering) lowered mg 12-23, 57-61, 63, 67-69, 71, 74, 75 and, as a side
 # effect, 27, 34-36; mg 24, 37, 39 and 42 now reach the M2 state cap (RULES above).  Their annotations are removed:
 # none of these rows has a terse refusal any more.
+# T-M2-LARGE (t-2026-12-23-mettadinc-wx-m2-large) answers those cap rows beyond release (cap 1024); the rule above
+# for 'more than 256 states' stays for any row that still reaches a 256 guard.
 TERSE = r'^(\w+): (Representation|Machine) \S+ is outside the M[02] fragment$'
 
 def classify(doc, row, reason):
