@@ -1,0 +1,8 @@
+# belief_memory.metta --beyond-release, uncapped rerun of the one byte-diff timeout; binaries: dcalc_base (task base) and dcalc_after (f5cc548)
+after rc=0 wall=6895s
+base rc=0 wall=6914s
+cmp rc=0
+30388180 bm_after.out
+30388180 bm_base.out
+4192d4307218f1bd8c1fda1d87743d0168ac721b3ba1520298c4134498f5d8f2  bm_base.out
+4192d4307218f1bd8c1fda1d87743d0168ac721b3ba1520298c4134498f5d8f2  bm_after.out

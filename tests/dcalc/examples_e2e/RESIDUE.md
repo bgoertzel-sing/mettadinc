@@ -15,9 +15,9 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ex3 (doc03 ex3) | 0 | 0 | 0 | 0 | 0 |
 | ex4 (doc03 ex4) | 0 | 0 | 0 | 0 | 0 |
 | ls (doc05) | 0 | 1 | 0 | 9 | 10 |
-| mg (doc04) | 0 | 0 | 0 | 17 | 17 |
+| mg (doc04) | 0 | 0 | 0 | 7 | 7 |
 | wx (doc06) | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 4 | 0 | 32 | 36 |
+| all | 0 | 4 | 0 | 22 | 26 |
 
 ## Rows
 
@@ -42,16 +42,6 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ls | 28 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
 | ls | 29 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
 | ls | 30 | LiveMotivation | `(CheckImplementation OrderSwapSettled (Grade 1 0))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
-| mg | 24 | EvidenceMemory | `(Defects MajorityC)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 25 | EvidenceMemory | `(CheckBehavioral CountsC)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 30 | EvidenceMemory | `(CheckBehavioral DistinctR)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 32 | EvidenceMemory | `(CheckBehavioral ProtectedR)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 37 | EvidenceMemory | `(CheckBehavioral MinimalAll)` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 38 | EvidenceMemory | `ContraMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 39 | EvidenceMemory | `EffMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 40 | EvidenceMemory | `RegenMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 41 | EvidenceMemory | `AnchorMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
-| mg | 42 | EvidenceMemory | `FullMemory` | d | an M2 engine for more than 256 states (the M2 tables are n x n and capped at 256; the machine has 3^6 = 729 states) | 3-5 days |
 | mg | 83 | MotivationGrid | `(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
 | mg | 84 | MotivationGrid | `(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
 | mg | 85 | MotivationGrid | `(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |

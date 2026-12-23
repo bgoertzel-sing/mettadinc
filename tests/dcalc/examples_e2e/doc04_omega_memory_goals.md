@@ -27,25 +27,25 @@ Columns: the document's answer (with its source), our answer in release and in -
 | mg | 21 | ContextBlock | `(CheckNow ConsumerF)` | Checked | doc04 Table 4 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 22 | ContextBlock | `(CheckNow ConsumerO)` | Refuted | doc04 Table 4 | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 23 | ContextBlock | `(CheckNow ConsumerA)` | Checked | doc04 Table 4 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
-| mg | 24 | EvidenceMemory | `(Defects MajorityC)` | value: least witness empty memory vs one supporting + one contradicting report from c (no status word) | doc04 s6.3 l.1300ff | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | Defects: more than 256 states is outside the M2 table engine |
-| mg | 25 | EvidenceMemory | `(CheckBehavioral CountsC)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | CheckBehavioral: more than 256 states is outside the M2 table engine |
+| mg | 24 | EvidenceMemory | `(Defects MajorityC)` | value: least witness empty memory vs one supporting + one contradicting report from c (no status word) | doc04 s6.3 l.1300ff | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
+| mg | 25 | EvidenceMemory | `(CheckBehavioral CountsC)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 26 | EvidenceMemory | `(CheckUpdates CountsC)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 27 | EvidenceMemory | `(CheckNow CountsE)` | Refuted | doc04 Table 5 (policy row inferred from module name) | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 28 | EvidenceMemory | `(CheckNow CountsR)` | Refuted | doc04 Table 5 (policy row inferred from module name) | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 29 | EvidenceMemory | `(CheckNow DistinctR)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
-| mg | 30 | EvidenceMemory | `(CheckBehavioral DistinctR)` | Refuted | doc04 Table 5 (policy row inferred from module name) | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | CheckBehavioral: more than 256 states is outside the M2 table engine |
+| mg | 30 | EvidenceMemory | `(CheckBehavioral DistinctR)` | Refuted | doc04 Table 5 (policy row inferred from module name) | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 31 | EvidenceMemory | `(CheckUpdates DistinctC)` | Refuted | doc04 Table 5 (policy row inferred from module name) | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
-| mg | 32 | EvidenceMemory | `(CheckBehavioral ProtectedR)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | CheckBehavioral: more than 256 states is outside the M2 table engine |
+| mg | 32 | EvidenceMemory | `(CheckBehavioral ProtectedR)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 33 | EvidenceMemory | `(CheckUpdates ProtectedR)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 34 | EvidenceMemory | `(CheckNow ProtectedE)` | Refuted | doc04 Table 5 (policy row inferred from module name) | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 35 | EvidenceMemory | `(CheckUpdates ProvenanceAll)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | mg | 36 | EvidenceMemory | `(CheckUpdates MinimalAll)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
-| mg | 37 | EvidenceMemory | `(CheckBehavioral MinimalAll)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | CheckBehavioral: more than 256 states is outside the M2 table engine |
-| mg | 38 | EvidenceMemory | `ContraMemory` | value: 2 classes (no status word) | doc04 s6.3 l.1350 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | MinimizeForQueries: more than 256 states is outside the M2 table engine |
-| mg | 39 | EvidenceMemory | `EffMemory` | value: 5 classes (no status word) | doc04 s6.3 l.1350 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | MinimizeForQueries: more than 256 states is outside the M2 table engine |
-| mg | 40 | EvidenceMemory | `RegenMemory` | value: 5 classes (no status word) | doc04 s6.3 l.1350 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | MinimizeForQueries: more than 256 states is outside the M2 table engine |
-| mg | 41 | EvidenceMemory | `AnchorMemory` | value: 5 classes (no status word) | doc04 s6.3 l.1351 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | MinimizeForQueries: more than 256 states is outside the M2 table engine |
-| mg | 42 | EvidenceMemory | `FullMemory` | value: 25 classes (no status word) | doc04 s6.3 l.1351 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | GAP: M2 table-engine state bound (more than 256 states); Unsupported, not InvalidInput | MinimizeForQueries: more than 256 states is outside the M2 table engine |
+| mg | 37 | EvidenceMemory | `(CheckBehavioral MinimalAll)` | Checked | doc04 Table 5 (policy row inferred from module name) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
+| mg | 38 | EvidenceMemory | `ContraMemory` | value: 2 classes (no status word) | doc04 s6.3 l.1350 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
+| mg | 39 | EvidenceMemory | `EffMemory` | value: 5 classes (no status word) | doc04 s6.3 l.1350 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
+| mg | 40 | EvidenceMemory | `RegenMemory` | value: 5 classes (no status word) | doc04 s6.3 l.1350 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
+| mg | 41 | EvidenceMemory | `AnchorMemory` | value: 5 classes (no status word) | doc04 s6.3 l.1351 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
+| mg | 42 | EvidenceMemory | `FullMemory` | value: 25 classes (no status word) | doc04 s6.3 l.1351 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
 | mg | 43 | AnchorMigration | `(CheckAbstractionMap NaiveMigration)` | Refuted | doc04 s6.4 l.1422 | Refuted | Refuted | match | match |  |
 | mg | 44 | AnchorMigration | `(CheckAbstractionMap CellMigration)` | Checked | doc04 s6.4 l.1425 | Checked | Checked | match | match |  |
 | mg | 45 | TaskResume | `(CheckNow NoReadSets)` | Checked | doc04 s7.3 l.1518 | Checked | Checked | match | match |  |
@@ -99,9 +99,9 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 ## Class totals (mode, class): count
 
-- beyond GAP: 17
-- beyond VALUE: 12
-- beyond match: 63
+- beyond GAP: 7
+- beyond VALUE: 18
+- beyond match: 67
 - release GAP: 3
 - release GATED: 82
 - release VALUE: 1
