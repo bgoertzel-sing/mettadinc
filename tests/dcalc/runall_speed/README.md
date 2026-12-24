@@ -6,8 +6,12 @@ Test tooling only: no file under `src/dcalc` changes, no section, row or time li
   order, one at a time, no cache).
 - `tools/dcalc_sched.py`: two lanes.  Mutant sections and a few heavy gate sections are queued; the second lane starts on them
   after the build, the main lane runs the rest in list order and then helps empty the queue.  Output of queued sections is
-  printed at the end.  A queued section with a non-zero exit, or with no result, fails the run.  Neither lane starts a
-  section with under 3 GB available.
+  printed at the end.  A queued section with a non-zero exit, or with no result, fails the run.  Memory rule (cos answer 1,
+  2026-12-24): a section starts only if, after subtracting its known peak (`peaks.tsv`, max RSS of the step 21 run; 700 MB
+  if not listed) and the peaks of the sections already running, 1.5 GB of the container and 2.5 GB of the host stay
+  available (container = memory.max - memory.current + inactive_file + active_file), and never while the container is
+  under 1.0 GB.  Sections run with oom_score_adj 500, so the kernel stops one of ours first.  A section that exits nonzero
+  while the container's oom_kill count rose is a failure, reported and rerun (at most 2 reruns), never skipped.
 - `tools/dcalc_cc.py`: compiler cache for the mutant builds (`CC` of the queued sections).  A mutant compiles only the files whose
   preprocessed text it changes.
 - `tools/dcalc_rescache.py`: result cache, used in three places for whole dcalc runs (`examples_e2e/run_e2e.py`,
