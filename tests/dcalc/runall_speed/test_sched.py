@@ -26,6 +26,20 @@ class Sched(unittest.TestCase):
         self.s('wx_dproc_mutants', 'cat q/wx_dproc_gates.rc > dep_seen 2>/dev/null; exit 0')   # AFTER: needs its result
         d = self.s('--drain'); w.terminate(); w.wait()
         self.assertEqual(d.returncode, 0, d.stdout); self.assertEqual(open(os.path.join(self.t, 'dep_seen')).read().strip(), '0')
+    def orphan(self, wait):
+        """start a worker from a shell that ends after WAIT s; True if the worker ends by itself"""
+        sh = subprocess.run(['sh', '-c', 'DCALC_SCHED_OWNER=$$ "$0" "$1" --worker >/dev/null 2>&1 & echo $!; sleep %s' % wait, sys.executable, S],
+                            cwd=self.t, env=self.env, capture_output=True, text=True); pid = int(sh.stdout)
+        for _ in range(150):
+            try: st = open('/proc/%d/stat' % pid).read().rsplit(')', 1)[1].split()[0]
+            except OSError: return True
+            if st == 'Z': return True
+            time.sleep(0.1)
+        os.kill(pid, signal.SIGKILL); return False
+    def test_worker_ends_with_its_run(self):
+        self.assertTrue(self.orphan('0'))                         # the run is gone before the worker is up
+        self.env.update(DCALC_KEEP_KB=str(1 << 41), DCALC_MEM_WAIT='600'); self.s('a_mutants', 'exit 0')
+        self.assertTrue(self.orphan('1'))                         # the run ends while the worker waits for memory
     def test_dead_lane_is_a_failure(self):
         self.s('a_mutants', 'sleep 30')
         w = subprocess.Popen([sys.executable, S, '--worker'], cwd=self.t, env=self.env, start_new_session=True)

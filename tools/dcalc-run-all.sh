@@ -32,7 +32,7 @@ if [ "${DCALC_RUNALL_OLD:-0}" != 1 ]; then
   R="python3 tools/dcalc_sched.py"
 fi
 step build;            $R build "cd src/dcalc && make -s CC='$CC'" || exit 1
-if [ "${DCALC_RUNALL_OLD:-0}" != 1 ]; then python3 tools/dcalc_sched.py --worker & W=$!; trap 'kill $W 2>/dev/null' EXIT; fi
+if [ "${DCALC_RUNALL_OLD:-0}" != 1 ]; then DCALC_SCHED_OWNER=$$ python3 tools/dcalc_sched.py --worker & W=$!; trap 'kill $W 2>/dev/null' EXIT; fi
 step test_boundaries;  $R test_boundaries "$CC -std=c11 -Wall -Wextra -O2 -Isrc/dcalc tests/dcalc/test_boundaries.c build/dcalc/libdcalc.a -lm -o build/dcalc/test_boundaries && { build/dcalc/test_boundaries > build/test_boundaries.out; r=\$?; tail -1 build/test_boundaries.out; exit \$r; }" || rc=1
 step qrat;             $R qrat "$CC -std=c11 -Wall -Wextra -O2 -Isrc/dcalc tests/dcalc/qrat/qrat_driver.c src/dcalc/qrat.c -o build/dcalc/qrat_driver && python3 tests/dcalc/qrat/test_qrat.py build/dcalc/qrat_driver" || rc=1   # D1 bignum unit test (t-2026-11-24-mettadinc-d1-exact-rationals)
 step check_claims;     $R check_claims "python3 tests/dcalc/check_claims.py > build/check_claims.out; r=\$?; tail -4 build/check_claims.out; exit \$r" || rc=1

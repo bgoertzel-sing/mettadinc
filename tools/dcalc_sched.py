@@ -20,6 +20,7 @@ HEAVY = {'e2e_fresh', 'wx_plainimport_gates', 'wx_until_gates', 'wx_table_symreq
 # never overlap.  The other gate scripts write under the binary's directory or DCALC_OUT (audit: README.md).
 AFTER = {'wx_dproc_mutants': 'wx_dproc_gates', 'wx_sym_mutants': 'wx_sym_gates'}
 P = lambda *a: os.path.join(Q, *a)
+OWNER = None   # --worker: pid of the run-all it belongs to; the worker ends when that is no longer its parent
 
 def queued(name): return name in HEAVY or name.endswith('_mutants')
 
@@ -77,6 +78,7 @@ def wait_mem(name):
     need = peak_kb(name); keep_c = env_kb('DCALC_KEEP_KB', 1536 * MiB); keep_h = env_kb('DCALC_HOST_KEEP_KB', 2560 * MiB)
     floor = env_kb('DCALC_FLOOR_KB', 1024 * MiB); t0 = time.time(); told = False; os.makedirs(P('mem'), exist_ok=True)
     while True:
+        if OWNER and os.getppid() != OWNER: sys.exit('dcalc_sched worker: its run-all is gone, stopping')
         with open(P('mem.lock'), 'a') as lk:
             fcntl.flock(lk, fcntl.LOCK_EX)
             (c, h), r = mem_kb(), reserved_kb()
@@ -169,7 +171,8 @@ def drain():
 def main(a):
     os.makedirs(Q, exist_ok=True)
     if a == ['--worker']:
-        pp = os.getppid(); work(lambda: os.getppid() == pp); return 0
+        global OWNER
+        OWNER = int(os.environ.get('DCALC_SCHED_OWNER') or os.getppid()); work(lambda: os.getppid() == OWNER); return 0
     if a == ['--drain']: return drain()
     name, cmd = a
     if not queued(name): return res(name, cmd)
