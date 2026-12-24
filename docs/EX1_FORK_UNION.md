@@ -22,6 +22,12 @@ The meaning is the documents'. Only the way a large carrier is handled is ours.
    skipped declaration. Reason: other parts of the engine build n x n tables on a carrier.
 3. **Above a bound the request is Unsupported.** Nothing is sampled or truncated.
 4. **Output distances are computed once per pair of map values.** Speed only: the audit order, and so the witness, is unchanged.
+5. **Audit by image pairs.** Under a Discrete or Trivial input distance, d(x, y) has one value for x = y and one for x != y, and the
+   output distance depends only on the images (f^(x), f(y)). So the verdict of a pair depends only on its images and on whether
+   x = y. The engine checks every diagonal pair, and every image pair that some x != y realises. This is exact: an image pair (u, v)
+   is left out only if no x != y has f^(x) = u and f(y) = v, that is, if u and v each have one preimage and it is the same element.
+   If any check fails or overflows, the pair-by-pair audit runs as before and finds the same first witness. `AuditedPairs` counts the
+   pairs the verdict covers (n^2). With a `Pairs` predicate or a graded input distance the audit stays pair by pair.
 
 ## Gates
 `tests/dcalc/wx_ex1fork/run_ex1fork.py` recomputes the expected status, pair count and witness of every request with separate Python

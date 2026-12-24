@@ -15,6 +15,8 @@ MUTANTS = [
     ('wide_bound_up', [('model.h', '#define DC_WIDE_MAX 16384', '#define DC_WIDE_MAX 16385')], ['FAIL canary Past']),
     ('wide_bound_down', [('model.h', '#define DC_WIDE_MAX 16384', '#define DC_WIDE_MAX 16383')], ['FAIL canary AtBad']),
     ('memo_key_wrong', [('ops_contracts.c', '&memo[(size_t)ia * ni + (size_t)ib]', '&memo[(size_t)ia * ni]')], ['FAIL']),
+    ('image_audit_skips_diagonal', [('ops_contracts.c', '&o, &ovf) && !ovf && dc_rat_cmp(o, b0) <= 0;', '&o, &ovf) && !ovf;')], ['FAIL canary DropRight', 'FAIL doc03 ex1 54']),
+    ('image_audit_skips_off_diagonal', [('ops_contracts.c', '&o, &ovf) && !ovf && dc_rat_cmp(o, b1) <= 0;', '&o, &ovf) && !ovf;')], ['FAIL small SameHalf', 'FAIL small SameTrivial']),
     ('release_admits', [('admit.c', '!(beyond && m4_allowed("libraries", m->libraries.v[i]))', '!m4_allowed("libraries", m->libraries.v[i])')], ['FAIL release']),
 ]
 fails = 0

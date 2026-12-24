@@ -141,6 +141,31 @@ static int ct_out(const DcModule *m, int map, int i, DcRat *v) { const DcMap *f 
 static int ct_grade(const Sx *g, DcRat *L, DcRat *e) {
     return !sx_head_is(g, "Grade") || g->n != 3 || dc_sx_rat(g->items[1], L) || dc_sx_rat(g->items[2], e) || L->n < 0 || e->n < 0;
 }
+/* EX1-FORK (ours): 1 if every audited pair meets the bound, decided on image pairs; 0 if not decided here (the caller then audits
+ * pair by pair, which also finds the witness).  Exact: under a Discrete or Trivial input distance d(x, y) takes one value on the
+ * diagonal and one off it, and the output distance depends only on the images (f^(x), f(y)).  So the verdict of a pair depends only
+ * on its images and on whether x = y.  Each diagonal pair, and each image pair that some x != y realises, is checked. */
+static int ct_all_by_image(const DcModule *m, const CtImpl *c, DcRat L, DcRat eta) {
+    size_t n = m->car[c->audit].n; const DcMap *fa = &m->map[c->actual], *fi = &m->map[c->ideal];
+    size_t na = m->car[fa->to].n, ni = m->car[fi->to].n; DcTolKind k = m->tol[c->tin].kind;
+    if (c->pairs || n < 2 || (k != DC_TOL_DISCRETE && k != DC_TOL_TRIVIAL)) return 0;
+    size_t *cnt = calloc(na + ni + 1, sizeof *cnt), *one = calloc(na + ni + 1, sizeof *one);
+    int ok = cnt && one, ovf = 0; DcRat d0, d1, o;
+    ok = ok && !ct_dist(m, c->tin, ct_el(m, c->audit, 0), ct_el(m, c->audit, 0), &d0, &ovf) && !ct_dist(m, c->tin, ct_el(m, c->audit, 0), ct_el(m, c->audit, 1), &d1, &ovf);
+    DcRat b0 = eta, b1 = eta;
+    if (ok) { b0 = dc_rat_add(dc_rat_mul(L, d0, &ovf), eta, &ovf); b1 = dc_rat_add(dc_rat_mul(L, d1, &ovf), eta, &ovf); }
+    for (size_t i = 0; ok && !ovf && i < n; i++) {
+        int u = fa->table[c->asub ? m->car[c->audit].sub_idx[i] : (int)i], v = fi->table[c->isub ? m->car[c->audit].sub_idx[i] : (int)i];
+        if (u < 0 || v < 0 || (size_t)u >= na || (size_t)v >= ni) { ok = 0; break; }
+        cnt[u]++; one[u] = i; cnt[na + (size_t)v]++; one[na + (size_t)v] = i;
+        ok = !ct_dist(m, c->tout, ct_el(m, fa->to, u), ct_el(m, fi->to, v), &o, &ovf) && !ovf && dc_rat_cmp(o, b0) <= 0;
+    }
+    for (size_t u = 0; ok && !ovf && u < na; u++) for (size_t v = 0; ok && !ovf && cnt[u] && v < ni; v++) {
+        if (!cnt[na + v] || (cnt[u] == 1 && cnt[na + v] == 1 && one[u] == one[na + v])) continue;   /* not realised by any x != y */
+        ok = !ct_dist(m, c->tout, ct_el(m, fa->to, (int)u), ct_el(m, fi->to, (int)v), &o, &ovf) && !ovf && dc_rat_cmp(o, b1) <= 0;
+    }
+    free(cnt); free(one); return ok && !ovf;
+}
 static Sx *ct_check(DcRun *r, const Sx *q) {
     DcModule *m = r->m; char why[240]; CtImpl c; DcRat L, eta; int ovf = 0;
     if (q->n != 3 || q->items[1]->kind != SX_SYM || ct_grade(q->items[2], &L, &eta))
@@ -154,13 +179,14 @@ static Sx *ct_check(DcRun *r, const Sx *q) {
         return dc_envelope(m, VERDICT_HOLDS, 0, dc_claim_of(q, "Literal"), subj, NULL,
                            dc_form("Evidence", dc_form("Open", dc_form("Fork", dc_sym(c.fork), dc_form("Of", dc_sym(c.fork_mach), NULL), dc_form("Merge", dc_sym(c.fork_label), NULL), dc_form("Shared", dc_sym("Unmeasured"), NULL), NULL), NULL), NULL),
                            "the fork's shared-distinction correspondence is unmeasured (receipt identities not recorded), so the merge cannot be reconciled and a merge-dependent claim is Unknown");
-    size_t audited = 0;
+    size_t audited = 0; int by_image = ct_all_by_image(m, &c, L, eta);
+    if (by_image) audited = n * n;
     /* EX1-FORK (ours), speed only: the output distance depends only on the two image indices, so it is computed once per
      * index pair.  Audit order, and so the witness, is unchanged. */
     const DcMap *fa = &m->map[c.actual], *fi = &m->map[c.ideal];
     size_t na = m->car[fa->to].n, ni = m->car[fi->to].n;
     DcRat *memo = n > 64 && na && ni && na <= 1024 && ni <= 1024 ? calloc(na * ni, sizeof *memo) : NULL;   /* d == 0: not computed yet */
-    for (size_t i = 0; i < n; i++) for (size_t j = 0; j < n; j++) {
+    for (size_t i = 0; !by_image && i < n; i++) for (size_t j = 0; j < n; j++) {
         DcRat din, dout;
         const Sx *xa = ct_el(m, c.audit, (int)i), *xb = ct_el(m, c.audit, (int)j);
         if (c.pairs) {   /* MG-PAIRS: only pairs P accepts are audited */
