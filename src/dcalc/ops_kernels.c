@@ -6,6 +6,8 @@
  * Checked premise, never recomputed from the fixture. */
 #include "graded.h"
 #include "ops_run.h"
+#include "api.h"    /* EX1-WIDE: dc_eval_beyond_release */
+#include "qrat.h"   /* EX1-WIDE: DcQ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -89,12 +91,21 @@ static Sx *relation_sx(const DcModule *m, const GK *g) {
     return dc_form("Relation", dc_form("On", dc_sym(C->name), NULL), e, NULL);
 }
 static DcRat luk(DcRat a, DcRat b, int *ovf) { return dc_rat_max(KZ, dc_rat_sub(dc_rat_add(a, b, ovf), K1, ovf)); }
+/* EX1-WIDE (ours, beyond release): c < max(0, a + b - 1), exact at any width.  Used when the 64-bit form overflows, which was
+ * read as "not below" and could give a wrong Checked. */
+static int below_luk_wide(DcRat c, DcRat a, DcRat b) {
+    size_t mark = dc_q_arena_mark(); int ovf = 0;
+    DcQ t = dc_q_sub(dc_q_add(dc_q_from_rat(a), dc_q_from_rat(b), &ovf), dc_q_from_rat(K1), &ovf);
+    int r = dc_q_cmp(dc_q_from_rat(c), dc_q_max(dc_q_from_rat(KZ), t)) < 0;
+    dc_q_arena_release(mark); return r;
+}
 /* first (i,j,k) with T(i,j) and T(j,k) not below T(i,k); -1 if transitive */
-static int intransitive(const GK *g, int *ti, int *tj, int *tk) {
+static int intransitive(const GK *g, int *ti, int *tj, int *tk, int *lost) {   /* *lost = 1: a triple could not be compared (release) */
     size_t n = g->n; int ovf = 0;
     for (size_t i = 0; i < n; i++) for (size_t j = 0; j < n; j++) for (size_t k = 0; k < n; k++) {
         int bad = g->rel ? (g->rel[i * n + j] && g->rel[j * n + k] && !g->rel[i * n + k])
                          : dc_rat_cmp(g->k[i * n + k], luk(g->k[i * n + j], g->k[j * n + k], &ovf)) < 0;
+        if (ovf) { ovf = 0; if (dc_eval_beyond_release()) bad = below_luk_wide(g->k[i * n + k], g->k[i * n + j], g->k[j * n + k]); else *lost = 1; }
         if (bad) { *ti = (int)i; *tj = (int)j; *tk = (int)k; return 1; }
     }
     return 0;
@@ -124,7 +135,7 @@ Sx *dc_req_kernels(DcRun *run, const Sx *q, const char *h, int slot) {
             Sx *p = dc_form("Path", sx_copy(C->elems[i]), NULL); push_path(p, C, via, n, (int)i, (int)j, 0); sx_push(p, sx_copy(C->elems[j]));
             sx_push(raised, dc_form("Entry", sx_copy(C->elems[i]), sx_copy(C->elems[j]), rs(g.k[i * n + j]), p, NULL));
         }
-        int a, b, c; rep = !intransitive(&g, &a, &b, &c);
+        int a, b, c; rep = !intransitive(&g, &a, &b, &c, &ovf);   /* a replay that cannot be compared: Unsupported below */
         val = kernel_sx(m, &g);
         ev = dc_form("Certificate", dc_form("Kind", dc_sym("PathClosure"), NULL), dc_form("Algebra", dc_sym("Lukasiewicz01"), NULL), raised, NULL);
         free(k0); free(via);
@@ -176,14 +187,15 @@ Sx *dc_req_kernels(DcRun *run, const Sx *q, const char *h, int slot) {
             if (!isb && !isl) { gk_free(&g); return dc_unsupported(m, "CheckTransitive: algebra %s is outside the M2 fragment", a); }
             if (isb != !!g.rel) { gk_free(&g); return dc_invalid(m, "CheckTransitive: Algebra Boolean applies to relations, Lukasiewicz to kernels"); }
         }
-        int i, j, k; const DcCarrier *C = &m->car[g.car];
-        if (intransitive(&g, &i, &j, &k)) {
+        int i, j, k, lost = 0; const DcCarrier *C = &m->car[g.car];
+        if (intransitive(&g, &i, &j, &k, &lost)) {
             vd = VERDICT_FAILS; size_t n = g.n; Sx *vals = dc_form("Values", NULL);
             int ix[3][2] = {{i, j}, {j, k}, {i, k}};
             for (int s = 0; s < 3; s++) { size_t p = (size_t)ix[s][0] * n + ix[s][1]; sx_push(vals, g.rel ? dc_int(g.rel[p]) : rs(g.k[p])); }
             ev = dc_form("Witness", dc_form("TransitivityWitness", dc_form("Triple", sx_copy(C->elems[i]), sx_copy(C->elems[j]), sx_copy(C->elems[k]), NULL), vals, NULL), NULL);
         } else ev = dc_form("Certificate", dc_form("Kind", dc_sym("rule"), NULL), dc_form("Rule", dc_sym("Transitivity"), NULL), g.rel ? relation_sx(m, &g) : kernel_sx(m, &g), NULL);
         val = dc_form("Verdict", dc_form("Holds", dc_sym(vd == VERDICT_HOLDS ? "True" : "False"), NULL), dc_form("Algebra", dc_sym(alg), NULL), NULL);
+        if (vd == VERDICT_HOLDS && lost) ovf = 1;   /* a violation found elsewhere still refutes */
     }
     gk_free(&g);
     if (ovf) { sx_free(val); sx_free(ev); return dc_unsupported(m, "%s: a rational left the 64-bit exact range", h); }

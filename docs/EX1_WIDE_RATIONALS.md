@@ -19,8 +19,9 @@ more than int64 holds. Any overflow refused the request.
 2. **Early stop.** For 0 <= g <= 1, a pair k steps away contributes at most g^k max(d0). The search from a pair stops when that is not
    above the best value found. This drops only values that cannot win.
 3. **A result must fit 64 bits.** If the maximum of any pair does not, the request is Unsupported. Nothing is rounded.
+   Reason: results are stored and printed as 64-bit rationals, and a rounded value would be a wrong answer.
    Limit: (1/2)^62 is answered, (1/2)^63 is refused.
-4. The word witness compares its candidates in the same exact arithmetic.
+4. The word witness compares its candidates in the same exact arithmetic. Reason: otherwise the witness could disagree with the maximum it is given for.
 
 The second, independent fixpoint computation (`dc_g_beh_ref`) stays in 64 bits and still refuses on overflow.
 

@@ -121,7 +121,7 @@ static Sx *prefixpoint(const DcModule *m, const DcView *v, const DcRat *D, DcRat
 /* ---- part 2: contexts, measurements, evidence, the request ---- */
 typedef enum { GK_NOW = 0, GK_UPD, GK_BEH, GK_TRACE } GKind;
 static const char *GKN[4] = {"Current", "Update", "Behavioral", "Trace"};
-typedef struct { DcRat d; int x, y, a; int x2, y2, mp; } GRes;   /* mp >= 0: a Merge witness (x,y) vs (x2,y2) */
+typedef struct { DcRat d; int x, y, a; int x2, y2, mp; int ovf; } GRes;   /* mp >= 0: a Merge witness (x,y) vs (x2,y2) */
 typedef struct { const DcModule *m; int ri; DcView v; size_t n; DcRat *d0, *dq, *bref, *bbfs; int agree; } GCtx;
 
 int dc_repr_graded(const DcModule *m, int ri) {
@@ -158,14 +158,14 @@ static int gctx_init(GCtx *c, const DcModule *m, int ri, const GOpts *o) {
 /* Merge congruence (P10): for a Merge port m and pairs a~a', b~b',
  * defect = max (dq(m(a,b), m(a',b')) - max(dq(a,a'), dq(b,b')))+. */
 static GRes merge_defect(GCtx *c) {
-    GRes r = {RZ, -1, -1, -1, -1, -1, -1};
-    const DcMachine *mc = &c->m->mach[c->m->rep[c->ri].machine]; size_t n = c->n; int ovf = 0;
+    GRes r = {RZ, -1, -1, -1, -1, -1, -1, 0};
+    const DcMachine *mc = &c->m->mach[c->m->rep[c->ri].machine]; size_t n = c->n;
     for (size_t p = 0; p < mc->nmerge; p++) {
         const int *t = c->m->map[mc->merge[p].map].table;
         for (size_t a = 0; a < n; a++) for (size_t b = 0; b < n; b++)
             for (size_t a2 = 0; a2 < n; a2++) for (size_t b2 = 0; b2 < n; b2++) {
                 DcRat pre = dc_rat_max(c->dq[a * n + a2], c->dq[b * n + b2]);
-                DcRat e = dc_rat_sub(c->dq[(size_t)t[a * n + b] * n + t[a2 * n + b2]], pre, &ovf);
+                DcRat e = dc_rat_sub(c->dq[(size_t)t[a * n + b] * n + t[a2 * n + b2]], pre, &r.ovf);
                 if (dc_rat_cmp(e, r.d) > 0) { r.d = e; r.x = (int)a; r.y = (int)b; r.x2 = (int)a2; r.y2 = (int)b2; r.mp = (int)p; }
             }
     }
@@ -173,12 +173,13 @@ static GRes merge_defect(GCtx *c) {
 }
 
 static GRes g_measure(GCtx *c, GKind k) {
-    GRes r = {RZ, -1, -1, -1, -1, -1, -1};
-    if (k == GK_NOW) r.d = dc_g_excess(c->n, c->d0, c->dq, &r.x, &r.y);
+    GRes r = {RZ, -1, -1, -1, -1, -1, -1, 0};
+    if (k == GK_NOW) r.d = dc_g_excess(c->n, c->d0, c->dq, &r.x, &r.y, &r.ovf);
     else if (k == GK_UPD) {
-        r.d = dc_g_update_defect(&c->v, c->dq, &r.x, &r.y, &r.a);
-        GRes mr = merge_defect(c);
+        r.d = dc_g_update_defect(&c->v, c->dq, &r.x, &r.y, &r.a, &r.ovf);
+        GRes mr = merge_defect(c); int lost = r.ovf | mr.ovf;
         if (dc_rat_cmp(mr.d, r.d) > 0) r = mr;
+        r.ovf = lost;
     }
     else if (k == GK_TRACE) {
         /* Def 4.4(4), deterministic, discrete value tolerances: the largest undiscounted
@@ -187,9 +188,12 @@ static GRes g_measure(GCtx *c, GKind k) {
         for (size_t x = 0; x < n; x++) for (size_t y = 0; y < n; y++)
             if (enc[x] == enc[y] && dc_rat_cmp(c->bbfs[x * n + y], r.d) > 0) { r.d = c->bbfs[x * n + y]; r.x = (int)x; r.y = (int)y; }
     }
-    else r.d = dc_g_excess(c->n, c->bbfs, c->dq, &r.x, &r.y);
+    else r.d = dc_g_excess(c->n, c->bbfs, c->dq, &r.x, &r.y, &r.ovf);
     return r;
 }
+
+/* EX1-WIDE: a difference that left 64 bits makes the maximum unknown; it was counted as 0, which could give a wrong Checked. */
+static int g_lost(GRes r) { return r.ovf; }
 
 /* Pushes the lower (witness) and upper (certificate) evidence of one defect into dst. */
 static void g_evidence(GCtx *c, GKind k, GRes r, const GOpts *o, Sx *dst, int *rep) {
@@ -263,13 +267,17 @@ Sx *dc_req_graded(DcRun *run, const Sx *q, const char *h) {
     if (is_def) {
         Sx *d = dc_form("Defects", NULL);
         for (int kk = 0; kk < 3; kk++) {
-            GRes r = g_measure(&c, (GKind)kk); int rp; Sx *part = dc_form("Part", dc_sym(GKN[kk]), NULL);
+            GRes r = g_measure(&c, (GKind)kk);
+            if (g_lost(r)) { sx_free(d); sx_free(ev); sx_free(subj); gctx_free(&c); return dc_unsupported(m, "%s: a rational left the 64-bit exact range", h); }
+            int rp; Sx *part = dc_form("Part", dc_sym(GKN[kk]), NULL);
             g_evidence(&c, (GKind)kk, r, &o, part, &rp); rep &= rp; sx_push(ev, part);
             sx_push(d, dc_form(GKN[kk], dc_form("Interval", rsym(r.d), rsym(r.d), NULL), NULL));
         }
         sx_push(d, dc_form("Equality", dc_sym(eq), NULL)); val = dc_form("Value", d, NULL);
     } else {
-        GRes r = g_measure(&c, k); g_evidence(&c, k, r, &o, ev, &rep);
+        GRes r = g_measure(&c, k);
+        if (g_lost(r)) { sx_free(ev); sx_free(subj); gctx_free(&c); return dc_unsupported(m, "%s: a rational left the 64-bit exact range", h); }
+        g_evidence(&c, k, r, &o, ev, &rep);
         if (is_check) {
             vd = dc_rat_cmp(r.d, o.within) <= 0 ? VERDICT_HOLDS : VERDICT_FAILS;
             val = dc_form("Value", dc_form("DefectCheck", interval(r.d), dc_form("Bound", dc_sym(o.wtxt), NULL),
@@ -302,6 +310,7 @@ Sx *dc_req_induce_graded(DcRun *run, const Sx *q, int slot) {
     const int *enc = m->map[R->encode].table; int cc = m->map[R->encode].to;
     const DcCarrier *S = &m->car[c.v.states], *C = &m->car[cc]; size_t n = c.n;
     GRes now = g_measure(&c, GK_NOW), upd = g_measure(&c, GK_UPD);
+    if (g_lost(now) || g_lost(upd)) { sx_free(subj); gctx_free(&c); return dc_unsupported(m, "InduceExact: a rational left the 64-bit exact range"); }
     int cx = -1, cy = -1, ca = -1;
     for (size_t x = 0; x < n && cx < 0; x++) for (size_t y = x + 1; y < n && cx < 0; y++) {
         if (enc[x] != enc[y]) continue;

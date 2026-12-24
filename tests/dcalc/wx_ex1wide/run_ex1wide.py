@@ -51,6 +51,82 @@ for (n, K, o, want), l in zip(CASES, lines):
 rc, rel = run([], text + req)
 say(rc == 0 and len(rel) == len(CASES), 'release rc=%d lines=%d' % (rc, len(rel)))
 if len(rel) == len(CASES): say(verdict(rel[4])[0] == 'Unsupported', 'release LongWords %s (expected Unsupported, as before)' % verdict(rel[4])[0])
+# differences past 64 bits: every input fits, the defect V - 1/3 needs a 64-bit denominator.  It used to be counted as 0 (Checked).
+V = F(2 ** 61 + 1, 2 ** 62); assert (V - F(1, 3)).denominator >= 2 ** 63
+r_ = lambda q: '(Rat %d %d)' % (q.numerator, q.denominator)
+def current(name, v, c): return '''(DC.Module %s
+  (Profile Graded)
+  (Carrier S (Of Nat) (Enum 0 1))
+  (Map stay (From S) (To S) (Table (0 0) (1 1)))
+  (Map report (From S) (To Rational01) (Table (0 %s) (1 (Rat 0 1))))
+  (Map code (From S) (To Rational01) (Table (0 %s) (1 (Rat 0 1))))
+  (Tolerance Gap (On Rational01) (OneMinusAbsoluteDifference))
+  (Machine M (States S) (Observe report report (Values Gap)) (Action stay stay))
+  (Representation R (Of M) (Encode code) (Codes Gap)))
+''' % (name, r_(v), r_(c))
+def update(name, v): return '''(DC.Module %s
+  (Profile Graded)
+  (Carrier S (Of Nat) (Enum 0 1 2 3))
+  (Map go (From S) (To S) (Table (0 2) (1 3) (2 2) (3 3)))
+  (Map same (From S) (To S) (Table (0 0) (1 1) (2 2) (3 3)))
+  (Tolerance Near (On S) (SymmetricTable (0 1 (Rat 2 3)) (2 3 %s) (0 2 0) (0 3 0) (1 2 0) (1 3 0)))
+  (Machine M (States S) (Observe same same) (Action go go))
+  (Representation R (Of M) (Encode same) (Codes Near)))
+''' % (name, r_(1 - v))
+def merge(name, v):   # the merge sends 0 to 2 and 1 to 3; the action changes nothing, so only the merge defect is positive
+    t = lambda a, b: {0: 2, 1: 3}.get(a, a)
+    cases = ' '.join('((Tuple %d %d) %d)' % (a, b, t(a, b)) for a in range(4) for b in range(4))
+    return '''(DC.Module %s
+  (Profile Graded)
+  (Carrier S (Of Nat) (Enum 0 1 2 3))
+  (Carrier SS (Of (Tuple Nat Nat)) (Product S S))
+  (Map join (From SS) (To S) (Cases %s))
+  (Map same (From S) (To S) (Table (0 0) (1 1) (2 2) (3 3)))
+  (Tolerance Near (On S) (SymmetricTable (0 1 (Rat 2 3)) (2 3 %s) (0 2 0) (0 3 0) (1 2 0) (1 3 0)))
+  (Machine M (States S) (Observe same same) (Action stay same) (Merge join join))
+  (Representation R (Of M) (Encode same) (Codes Near)))
+''' % (name, cases, r_(1 - v))
+LOST = [  # module, request, expected status, expected defect
+    ('NowFits', '(CheckNow R (Within (Rat 0 1)))', 'Refuted', None), ('NowFits', '(MeasureBehavioral R)', 'Checked', F(1, 2) - F(1, 3)),
+    ('NowLost', '(CheckNow R (Within (Rat 0 1)))', 'Unsupported', None), ('NowLost', '(CheckBehavioral R (Within (Rat 0 1)))', 'Unsupported', None),
+    ('NowLost', '(MeasureBehavioral R)', 'Unsupported', None), ('NowLost', '(Defects R)', 'Unsupported', None),
+    ('UpdFits', '(CheckUpdates R (Within (Rat 0 1)))', 'Refuted', None), ('UpdLost', '(CheckUpdates R (Within (Rat 0 1)))', 'Unsupported', None),
+    ('UpdLost', '(CheckUpdates R)', 'Unsupported', None),
+    ('MgFits', '(CheckUpdates R (Within (Rat 0 1)))', 'Refuted', None), ('MgLost', '(CheckUpdates R (Within (Rat 0 1)))', 'Unsupported', None),
+    ('MgLost', '(CheckUpdates R)', 'Unsupported', None)]
+text = current('NowFits', F(1, 2), F(1, 3)) + current('NowLost', V, F(1, 3)) + update('UpdFits', F(1, 2)) + update('UpdLost', V) + merge('MgFits', F(1, 2)) + merge('MgLost', V)
+text_lost = text
+rc, lines = run(['--beyond-release'], text + ''.join('!(dc.run %s %s)\n' % c[:2] for c in LOST))
+say(rc == 0 and len(lines) == len(LOST), 'lost differences rc=%d lines=%d' % (rc, len(lines)))
+for (m, q, want, val), l in zip(LOST, lines):
+    st, v = verdict(l)
+    say(l.startswith('%s %s ' % (m, q)) and st == want and (val is None or v == (val, val)) and (want != 'Unsupported' or '64-bit exact range' in l),
+        'lost %s %s %s (expected %s)' % (m, q, st, want))
+def trans(name, a, b, c): return '''(DC.Module %s
+  (Profile Graded)
+  (Use GradedKernels)
+  (Carrier S (Of Nat) (Enum 0 1 2))
+  (Tolerance K (On S) (SymmetricTable (Diagonal 1) (0 1 %s) (1 2 %s) (0 2 %s))))
+''' % (name, r_(a), r_(b), r_(c))
+A, B = 1 - F(1, 2 ** 62), 1 - F(1, 3 ** 39); assert (A + B - 1).denominator >= 2 ** 63
+TR = [('TrFits', F(9, 10), F(9, 10), F(1, 2)), ('TrLost', A, B, F(1, 2)), ('TrHolds', A, B, B)]
+def transitive(a, b, c):
+    k = {(0, 1): a, (1, 2): b, (0, 2): c}; g = lambda i, j: F(1) if i == j else k[min(i, j), max(i, j)]
+    return all(g(i, l) >= g(i, j) + g(j, l) - 1 for i in range(3) for j in range(3) for l in range(3))
+rc, lines = run(['--beyond-release'], ''.join(trans(*t) for t in TR) + ''.join('!(dc.run %s (CheckTransitive K))\n' % t[0] for t in TR))
+say(rc == 0 and len(lines) == len(TR), 'transitive rc=%d lines=%d' % (rc, len(lines)))
+for t, l in zip(TR, lines):
+    want = 'Checked' if transitive(*t[1:]) else 'Refuted'
+    say(l.startswith(t[0] + ' ') and verdict(l)[0] == want, 'transitive %s %s (expected %s)' % (t[0], verdict(l)[0], want))
+rc, lines = run([], ''.join(trans(*t) for t in TR) + ''.join('!(dc.run %s (CheckTransitive K))\n' % t[0] for t in TR))
+for t, l, want in zip(TR, lines, ('Refuted', 'Unsupported', 'Unsupported')):
+    say(rc == 0 and len(lines) == 3 and verdict(l)[0] == want and (want == 'Refuted' or '64-bit exact range' in l), 'release transitive %s %s (expected %s)' % (t[0], verdict(l)[0], want))
+rc, lines = run([], text_lost + ''.join('!(dc.run %s %s)\n' % c[:2] for c in LOST))
+say(rc == 0 and len(lines) == len(LOST), 'release lost differences rc=%d lines=%d' % (rc, len(lines)))
+for (m, q, want, val), l in zip(LOST, lines):
+    st, v = verdict(l)
+    say(l.startswith('%s %s ' % (m, q)) and st == want and (val is None or v == (val, val)) and (want != 'Unsupported' or '64-bit exact range' in l),
+        'release lost %s %s %s (expected %s)' % (m, q, st, want))
 # doc03 rows 13 and 27, against an exact model of the two memories
 src = open(os.path.join(ROOT, 'docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta')).read()
 S = [(p, n) for p in range(16) for n in range(16)]; ix = {s: i for i, s in enumerate(S)}; N = len(S)

@@ -573,6 +573,7 @@ static Sx *hv_lcr(DcRun *r, const Sx *q) {
     if (ovf) return dc_unsupported(m, "LeastCoherentRefinement: rational overflow");
     if (dc_rat_cmp(P, Dv)) return dc_unsupported(m, "LeastCoherentRefinement %s: primal and dual values differ; optimality not certified", h->name);
     DcRat cost = dc_rat_mul(rq(2, 1), dc_rat_sub(T, P, &ovf), &ovf);
+    if (ovf) return dc_unsupported(m, "LeastCoherentRefinement: rational overflow");   /* the cost itself may leave 64 bits */
     Sx *kept = dc_form("Kept", NULL), *dual = dc_form("Dual", NULL);
     for (int a = 0; a < n; a++) for (int b = a + 1; b < n; b++) if (X[a][b].n) sx_push(kept, dc_form("Pair", hv_node(m, h, a), hv_node(m, h, b), rsx(X[a][b]), NULL));
     for (int i = 0; i < nd; i++)

@@ -20,7 +20,7 @@ The meaning is the documents'. Only the way a large carrier is handled is ours.
 2. **Wide carriers.** Such a Subset may have up to 16384 (2^14) elements. Above 4096 it is "wide": it may only be the source of a map,
    the parent of another Subset, an Audit carrier, or the On carrier of a Trivial or Discrete tolerance. Any other use is refused as a
    skipped declaration. Reason: other parts of the engine build n x n tables on a carrier.
-3. **Above a bound the request is Unsupported.** Nothing is sampled or truncated.
+3. **Above a bound the request is Unsupported.** Nothing is sampled or truncated. Reason: a partial audit could answer Checked wrongly.
 4. **Output distances are computed once per pair of map values.** Speed only: the audit order, and so the witness, is unchanged.
 5. **Audit by image pairs.** Under a Discrete or Trivial input distance, d(x, y) has one value for x = y and one for x != y, and the
    output distance depends only on the images (f^(x), f(y)). So the verdict of a pair depends only on its images and on whether

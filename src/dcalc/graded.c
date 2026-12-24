@@ -115,20 +115,20 @@ int dc_g_beh_bfs(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *
     return ovf ? -1 : 0;
 }
 
-DcRat dc_g_excess(size_t n, const DcRat *a, const DcRat *b, int *px, int *py) {
-    DcRat best = ZERO; int ovf = 0; *px = *py = -1;
+DcRat dc_g_excess(size_t n, const DcRat *a, const DcRat *b, int *px, int *py, int *ovf) {
+    DcRat best = ZERO; *px = *py = -1;
     for (size_t x = 0; x < n; x++) for (size_t y = 0; y < n; y++) {
-        DcRat e = dc_rat_sub(a[x * n + y], b[x * n + y], &ovf);
+        DcRat e = dc_rat_sub(a[x * n + y], b[x * n + y], ovf);
         if (dc_rat_cmp(e, best) > 0) { best = e; *px = (int)x; *py = (int)y; }
     }
     return best;
 }
 
-DcRat dc_g_update_defect(const DcView *v, const DcRat *dq, int *px, int *py, int *pa) {
-    size_t n = v->n; DcRat best = ZERO; int ovf = 0; *px = *py = *pa = -1;
+DcRat dc_g_update_defect(const DcView *v, const DcRat *dq, int *px, int *py, int *pa, int *ovf) {
+    size_t n = v->n; DcRat best = ZERO; *px = *py = *pa = -1;
     for (size_t a = 0; a < v->nact; a++)
         for (size_t x = 0; x < n; x++) for (size_t y = 0; y < n; y++) {
-            DcRat e = dc_rat_sub(dq[(size_t)v->act[a][x] * n + v->act[a][y]], dq[x * n + y], &ovf);
+            DcRat e = dc_rat_sub(dq[(size_t)v->act[a][x] * n + v->act[a][y]], dq[x * n + y], ovf);
             if (dc_rat_cmp(e, best) > 0) { best = e; *px = (int)x; *py = (int)y; *pa = (int)a; }
         }
     return best;

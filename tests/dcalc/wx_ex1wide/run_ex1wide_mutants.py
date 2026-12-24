@@ -16,6 +16,10 @@ MUTANTS = [
     ('wide_search_off', [('graded.c', CALL, 'if (0) return beh_bfs_wide(')], ['FAIL canary LongWords', 'FAIL doc03 ex1 13', 'FAIL doc03 ex1 27']),
     ('stops_too_early', [('graded.c', STOP, 'if (level > 1) break;')], ['FAIL canary LongWords', 'FAIL doc03 ex1 13']),
     ('discount_lags', [('graded.c', 'gk = dc_q_mul(gk, qg, &ovf); level = dist[p];', 'if (level) gk = dc_q_mul(gk, qg, &ovf); level = dist[p];')], ['FAIL canary LongWords']),
+    ('lost_difference_ignored', [('ops_graded.c', 'return r.ovf;', 'return 0 && r.ovf;')], ['FAIL lost NowLost', 'FAIL lost UpdLost']),
+    ('transitive_overflow_ignored', [('ops_kernels.c', 'if (dc_eval_beyond_release()) bad = below_luk_wide(', 'if (0) bad = below_luk_wide(')], ['FAIL transitive TrLost']),
+    ('release_transitive_lost', [('ops_kernels.c', 'else *lost = 1; }', '}')], ['FAIL release transitive TrLost']),
+    ('merge_overflow_ignored', [('ops_graded.c', 'int lost = r.ovf | mr.ovf;', 'int lost = r.ovf;')], ['FAIL lost MgLost', 'FAIL release lost MgLost']),
     ('release_admits_wide', [('graded.c', CALL, 'if (ovf) return beh_bfs_wide(')], ['FAIL release LongWords']),
 ]
 fails = 0
