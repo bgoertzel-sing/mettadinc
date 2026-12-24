@@ -45,11 +45,15 @@ def load_doc():
         for run, idx, ans, src in r: d[(run, int(idx))] = (ans, src)
     return d
 MS = {'ex3': 'M6', 'ex4': 'M4'}
-def classify(rid, mode, st, reason, doc):
+# value rows whose value is compared with the document by another gate: (run, request index) -> gate
+COMPARED = {('ex1', 13): 'tests/dcalc/wx_ex1wide/run_ex1wide.py', ('ex1', 27): 'tests/dcalc/wx_ex1wide/run_ex1wide.py'}
+def classify(rid, mode, st, reason, doc, idx=None):
     """One class per (mode, answer). Order matters: specific causes before generic ones."""
     dw = re.match(ST + '|Estimated', doc)
     dw = dw.group(0) if dw else ''
     if st == dw: return 'match' + (' (negative fixture)' if st == 'InvalidInput' else '')
+    if doc.startswith('value:') and st == 'Checked' and (rid, idx) in COMPARED:
+        return 'VALUE: the document gives a value, not a status word; dcalc answers Checked, and %s compares the value with the document' % COMPARED[rid, idx]
     if doc.startswith('value:') and st in ('Checked', 'Refuted'):
         return 'VALUE: the document gives a value, not a status word; dcalc answers %s, the value itself is not compared' % st
     if st == 'Unknown' and doc.startswith('Unknown'): return 'match'
@@ -153,7 +157,7 @@ def main():
             for i, (a, b) in enumerate(zip(rel, bey), 1):
                 assert a[:2] == b[:2], (rid, a, b)
                 ans, src = D[(rid, i)]
-                cr = classify(rid, 'release', a[2], a[3], ans); cb = classify(rid, 'beyond', b[2], b[3], ans)
+                cr = classify(rid, 'release', a[2], a[3], ans, i); cb = classify(rid, 'beyond', b[2], b[3], ans, i)
                 esc = lambda x: x.replace('|', '\\|')
                 L.append('| %s | %d | %s | `%s` | %s | %s | %s | %s | %s | %s | %s |' % (rid, i, a[0], esc(a[1]), esc(ans), src, a[2], b[2], cr, cb, esc(b[3])))
                 tot[('release', cr.split(':')[0].split(' (')[0])] += 1; tot[('beyond', cb.split(':')[0].split(' (')[0])] += 1

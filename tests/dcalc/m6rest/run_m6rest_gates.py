@@ -29,6 +29,10 @@ o3 = run(bad3); report('merge model neg: forked machine without a Merge port -> 
 lf = os.path.join(HERE, 'fixtures', 'lcr_lp.metta'); lo = os.path.join(OUT, 'lcr_lp.out'); open(lo, 'w').write(run(lf))
 rr = subprocess.run([sys.executable, os.path.join(HERE, 'replay_m6rest.py'), lf, lo], capture_output=True, text=True)
 report('LCR exact LP fixtures replay (Fractions)', rr.returncode == 0 and statuses(open(lo).read()) == ['Checked'] * 3, rr.stdout.strip().splitlines()[-1:] )
+# LCR cost overflow: same hive with small and with large primes; T, P and the dual sum fit 64 bits, only 2*(T-P) does not (large)
+cs = run(os.path.join(HERE, 'fixtures', 'lcr_cost_small.metta')); cb = run(os.path.join(HERE, 'fixtures', 'lcr_cost_big.metta'))
+report('LCR cost control: small primes Checked with cost 1378041/71239744', statuses(cs) == ['Checked'] and '(Value (Rat 1378041 71239744))' in cs, statuses(cs))
+report('LCR cost overflow: Unsupported naming the overflow, no value', statuses(cb) == ['Unsupported'] and 'LeastCoherentRefinement: rational overflow' in cb and '(Value)' in cb, statuses(cb))
 # CompleteHive (hive decision 2, our reading of spec l.2896-2906)
 cf = os.path.join(HERE, 'fixtures', 'complete_hive.metta'); co = os.path.join(OUT, 'complete_hive.out'); ctext = run(cf); open(co, 'w').write(ctext)
 cl = [l for l in ctext.splitlines() if ' => ' in l]
