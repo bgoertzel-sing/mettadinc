@@ -97,7 +97,7 @@ static int ct_load(const DcModule *m, const char *name, CtImpl *c, char *why, si
           if (strcmp(sh, "Measured") && strcmp(sh, "Unmeasured")) { snprintf(why, wn, "Fork %s: Shared must be Measured or Unmeasured", ov); return -1; }
           c->fork = ov; c->fork_mach = of; c->fork_label = lab; c->rid_unmeasured = !strcmp(sh, "Unmeasured");
       } }
-    c->name = name; c->ideal = dc_find_map(m, ia); c->actual = dc_find_map(m, aa); c->audit = dc_find_carrier(m, au); c->tin = dc_find_tol(m, di); c->tout = dc_find_tol(m, dout);
+    c->name = name; c->ideal = dc_find_map(m, ia); c->actual = dc_find_map(m, aa); c->audit = dc_find_carrier_wide(m, au); c->tin = dc_find_tol(m, di); c->tout = dc_find_tol(m, dout);
     if (c->ideal < 0 || c->actual < 0) {   /* lowering-unsupported: a Map declared in the source (or imported) that the table engine skipped is a fragment limit */
         int frag = 1; const char *nn[2] = { c->ideal < 0 ? ia : NULL, c->actual < 0 ? aa : NULL };
         for (int q = 0; q < 2; q++) if (nn[q] || (q == 0 ? c->ideal < 0 : c->actual < 0)) {

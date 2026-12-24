@@ -16,7 +16,10 @@ static int name_ok(const Sx *x) { return x && x->kind == SX_SYM && strlen(x->tex
 
 static int name_frag(const DcModule *m, const char *nm);   /* lowering-unsupported */
 /* The implicit Bool carrier is never found by name: only a (To Bool) Observe map reaches it (bool_carrier). */
-int dc_find_carrier(const DcModule *m, const char *s) { for (size_t i = 0; i < m->ncar; i++) if (!m->car[i].builtin_bool && !strcmp(m->car[i].name, s)) return (int)i; return -1; }
+int dc_find_carrier(const DcModule *m, const char *s) { for (size_t i = 0; i < m->ncar; i++) if (!m->car[i].builtin_bool && !m->car[i].wide && !strcmp(m->car[i].name, s)) return (int)i; return -1; }
+/* EX1-FORK (ours): a wide carrier is refused everywhere by default (it is also listed as skipped, so a use elsewhere is a
+ * fragment limit); only the callers of this function accept one. */
+int dc_find_carrier_wide(const DcModule *m, const char *s) { for (size_t i = 0; i < m->ncar; i++) if (!m->car[i].builtin_bool && !strcmp(m->car[i].name, s)) return (int)i; return -1; }
 int dc_find_map(const DcModule *m, const char *s) { for (size_t i = 0; i < m->nmap; i++) if (!strcmp(m->map[i].name, s)) return (int)i; return -1; }
 int dc_find_machine(const DcModule *m, const char *s) { for (size_t i = 0; i < m->nmach; i++) if (!strcmp(m->mach[i].name, s)) return (int)i; return -1; }
 int dc_find_repr(const DcModule *m, const char *s) { for (size_t i = 0; i < m->nrep; i++) if (!strcmp(m->rep[i].name, s)) return (int)i; return -1; }
@@ -571,46 +574,64 @@ static const Sx *find_decl(const DcModule *m, const char *head, const char *name
     return NULL;
 }
 static const char *body_var(const Sx *body);
+/* EX1-FORK (ours): element t of a recorded Product, in the order of a tabled one (lexicographic, last factor fastest) */
+static Sx *bigprod_el(const DcModule *m, const DcBigProd *b, size_t t) {
+    size_t digit[8]; Sx *tu = sx_list(); sx_push(tu, sx_sym("Tuple"));
+    for (int i = b->k; i-- > 0;) { digit[i] = t % m->car[b->idx[i]].n; t /= m->car[b->idx[i]].n; }
+    for (int i = 0; i < b->k; i++) sx_push(tu, sx_copy(m->car[b->idx[i]].elems[digit[i]]));
+    return tu;
+}
 static int admit_subset(DcModule *m, DcCarrier *c, const char *nm, const Sx *body, char *err, size_t es) {
-    int pi = body->n == 3 && name_ok(body->items[1]) ? dc_find_carrier(m, body->items[1]->text) : -1;
-    if (pi < 0 && body->n == 3 && name_ok(body->items[1]) && dc_is_skipped(m, body->items[1]->text)) return -2;
-    if (pi < 0 || !name_ok(body->items[2])) return fail(err, es, "Carrier %s: expected (Subset Carrier predicate) after the carrier is declared", nm);
+    int pi = body->n == 3 && name_ok(body->items[1]) ? dc_find_carrier_wide(m, body->items[1]->text) : -1;
+    const DcBigProd *bp = NULL;   /* EX1-FORK: the parent is a recorded Product, walked element by element */
+    for (size_t i = 0; pi < 0 && body->n == 3 && name_ok(body->items[1]) && i < m->nbigprod; i++) if (!strcmp(m->bigprod[i].name, body->items[1]->text)) bp = &m->bigprod[i];
+    if (pi < 0 && !bp && body->n == 3 && name_ok(body->items[1]) && dc_is_skipped(m, body->items[1]->text)) return -2;
+    if ((pi < 0 && !bp) || !name_ok(body->items[2])) return fail(err, es, "Carrier %s: expected (Subset Carrier predicate) after the carrier is declared", nm);
     const char *pn = body->items[2]->text;
-    const Sx *pd = find_decl(m, "Map", pn), *pc = find_decl(m, "Carrier", m->car[pi].name);
+    const char *parn = bp ? bp->name : m->car[pi].name;
+    const Sx *pd = find_decl(m, "Map", pn), *pc = find_decl(m, "Carrier", parn);
     if (!pd || pd->n != 5) return fail(err, es, "Carrier %s: Subset predicate %s is not a declared map", nm, pn);
     const Sx *fr = pd->items[2], *to = pd->items[3], *cs = pd->items[4];
     const Sx *ptype = pc && pc->n >= 3 && sx_head_is(pc->items[2], "Of") && pc->items[2]->n == 2 ? pc->items[2]->items[1] : NULL;
-    if (!sx_head_is(fr, "From") || fr->n != 2 || !(sx_is_sym(fr->items[1], m->car[pi].name) || (ptype && sx_equal(fr->items[1], ptype))))
-        return fail(err, es, "Carrier %s: Subset predicate %s does not start at carrier %s or its type", nm, pn, m->car[pi].name);
+    if (!sx_head_is(fr, "From") || fr->n != 2 || !(sx_is_sym(fr->items[1], parn) || (ptype && sx_equal(fr->items[1], ptype))))
+        return fail(err, es, "Carrier %s: Subset predicate %s does not start at carrier %s or its type", nm, pn, parn);
     if (!sx_head_is(to, "To") || to->n != 2 || !sx_is_sym(to->items[1], "Bool")) return fail(err, es, "Carrier %s: Subset predicate %s must map to Bool", nm, pn);
     int bodyp = sx_head_is(cs, "Body") && (!strcmp(m->profile, "Crisp") || graded_beyond(m)) && body_var(cs) && cs->n == 3;   /* WX-MAPCALL: a Crisp Body predicate, evaluated like a Cases body; T-BVTABLE (ours): also Graded beyond release, as WX-GRADED Body maps */
     if (!sx_head_is(cs, "Cases") && !bodyp) return fail(err, es, "[M0] Carrier %s: Subset predicate %s: only Cases predicates are in the M0 fragment", nm, pn);
-    const DcCarrier *P = &m->car[pi]; size_t n = P->n, t = 0;
+    const DcCarrier *P = bp ? NULL : &m->car[pi]; size_t n = bp ? bp->total : P->n, t = 0;
     int *in = calloc(n ? n : 1, sizeof(int));
     for (size_t i = 0; i < n; i++) {
-        int hit = 0;
+        int hit = 0; Sx *own = bp ? bigprod_el(m, bp, i) : NULL; const Sx *el = bp ? own : P->elems[i];
         for (size_t j = 1; j < (bodyp ? 2 : cs->n); j++) {
             const Sx *row = bodyp ? cs : cs->items[j]; Env e = {0}; int ok = 1;
-            if (bodyp) { e.var[0] = body_var(cs); e.val[0] = P->elems[i]; e.n = 1; row = NULL; }
+            if (bodyp) { e.var[0] = body_var(cs); e.val[0] = el; e.n = 1; row = NULL; }
             else {
-            if (row->kind != SX_LIST || row->n != 2) { free(in); return fail(err, es, "Carrier %s: Subset predicate %s: Cases row %zu is not a pair", nm, pn, j - 1); }
-            if (!match(row->items[0], P->elems[i], &e)) continue;
+            if (row->kind != SX_LIST || row->n != 2) { free(in); sx_free(own); return fail(err, es, "Carrier %s: Subset predicate %s: Cases row %zu is not a pair", nm, pn, j - 1); }
+            if (!match(row->items[0], el, &e)) continue;
             }
-            if (hit) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s: input %s matches more than one case", nm, pn, x); free(x); free(in); return -1; }
+            if (hit) { char *x = sx_print(el); fail(err, es, "Carrier %s: Subset predicate %s: input %s matches more than one case", nm, pn, x); free(x); free(in); sx_free(own); return -1; }
             hit = 1; bv_why[0] = 0; logic_on(m); body_logic = bodyp && dc_eval_beyond_release();   /* WX-TRANSFER-2: Body maps a Body predicate calls (PalletBay blocked) read Crisp logic too, beyond release only */
             Sx *v = eval_body(bodyp ? cs->items[2] : row->items[1], &e, &ok); body_logic = 0; logic_off();
-            if (ok == 4) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s on %s: %s", nm, pn, x, logic_why[0] ? logic_why : bv_why);   /* T-BVTABLE: or the BitVectors reason */ free(x); sx_free(v); free(in); return -1; }
+            if (ok == 4) { char *x = sx_print(el); fail(err, es, "Carrier %s: Subset predicate %s on %s: %s", nm, pn, x, logic_why[0] ? logic_why : bv_why);   /* T-BVTABLE: or the BitVectors reason */ free(x); sx_free(v); free(in); sx_free(own); return -1; }
             if (ok == 2 && logic_why[0]) { sx_free(v); free(in); fail(err, es, "[M0] Carrier %s: Subset predicate %s: %s", nm, pn, logic_why); snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
-            if (ok == 2 || ok == 3) { sx_free(v); free(in); return fail(err, es, "[M0] Carrier %s: Subset predicate %s uses an operator outside the M0 fragment", nm, pn); }
+            if (ok == 2 || ok == 3) { sx_free(v); free(in); sx_free(own); return fail(err, es, "[M0] Carrier %s: Subset predicate %s uses an operator outside the M0 fragment", nm, pn); }
             int b = ok == 1 && sx_is_sym(v, "True") ? 1 : ok == 1 && sx_is_sym(v, "False") ? 0 : -1; sx_free(v);
-            if (b < 0) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s gives no Bool on %s", nm, pn, x); free(x); free(in); return -1; }
+            if (b < 0) { char *x = sx_print(el); fail(err, es, "Carrier %s: Subset predicate %s gives no Bool on %s", nm, pn, x); free(x); free(in); sx_free(own); return -1; }
             if (b) { in[i] = 1; t++; }
         }
-        if (!hit) { char *x = sx_print(P->elems[i]); fail(err, es, "Carrier %s: Subset predicate %s has no case for %s", nm, pn, x); free(x); free(in); return -1; }
+        if (!hit) { char *x = sx_print(el); fail(err, es, "Carrier %s: Subset predicate %s has no case for %s", nm, pn, x); free(x); free(in); sx_free(own); return -1; }
+        sx_free(own);
+    }
+    if (t > DC_CAR_MAX) {   /* EX1-FORK: wide, or refused */
+        if (!m->contracts || t > DC_WIDE_MAX || m->nskip >= 64) {
+            free(in); fail(err, es, "[M0] Carrier %s: Subset has %zu elements, above the table engine bound of %d%s", nm, t, m->contracts ? DC_WIDE_MAX : DC_CAR_MAX, m->contracts && t <= DC_WIDE_MAX ? " (too many skipped declarations)" : "");
+            snprintf(pending_why, sizeof pending_why, "%s", err + 5); return -1; }
+        c->wide = 1; snprintf(m->skipped[m->nskip++], DC_MAX_NAME, "%.63s", nm);
     }
     c->n = t; c->elems = calloc(t ? t : 1, sizeof(Sx *)); c->sub_idx = malloc((t ? t : 1) * sizeof(int));
-    size_t k = 0; for (size_t i = 0; i < n; i++) if (in[i]) { c->elems[k] = sx_copy(P->elems[i]); c->sub_idx[k++] = (int)i; }
-    c->reach_parent = pi + 1; free(in);
+    size_t k = 0; for (size_t i = 0; i < n; i++) if (in[i]) { c->elems[k] = bp ? bigprod_el(m, bp, i) : sx_copy(P->elems[i]); c->sub_idx[k++] = (int)i; }
+    c->reach_parent = bp ? 0 : pi + 1; if (bp) { free(c->sub_idx); c->sub_idx = NULL; }   /* no tabled parent to index into */
+    free(in);
     m->ncar++; return 0;
 }
 /* A map on the parent of a Reach carrier, restricted to it (same name).  With
@@ -645,7 +666,7 @@ static int restrict_map(DcModule *m, int mp, int sc, int to_sub, char *err, size
 static int admit_carrier(DcModule *m, const Sx *d, char *err, size_t es) {
     if (d->n < 4 || !name_ok(d->items[1])) return fail(err, es, "[M0] Carrier: expected (Carrier Name (Of T) (Enum ...)|(Product ...))");
     const char *nm = d->items[1]->text;
-    if (dc_find_carrier(m, nm) >= 0) return fail(err, es, "Carrier %s: duplicate name", nm);
+    if (dc_find_carrier_wide(m, nm) >= 0) return fail(err, es, "Carrier %s: duplicate name", nm);
     if (m->ncar >= 32) return fail(err, es, "Carrier %s: too many carriers", nm);
     const Sx *body = d->items[3];
     DcCarrier *c = &m->car[m->ncar];
@@ -671,7 +692,19 @@ static int admit_carrier(DcModule *m, const Sx *d, char *err, size_t es) {
             if (!name_ok(body->items[i + 1]) || (idx[i] = dc_find_carrier(m, body->items[i + 1]->text)) < 0)
                 return fail(err, es, "Carrier %s: Product factor %zu is not a declared carrier (%s)", nm, i, body->items[i + 1]->kind == SX_SYM ? body->items[i + 1]->text : "?");
             total *= m->car[idx[i]].n;
-            if (total > 4096) return fail(err, es, "[M0] Carrier %s: more than 4096 elements", nm);
+            if (total > DC_CAR_MAX) {
+                /* EX1-FORK (ours): record the factors for a later (Subset nm p); the Product itself stays skipped */
+                size_t j = i + 1;
+                for (; j < k && total && total <= DC_BIGPROD_MAX; j++) {
+                    if (!name_ok(body->items[j + 1]) || (idx[j] = dc_find_carrier(m, body->items[j + 1]->text)) < 0) break;
+                    total *= m->car[idx[j]].n;
+                }
+                if (m->contracts && j == k && total > DC_CAR_MAX && total <= DC_BIGPROD_MAX && m->nbigprod < sizeof m->bigprod / sizeof m->bigprod[0]) {
+                    DcBigProd *b = &m->bigprod[m->nbigprod++]; snprintf(b->name, sizeof b->name, "%s", nm);
+                    b->k = (int)k; memcpy(b->idx, idx, sizeof idx); b->total = total;
+                }
+                return fail(err, es, "[M0] Carrier %s: more than 4096 elements", nm);
+            }
         }
         c->n = total; c->elems = calloc(total ? total : 1, sizeof(Sx *));
         for (size_t t = 0; t < total; t++) {          /* lexicographic, last factor fastest */
@@ -1167,7 +1200,7 @@ static int admit_map(DcModule *m, const Sx *d, char *err, size_t es) {
         fprod = product_carrier(m, fr->items[1], err, es); if (fprod < 0) return -1; }
     if (fprod < 0 && (!sx_head_is(fr, "From") || fr->n != 2 || !name_ok(fr->items[1]))) return fail(err, es, "[M0] Map %s: field From", nm);
     if (!sx_head_is(to, "To") || to->n != 2 || !name_ok(to->items[1])) return fail(err, es, "[M0] Map %s: field To", nm);
-    int f = fprod >= 0 ? fprod : dc_find_carrier(m, fr->items[1]->text), t = dc_find_carrier(m, to->items[1]->text);
+    int f = fprod >= 0 ? fprod : dc_find_carrier_wide(m, fr->items[1]->text), t = dc_find_carrier(m, to->items[1]->text);
     if (t < 0 && !strcmp(m->profile, "Graded")) t = dc_value_carrier(m, to->items[1]->text);
     if (t < 0 && allow_bool && !strcmp(to->items[1]->text, "Bool")) t = bool_carrier(m);
     if (f < 0) return fail(err, es, "Map %s: field From names no declared carrier (%s)", nm, fr->items[1]->text);
@@ -1603,7 +1636,7 @@ static int admit_tol(DcModule *m, const Sx *d, char *err, size_t es) {
     if (m->ntol >= 16) return fail(err, es, "Tolerance %s: too many", nm);
     int c = -1;
     if (sx_head_is(on, "On") && on->n == 2 && name_ok(on->items[1])) {
-        c = dc_find_carrier(m, on->items[1]->text);
+        c = kind == DC_TOL_TRIVIAL || kind == DC_TOL_DISCRETE ? dc_find_carrier_wide(m, on->items[1]->text) : dc_find_carrier(m, on->items[1]->text);
         if (c < 0 && kind == DC_TOL_ONE_MINUS_ABS) c = dc_value_carrier(m, on->items[1]->text);
     }
     if (c < 0) {   /* lowering-unsupported: On names a carrier this engine skipped/cannot table -> fragment limit */

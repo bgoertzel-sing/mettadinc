@@ -15,6 +15,7 @@ typedef struct {
     Sx **elems;          /* canonical value of each element */
     int value;           /* M2: synthesized carrier of a builtin value type (Rational01); grows during admission */
     int reach_parent;    /* M2: (Reach M (From e ...)): parent carrier + 1, 0 = none */
+    int wide;            /* EX1-FORK (ours): more than DC_CAR_MAX elements; dc_find_carrier does not return it, dc_find_carrier_wide does */
     int *sub_idx;        /* M2: sub_idx[i] = index of element i in the parent carrier */
     int builtin_bool;    /* the Core builtin type Bool = {False, True}, made only for a (To Bool) map used as an
                             Observe port of a Crisp machine (t-2026-11-23-mettadinc-m0-bool-observe); never found by name */
@@ -25,6 +26,14 @@ typedef struct {
 /* T-BVTABLE (ours): the table engine enumerates a (BitVector n) (All) carrier only for n <= this bound
  * (2^12 = 4096 elements, the bound of Product carriers); above it the carrier is refused, never truncated. */
 #define DC_BV_TABLE_MAX_BITS 12
+/* EX1-FORK (ours, beyond release, (Use Contracts) modules): a Product above DC_CAR_MAX elements is not tabled, but its
+ * factors are recorded (DcBigProd) when it has at most DC_BIGPROD_MAX elements, so that a (Subset P p) can walk it
+ * element by element.  The Subset may hold up to DC_WIDE_MAX elements; one above DC_CAR_MAX ("wide") may only be a
+ * map's source, an Audit carrier or the On carrier of a Trivial/Discrete tolerance.  Above a bound: refused. */
+#define DC_CAR_MAX 4096
+#define DC_BIGPROD_MAX 262144   /* 2^18 */
+#define DC_WIDE_MAX 16384       /* 2^14 */
+typedef struct { char name[DC_MAX_NAME]; int k, idx[8]; size_t total; } DcBigProd;
 
 typedef struct {
     char name[DC_MAX_NAME];
@@ -115,12 +124,14 @@ typedef struct {
     /* a reason naming the form for a skipped declaration (only set where a form-specific reason exists:
      * Bool Observe maps, type-form maps, Like machines and what uses them) */
     struct { char name[DC_MAX_NAME]; char why[256]; } skipwhy[32]; size_t nskipwhy;
+    DcBigProd bigprod[8]; size_t nbigprod;   /* EX1-FORK: Products above DC_CAR_MAX, recorded, not tabled */
 } DcModule;
 
 /* Admission result: 0 ok; otherwise err names the field ("Map keep-ab: ..."). */
 int dc_admit(const Sx *form, DcModule *m, char *err, size_t errsz);
 void dc_module_free(DcModule *m);
 
+int dc_find_carrier_wide(const DcModule *m, const char *name);   /* EX1-FORK: also finds wide carriers */
 int dc_find_carrier(const DcModule *m, const char *name);
 int dc_find_map(const DcModule *m, const char *name);
 int dc_eval_body_map(const DcModule *m, const char *map, const Sx *arg, Sx **out, char *why, size_t wn);   /* WX-TRANSFER-2 */
