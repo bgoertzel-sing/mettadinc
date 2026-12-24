@@ -1,0 +1,23 @@
+Summary written after the runs; the raw run-all log records the commit id but not the binary's sha256.
+commit: 26b316c7b5fd2a239ed9c74ed6ef88d4ea357be8
+binary: 4b29882e7c1681bfc9dcc1ac740da3612bb8304f5d54765a02324ca85f8003ab  build/dcalc/dcalc
+binary mtime: 2026-12-23 06:26:45 UTC (run-all started 2026-12-23 15:07:42 UTC)
+
+run-all, final_runall_26b316c7.log: 91 sections exit 0, 1 nonzero
+resource wx_until_gates: exit 1, wall 1800.5 s, user 1527.4 s, sys 6.5 s, max RSS 75996 KiB
+dcalc-run-all: FAIL
+rc=1
+Wed Dec 23 20:20:30 UTC 2026
+
+wx_until_gates alone, 1800 s limit, until_rerun_26b316c7.log:
+start 20:20:45 load 12.60 10.53 8.97 3/738 1446987
+resource wx_until_gates_alone: exit 1, wall 3669.8 s, user 225.2 s, sys 1.2 s, max RSS 44192 KiB
+rc=1
+end 21:21:54 load 2.11 1.17 1.02 14/562 1450765
+
+wx_until_gates alone, 5400 s limit, until_5400_26b316c7.log:
+limit 5400 s; start 23:23:37 load 5.88 5.57 5.27 5/712 1520637
+resource wx_until_gates_alone_5400: exit 0, wall 1880.2 s, user 1591.7 s, sys 5.1 s, max RSS 97244 KiB
+rc=0
+end 23:54:58 load 4.88 5.44 5.68 4/655 1547074
+wx-residue until gates: PASS (0 failed)
