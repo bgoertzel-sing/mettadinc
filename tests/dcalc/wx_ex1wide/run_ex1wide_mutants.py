@@ -5,11 +5,13 @@ import os, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 CC = os.environ.get('CC', 'gcc'); SRC = os.path.join(ROOT, 'src', 'dcalc'); OUT = os.path.join(ROOT, 'build', 'ex1wide_mutants')
 CHECK = 'out[s] = dc_q_to_rat(best, &ovf);'
+REFCHECK = 'free(nx); return ovf ? -1 : 0;'
 STOP = 'if (dc_q_cmp(dc_q_mul(gk, qtop, &ovf), best) <= 0) break;'
 CALL = 'if (ovf && dc_eval_beyond_release()) return beh_bfs_wide('
 MUTANTS = [
     ('control', [], []),
-    ('overflow_check_removed', [('graded.c', CHECK, '{ int lost = 0; out[s] = dc_q_to_rat(best, &lost); }')], ['FAIL canary Past64', 'FAIL canary Past65']),
+    # every caller also runs dc_g_beh_ref, which refuses the same requests: the check has to go in both to be visible
+    ('overflow_check_removed', [('graded.c', CHECK, '{ int lost = 0; out[s] = dc_q_to_rat(best, &lost); }'), ('graded.c', REFCHECK, 'free(nx); return 0;')], ['FAIL canary Past64', 'FAIL canary Past65']),
     ('rat_wraps_silently', [('rat.c', 'if (n > INT64_MAX || n < -INT64_MAX || d > INT64_MAX) { *ovf = 1; return r; }', '')], ['FAIL canary Past']),
     ('wide_search_off', [('graded.c', CALL, 'if (0) return beh_bfs_wide(')], ['FAIL canary LongWords', 'FAIL doc03 ex1 13', 'FAIL doc03 ex1 27']),
     ('stops_too_early', [('graded.c', STOP, 'if (level > 1) break;')], ['FAIL canary LongWords', 'FAIL doc03 ex1 13']),
