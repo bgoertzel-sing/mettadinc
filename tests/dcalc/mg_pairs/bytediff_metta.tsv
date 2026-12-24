@@ -1,4 +1,4 @@
-# byte-diff of 373 tracked .metta files x 2 modes: before /hive/protomega/work/mg-pairs/base_9889c5e/build/dcalc, after /hive/protomega/work/mg-pairs/wt/build/dcalc/dcalc
+# byte-diff of 376 tracked .metta files x 2 modes: before /hive/protomega/work/ex1-fw/basewt/build/dcalc/dcalc, after /hive/protomega/work/ex1-fw/wt/build/dcalc/dcalc
 file	mode	line	request	status_before	status_after
 docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	83	MotivationGrid (CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	Refuted
 docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	84	MotivationGrid (CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	Checked
@@ -27,4 +27,4 @@ tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	4	PairsCanary (CheckImpl
 tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	5	PairsCanary (CheckImplementation NotBool (Grade 0 0))	Unsupported	InvalidInput
 tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	6	PairsCanary (CheckImplementation Partial (Grade 0 0))	Unsupported	Unsupported
 tests/dcalc/wx_bvtable/fixtures/bvt_negative.metta	beyond	10	BvtPairs (CheckImplementation i (Grade 1 0))	Unsupported	Unsupported
-# summary: 741 file-modes identical, 5 differ, 0 timed out (27 rows)
+# summary: 747 file-modes identical, 5 differ, 0 timed out (27 rows)
