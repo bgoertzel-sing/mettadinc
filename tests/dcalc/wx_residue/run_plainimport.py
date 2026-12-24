@@ -12,6 +12,7 @@ DCALC_PLAIN_DC overrides the build dir."""
 import csv, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); import dcalc_rescache   # runall-speed: shares the ex1 run between sections
 DC = os.path.join(os.environ.get('DCALC_PLAIN_DC') or os.path.join(ROOT, 'build', 'dcalc'), 'dcalc')
 FX = os.path.join(HERE, 'fixtures')
 EX1 = os.path.join(ROOT, 'docs', 'e0', 'docs', '03_four_worked_examples', 'validation_bundles', 'ex1_belief_memory')
@@ -23,7 +24,7 @@ def report(name, ok, det=''):
 def status(l): m = re.search(r'\(Result \(Status (\w+)\)', l); return m.group(1) if m else 'MISSING'
 def reason(l): m = re.search(r'\(Reason "((?:[^"\\]|\\.)*)"\)', l); return m.group(1) if m else ''
 def run(args, cwd):
-    p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=3600)
+    p = dcalc_rescache.run([DC] + args, cwd, 3600)
     return p.returncode, [(m.group(1), m.group(2), l) for l in p.stdout.splitlines() for m in [re.match(r'^(\S+) (.*?) => \(Result ', l)] if m]
 
 for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
