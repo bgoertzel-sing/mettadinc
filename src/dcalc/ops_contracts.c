@@ -39,7 +39,6 @@ static int ct_dist(const DcModule *m, int tol, const Sx *x, const Sx *y, DcRat *
     }
 }
 static const Sx *ct_el(const DcModule *m, int car, int i) { return i < 0 || (size_t)i >= m->car[car].n ? NULL : m->car[car].elems[i]; }
-static const Sx *ct_img(const DcModule *m, int map, int i) { const DcMap *f = &m->map[map]; return ct_el(m, f->to, f->table[i]); }
 static Sx *ct_show(const Sx *x) { DcRat q; return dc_sx_rat(x, &q) ? sx_copy(x) : rsx(q); }
 /* M6: an Ideal/Actual map may come from a carrier other than Audit if both carriers list the same
  * elements in the same order (e.g. an inline (Product P P) source and a declared Carrier PP (Product P P)),
@@ -156,6 +155,11 @@ static Sx *ct_check(DcRun *r, const Sx *q) {
                            dc_form("Evidence", dc_form("Open", dc_form("Fork", dc_sym(c.fork), dc_form("Of", dc_sym(c.fork_mach), NULL), dc_form("Merge", dc_sym(c.fork_label), NULL), dc_form("Shared", dc_sym("Unmeasured"), NULL), NULL), NULL), NULL),
                            "the fork's shared-distinction correspondence is unmeasured (receipt identities not recorded), so the merge cannot be reconciled and a merge-dependent claim is Unknown");
     size_t audited = 0;
+    /* EX1-FORK (ours), speed only: the output distance depends only on the two image indices, so it is computed once per
+     * index pair.  Audit order, and so the witness, is unchanged. */
+    const DcMap *fa = &m->map[c.actual], *fi = &m->map[c.ideal];
+    size_t na = m->car[fa->to].n, ni = m->car[fi->to].n;
+    DcRat *memo = n > 64 && na && ni && na <= 1024 && ni <= 1024 ? calloc(na * ni, sizeof *memo) : NULL;   /* d == 0: not computed yet */
     for (size_t i = 0; i < n; i++) for (size_t j = 0; j < n; j++) {
         DcRat din, dout;
         const Sx *xa = ct_el(m, c.audit, (int)i), *xb = ct_el(m, c.audit, (int)j);
@@ -163,19 +167,26 @@ static Sx *ct_check(DcRun *r, const Sx *q) {
             Sx *arg = sx_list(), *pv = NULL; char pw[200]; sx_push(arg, sx_sym("Tuple")); sx_push(arg, sx_copy(xa)); sx_push(arg, sx_copy(xb));
             int prc = dc_eval_map_at_logic(m, c.pairs, arg, &pv, pw, sizeof pw); sx_free(arg);
             int acc = prc == 1 ? (sx_is_sym(pv, "True") ? 1 : sx_is_sym(pv, "False") ? 0 : -1) : -1; sx_free(pv);
-            if (acc < 0) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: Pairs Map %s has no Bool value in this engine at an audit pair (%s)", c.name, c.pairs, prc == 1 ? "not a Bool" : pw[0] ? pw : "no value"); }
+            if (acc < 0) { free(memo); sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: Pairs Map %s has no Bool value in this engine at an audit pair (%s)", c.name, c.pairs, prc == 1 ? "not a Bool" : pw[0] ? pw : "no value"); }
             if (!acc) continue;
         }
         audited++;
-        if (ct_dist(m, c.tin, xa, xb, &din, &ovf) || ct_dist(m, c.tout, ct_img(m, c.actual, c.asub ? m->car[c.audit].sub_idx[i] : (int)i), ct_img(m, c.ideal, c.isub ? m->car[c.audit].sub_idx[j] : (int)j), &dout, &ovf)) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: a value has no distance under the declared tolerance", c.name); }
+        int ia = fa->table[c.asub ? m->car[c.audit].sub_idx[i] : (int)i], ib = fi->table[c.isub ? m->car[c.audit].sub_idx[j] : (int)j];
+        DcRat *mm = memo && ia >= 0 && ib >= 0 && (size_t)ia < na && (size_t)ib < ni ? &memo[(size_t)ia * ni + (size_t)ib] : NULL;
+        int bad = ct_dist(m, c.tin, xa, xb, &din, &ovf);
+        if (!bad && mm && mm->d) dout = *mm;
+        else if (!bad) { bad = ct_dist(m, c.tout, ct_el(m, fa->to, ia), ct_el(m, fi->to, ib), &dout, &ovf); if (!bad && !ovf && mm) *mm = dout; }
+        if (bad) { free(memo); sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: a value has no distance under the declared tolerance", c.name); }
         DcRat bound = dc_rat_add(dc_rat_mul(L, din, &ovf), eta, &ovf);
-        if (ovf) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: rational overflow", c.name); }
+        if (ovf) { free(memo); sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: rational overflow", c.name); }
         if (dc_rat_cmp(dout, bound) > 0) {
+            free(memo);
             Sx *w = dc_form("Witness", dc_form("Pair", dc_form("Audited", ct_show(xa), NULL), dc_form("Reference", ct_show(xb), NULL), NULL),
                             dc_form("OutputGap", rsx(dout), NULL), dc_form("Bound", rsx(bound), NULL), NULL);
             return dc_envelope(m, VERDICT_FAILS, 1, dc_claim_of(q, "Literal"), subj, NULL, dc_form("Evidence", w, NULL), "an audited pair violates the affine bound");
         }
     }
+    free(memo);
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, dc_form("Value", dc_form("Grade", rsx(L), rsx(eta), NULL), NULL),
                        dc_form("Evidence", dc_form("AuditedPairs", dc_int((int)audited), NULL), NULL), NULL);
 }
