@@ -279,7 +279,7 @@ wx	33	Estimated (E5: 0 of 76, [0, 0.1111], not yet)	doc06 Table 8
 ex1	9	value: 1/10 (no status word)	doc03 Table 3 h=1
 ex1	10	value: 1/4 (no status word)	doc03 Table 3 h=2
 ex1	11	value: 1/2 (no status word)	doc03 Table 3 h=3
-ex1	13	value: 0.96 (no status word)	doc03 Table 3 gamma=9/10
+ex1	13	value: 0.9^6 = 531441/1000000 (no status word)	doc03 Table 3 gamma=9/10 (tex l.710)
 ex1	16	Checked (inferred: h=1 defect 1/10 <= 1/5)	doc03 Table 3
 ex1	17	value: now 33/340, update 1 (no status word)	doc03 Table 3 + l.760
 ex1	18	value: now 1/5, update 1 (no status word)	doc03 Table 3 + l.760
