@@ -29,6 +29,9 @@ MUTANTS = [
     ('release_admitted', [('api.c', 'return g_beyond ? DC_M2_BEYOND_MAX_STATES : DC_M2_RELEASE_MAX_STATES;', 'return DC_M2_BEYOND_MAX_STATES;')],
      [R3 + 'CtrMemory Unsupported', R3 + '(CheckBehavioral TopRep) Unsupported']),
 ]
+# t-2026-12-24-mettadinc-wx-ex1-forkunion-wide: beh_bfs_wide (graded.c) repeats the successor line of dc_g_beh_bfs, so this
+# one patch has two sites and truncates both; every other patch must still be found exactly once.
+SITES = {('trunc8_successor', 'size_t q = (size_t)v->act[a][x] * n + v->act[a][y];'): 2}
 fails = 0
 def report(name, ok, det=''):
     global fails
@@ -43,7 +46,8 @@ for name, patches, need in MUTANTS:
     bad = False
     for fn, a, b in patches:
         f = os.path.join(d, 'src', 'dcalc', fn); s = open(f).read()
-        if s.count(a) != 1: report('mutant %s: patch site in %s found exactly once' % (name, fn), False, s.count(a)); bad = True; break
+        k = SITES.get((name, a), 1)
+        if s.count(a) != k: report('mutant %s: patch site in %s found exactly %s' % (name, fn, 'once' if k == 1 else '%d times' % k), False, s.count(a)); bad = True; break
         open(f, 'w').write(s.replace(a, b))
     if bad: continue
     bd = subprocess.run(['make', '-s', 'CC=' + CC, 'BUILD=' + os.path.join(d, 'build')], cwd=os.path.join(d, 'src', 'dcalc'),
