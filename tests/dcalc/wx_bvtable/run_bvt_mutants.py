@@ -22,7 +22,7 @@ MUTANTS = [
                       ('if (dc_rat_cmp(v, tab[a * n + b]) > 0) tab[a * n + b] = v;', 'if (dc_rat_cmp(v, tab[a * n + b]) < 0) tab[a * n + b] = v;')]),
     ('slice_end_exclusive', [('else r = bv_sym((int)(j - i + 1), (k >> i) & bv_mask((int)(j - i + 1)));', 'else r = bv_sym((int)(j - i), (k >> i) & bv_mask((int)(j - i)));')]),
     ('iszero_inverted', [('if (!strcmp(h, "IsZero")) return sx_sym(k == 0 ? "True" : "False");', 'if (!strcmp(h, "IsZero")) return sx_sym(k == 0 ? "False" : "True");')]),
-    ('pairs_ignored', [('ops_contracts.c', '    if (kid(d, "Pairs")) { const char *pr', '    if (0) { const char *pr')]),   # review-1 F1
+    ('pairs_ignored', [('ops_contracts.c', '    if (kid(d, "Pairs")) {\n', '    if (0) {\n')]),   # review-1 F1; site updated by MG-PAIRS (block now spans lines)
 ]
 fails = 0
 def report(name, ok, det=''):

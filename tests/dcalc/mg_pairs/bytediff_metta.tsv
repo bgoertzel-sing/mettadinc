@@ -1,0 +1,30 @@
+# byte-diff of 376 tracked .metta files x 2 modes: before /hive/protomega/work/ex1-fw/basewt/build/dcalc/dcalc, after /hive/protomega/work/ex1-fw/wt/build/dcalc/dcalc
+file	mode	line	request	status_before	status_after
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	83	MotivationGrid (CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	84	MotivationGrid (CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	85	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	86	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	87	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	Checked
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	88	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	Refuted
+docs/e0/docs/04_omega_memory_goals_part1/validation_bundle/memory_goals.metta	beyond	89	MotivationGrid (CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	83	MotivationGrid (CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	84	MotivationGrid (CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	85	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	86	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	87	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	Checked
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	88	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/memory_goals.metta	beyond	89	MotivationGrid (CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	83	MotivationGrid (CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	84	MotivationGrid (CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	85	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	86	MotivationGrid (CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	87	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	Checked
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	88	MotivationGrid (CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/memory_goals.metta	beyond	89	MotivationGrid (CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	Checked
+tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	2	PairsCanary (CheckImplementation Diag (Grade 0 0))	Unsupported	Checked
+tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	3	PairsCanary (CheckImplementation AllTrue (Grade 0 0))	Unsupported	Refuted
+tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	4	PairsCanary (CheckImplementation NoneTrue (Grade 0 0))	Unsupported	Checked
+tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	5	PairsCanary (CheckImplementation NotBool (Grade 0 0))	Unsupported	InvalidInput
+tests/dcalc/mg_pairs/fixtures/pairs_canary.metta	beyond	6	PairsCanary (CheckImplementation Partial (Grade 0 0))	Unsupported	Unsupported
+tests/dcalc/wx_bvtable/fixtures/bvt_negative.metta	beyond	10	BvtPairs (CheckImplementation i (Grade 1 0))	Unsupported	Unsupported
+# summary: 747 file-modes identical, 5 differ, 0 timed out (27 rows)

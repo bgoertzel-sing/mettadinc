@@ -20,7 +20,7 @@ static const Sx *kid(const Sx *x, const char *h) {
     return NULL;
 }
 static const char *ct_sym(const Sx *d, const char *h) { const Sx *k = kid(d, h); return k && k->n == 2 && k->items[1]->kind == SX_SYM ? k->items[1]->text : NULL; }
-typedef struct { const char *name; int ideal, actual, audit, tin, tout, rid_unmeasured, isub, asub; const char *fork, *fork_mach, *fork_label; } CtImpl;   /* rid_unmeasured: the Fork it is Over has Shared Unmeasured (M6-rest merge model) */
+typedef struct { const char *name; int ideal, actual, audit, tin, tout, rid_unmeasured, isub, asub; const char *fork, *fork_mach, *fork_label; const char *pairs; } CtImpl;   /* rid_unmeasured: the Fork it is Over has Shared Unmeasured (M6-rest merge model) */
 /* M6: distance between two carrier values under a tolerance: Trivial 0, Discrete 0/1 by structure,
  * OneMinusAbsoluteDifference |p - q| on rational values. Returns nonzero if not evaluable. */
 static int ct_tol_ok(DcTolKind k) { return k == DC_TOL_TRIVIAL || k == DC_TOL_DISCRETE || k == DC_TOL_ONE_MINUS_ABS || k == DC_TOL_MEET; }   /* T-BVTABLE: Meet (beyond release) */
@@ -58,10 +58,20 @@ static int ct_load(const DcModule *m, const char *name, CtImpl *c, char *why, si
     if (!d) { snprintf(why, wn, "names no declared Implementation (%s)", name); return -1; }
     const char *ia = ct_sym(d, "Ideal"), *aa = ct_sym(d, "Actual"), *au = ct_sym(d, "Audit"), *di = ct_sym(d, "InputDistance"), *dout = ct_sym(d, "OutputDistance");
     if (!ia || !aa || !au || !di || !dout) { snprintf(why, wn, "Implementation %s needs Ideal, Actual, Audit, InputDistance and OutputDistance", name); return -1; }
-    /* T-BVTABLE review-1 F1: (Pairs P) restricts the claim to the pairs of relation P (doc04 l.2270-2289).  The
-     * table engine audits all pairs of Audit and does not evaluate a pair restriction, so a Refuted witness could
-     * lie outside P.  Refuse precisely instead of answering a claim the Implementation does not make. */
-    if (kid(d, "Pairs")) { const char *pr = ct_sym(d, "Pairs"); snprintf(why, wn, "Implementation %s: (Pairs %s) restricts the claim to a pair relation, which the table engine does not evaluate (it audits all pairs of Audit)", name, pr ? pr : "?"); return -2; }
+    /* MG-PAIRS (t-2026-12-22-mettadinc-wx-mg-pairs, ours; doc04 l.3745-3750, l.2218-2243): (Pairs P) restricts the
+     * audit to the ordered pairs (xh, x) that the declared Map P (Cases or Body, From a Tuple of two audit values,
+     * To Bool) accepts; ct_check reads P at (Tuple xh x) and audits only the pairs it maps to True.  See docs/MG-PAIRS.md. */
+    c->pairs = NULL;
+    if (kid(d, "Pairs")) {
+        const char *pr = ct_sym(d, "Pairs"); const Sx *pd = NULL;
+        if (!pr) { snprintf(why, wn, "Implementation %s: Pairs expects (Pairs Map)", name); return -1; }
+        for (size_t k = 2; m->source && k < m->source->n; k++)
+            if (sx_head_is(m->source->items[k], "Map") && m->source->items[k]->n >= 2 && sx_is_sym(m->source->items[k]->items[1], pr)) { pd = m->source->items[k]; break; }
+        if (!pd) { snprintf(why, wn, "Implementation %s: (Pairs %s) names no declared Map", name, pr); return -1; }
+        { const Sx *to = kid(pd, "To"); if (!to || to->n != 2 || !sx_is_sym(to->items[1], "Bool")) { snprintf(why, wn, "Implementation %s: Pairs Map %s must map To Bool", name, pr); return -1; } }
+        if (!kid(pd, "Cases") && !kid(pd, "Body")) { snprintf(why, wn, "Implementation %s: Pairs Map %s needs Cases or Body", name, pr); return -1; }
+        c->pairs = pr;
+    }
     /* M6-rest merge model (ours, m6rest registry patch; replaces the M6 ReceiptIdentities flag).  Spec 3.4 and
      * Sec. 10.5 (l.2964-2967, 3018): reconciling forks needs a merge and a correspondence saying which distinctions
      * the forks share.  (Fork F (Of Machine) (Merge label) (Shared Measured|Unmeasured)) names a Merge port of a
@@ -145,9 +155,18 @@ static Sx *ct_check(DcRun *r, const Sx *q) {
         return dc_envelope(m, VERDICT_HOLDS, 0, dc_claim_of(q, "Literal"), subj, NULL,
                            dc_form("Evidence", dc_form("Open", dc_form("Fork", dc_sym(c.fork), dc_form("Of", dc_sym(c.fork_mach), NULL), dc_form("Merge", dc_sym(c.fork_label), NULL), dc_form("Shared", dc_sym("Unmeasured"), NULL), NULL), NULL), NULL),
                            "the fork's shared-distinction correspondence is unmeasured (receipt identities not recorded), so the merge cannot be reconciled and a merge-dependent claim is Unknown");
+    size_t audited = 0;
     for (size_t i = 0; i < n; i++) for (size_t j = 0; j < n; j++) {
         DcRat din, dout;
         const Sx *xa = ct_el(m, c.audit, (int)i), *xb = ct_el(m, c.audit, (int)j);
+        if (c.pairs) {   /* MG-PAIRS: only pairs P accepts are audited */
+            Sx *arg = sx_list(), *pv = NULL; char pw[200]; sx_push(arg, sx_sym("Tuple")); sx_push(arg, sx_copy(xa)); sx_push(arg, sx_copy(xb));
+            int prc = dc_eval_map_at_logic(m, c.pairs, arg, &pv, pw, sizeof pw); sx_free(arg);
+            int acc = prc == 1 ? (sx_is_sym(pv, "True") ? 1 : sx_is_sym(pv, "False") ? 0 : -1) : -1; sx_free(pv);
+            if (acc < 0) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: Pairs Map %s has no Bool value in this engine at an audit pair (%s)", c.name, c.pairs, prc == 1 ? "not a Bool" : pw[0] ? pw : "no value"); }
+            if (!acc) continue;
+        }
+        audited++;
         if (ct_dist(m, c.tin, xa, xb, &din, &ovf) || ct_dist(m, c.tout, ct_img(m, c.actual, c.asub ? m->car[c.audit].sub_idx[i] : (int)i), ct_img(m, c.ideal, c.isub ? m->car[c.audit].sub_idx[j] : (int)j), &dout, &ovf)) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: a value has no distance under the declared tolerance", c.name); }
         DcRat bound = dc_rat_add(dc_rat_mul(L, din, &ovf), eta, &ovf);
         if (ovf) { sx_free(subj); return dc_unsupported(m, "CheckImplementation %s: rational overflow", c.name); }
@@ -158,7 +177,7 @@ static Sx *ct_check(DcRun *r, const Sx *q) {
         }
     }
     return dc_envelope(m, VERDICT_HOLDS, 1, dc_claim_of(q, "Literal"), subj, dc_form("Value", dc_form("Grade", rsx(L), rsx(eta), NULL), NULL),
-                       dc_form("Evidence", dc_form("AuditedPairs", dc_int((int)(n * n)), NULL), NULL), NULL);
+                       dc_form("Evidence", dc_form("AuditedPairs", dc_int((int)audited), NULL), NULL), NULL);
 }
 /* Resolve (Output D Value) to a Checked/Conditional Derive slot (mirrors ops_abs.c output_slot). */
 static int ct_slot(DcRun *r, const Sx *x, char *why, size_t wn) {

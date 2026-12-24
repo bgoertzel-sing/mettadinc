@@ -1,0 +1,10 @@
+HEAD 26b316c7b5fd2a239ed9c74ed6ef88d4ea357be8
+status:
+/hive/protomega/work/mg-pairs/wt/build/dcalc/dcalc: OK
+limit 5400 s; start 23:23:37 load 5.88 5.57 5.27 5/712 1520637
+resource wx_until_gates_alone_5400: exit 0, wall 1880.2 s, user 1591.7 s, sys 5.1 s, max RSS 97244 KiB
+rc=0
+end 23:54:58 load 4.88 5.44 5.68 4/655 1547074
+48
+wx-residue until gates: PASS (0 failed)
+/hive/protomega/work/mg-pairs/wt/build/dcalc/dcalc: OK

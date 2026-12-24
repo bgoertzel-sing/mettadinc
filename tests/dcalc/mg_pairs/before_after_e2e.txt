@@ -1,0 +1,27 @@
+| document | mode | before (main 9889c5e) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 34, InvalidInput 7, Refuted 11, Unsupported 9 | Checked 34, InvalidInput 7, Refuted 11, Unsupported 9 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 22, Refuted 10 | Checked 22, Refuted 10 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 43, Estimated 2, InvalidInput 2, Refuted 28, Unsupported 17 | Checked 47, Estimated 2, InvalidInput 2, Refuted 31, Unsupported 10 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+mg	beyond	83	MotivationGrid	(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))	Unsupported	Refuted	Refuted	an audited pair violates the affine bound	equals document
+mg	beyond	84	MotivationGrid	(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))	Unsupported	Checked	Checked		equals document
+mg	beyond	85	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))	Unsupported	Checked	Checked (inferred: least eta 1/2 on settled states)		equals document
+mg	beyond	86	MotivationGrid	(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))	Unsupported	Refuted	Refuted (inferred: least eta 1/2 > 1/4)	an audited pair violates the affine bound	equals document
+mg	beyond	87	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))	Unsupported	Checked	Checked (inferred: least eta 3/4)		equals document
+mg	beyond	88	MotivationGrid	(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))	Unsupported	Refuted	Refuted	an audited pair violates the affine bound	equals document
+mg	beyond	89	MotivationGrid	(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))	Unsupported	Checked	Checked (inferred: least eta 5/8)		equals document
+
+changed rows: 7; equals document 7

@@ -15,9 +15,9 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ex3 (doc03 ex3) | 0 | 0 | 0 | 0 | 0 |
 | ex4 (doc03 ex4) | 0 | 0 | 0 | 0 | 0 |
 | ls (doc05) | 0 | 1 | 0 | 9 | 10 |
-| mg (doc04) | 0 | 0 | 0 | 7 | 7 |
+| mg (doc04) | 0 | 0 | 0 | 0 | 0 |
 | wx (doc06) | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 4 | 0 | 22 | 26 |
+| all | 0 | 4 | 0 | 15 | 19 |
 
 ## Rows
 
@@ -42,10 +42,3 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ls | 28 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
 | ls | 29 | LiveMotivation | `(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
 | ls | 30 | LiveMotivation | `(CheckImplementation OrderSwapSettled (Grade 1 0))` | d | symbolic CheckImplementation with (Grade 1 r): the supremum over real states of the goal-weight distance under (OneMinusAbsoluteDifference) pullbacks (W05 l.1880-1887) | 2-3 days |
-| mg | 83 | MotivationGrid | `(CheckImplementation OrderSwapFloor (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 84 | MotivationGrid | `(CheckImplementation OrderSwapDamped (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 85 | MotivationGrid | `(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 86 | MotivationGrid | `(CheckImplementation OrderSwapSettled (Grade 1 (Rat 1 4)))` | d | CheckImplementation restricted by (Pairs same-stimulus): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 87 | MotivationGrid | `(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 3 4)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 88 | MotivationGrid | `(CheckImplementation NearBoundaryFloor (Grade (Rat 1 2) (Rat 1 2)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |
-| mg | 89 | MotivationGrid | `(CheckImplementation NearBoundaryDamped (Grade (Rat 1 2) (Rat 5 8)))` | d | CheckImplementation restricted by (Pairs near-boundary): the engine checks every pair, not a predicate-restricted set | 1 day |

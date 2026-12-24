@@ -1,0 +1,6 @@
+== bytediff rerun, DCALC_PROOF_DIR=/hive/protomega/work/ex1-fw/proofdir start 03:35:41
+67df590752228f5a28626952e0a022fa9863fb7aaea7d7e8b16c7e6bc28edf00  ../basewt/build/dcalc/dcalc
+63032d9608e8b7ec16e76377a9d8e5acab4ca1ccccffd396029b472273ce9b85  build/dcalc/dcalc
+rc bytediff_rerun 0 end 05:00:11
+bytediff: 747 identical, 5 differ, 0 timed out, 27 rows
+BYTEDIFFDONE

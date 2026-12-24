@@ -12,6 +12,7 @@ FX = os.path.join(ROOT, 'tests', 'dcalc', 'mg_lowering', 'fixtures')
 BUNDLE = os.path.join(ROOT, 'docs', 'e0', 'docs', '04_omega_memory_goals_part1', 'validation_bundle')
 ROWS = list(range(12, 25)) + [57, 58, 59, 60, 61, 63, 67, 68, 69, 71, 74, 75]
 EXTRA = [27, 34, 35, 36]
+PAIRS = list(range(83, 90))   # step 18b (t-2026-12-22-mettadinc-wx-mg-pairs): moved by Pairs-restricted CheckImplementation, gated in tests/dcalc/mg_pairs
 M2L = [24, 25, 30, 32, 37, 38, 39, 40, 41, 42]   # T-M2-LARGE rows (EvidenceMemory, 729 states), answered beyond release since that task
 RECAP = []   # was [37, 39, 42] (Unsupported at the M2 state cap); now in M2L. Old note:   # outside the 25: still Unsupported; L3 admits the eff map, so the first cause moves to the M2 state cap (729 states)   # outside the order's 25: also lifted by L3 (EvidenceMemory base-type To maps); each must equal doc04
 fails = 0
@@ -73,7 +74,7 @@ for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
     report('Docs mg %s: %d answers as at start, exit 0' % (mode, len(start)), rc == 0 and len(out) == len(start), (rc, len(out)))
     moved = []
     for i, (s, (mod, req, l)) in enumerate(zip(start, out), 1):
-        if mode == 'beyond' and (i in ROWS or i in EXTRA or i in RECAP or i in M2L): continue
+        if mode == 'beyond' and (i in ROWS or i in EXTRA or i in RECAP or i in M2L or i in PAIRS): continue
         if (s[0], s[1], s[2], s[3]) != (mod, req, status(l), reason(l)): moved.append((i, s[2], status(l), reason(l)[:100]))
     report('Docs mg %s: no row outside the 25 changes status or reason' % mode if mode == 'beyond' else 'Docs mg release: every row unchanged (status and reason)', not moved, moved[:8])
     if mode != 'beyond': continue
