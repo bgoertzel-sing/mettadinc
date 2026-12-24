@@ -1,0 +1,14 @@
+replayed daa3ef16a5ae, run_until.py b25b711a00a9
+== 1 as committed: must PASS
+PASS  Docs ex1 (beyond): exit 0, 61 rows as the start table
+PASS  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (AgentMemory GentleMemory)
+== 2 wrong status expected for row 54: must FAIL
+PASS  Docs ex1 (beyond): exit 0, 61 rows as the start table
+FAIL  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (AgentMemory GentleMemory)  :: ({13: ('Unsupported', 'Checked'), 27: ('Unsupported', 'Checked'), 54: ('Unsupported', 'Refuted'), 55: ('Unsupported', 'Checked')}, [], [(6, 'Staged2', 'InvalidInput', 'Checked'), (7, 'Staged2Machine', 'InvalidInput', 'Refuted'), (13, '(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))', 'Unsupported', 'Checked')])
+== 3 one extra changed row (BeliefMemory (MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))): must FAIL
+PASS  Docs ex1 (beyond): exit 0, 61 rows as the start table
+FAIL  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (AgentMemory GentleMemory)  :: ({13: ('Unsupported', 'Checked'), 27: ('Unsupported', 'Checked'), 54: ('Unsupported', 'Refuted'), 55: ('Unsupported', 'Checked')}, [(9, '(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))', 'Checked', 'Unsupported')], [(6, 'Staged2', 'InvalidInput', 'Checked'), (7, 'Staged2Machine', 'InvalidInput', 'Refuted'), (9, '(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))', 'Checked', 'Unsupported')])
+== 4 row 27 refused again: must FAIL
+PASS  Docs ex1 (beyond): exit 0, 61 rows as the start table
+FAIL  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (AgentMemory GentleMemory)  :: ({13: ('Unsupported', 'Checked'), 27: ('Unsupported', 'Unsupported'), 54: ('Unsupported', 'Refuted'), 55: ('Unsupported', 'Checked')}, [], [(6, 'Staged2', 'InvalidInput', 'Checked'), (7, 'Staged2Machine', 'InvalidInput', 'Refuted'), (13, '(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))', 'Unsupported', 'Checked')])
+BITEDONE

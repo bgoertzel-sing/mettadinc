@@ -1,0 +1,14 @@
+# byte-diff of 377 tracked .metta files x 2 modes: before wt/build/dcalc/dcalc, after bin4/dcalc
+file	mode	line	request	status_before	status_after
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	13	BeliefMemory (MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	27	GentleMemory (MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	54	ReceiptLedger (CheckImplementation ThreeWay (Grade 1 0))	Unsupported	Refuted
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	55	ReceiptLedger (CheckImplementation ThreeWayClean (Grade 1 0))	Unsupported	Checked
+tests/dcalc/wx_ex1fork/fixtures/fork_canary.metta	beyond	1	Canary (CheckImplementation Swap (Grade 1 0))	Unsupported	Checked
+tests/dcalc/wx_ex1fork/fixtures/fork_canary.metta	beyond	2	Canary (CheckImplementation DropRight (Grade 1 0))	Unsupported	Refuted
+tests/dcalc/wx_ex1fork/fixtures/fork_canary.metta	beyond	3	Canary (CheckImplementation DropLeft (Grade 1 0))	Unsupported	Refuted
+tests/dcalc/wx_ex1fork/fixtures/fork_canary.metta	beyond	4	Canary (CheckImplementation LeftRight (Grade 1 0))	Unsupported	Refuted
+tests/dcalc/wx_ex1fork/fixtures/fork_canary.metta	beyond	5	Canary (CheckImplementation FlatOk (Grade 1 0))	Unsupported	Checked
+tests/dcalc/wx_ex1fork/fixtures/fork_canary.metta	beyond	6	Canary (CheckImplementation PlusBad (Grade 1 0))	Unsupported	Refuted
+tests/dcalc/wx_ex1fork/fixtures/fork_canary.metta	beyond	7	Canary (CheckImplementation AtBad (Grade 1 0))	Unsupported	Refuted
+# summary: 752 file-modes identical, 2 differ, 0 timed out (11 rows)

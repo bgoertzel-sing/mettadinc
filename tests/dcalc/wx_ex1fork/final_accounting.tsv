@@ -1,0 +1,5 @@
+row	module	request	document	before	before_reason	after	after_reason
+13	BeliefMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	value: 0.9^6 = 531441/1000000 (no status word)	Unsupported	MeasureBehavioral: a rational left the 64-bit exact range	Checked	
+27	GentleMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	value: 27/220 (no status word)	Unsupported	MeasureBehavioral: a rational left the 64-bit exact range	Checked	
+54	ReceiptLedger	(CheckImplementation ThreeWay (Grade 1 0))	Refuted	Unsupported	CheckImplementation: Implementation ThreeWay: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	Refuted	an audited pair violates the affine bound
+55	ReceiptLedger	(CheckImplementation ThreeWayClean (Grade 1 0))	Checked	Unsupported	CheckImplementation: Implementation ThreeWayClean: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)	Checked	
