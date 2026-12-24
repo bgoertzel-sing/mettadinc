@@ -53,8 +53,10 @@ int dc_g_beh_bfs(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *
     size_t n = v->n, N = n * n; int ovf = 0;
     int *dist = malloc((N ? N : 1) * sizeof *dist), *qu = malloc((N ? N : 1) * sizeof *qu);
     if (!dist || !qu) { free(dist); free(qu); return -1; }
+    for (size_t i = 0; i < N; i++) dist[i] = -1;
     for (size_t s = 0; s < N; s++) {
-        for (size_t i = 0; i < N; i++) dist[i] = -1;
+        /* T-M2-LARGE: dist is reset over the visited pairs only (the queue), not all N:
+         * O(sum of reachable pair sets) instead of O(N^2) over all sources. */
         size_t h = 0, t = 0; dist[s] = 0; qu[t++] = (int)s; DcRat best = ZERO;
         while (h < t) {
             int p = qu[h++]; DcRat gk = ONE;
@@ -68,6 +70,7 @@ int dc_g_beh_bfs(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *
             }
         }
         out[s] = best;
+        for (size_t i = 0; i < t; i++) dist[qu[i]] = -1;
     }
     free(dist); free(qu); return ovf ? -1 : 0;
 }

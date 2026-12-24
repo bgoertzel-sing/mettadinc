@@ -1,0 +1,6 @@
+PASS tests/dcalc/cetta/graded.metta
+PASS tests/dcalc/cetta/held.metta
+PASS tests/dcalc/cetta/smoke.metta
+PASS tests/dcalc/cetta/surface.metta
+cetta_smoke rc=0
+m5_weakbarbed rc=0

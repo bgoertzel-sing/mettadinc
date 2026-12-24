@@ -347,7 +347,7 @@ Sx *dc_req_minimize(DcRun *run, const Sx *q, int slot) {
     if (m->mach[mi].nmerge) return dc_unsupported(m, "%s: a machine with Merge ports is outside the M2 fragment (use Refine, which closes under merge congruence)", h);
     if (law >= 0 && m->meas[law].on != m->mach[mi].states) return dc_invalid(m, "%s: law %s is not on the state carrier", h, m->meas[law].name);
     DcView v; dc_view_of_machine(m, mi, &v); size_t n = v.n, N = n ? n * n : 1;
-    if (n > 256) { dc_view_free(&v); return dc_unsupported(m, "%s: more than 256 states is outside the M2 table engine", h); }
+    if (n > dc_m2_state_cap()) { dc_view_free(&v); return dc_unsupported(m, "%s: more than %zu states is outside the M2 table engine", h, dc_m2_state_cap()); }
     DcRat *d0 = calloc(N, sizeof *d0), *zq = calloc(N, sizeof *zq);
     int *p0 = malloc((n ? n : 1) * sizeof *p0), *cls = malloc((n ? n : 1) * sizeof *cls), *tc = malloc((n ? n : 1) * sizeof *tc), ovf = 0;
     if (dc_g_seed(m, &v, d0)) ovf = 1;
