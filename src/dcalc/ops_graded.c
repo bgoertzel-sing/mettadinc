@@ -5,6 +5,7 @@
 #include "graded.h"
 #include "ops_run.h"
 #include "api.h"   /* T-BVTABLE: dc_eval_beyond_release */
+#include "qrat.h"   /* EX1-WIDE: DcQ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,12 +72,12 @@ static Sx *word_witness(const DcModule *m, const DcView *v, const int *enc, int 
     int *dist = malloc(N * sizeof *dist), *par = malloc(N * sizeof *par), *pact = malloc(N * sizeof *pact), *qu = malloc(N * sizeof *qu);
     for (size_t i = 0; i < N; i++) dist[i] = -1;
     size_t h = 0, t = 0, s = (size_t)x * n + y; dist[s] = 0; par[s] = -1; qu[t++] = (int)s;
-    int bestp = (int)s; DcRat best = d0[s];
+    int bestp = (int)s; DcQ best = dc_q_from_rat(d0[s]), gk = dc_q_from_rat(R1), qg = dc_q_from_rat(g); int level = 0; size_t mark = dc_q_arena_mark();   /* EX1-WIDE: exact at any width */
     while (h < t) {
-        int p = qu[h++]; DcRat gk = R1;
-        for (int k = 0; k < dist[p]; k++) gk = dc_rat_mul(gk, g, &ovf);
-        DcRat val = dc_rat_mul(gk, d0[p], &ovf);
-        if (dc_rat_cmp(val, best) > 0) { best = val; bestp = p; }
+        int p = qu[h++];
+        while (level < dist[p]) { gk = dc_q_mul(gk, qg, &ovf); level++; }
+        DcQ val = dc_q_mul(gk, dc_q_from_rat(d0[p]), &ovf);
+        if (!ovf && dc_q_cmp(val, best) > 0) { best = val; bestp = p; }
         if (horizon >= 0 && dist[p] >= horizon) continue;
         size_t a0 = (size_t)p / n, b0 = (size_t)p % n;
         for (size_t a = 0; a < v->nact; a++) {
@@ -84,6 +85,7 @@ static Sx *word_witness(const DcModule *m, const DcView *v, const int *enc, int 
             if (dist[q] < 0) { dist[q] = dist[p] + 1; par[q] = p; pact[q] = (int)a; qu[t++] = (int)q; }
         }
     }
+    dc_q_arena_release(mark);
     int len = dist[bestp], *word = malloc((len > 0 ? len : 1) * sizeof *word);
     for (int p = bestp, k = len - 1; par[p] >= 0; p = par[p], k--) word[k] = pact[p];
     size_t px = (size_t)bestp / n, py = (size_t)bestp % n; int qk = 0; DcRat qd = RZ;

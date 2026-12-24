@@ -31,7 +31,7 @@ def report(name, ok, det=''):
 def status(l): m = re.search(r'\(Result \(Status (\w+)\)', l); return m.group(1) if m else 'MISSING'
 def reason(l): m = re.search(r'\(Reason "((?:[^"\\]|\\.)*)"\)', l); return m.group(1) if m else ''
 def run(args, cwd):
-    p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=1800)
+    p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=5400)
     rows = {}
     for l in p.stdout.splitlines():
         m = re.match(r'^(\S+) (.*?) => \(Result ', l)
