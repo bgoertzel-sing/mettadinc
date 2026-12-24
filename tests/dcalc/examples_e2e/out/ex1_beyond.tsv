@@ -11,7 +11,7 @@ BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Checked
 BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 2)))	Checked	
 BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 3)))	Checked	
 BeliefMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 6)))	Checked	
-BeliefMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	MeasureBehavioral: a rational left the 64-bit exact range
+BeliefMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Checked	
 BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	Refuted	
 BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 2)))	Refuted	
 BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)) (Horizon (Steps 1)))	Checked	
@@ -25,7 +25,7 @@ GentleMemory	(Defects RoundedTV20)	Checked
 GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Checked	
 GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 4)))	Checked	
 GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 5)))	Checked	
-GentleMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Unsupported	MeasureBehavioral: a rational left the 64-bit exact range
+GentleMemory	(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))	Checked	
 GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))	Checked	
 GentleMemory	(CheckBehavioral RoundedTV20 (Within (Rat 3 20)))	Refuted	
 GentleMemory	(CheckBehavioral Grid10x7 (Within (Rat 1 5)))	Checked	
@@ -52,8 +52,8 @@ ReceiptLedger	(MeasureBehavioral Counts)	Unsupported	MeasureBehavioral: behavior
 ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 6 35)))	Checked	
 ReceiptLedger	(CheckImplementation AddMerge (Grade 1 (Rat 1 6)))	Refuted	an audited pair violates the affine bound
 ReceiptLedger	(CheckImplementation MaxMerge (Grade 1 (Rat 1 6)))	Refuted	an audited pair violates the affine bound
-ReceiptLedger	(CheckImplementation ThreeWay (Grade 1 0))	Unsupported	CheckImplementation: Implementation ThreeWay: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
-ReceiptLedger	(CheckImplementation ThreeWayClean (Grade 1 0))	Unsupported	CheckImplementation: Implementation ThreeWayClean: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith)
+ReceiptLedger	(CheckImplementation ThreeWay (Grade 1 0))	Refuted	an audited pair violates the affine bound
+ReceiptLedger	(CheckImplementation ThreeWayClean (Grade 1 0))	Checked	
 ReceiptLedger	(CheckUpdates Compacted)	Refuted	
 ReceiptLedger	(CheckBehavioral Compacted (Within (Rat 1 10)))	Unsupported	CheckBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment
 ReceiptLedger	(CheckUpdates CompactedSettled)	Checked	

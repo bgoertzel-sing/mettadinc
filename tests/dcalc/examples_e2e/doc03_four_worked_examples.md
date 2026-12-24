@@ -16,7 +16,7 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex1 | 10 | BeliefMemory | `(MeasureBehavioral RoundedTV20 (Horizon (Steps 2)))` | value: 1/4 (no status word) | doc03 Table 3 h=2 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
 | ex1 | 11 | BeliefMemory | `(MeasureBehavioral RoundedTV20 (Horizon (Steps 3)))` | value: 1/2 (no status word) | doc03 Table 3 h=3 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
 | ex1 | 12 | BeliefMemory | `(MeasureBehavioral RoundedTV20 (Horizon (Steps 6)))` | not stated (Within 1/2 refuted at length six, l.764) | doc03 l.764 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED |  |
-| ex1 | 13 | BeliefMemory | `(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))` | value: 0.96 (no status word) | doc03 Table 3 gamma=9/10 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED | MeasureBehavioral: a rational left the 64-bit exact range |
+| ex1 | 13 | BeliefMemory | `(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))` | value: 0.9^6 = 531441/1000000 (no status word) | doc03 Table 3 gamma=9/10 (tex l.710) | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
 | ex1 | 14 | BeliefMemory | `(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))` | Refuted | doc03 Table 8 | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | ex1 | 15 | BeliefMemory | `(CheckBehavioral RoundedTV20 (Within (Rat 1 2)))` | Refuted | doc03 Table 8 | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | ex1 | 16 | BeliefMemory | `(CheckBehavioral RoundedTV20 (Within (Rat 1 5)) (Horizon (Steps 1)))` | Checked (inferred: h=1 defect 1/10 <= 1/5) | doc03 Table 3 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
@@ -30,7 +30,7 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex1 | 24 | GentleMemory | `(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))` | value: 3/22 (no status word) | doc03 Table 5 h=1 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
 | ex1 | 25 | GentleMemory | `(MeasureBehavioral RoundedTV20 (Horizon (Steps 4)))` | not stated (between 3/20 and 1/5) | doc03 Table 5 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED |  |
 | ex1 | 26 | GentleMemory | `(MeasureBehavioral RoundedTV20 (Horizon (Steps 5)))` | value: 6/35 (inferred from length-five witness) | doc03 l.817 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
-| ex1 | 27 | GentleMemory | `(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))` | value: 27/220 (no status word) | doc03 Table 5 gamma=9/10 | Unsupported | Unsupported | GATED: PROPOSED library NatArith admitted by no milestone | UNCLASSIFIED | MeasureBehavioral: a rational left the 64-bit exact range |
+| ex1 | 27 | GentleMemory | `(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))` | value: 27/220 (no status word) | doc03 Table 5 gamma=9/10 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | VALUE: the document gives a value, not a status word; dcalc answers Checked, the value itself is not compared |  |
 | ex1 | 28 | GentleMemory | `(CheckBehavioral RoundedTV20 (Within (Rat 1 5)))` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | ex1 | 29 | GentleMemory | `(CheckBehavioral RoundedTV20 (Within (Rat 3 20)))` | Refuted | doc03 Table 8 | Unsupported | Refuted | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
 | ex1 | 30 | GentleMemory | `(CheckBehavioral Grid10x7 (Within (Rat 1 5)))` | Checked (inferred: all-futures defect 1/5 <= 1/5) | doc03 Table 5 | Unsupported | Checked | GATED: PROPOSED library NatArith admitted by no milestone | match |  |
@@ -57,8 +57,8 @@ Columns: the document's answer (with its source), our answer in release and in -
 | ex1 | 51 | ReceiptLedger | `(CheckImplementation AddMerge (Grade 1 (Rat 6 35)))` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library Contracts admitted by no milestone | match |  |
 | ex1 | 52 | ReceiptLedger | `(CheckImplementation AddMerge (Grade 1 (Rat 1 6)))` | Refuted | doc03 Table 8 | Unsupported | Refuted | GATED: PROPOSED library Contracts admitted by no milestone | match | an audited pair violates the affine bound |
 | ex1 | 53 | ReceiptLedger | `(CheckImplementation MaxMerge (Grade 1 (Rat 1 6)))` | Refuted (inferred: max-merge worst error 6/35 > 1/6) | doc03 l.994 | Unsupported | Refuted | GATED: PROPOSED library Contracts admitted by no milestone | match | an audited pair violates the affine bound |
-| ex1 | 54 | ReceiptLedger | `(CheckImplementation ThreeWay (Grade 1 0))` | Refuted | doc03 Table 8 | Unsupported | Unsupported | GATED: PROPOSED library Contracts admitted by no milestone | GAP: contract-engine limit (Ideal/Actual Map outside the contract table engine fragment); Unsupported, not InvalidInput | CheckImplementation: Implementation ThreeWay: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith) |
-| ex1 | 55 | ReceiptLedger | `(CheckImplementation ThreeWayClean (Grade 1 0))` | Checked | doc03 Table 8 | Unsupported | Unsupported | GATED: PROPOSED library Contracts admitted by no milestone | GAP: contract-engine limit (Ideal/Actual Map outside the contract table engine fragment); Unsupported, not InvalidInput | CheckImplementation: Implementation ThreeWayClean: Ideal/Actual Map fork-union is declared or imported but outside the contract table engine fragment (libraries: BitVectors Contracts NatArith) |
+| ex1 | 54 | ReceiptLedger | `(CheckImplementation ThreeWay (Grade 1 0))` | Refuted | doc03 Table 8 | Unsupported | Refuted | GATED: PROPOSED library Contracts admitted by no milestone | match | an audited pair violates the affine bound |
+| ex1 | 55 | ReceiptLedger | `(CheckImplementation ThreeWayClean (Grade 1 0))` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library Contracts admitted by no milestone | match |  |
 | ex1 | 56 | ReceiptLedger | `(CheckUpdates Compacted)` | Refuted | doc03 Table 8 | Unsupported | Refuted | GATED: PROPOSED library Contracts admitted by no milestone | match |  |
 | ex1 | 57 | ReceiptLedger | `(CheckBehavioral Compacted (Within (Rat 1 10)))` | Refuted | doc03 Table 8 | Unsupported | Unsupported | GATED: PROPOSED library Contracts admitted by no milestone | GAP: the request, Machine or Representation is outside the M0/M2 fragment the checker decides (engine limit, not a lowering blocker); Unsupported, not InvalidInput | CheckBehavioral: behavioral claims on a machine with Merge ports are outside the M2 fragment |
 | ex1 | 58 | ReceiptLedger | `(CheckUpdates CompactedSettled)` | Checked | doc03 Table 8 | Unsupported | Checked | GATED: PROPOSED library Contracts admitted by no milestone | match |  |
@@ -151,11 +151,11 @@ Columns: the document's answer (with its source), our answer in release and in -
 
 ## Class totals (mode, class): count
 
-- beyond GAP: 4
+- beyond GAP: 2
 - beyond GATED: 3
-- beyond UNCLASSIFIED: 13
-- beyond VALUE: 16
-- beyond match: 108
+- beyond UNCLASSIFIED: 11
+- beyond VALUE: 18
+- beyond match: 110
 - release GAP: 9
 - release GATED: 61
 - release match: 74
