@@ -1,0 +1,25 @@
+;; T-LS-MOTIVATION: a module the first release admits up to the For refusal, so that release mode reaches the
+;; Families (For $v C) refusal; it must stay that refusal in release mode.  LmRelN has an Int parameter.
+(DC.Module LmRel
+  (Profile (Dynamics Deterministic) (Values Crisp) (Carriers Symbolic))
+  (Use Families)
+  (Carrier Sw (Of Bool) (Enum False True))
+  (Map keep (Parameters ($k Sw)) (From Bool) (To Bool) (Body ($s) $s))
+  (Map id (From Bool) (To Bool) (Body ($s) $s))
+  (Machine M (States Sw) (Observe id id) (Action (keep $k) (keep $k) (For $k Sw)))
+  (Carrier R (Of Bool) (Reach M (From True)))
+  (Machine W (States R) (Like M))
+  (BlockPartition On1 (On R) (Block Up (Body ($s) $s) True) (Successor Any Up Up) (Invariant id)))
+(DC.Module LmRelN
+  (Profile (Dynamics Deterministic) (Values Crisp) (Carriers Symbolic))
+  (Use Families)
+  (Carrier N (Of Int) (All))
+  (Carrier Sw (Of Bool) (Enum False True))
+  (Map keep (Parameters ($k N)) (From Bool) (To Bool) (Body ($s) $s))
+  (Map id (From Bool) (To Bool) (Body ($s) $s))
+  (Machine M (States Sw) (Observe id id) (Action (keep $k) (keep $k) (For $k N)))
+  (Carrier R (Of Bool) (Reach M (From True)))
+  (Machine W (States R) (Like M))
+  (BlockPartition On1 (On R) (Block Up (Body ($s) $s) True) (Successor Any Up Up) (Invariant id)))
+!(dc.run LmRel (CheckBlockPartition On1 (Of W)))
+!(dc.run LmRelN (CheckBlockPartition On1 (Of W)))

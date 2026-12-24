@@ -1,0 +1,35 @@
+# byte-diff of 377 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/lsm/dcalc_base, after /hive/protomega2/work/tmp/lsm/dcalc_after
+file	mode	line	request	status_before	status_after
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	26	LiveMotivation (CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	27	LiveMotivation (CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	28	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Unsupported	Conditional
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	29	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Unsupported	Refuted
+docs/e0/docs/05_live_memory_part2/validation_bundle/live_memory.metta	beyond	30	LiveMotivation (CheckImplementation OrderSwapSettled (Grade 1 0))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	26	LiveMotivation (CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	27	LiveMotivation (CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	28	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Unsupported	Conditional
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	29	LiveMotivation (CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Unsupported	Refuted
+docs/e0/docs/06_wmtm_worked_example/validation_bundle/live_memory.metta	beyond	30	LiveMotivation (CheckImplementation OrderSwapSettled (Grade 1 0))	Unsupported	Conditional
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	1	LmTank (CheckBlockPartition MixLow (Of WMix))	Unsupported	Conditional
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	2	LmTank (CheckBlockPartition SpillLow (Of WSpill))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	3	LmTank (CheckBlockPartition SpillLow (Of WSpill) (Budget (Unrollings 3)))	Unsupported	Unsupported
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	4	LmTank (CheckBlockPartition HopLow (Of WHop) (Budget (Unrollings 4)))	Unsupported	Refuted
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	5	LmTank (CheckBlockPartition HopLow (Of WHop) (Budget (Unrollings 3)))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	6	LmTank (CheckBlockPartition HopWeak (Of WHop))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	7	LmTank (CheckBlockPartition TrapLow (Of WTrap) (Budget (Unrollings 5)))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	8	LmTank (CheckBlockPartition JumpLow (Of WJump))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	9	LmTank (CheckBlockPartition JumpLow (Of WJump) (Budget (Unrollings 1)))	Unsupported	Refuted
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	10	LmTank (CheckBlockPartition MixOdd (Of WMix))	Unsupported	Refuted
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	11	LmTank (CheckImplementation Tent (Grade 1 (Rat 1 2)))	Unsupported	Conditional
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	12	LmTank (CheckImplementation Tent (Grade 1 (Rat 499999 1000000)))	Unsupported	Refuted
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	13	LmTank (CheckImplementation Twice (Grade 2 0))	Unsupported	Conditional
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	14	LmTank (CheckImplementation Twice (Grade (Rat 3 2) 0))	Unsupported	Refuted
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	15	LmTank (CheckImplementation Square (Grade 1 (Rat 1 4)))	Unsupported	Unsupported
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	16	LmTank (CheckImplementation TwiceSame (Grade 0 0))	Unsupported	Conditional
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	17	LmTank (CheckBlockPartition Fine (Of WFine))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	18	LmTank (CheckBlockPartition Twin (Of WMix))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	19	LmTank (CheckBlockPartition Split (Of WMix))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_canary.metta	beyond	20	LmTank (CheckBlockPartition Hole (Of WStay))	Unsupported	Unknown
+tests/dcalc/wx_lsmotiv/fixtures/lm_release.metta	beyond	1	LmRel (CheckBlockPartition On1 (Of W))	Unsupported	Conditional
+tests/dcalc/wx_lsmotiv/fixtures/lm_release.metta	beyond	2	LmRelN (CheckBlockPartition On1 (Of W))	Unsupported	Unsupported
+# summary: 750 file-modes identical, 4 differ, 0 timed out (32 rows)

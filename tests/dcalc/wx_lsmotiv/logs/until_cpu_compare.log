@@ -1,0 +1,5 @@
+11:15:33 start c781b5c some avg10=6.51 avg60=15.43 avg300=35.98 total=58430764329
+12:01:33 c781b5c rc=0 wall=2760.2 user=1311.6 sys=4.6 maxrss=75500 some avg10=24.38 avg60=42.30 avg300=54.77 total=59634998552
+12:01:34 start ef91adb some avg10=24.38 avg60=42.30 avg300=54.77 total=59635000326
+12:32:50 ef91adb rc=0 wall=1876.3 user=1396.2 sys=6.4 maxrss=75500 some avg10=41.43 avg60=30.19 avg300=23.89 total=60057896436
+12:32:50 CMP done

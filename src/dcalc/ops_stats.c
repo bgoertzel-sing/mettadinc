@@ -6,6 +6,7 @@
  * No floating point.  All unsat: Conditional on (TrustedBackend dcalc-lra ..); a model:
  * Refuted only after an independent replay by substitution.  See docs/STATISTICS.md. */
 #include "ops_stats.h"
+#include "ops_lra.h"
 #include "qrat.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +31,7 @@ typedef struct {
     int nrv; char rvname[ST_MAXV][48];
     int nbv; char bvname[ST_MAXB][48]; int bvsym[ST_MAXB]; const Sx *bvdom[ST_MAXB];
     long branches; int ovf;
+    int fm2;                          /* T-LS-MOTIVATION: 1 selects fm2 (set only by the ops_lra.h interface) */
 } St;
 
 static void st_fail(St *s, int kind, const char *fmt, ...) {
@@ -231,6 +233,34 @@ static T *eval(St *s, const Sx *x, const Env *e) {
     if (!strcmp(h, "Rat") && n == 2) { DcQ p, q;
         if (dc_q_parse(x->items[1]->text, &p) || dc_q_parse(x->items[2]->text, &q) || dc_q_is_zero(q)) { st_fail(s, 2, "(Rat p q) needs integer p and nonzero q"); return bconst(s, 0); }
         return num(s, dc_q_div(p, q, &s->ovf)); }
+    if (!strcmp(h, "Switch") && n >= 2) {   /* T-LS-MOTIVATION (beyond release): (Switch key (symbol expr) .. [(Any expr)]), total and
+                                               exclusive as families.c reads it; a symbolic key over an enumerated carrier becomes an If chain */
+        T *k = eval(s, x->items[1], e); if (s->bad) return bconst(s, 0);
+        if (k->sort != S_SYM) { st_fail(s, 2, "Switch on a value that is not a symbol"); return bconst(s, 0); }
+        const Sx *any = NULL;
+        for (int i = 2; i <= n; i++) { const Sx *a = x->items[i];
+            if (a->kind != SX_LIST || a->n != 2 || a->items[0]->kind != SX_SYM) { st_fail(s, 2, "a Switch arm must be (symbol expr)"); return bconst(s, 0); }
+            for (int j = 2; j < i; j++) if (!strcmp(x->items[j]->items[0]->text, a->items[0]->text)) { st_fail(s, 2, "Switch is not exclusive: two arms for %s", a->items[0]->text); return bconst(s, 0); }
+            if (!strcmp(a->items[0]->text, "Any")) any = a; }
+        if (k->k == K_SYM) {
+            for (int i = 2; i <= n; i++) if (!strcmp(x->items[i]->items[0]->text, k->s)) return eval(s, x->items[i]->items[1], e);
+            if (any) return eval(s, any->items[1], e);
+            st_fail(s, 2, "Switch has no arm for %s and no Any arm", k->s); return bconst(s, 0); }
+        if (k->k != K_SV) { st_fail(s, 1, "Switch on a symbolic term other than a variable is outside the fragment"); return bconst(s, 0); }
+        const Sx *dom = s->bvdom[k->v]; T *r = NULL;
+        for (int d = (int)dom->n - 1; d >= 1; d--) {   /* one arm per value of the key's carrier */
+            const char *val = dom->items[d]->text; const Sx *arm = any;
+            for (int i = 2; i <= n; i++) if (!strcmp(x->items[i]->items[0]->text, val)) arm = x->items[i];
+            if (!arm) { st_fail(s, 2, "Switch has no arm for %s and no Any arm", val); return bconst(s, 0); }
+            T *b = eval(s, arm->items[1], e); if (s->bad) return bconst(s, 0);
+            r = r ? t_ite(s, t_eq(s, k, symc(s, val)), b, r) : b; }
+        return r ? r : bconst(s, 0); }
+    if (!strcmp(h, "GetTuple") && n == 2) {   /* T-LS-MOTIVATION (beyond release): tuple projection by a literal index */
+        DcQ q; T *t = eval(s, x->items[1], e); if (s->bad) return bconst(s, 0);
+        if (x->items[2]->kind != SX_SYM || dc_q_parse(x->items[2]->text, &q) || q.b || q.d != 1 || q.n < 0) { st_fail(s, 2, "GetTuple needs a literal index"); return bconst(s, 0); }
+        long ix = (long)q.n;
+        if (t->k != K_TUP || ix >= t->n) { st_fail(s, 2, "GetTuple on a value that is not a tuple of that width"); return bconst(s, 0); }
+        return t->a[ix]; }
     T *v[64]; if (n > 64) { st_fail(s, 1, "a term with more than 64 arguments"); return bconst(s, 0); }
     for (int i = 0; i < n; i++) { v[i] = eval(s, x->items[i + 1], e); if (s->bad) return bconst(s, 0); }
     if (!strcmp(h, "Tuple")) { T *t = mk(s, K_TUP, S_TUP, n); memcpy(t->a, v, (size_t)n * sizeof *v); return t; }
@@ -505,12 +535,106 @@ static int fm(St *s, const Con *in, int n, int nv, DcQ *model) {   /* 1 feasible
     return rc;
 }
 
+
+/* T-LS-MOTIVATION (beyond release; used only through ops_lra.h, so step 13/15 answers are unchanged):
+ * the same exact Fourier-Motzkin, with three standard reductions that change no answer, only the work:
+ *  (1) an equality (two opposite non-strict rows) is solved for one variable and substituted (Gaussian step);
+ *  (2) each stage eliminates the variable with the fewest new rows (np*nn - np - nn), not index order;
+ *  (3) rows are scaled so their first nonzero coefficient is +-1, and of rows with equal coefficients only the
+ *      tightest is kept.  The model is rebuilt in reverse order: FM stages by bounds, equalities by solving. */
+static int con_cmpc(const void *a, const void *b) {
+    const Con *x = a, *y = b;
+    for (int i = 0; i < ST_MAXV; i++) { int c = dc_q_cmp(x->c[i], y->c[i]); if (c) return c; }
+    int c = dc_q_cmp(y->k, x->k); if (c) return c;   /* tighter (larger k) first */
+    return y->strict - x->strict;                      /* strict first */
+}
+static int fm2_norm(St *s, Con *a, int n, int nv) {   /* scale and dedupe in place; -1 infeasible constant row; else new n */
+    int m = 0;
+    for (int i = 0; i < n; i++) { Con *c = &a[i]; int f = -1;
+        for (int v = 0; v < nv && f < 0; v++) if (!dc_q_is_zero(c->c[v])) f = v;
+        if (f < 0) { if (!con_holds_const(c)) return -1; continue; }
+        DcQ sc = dc_q_abs(c->c[f]);
+        if (dc_q_cmp(sc, qint(s, 1))) { DcQ inv = dc_q_div(qint(s, 1), sc, &s->ovf);
+            for (int v = 0; v < nv; v++) c->c[v] = qmul(s, inv, c->c[v]);
+            c->k = qmul(s, inv, c->k); }
+        a[m++] = *c; }
+    if (m > 1) qsort(a, (size_t)m, sizeof *a, con_cmpc);
+    int w = 0;
+    for (int i = 0; i < m; i++) { if (w) { int same = 1; for (int v = 0; v < nv && same; v++) same = !dc_q_cmp(a[i].c[v], a[w - 1].c[v]); if (same) continue; }
+        a[w++] = a[i]; }
+    return w;
+}
+static int fm2(St *s, const Con *in, int n, int nv, DcQ *model) {   /* 1 feasible (model set), 0 infeasible, -1 limit */
+    int cap = n + 1; Con *a = malloc((size_t)cap * sizeof *a); if (!a) return -1;
+    memcpy(a, in, (size_t)n * sizeof *a);
+    for (int i = n; i < cap; i++) memset(&a[i], 0, sizeof a[i]);
+    for (int i = 0; i < n; i++) for (int v = nv; v < ST_MAXV; v++) a[i].c[v] = qint(s, 0);
+    typedef struct { int kind, var; Con *rows; int nr; Con eq; } Stage;   /* kind 0: FM on var (rows before); 1: equality eq solved for var */
+    Stage *sg = calloc((size_t)nv + 1, sizeof *sg); int ns = 0, rc = 1, done[ST_MAXV] = { 0 };
+    n = fm2_norm(s, a, n, nv); if (n < 0) rc = 0;
+    for (int left = nv; rc == 1 && left > 0 && !s->ovf; left--) {
+        int ev = -1, ei = -1;   /* (1) an equality: rows i, j with c_j = -c_i, k_j = -k_i, both non-strict */
+        for (int i = 0; i < n && ei < 0; i++) { if (a[i].strict) continue;
+            for (int j = i + 1; j < n && ei < 0; j++) { if (a[j].strict || dc_q_cmp(a[j].k, dc_q_sub(qint(s, 0), a[i].k, &s->ovf))) continue;
+                int opp = 1; for (int v = 0; v < nv && opp; v++) opp = !dc_q_cmp(a[j].c[v], dc_q_sub(qint(s, 0), a[i].c[v], &s->ovf));
+                if (opp) ei = i; } }
+        if (ei >= 0) { for (int v = 0; v < nv && ev < 0; v++) if (!done[v] && !dc_q_is_zero(a[ei].c[v])) ev = v; }
+        if (ev >= 0) {   /* x_ev = -(k + sum_{w != ev} c_w x_w) / c_ev, substituted into every row */
+            Con e = a[ei]; DcQ ce = e.c[ev]; sg[ns].kind = 1; sg[ns].var = ev; sg[ns].eq = e; ns++; done[ev] = 1;
+            for (int i = 0; i < n; i++) { DcQ f = a[i].c[ev]; if (dc_q_is_zero(f)) continue;
+                DcQ r = dc_q_div(f, ce, &s->ovf);   /* row - r * e */
+                for (int v = 0; v < nv; v++) a[i].c[v] = dc_q_sub(a[i].c[v], qmul(s, r, e.c[v]), &s->ovf);
+                a[i].c[ev] = qint(s, 0); a[i].k = dc_q_sub(a[i].k, qmul(s, r, e.k), &s->ovf); }
+            n = fm2_norm(s, a, n, nv); if (n < 0) { rc = 0; break; }
+            continue; }
+        long best = -1; int bv = -1;   /* (2) the cheapest variable */
+        for (int v = 0; v < nv; v++) { if (done[v]) continue; long np = 0, nn = 0;
+            for (int i = 0; i < n; i++) { int g = dc_q_sign(a[i].c[v]); if (g > 0) np++; else if (g < 0) nn++; }
+            long cost = np * nn - np - nn; if (bv < 0 || cost < best) { best = cost; bv = v; } }
+        long np = 0, nn = 0; for (int i = 0; i < n; i++) { int g = dc_q_sign(a[i].c[bv]); if (g > 0) np++; else if (g < 0) nn++; }
+        long tot = (n - np - nn) + np * nn; if (tot > ST_FM_CAP) { rc = -1; break; }
+        Con *b = malloc((size_t)(tot + 1) * sizeof *b); int bn = 0;
+        for (int i = 0; i < n; i++) if (dc_q_is_zero(a[i].c[bv])) b[bn++] = a[i];
+        for (int p = 0; p < n; p++) if (dc_q_sign(a[p].c[bv]) > 0)
+            for (int q = 0; q < n; q++) if (dc_q_sign(a[q].c[bv]) < 0) {
+                DcQ mp = dc_q_abs(a[q].c[bv]), mq = a[p].c[bv]; Con c;
+                for (int i = 0; i < ST_MAXV; i++) c.c[i] = qadd(s, qmul(s, mp, a[p].c[i]), qmul(s, mq, a[q].c[i]));
+                c.c[bv] = qint(s, 0); c.k = qadd(s, qmul(s, mp, a[p].k), qmul(s, mq, a[q].k)); c.strict = a[p].strict || a[q].strict;
+                b[bn++] = c; }
+        sg[ns].kind = 0; sg[ns].var = bv; sg[ns].rows = a; sg[ns].nr = n; ns++; done[bv] = 1;
+        a = b; n = fm2_norm(s, a, bn, nv); if (n < 0) { rc = 0; break; } }
+    if (rc == 1 && !s->ovf) for (int i = 0; i < n; i++) if (!con_holds_const(&a[i])) rc = 0;
+    if (rc == 1 && !s->ovf) {
+        for (int v = 0; v < ST_MAXV; v++) model[v] = qint(s, 0);
+        for (int t = ns - 1; t >= 0; t--) { int v = sg[t].var;
+            if (sg[t].kind == 1) { DcQ r = sg[t].eq.k;
+                for (int w = 0; w < nv; w++) if (w != v) r = qadd(s, r, qmul(s, sg[t].eq.c[w], model[w]));
+                model[v] = dc_q_div(dc_q_sub(qint(s, 0), r, &s->ovf), sg[t].eq.c[v], &s->ovf); continue; }
+            int hl = 0, hu = 0, sl = 0, su = 0; DcQ L = qint(s, 0), U = qint(s, 0);
+            for (int i = 0; i < sg[t].nr; i++) { const Con *c = &sg[t].rows[i]; int g = dc_q_sign(c->c[v]); if (!g) continue;
+                DcQ rest = c->k;
+                for (int w = 0; w < nv; w++) if (w != v) rest = qadd(s, rest, qmul(s, c->c[w], model[w]));
+                DcQ bnd = dc_q_div(dc_q_sub(qint(s, 0), rest, &s->ovf), c->c[v], &s->ovf);
+                if (g > 0) { int cm = hu ? dc_q_cmp(bnd, U) : -1; if (cm < 0 || (cm == 0 && c->strict)) { if (cm < 0) su = 0; U = bnd; su |= c->strict; } hu = 1; }
+                else { int cm = hl ? dc_q_cmp(bnd, L) : 1; if (cm > 0 || (cm == 0 && c->strict)) { if (cm > 0) sl = 0; L = bnd; sl |= c->strict; } hl = 1; } }
+            DcQ pick; /* same choice as the T-STATS model builder above */
+            if (hl && hu) pick = dc_q_cmp(L, U) == 0 ? L : dc_q_div(qadd(s, L, U), qint(s, 2), &s->ovf);
+            else if (hl) pick = sl ? qadd(s, L, qint(s, 1)) : L;
+            else if (hu) pick = su ? qadd(s, U, qint(s, -1)) : U;
+            else pick = qint(s, 0);
+            model[v] = pick; } }
+    for (int t = 0; t < ns; t++) if (sg[t].kind == 0) free(sg[t].rows);
+    free(sg); free(a);
+    if (s->ovf) { st_fail(s, 3, "exact arithmetic memory limit in the decision procedure"); return -1; }
+    return rc;
+}
+
 /* ---------- case splitting on comparisons (DPLL over atoms, pruned by Fourier-Motzkin) ---------- */
 #define ST_MAXCON 512
 static int solve(St *s, T *F, Con *cons, int nc, int nv, DcQ *model) {
     if (s->bad) return -1;
-    if (F->k == K_BOOL) return F->v ? fm(s, cons, nc, nv, model) : 0;
-    if (nc > 0) { DcQ m[ST_MAXV]; int r = fm(s, cons, nc, nv, m); if (r <= 0) return r; }
+    if (F->k == K_BOOL) return F->v ? (s->fm2 ? fm2(s, cons, nc, nv, model) : fm(s, cons, nc, nv, model)) : 0;
+    if (nc > 0) { DcQ m[ST_MAXV]; int r = s->fm2 ? fm2(s, cons, nc, nv, m) : fm(s, cons, nc, nv, m); if (r <= 0) return r; }
     T *at = find_atom(F);
     if (!at) { st_fail(s, 2, "a formula without a decidable comparison (internal)"); return -1; }
     DcQ ca[ST_MAXV], ka, cb[ST_MAXV], kb;
@@ -896,6 +1020,8 @@ static Sx *defect_result(St *s, const char *mn, const char *rq, const Sx *rd) {
 Sx *dc_req_for_symbolic(const Sx *all, const Sx *mod, const char *mn, const Sx *req) {
     St s; memset(&s, 0, sizeof s); s.all = all; s.mod = s.cur = mod;
     const char *h = req->n && req->items[0]->kind == SX_SYM ? req->items[0]->text : "";
+    if (!strcmp(h, "CheckBlockPartition")) return dc_req_sym_partition(all, mod, mn, req);   /* T-LS-MOTIVATION: ops_symbp.c */
+    if (!strcmp(h, "CheckImplementation")) return dc_req_sym_impl(all, mod, mn, req);        /* T-LS-MOTIVATION: ops_symimpl.c */
     if (strcmp(h, "CheckNow") && strcmp(h, "CheckUpdates")) {
         char r[300]; snprintf(r, sizeof r, "symbolic For (beyond release): %s on a machine with (For $v C) over a non-symbol carrier is not built; only CheckNow and CheckUpdates are (docs/FOR_SYMBOLIC.md)", h);
         return result("Unsupported", mn, r); }
@@ -905,4 +1031,110 @@ Sx *dc_req_for_symbolic(const Sx *all, const Sx *mod, const char *mn, const Sx *
     Sx *res = defect_result(&s, mn, h, rd);
     st_free_terms(&s);
     return res;
+}
+
+/* ---------- T-LS-MOTIVATION (beyond release only): the interface of ops_lra.h ---------- */
+struct LraCtx { St s; int bv[ST_MAXB]; DcQ rv[ST_MAXV]; int has_model; };
+LraCtx *lra_new(const Sx *all, const Sx *mod) { LraCtx *c = calloc(1, sizeof *c); if (c) { c->s.all = all; c->s.mod = c->s.cur = mod; c->s.fm2 = 1; } return c; }
+void lra_free(LraCtx *c) { if (c) { st_free_terms(&c->s); free(c); } }
+int lra_bad(const LraCtx *c) { return c->s.bad; }
+const char *lra_err(const LraCtx *c) { return c->s.err; }
+void lra_clear_limit(LraCtx *c) { if (c->s.bad == 3) c->s.bad = 0; }
+void lra_fail(LraCtx *c, int kind, const char *msg) { st_fail(&c->s, kind, "%s", msg); }
+void lra_reset_vars(LraCtx *c) { reset_vars(&c->s); c->has_model = 0; }
+const Sx *lra_decl(LraCtx *c, const char *head, const char *name) { const Sx *sv = c->s.cur; c->s.cur = c->s.mod; const Sx *d = decl(&c->s, head, name); c->s.cur = sv; return d; }
+const Sx *lra_modof(LraCtx *c, const Sx *d) { return modof(&c->s, d); }
+int lra_entries(LraCtx *c, const char *mach, const char *kind, const Sx **ent, const Sx **om, int max) {
+    Ent e[64]; const Sx *sv = c->s.cur; c->s.cur = c->s.mod; int n = entries(&c->s, mach, kind, e, 0, 0); c->s.cur = sv;
+    if (n > max) n = max;
+    for (int i = 0; i < n; i++) { ent[i] = e[i].ent; om[i] = modof(&c->s, e[i].owner); }
+    return n;
+}
+LraT *lra_fresh(LraCtx *c, const Sx *mod, const char *carrier, const char *label) {
+    T *r = fresh_m(&c->s, mod, carrier, label); St *s = &c->s;
+    if (s->bad == 2 && (!strcmp(s->err, "unknown carrier Int") || !strcmp(s->err, "unknown carrier Nat"))) {   /* a builtin type outside the fragment, as step 15 */
+        char ty[8]; snprintf(ty, sizeof ty, "%.7s", s->err + 16); s->bad = 0;
+        st_fail(s, 1, "the carrier type %s is outside the dcalc-lra fragment (Rational, Bool, enumerated symbols); integer arithmetic is not built (ours, docs/LS_MOTIVATION.md)", ty); }
+    return r;
+}
+LraT *lra_member(LraCtx *c, const Sx *mod, const char *carrier, LraT *t) { return member_m(&c->s, mod, carrier, t); }
+LraT *lra_call(LraCtx *c, const Sx *mod, const Sx *mp, const char **names, LraT **vals, int nb, LraT *arg) {
+    Env e = { 0 }; for (int i = 0; i < nb; i++) bind(&c->s, &e, names[i], vals[i]);
+    return call_map_in(&c->s, mod, mp, &e, arg);
+}
+LraT *lra_eval(LraCtx *c, const Sx *mod, const Sx *x) {
+    St *s = &c->s; const Sx *sv = s->cur; s->cur = mod; Env e = { 0 }; T *r;
+    const Sx *cd = x->kind == SX_SYM ? decl(s, "Const", x->text) : NULL;
+    if (cd && cd->n >= 4) { s->cur = modof(s, cd); r = eval(s, cd->items[3], &e); }
+    else r = eval(s, x, &e);
+    s->cur = sv; return r;
+}
+LraT *lra_bool(LraCtx *c, int b) { return bconst(&c->s, b); }
+LraT *lra_num(LraCtx *c, DcQ q) { return num(&c->s, q); }
+LraT *lra_not(LraCtx *c, LraT *a) { return t_not(&c->s, a); }
+LraT *lra_and(LraCtx *c, LraT *a, LraT *b) { return t_and2(&c->s, a, b); }
+LraT *lra_or(LraCtx *c, LraT *a, LraT *b) { return t_or2(&c->s, a, b); }
+LraT *lra_eq(LraCtx *c, LraT *a, LraT *b) { return t_eq(&c->s, a, b); }
+LraT *lra_le(LraCtx *c, LraT *a, LraT *b) { return t_cmp(&c->s, K_LE, a, b); }
+LraT *lra_lt(LraCtx *c, LraT *a, LraT *b) { return t_cmp(&c->s, K_LT, a, b); }
+LraT *lra_add(LraCtx *c, LraT *a, LraT *b) { return t_add(&c->s, a, b); }
+LraT *lra_sub(LraCtx *c, LraT *a, LraT *b) { return t_add(&c->s, a, t_mulc(&c->s, qint(&c->s, -1), b)); }
+LraT *lra_mulc(LraCtx *c, DcQ k, LraT *a) { return t_mulc(&c->s, k, a); }
+LraT *lra_max(LraCtx *c, LraT *a, LraT *b) { return t_minmax(&c->s, 1, a, b); }
+LraT *lra_min(LraCtx *c, LraT *a, LraT *b) { return t_minmax(&c->s, 0, a, b); }
+LraT *lra_ite(LraCtx *c, LraT *cond, LraT *a, LraT *b) { return t_ite(&c->s, cond, a, b); }
+LraT *lra_tuple(LraCtx *c, LraT **v, int n) { T *t = mk(&c->s, K_TUP, S_TUP, n); memcpy(t->a, v, (size_t)n * sizeof *v); return t; }
+int lra_is_rat(const LraT *t) { return t->sort == S_RAT; }
+int lra_is_tuple(const LraT *t) { return t->k == K_TUP; }
+int lra_width(const LraT *t) { return t->k == K_TUP ? t->n : 0; }
+LraT *lra_get(const LraT *t, int i) { return t->k == K_TUP && i >= 0 && i < t->n ? t->a[i] : NULL; }
+int lra_ground_bool(const LraT *t, int *b) { if (t->k != K_BOOL) return 0; *b = t->v; return 1; }
+int lra_ground_num(const LraT *t, DcQ *q) { if (t->k != K_NUM) return 0; *q = t->q; return 1; }
+int lra_ground(const LraT *t) {
+    if (t->k == K_NUM || t->k == K_BOOL || t->k == K_SYM) return 1;
+    if (t->k != K_TUP) return 0;
+    for (int i = 0; i < t->n; i++) if (!lra_ground(t->a[i])) return 0;
+    return 1;
+}
+Sx *lra_value_sx(const LraT *t) {
+    if (t->k == K_NUM) return qval(t->q);
+    if (t->k == K_BOOL) return sx_sym(t->v ? "True" : "False");
+    if (t->k == K_SYM) return sx_sym(t->s);
+    if (t->k != K_TUP) return NULL;
+    Sx *l = L2("Tuple", NULL);
+    for (int i = 0; i < t->n; i++) { Sx *v = lra_value_sx(t->a[i]); if (!v) { sx_free(l); return NULL; } sx_push(l, v); }
+    return l;
+}
+int lra_same(const LraT *a, const LraT *b) {
+    if (a->k != b->k) return 0;
+    if (a->k == K_NUM) return dc_q_cmp(a->q, b->q) == 0;
+    if (a->k == K_BOOL) return a->v == b->v;
+    if (a->k == K_SYM) return !strcmp(a->s, b->s);
+    if (a->k != K_TUP || a->n != b->n) return 0;
+    for (int i = 0; i < a->n; i++) if (!lra_same(a->a[i], b->a[i])) return 0;
+    return 1;
+}
+int lra_decide(LraCtx *c, LraT *F) {
+    if (c->s.bad) return -1;
+    int r = decide(&c->s, F, c->bv, c->rv);
+    c->has_model = r == 1;
+    return r;
+}
+LraT *lra_model_value(LraCtx *c, LraT *t) { return c->has_model ? subst(&c->s, t, c->bv, c->rv) : t; }
+LraT *lra_eval_env(LraCtx *c, const Sx *mod, const Sx *x, const char **names, LraT **vals, int nb) {
+    St *s = &c->s; const Sx *sv = s->cur; s->cur = mod; Env e = { 0 };
+    for (int i = 0; i < nb; i++) bind(s, &e, names[i], vals[i]);
+    T *r = eval(s, x, &e); s->cur = sv; return r;
+}
+LraT *lra_neq(LraCtx *c, LraT *a, LraT *b) {   /* a differs from b; on rationals a disjunction of strict orders */
+    if (a->sort == S_RAT && b->sort == S_RAT) return t_or2(&c->s, t_cmp(&c->s, K_LT, a, b), t_cmp(&c->s, K_LT, b, a));
+    return t_not(&c->s, t_eq(&c->s, a, b));
+}
+Sx *lra_model_values(LraCtx *c) {   /* (Values (name value) ..) of the last model, as step 15's witnesses */
+    St *s = &c->s; Sx *vals = L2("Values", NULL);
+    if (!c->has_model) return vals;
+    for (int i = 0; i < s->nrv; i++) { Sx *e = sx_list(); sx_push(e, sx_str(s->rvname[i])); sx_push(e, qval(c->rv[i])); sx_push(vals, e); }
+    for (int i = 0; i < s->nbv; i++) { Sx *e = sx_list(); sx_push(e, sx_str(s->bvname[i]));
+        sx_push(e, s->bvsym[i] ? sx_sym(s->bvdom[i]->items[1 + c->bv[i]]->text) : sx_sym(c->bv[i] ? "True" : "False")); sx_push(vals, e); }
+    return vals;
 }
