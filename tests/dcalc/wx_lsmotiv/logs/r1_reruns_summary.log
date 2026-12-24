@@ -1,0 +1,27 @@
+# Step 21 acceptance item 6 (cos answer 1, 2026-12-24): full run-all at ef91adb plus green reruns
+# dcalc sha256 (same binary throughout): c85ea1e8f469f2bf6deac7bff700005082049a7c61e5818608e861f967009dd1
+# run-all at ef91adb: 95 sections, non-zero: m3_gates m6_gates wx_until_gates (log: runall_summary.log)
+# wx_until_gates also timed out in its 10:15 rerun at 1800 s; the limit is 5400 s from 89ae194
+
+# reruns at ef91adb
+10:09:15 start head ef91adb dcalc c85ea1e8f469f2bf pressure: some avg10=3.76 avg60=7.00 avg300=18.61 total=57514629637
+10:11:05 m3_gates rc=0 wall=109s pressure: some avg10=13.27 avg60=12.95 avg300=17.26 total=57531142295
+10:15:53 m6_gates rc=0 wall=288s pressure: some avg10=25.09 avg60=20.07 avg300=18.94 total=57589764169
+
+# reruns at 89ae194 (replay.py changed in 3fce6d5, time limit in 89ae194)
+14:07:36 start commit 89ae194 dcalc c85ea1e8f469f2bf mem 3528788 kB load 6.89 7.19 7.06
+14:34:50 wx_until_gates rc=0 wall=1633 s commit 89ae194 | resource wx_until_gates: exit 0, wall 1632.9 s, user 1389.9 s, sys 2.8 s, max RSS 95376 KiB
+14:34:54 wx_lsmotiv_gates rc=0 wall=4 s commit 89ae194 | resource wx_lsmotiv_gates: exit 0, wall 3.6 s, user 2.4 s, sys 0.1 s, max RSS 49336 KiB
+14:36:36 wx_lsmotiv_mutants rc=0 wall=102 s commit 89ae194 | resource wx_lsmotiv_mutants: exit 0, wall 101.9 s, user 83.2 s, sys 2.7 s, max RSS 61208 KiB
+14:36:36 R1_RERUNS DONE
+
+# git diff --stat ef91adb..89ae194
+ docs/LS_MOTIVATION.md                             |   2 +-
+ tests/dcalc/wx_lsmotiv/logs/rerun_timeouts.log    |  10 +
+ tests/dcalc/wx_lsmotiv/logs/runall_summary.log    | 499 ++++++++++++++++++++++
+ tests/dcalc/wx_lsmotiv/logs/until_cpu_compare.log |   5 +
+ tests/dcalc/wx_lsmotiv/replay.py                  |  13 +
+ tests/dcalc/wx_lsmotiv/run_lsmotiv.py             |  10 +-
+ tests/dcalc/wx_residue/run_until.py               |   2 +-
+ 7 files changed, 538 insertions(+), 3 deletions(-)
+# files under src/ or tools/ in that range: none
