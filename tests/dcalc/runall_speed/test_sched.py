@@ -8,7 +8,7 @@ S = os.path.join(ROOT, 'tools', 'dcalc_sched.py')
 class Sched(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp(prefix='sched-test-'); self.env = dict(os.environ, DCALC_SCHED_DIR=os.path.join(self.t, 'q'))
-        self.env.pop('DCALC_CACHE', None); self.env['DCALC_MIN_MEM_KB'] = '0'
+        self.env.pop('DCALC_CACHE', None); self.env.update(DCALC_KEEP_KB='0', DCALC_HOST_KEEP_KB='0', DCALC_FLOOR_KB='0', DCALC_MEM_KB='%d,%d' % (1 << 40, 1 << 40))
     def tearDown(self): shutil.rmtree(self.t, ignore_errors=True)
     def s(self, *a): return subprocess.run([sys.executable, S] + list(a), cwd=self.t, env=self.env, capture_output=True, text=True)
     def test_unqueued_runs_now_and_returns_its_exit(self):
@@ -36,11 +36,43 @@ class Sched(unittest.TestCase):
         os.killpg(w.pid, signal.SIGKILL); w.wait()
         d = self.s('--drain'); self.assertEqual(d.returncode, 1); self.assertIn('no result', d.stdout)
     def test_memory_gate_fails_not_skips(self):
-        self.env.update(DCALC_MIN_MEM_KB=str(1 << 40), DCALC_MEM_WAIT='1')
+        self.env.update(DCALC_KEEP_KB=str(1 << 41), DCALC_MEM_WAIT='1')
         r = self.s('plain', 'touch started'); self.assertEqual(r.returncode, 1); self.assertIn('no memory', r.stdout)
         self.s('a_mutants', 'touch started'); d = self.s('--drain')
         self.assertEqual(d.returncode, 1); self.assertIn('a_mutants: FAIL (no memory', d.stdout)
         self.assertFalse(os.path.exists(os.path.join(self.t, 'started')))      # neither lane started anything, even alone
+
+    def test_running_sections_hold_their_peak(self):
+        # 2500 MB available, 1536 MB must stay: one unknown section (700 MB) fits, a second one alongside does not
+        self.env.update(DCALC_MEM_KB='%d,%d' % (2500 * 1024, 1 << 40), DCALC_KEEP_KB=str(1536 * 1024), DCALC_MEM_WAIT='2')
+        a = subprocess.Popen([sys.executable, S, 'first', 'sleep 6'], cwd=self.t, env=self.env, stdout=subprocess.PIPE, text=True)
+        for _ in range(50):
+            if os.path.exists(os.path.join(self.t, 'q', 'mem', 'first')): break
+            time.sleep(0.1)
+        r = self.s('second', 'touch started'); self.assertEqual(r.returncode, 1); self.assertIn('no memory', r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(self.t, 'started')))
+        self.assertEqual(a.wait(), 0); self.assertFalse(os.path.exists(os.path.join(self.t, 'q', 'mem', 'first')))
+        r = self.s('second', 'touch started'); self.assertEqual(r.returncode, 0)          # released after the first ended
+    def test_known_peak_and_host_reserve(self):
+        self.env.update(DCALC_MEM_KB='%d,%d' % (1 << 40, 3000 * 1024), DCALC_HOST_KEEP_KB=str(2560 * 1024), DCALC_MEM_WAIT='1')
+        self.assertEqual(self.s('monitors', 'true').returncode, 0)        # peaks.tsv: small section fits the host reserve
+        r = self.s('families', 'touch started'); self.assertEqual(r.returncode, 1)    # 631 MiB peak does not
+        self.assertFalse(os.path.exists(os.path.join(self.t, 'started')))
+    def test_container_floor(self):
+        self.env.update(DCALC_MEM_KB='%d,%d' % (1000 * 1024, 1 << 40), DCALC_FLOOR_KB=str(1024 * 1024), DCALC_MEM_WAIT='1')
+        self.assertEqual(self.s('plain', 'true').returncode, 1)
+    def test_sections_get_oom_score_adj_500(self):
+        self.assertEqual(self.s('plain', 'cat /proc/self/oom_score_adj > adj').returncode, 0)
+        self.assertEqual(open(os.path.join(self.t, 'adj')).read().strip(), '500')
+    def test_oom_kill_fails_and_reruns(self):
+        ev = os.path.join(self.t, 'events'); open(ev, 'w').write('oom_kill 0\n'); self.env['DCALC_MEM_EVENTS'] = ev
+        cmd = 'n=$(cat runs 2>/dev/null || echo 0); echo $((n+1)) > runs; echo "oom_kill $((n+1))" > events; exit 1'
+        r = self.s('plain', cmd); self.assertEqual(r.returncode, 1); self.assertIn('out-of-memory', r.stdout)
+        self.assertEqual(open(os.path.join(self.t, 'runs')).read().strip(), '3')          # first run + 2 reruns, still failed
+        os.remove(os.path.join(self.t, 'runs')); open(ev, 'w').write('oom_kill 0\n')
+        cmd = 'n=$(cat runs 2>/dev/null || echo 0); echo $((n+1)) > runs; [ $n -ge 1 ] && exit 0; echo "oom_kill 1" > events; exit 1'
+        r = self.s('plain', cmd); self.assertEqual(r.returncode, 0); self.assertIn('out-of-memory', r.stdout)   # reported
+        r = self.s('plain2', 'exit 3'); self.assertEqual(r.returncode, 3); self.assertNotIn('rerunning', r.stdout)
 
 if __name__ == '__main__':
     unittest.main()
