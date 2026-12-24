@@ -40,6 +40,9 @@ class ResultCache(unittest.TestCase):
         tool = os.path.join(self.t, 'cadical'); open(tool, 'w').write('a')
         os.environ['DCALC_CADICAL'] = tool; self.go(); open(tool, 'w').write('b'); self.go()
         os.environ['DCALC_CADICAL_SHA256'] = 'x'; self.go(); self.assertEqual(log(self.cache), ['store'] * 3)
+    def test_queued_and_unqueued_sections_share(self):
+        self.go(); os.environ['DCALC_REAL_CC'] = 'gcc'; self.go(); self.assertEqual(log(self.cache), ['store', 'hit'])
+        exe(self.bin, '#!/bin/sh\necho v2; cat "$@"\n'); self.assertTrue(self.go().stdout.startswith('v2'))
     def test_parent_reference_is_not_cached(self):
         open(os.path.join(self.d, 'm.metta'), 'w').write('(Source "../streams/s.tsv")\n'); self.go(); self.go()
         self.assertEqual(log(self.cache), [])

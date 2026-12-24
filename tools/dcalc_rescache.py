@@ -3,7 +3,8 @@ run(cmd, cwd, timeout, inputs=()) behaves like subprocess.run(cmd, cwd=cwd, capt
 Active only when DCALC_CACHE names a directory (dcalc-run-all makes a fresh one per run); otherwise it just runs cmd.
 Key = sha256 of: the argument list; the sha256 of every argument that is a file (so the binary, the script and the
 modules); the sha256 of every file under cwd and under `inputs` (files or directories); every DCALC_* variable except
-DCALC_CACHE and DCALC_PROOF_DIR (scratch places); and the
+DCALC_CACHE and DCALC_PROOF_DIR (scratch places) and DCALC_REAL_CC (read only by dcalc_cc.py; the scheduler's worker
+sets it, so with it in the key queued and unqueued sections never shared a result); and the
 sha256 of the files those variables name (the proof backend).  Not stored (always run): a tree with an input that
 points outside it ("../"), DCALC_PROOF_STORE / DCALC_PROOF_KEEP set (the run has side effects), a non-zero
 exit, any stderr, a timeout.  Entries carry their key and a sha256 of exit code and stdout, checked on every hit.
@@ -40,7 +41,7 @@ def key_pure(cmd):
 
 def key(cmd, cwd, inputs=()):
     """cache key, or None when the run must not be cached"""
-    env = {k: v for k, v in os.environ.items() if k.startswith('DCALC') and k not in ('DCALC_CACHE', 'DCALC_PROOF_DIR')}
+    env = {k: v for k, v in os.environ.items() if k.startswith('DCALC') and k not in ('DCALC_CACHE', 'DCALC_PROOF_DIR', 'DCALC_REAL_CC')}
     if env.get('DCALC_PROOF_STORE') or env.get('DCALC_PROOF_KEEP'): return None
     ident = [['cmd', [str(c) for c in cmd]], ['python', sys.version], ['env', sorted(env.items())]]
     for c in list(cmd) + sorted(env.values()):
