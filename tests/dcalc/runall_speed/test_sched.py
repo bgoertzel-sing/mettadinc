@@ -26,6 +26,12 @@ class Sched(unittest.TestCase):
         self.s('wx_dproc_mutants', 'cat q/wx_dproc_gates.rc > dep_seen 2>/dev/null; exit 0')   # AFTER: needs its result
         d = self.s('--drain'); w.terminate(); w.wait()
         self.assertEqual(d.returncode, 0, d.stdout); self.assertEqual(open(os.path.join(self.t, 'dep_seen')).read().strip(), '0')
+    def test_longest_first(self):
+        p = os.path.join(self.t, 'peaks.tsv'); open(p, 'w').write('# c\nshort_mutants 1 5\nlong_mutants 1 900\n'); self.env['DCALC_PEAKS'] = p
+        for n in ('short', 'unknown', 'long'): self.s(n + '_mutants', 'echo %s >> started; exit 0' % n)
+        d = self.s('--drain'); self.assertEqual(d.returncode, 0, d.stdout)
+        self.assertEqual(open(os.path.join(self.t, 'started')).read().split(), ['long', 'unknown', 'short'])
+        self.assertLess(d.stdout.index('== short_mutants'), d.stdout.index('== long_mutants'))    # printed in list order
     def orphan(self, wait):
         """start a worker from a shell that ends after WAIT s; True if the worker ends by itself"""
         sh = subprocess.run(['sh', '-c', 'DCALC_SCHED_OWNER=$$ "$0" "$1" --worker >/dev/null 2>&1 & echo $!; sleep %s' % wait, sys.executable, S],

@@ -14,7 +14,7 @@ out-of-memory kill is a failure and the section is rerun (res())."""
 import json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); Q = os.environ.get('DCALC_SCHED_DIR', 'build/sched')
 HEAVY = {'e2e_fresh', 'wx_plainimport_gates', 'wx_until_gates', 'wx_table_symreq_gates', 'wx_weakest_gates', 'wx_sym_replay_neg',
-         'wx_dproc_gates', 'wx_sym_gates'}
+         'wx_dproc_gates', 'wx_sym_gates', 'm6_gates', 'negative_suite'}
 # A mutant section runs its gate script on mutant binaries.  These two gate scripts write a fixed build/ path whatever the
 # binary (run_dproc_gates.py: build/wx_dproc; run_sym_gates.py: build/sym_gate_proofs), so the gate section and its mutants
 # never overlap.  The other gate scripts write under the binary's directory or DCALC_OUT (audit: README.md).
@@ -25,7 +25,7 @@ OWNER = None   # --worker: pid of the run-all it belongs to; the worker ends whe
 def queued(name): return name in HEAVY or name.endswith('_mutants')
 
 MiB = 1024                                                      # in kB
-PEAKS = os.path.join(HERE, '..', 'tests', 'dcalc', 'runall_speed', 'peaks.tsv')
+PEAKS = os.environ.get('DCALC_PEAKS') or os.path.join(HERE, '..', 'tests', 'dcalc', 'runall_speed', 'peaks.tsv')
 UNKNOWN_KB = 700 * MiB
 
 def env_kb(name, default): return int(os.environ.get(name, default))
@@ -35,9 +35,14 @@ def peak_kb(name):
     try:
         for l in open(PEAKS):
             f = l.split()
-            if len(f) == 2 and f[0] == name and f[1].isdigit(): return int(f[1]) * MiB
+            if len(f) >= 2 and f[0] == name and f[1].isdigit(): return int(f[1]) * MiB
     except OSError: pass
     return UNKNOWN_KB
+
+def walls():
+    """recorded wall seconds per section (peaks.tsv, third column).  Only the start order depends on it, never a result."""
+    try: return {f[0]: int(f[2]) for f in map(str.split, open(PEAKS)) if len(f) == 3 and f[0] != '#' and f[2].isdigit()}
+    except OSError: return {}
 
 def mem_kb():
     """(container, host) available kB.  Container: memory.max - memory.current + inactive_file + active_file
@@ -129,9 +134,9 @@ def rc_of(name):
     except (OSError, ValueError): return None
 
 def claim():
-    """next runnable queued section, or None"""
-    names = [j[0] for j in jobs()]
-    for name, cmd in jobs():
+    """longest runnable queued section by recorded wall time (one without a record counts as 600 s; ties in list order), or None"""
+    js = jobs(); names = [j[0] for j in js]; w = walls()
+    for name, cmd in sorted(js, key=lambda j: -w.get(j[0], 600)):
         dep = AFTER.get(name)
         if os.path.exists(P(name + '.claim')) or (dep in names and rc_of(dep) is None and not owner_dead(dep)): continue
         try: fd = os.open(P(name + '.claim'), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
