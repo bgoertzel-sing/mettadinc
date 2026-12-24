@@ -13,9 +13,12 @@
 Marked (ours) = an engine choice that doc04 leaves open; unmarked = read from doc04 at the cited lines.
 Code: src/dcalc/ops_contracts.c l.61-74 (parse), l.158-170 (audit loop), l.180 (evidence).
 (CheckImplementation I (Grade L eta)) with I declaring (Pairs P):
-1. P must name a declared Map with Cases or Body whose From is a Tuple of two values of the audit carrier and
-   whose To is Bool; otherwise InvalidInput (the declaration is malformed, as for a missing Ideal). (ours: doc04 gives the type ref:Map
-   and To Bool, l.3745-3750; the InvalidInput refusal is ours)
+1. P must name a declared Map with Cases or Body whose To is Bool; otherwise InvalidInput (the declaration is malformed,
+   as for a missing Ideal). (ours: doc04 gives the type ref:Map and To Bool, l.3745-3750; the InvalidInput refusal is ours)
+   The From shape is not checked when the module is read. A map whose From does not accept `(Tuple xh x)` for audit
+   elements xh, x gives no value at the first pair read, so the request is refused there as Unsupported (rule 2), not
+   InvalidInput. This includes From `(Tuple X X)` with X the name of the audit carrier: write the element types instead,
+   e.g. `(Tuple Int Int)` for a carrier `(Of Int)`. (ours)
 2. For each ordered pair (xh, x) of the audit carrier, in the base loop order (xh outer, x inner; ours, kept from the base loop), P is read at
    `(Tuple xh x)` with the module's map-body logic (dc_eval_map_at_logic: Crisp, or Graded beyond release; ours).
    - True (doc04 l.3745-3750: "only pairs it accepts are audited"): the pair is audited exactly as without Pairs: E(f-hat(xh), f(x)) <= L * D(xh, x) + eta.
