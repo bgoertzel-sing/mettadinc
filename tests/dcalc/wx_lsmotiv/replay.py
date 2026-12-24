@@ -57,6 +57,19 @@ def replay_run(paths, mod, name, of, budget, line):
     if seen is None or hit is not None: return False, 'a shorter violating run exists: %s' % (hit,)
     return True, (len(path), [str(states[-1])])
 
+def replay_rep(paths, mod, name, line):
+    """True when the printed Representative is the one the partition declares for the printed block and ls_eval
+    evaluates the block's own Body on it to False.  A representative inside its block is rejected here."""
+    w = ls_eval.World(paths); pm, d = w.find(mod, name); wit = field(result(line), 'Witness')
+    if field(wit, 'Obligation')[1].strip('"') != 'membership': return False, 'not a membership witness'
+    nm, rep = field(wit, 'Block')[1], val(field(wit, 'Representative')[1])
+    bs = [b for b in w.fields(d, 'Block') if b[1] == nm]
+    if len(bs) != 1: return False, 'block %s is not declared exactly once' % nm
+    _, _, (_, (x,), body), decl = bs[0]
+    if w.ev(pm, decl, {}, {}) != rep: return False, 'the declared representative is %s' % (decl,)
+    v = w.ev(pm, body, {x: rep}, {})
+    return v is False, 'Body of %s at %s is %s' % (nm, rep, v)
+
 def distance(w, im, nm, p, q): return 1 - w.tolerance(im, nm)(p, q)
 def replay_pair(paths, mod, name, L, eta, line):
     """True when the printed pair is audited and its output distance exceeds L * input distance + eta."""

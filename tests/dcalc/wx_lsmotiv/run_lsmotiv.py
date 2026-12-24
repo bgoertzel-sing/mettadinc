@@ -67,7 +67,15 @@ report('Canary (beyond): exit 0, %d results' % len(CANARY), rc == 0 and len(out)
 for (rq, st, f), l in zip(CANARY, out):
     ok = l.startswith('LmTank (%s) => ' % rq) and status(l) == st and (st != 'Conditional' or COND(l)) and (f is None or bool(status(l) == st and f(l)))
     report('Canary (beyond): %s -> %s' % (rq, st), ok, l[-300:])
-    if st == 'Refuted' and 'MixOdd' not in rq:
+    if rq.startswith('CheckBlockPartition MixOdd '):
+        ok, det = replay.replay_rep([CAN], 'LmTank', 'MixOdd', l) if status(l) == 'Refuted' else (False, status(l))
+        report('Canary (beyond): %s representative evaluated by ls_eval: outside its block' % rq, ok, det)
+        # the replay itself must refuse: a printed value that is not the declared one, and a representative inside its block
+        ok, det = replay.replay_rep([CAN], 'LmTank', 'MixOdd', l.replace('(Representative 6)', '(Representative 4)'))
+        report('Canary: representative replay refuses a value that is not the declared one', not ok and 'declared' in str(det), det)
+        ok, det = replay.replay_rep([CAN], 'LmTank', 'MixLow', l.replace('(Representative 6)', '(Representative 1)'))
+        report('Canary: representative replay refuses a representative inside its block', not ok and 'is True' in str(det), det)
+    elif st == 'Refuted':
         ok, det = replay_line([CAN], l) if status(l) == 'Refuted' else (False, status(l))
         report('Canary (beyond): %s witness replayed by ls_eval' % rq, ok, det)
 rc, out = run(['lm_canary.metta'], FX)
