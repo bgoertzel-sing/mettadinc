@@ -1,0 +1,10 @@
+# early solo rerun of m3_gates, started 04:48Z while the run-all was still going: timed out
+subprocess.TimeoutExpired: Command '['/hive/protomega2/work/lsm-wt/build/dcalc/dcalc', '/hive/protomega2/work/tmp/lsm/m3check/neg5-ap-fixed.metta']' timed out after 120 seconds
+rc=1 wall=121s
+# reruns after the run-all (rerun_to_v3.sh: m3_gates, m6_gates, wx_until_gates)
+10:07:15 cpu some avg60=16, waiting
+10:09:15 start head ef91adb dcalc c85ea1e8f469f2bf pressure: some avg10=3.76 avg60=7.00 avg300=18.61 total=57514629637
+10:11:05 m3_gates rc=0 wall=109s pressure: some avg10=13.27 avg60=12.95 avg300=17.26 total=57531142295
+10:15:53 m6_gates rc=0 wall=288s pressure: some avg10=25.09 avg60=20.07 avg300=18.94 total=57589764169
+10:45:54 until_gates rc=1 wall=1801s pressure: some avg10=26.03 avg60=19.68 avg300=19.07 total=57954703711
+10:45:54 RERUN done
