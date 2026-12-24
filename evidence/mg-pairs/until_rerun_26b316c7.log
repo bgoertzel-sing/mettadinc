@@ -1,0 +1,24 @@
+queued 18:03:15
+HEAD 26b316c7b5fd2a239ed9c74ed6ef88d4ea357be8
+/hive/protomega/work/mg-pairs/wt/build/dcalc/dcalc: OK
+start 20:20:45 load 12.60 10.53 8.97 3/738 1446987
+Traceback (most recent call last):
+  File "/hive/protomega/work/mg-pairs/wt/tests/dcalc/wx_residue/run_until.py", line 109, in <module>
+    rc, R = run(args + ['belief_memory.metta'], EX1)
+  File "/hive/protomega/work/mg-pairs/wt/tests/dcalc/wx_residue/run_until.py", line 34, in run
+    p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=1800)
+  File "/hive/protomega/work/cetta-toolchain/env/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/hive/protomega/work/cetta-toolchain/env/lib/python3.10/subprocess.py", line 1154, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/hive/protomega/work/cetta-toolchain/env/lib/python3.10/subprocess.py", line 2022, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/hive/protomega/work/cetta-toolchain/env/lib/python3.10/subprocess.py", line 1198, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/hive/protomega/work/mg-pairs/wt/build/dcalc/dcalc', '--beyond-release', 'belief_memory.metta']' timed out after 1800 seconds
+resource wx_until_gates_alone: exit 1, wall 3669.8 s, user 225.2 s, sys 1.2 s, max RSS 44192 KiB
+rc=1
+end 21:21:54 load 2.11 1.17 1.02 14/562 1450765
+42
+PASS  Oracle: ex1 P_2 ledger Before 11931/32768 After 3953/32768
+/hive/protomega/work/mg-pairs/wt/build/dcalc/dcalc: OK
