@@ -3,8 +3,10 @@
 Task t-2026-12-24-mettadinc-wx-ex1-forkunion-wide. Beyond release only; release 1 answers as before.
 
 ## What the documents say
-- doc03 Table tab:ex1floor and the table for the gentle decay give `MeasureBehavioral RoundedTV20 (Discount (Rat 9 10))` as 0.9^6
-  (row 13) and 27/220 (row 27); see tests/dcalc/examples_e2e/doc_expected.tsv.
+- doc03 gives `MeasureBehavioral RoundedTV20 (Discount (Rat 9 10))` as 0.9^6 for the floor-halving decay (row 13,
+  mettadinc_worked_examples.tex l.710) and as 27/220 for the gentle decay (row 27, l.778).
+- doc_expected.tsv had row 13 as "0.96": the .txt extract of the document (l.753) lost the superscript. Corrected in this task from
+  the .tex; ex1_oracle.py l.183 and ex1_results.json l.426 in Ben's bundle also give 531441/1000000.
 - The value is the largest g^k d0 over the words of length k from two states with the same code, less the code distance.
 
 ## Why the engine refused
