@@ -1,5 +1,7 @@
 /* M2 graded deterministic engine (see graded.h). */
 #include "graded.h"
+#include "api.h"    /* EX1-WIDE: dc_eval_beyond_release */
+#include "qrat.h"   /* EX1-WIDE: DcQ */
 #include <stdlib.h>
 #include <string.h>
 
@@ -49,12 +51,48 @@ int dc_g_beh_ref(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *
     free(nx); return ovf ? -1 : 0;
 }
 
+/* EX1-WIDE (ours, beyond release): dc_g_beh_bfs again, for discounts whose powers g^k leave 64 bits on long words although the
+ * maxima fit.  Products are exact at any width (DcQ).  With 0 <= g <= 1 and top = max d0, a pair k steps away contributes at most
+ * g^k top, so the search stops once that is <= the best value found: nothing is rounded or skipped that could win.
+ * A maximum that does not fit a DcRat is still an overflow (-1). */
+static int beh_bfs_wide(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *out) {
+    size_t n = v->n, N = n * n; int ovf = 0;
+    if (g.n < 0 || dc_rat_cmp(g, ONE) > 0) return -1;
+    int *dist = malloc((N ? N : 1) * sizeof *dist), *qu = malloc((N ? N : 1) * sizeof *qu);
+    if (!dist || !qu) { free(dist); free(qu); return -1; }
+    DcRat top = ZERO; for (size_t i = 0; i < N; i++) { dist[i] = -1; top = dc_rat_max(top, d0[i]); }
+    DcQ qg = dc_q_from_rat(g), qtop = dc_q_from_rat(top);
+    for (size_t s = 0; s < N && !ovf; s++) {
+        size_t mark = dc_q_arena_mark(), h = 0, t = 0; int level = 0;
+        DcQ gk = dc_q_from_rat(ONE), best = dc_q_from_rat(ZERO);
+        dist[s] = 0; qu[t++] = (int)s;
+        while (h < t && !ovf) {
+            int p = qu[h++];
+            if (dist[p] > level) {   /* breadth first: the level grows by one */
+                gk = dc_q_mul(gk, qg, &ovf); level = dist[p];
+                if (dc_q_cmp(dc_q_mul(gk, qtop, &ovf), best) <= 0) break;
+            }
+            if (!dc_rat_is_zero(d0[p])) best = dc_q_max(best, dc_q_mul(gk, dc_q_from_rat(d0[p]), &ovf));
+            if (horizon >= 0 && dist[p] >= horizon) continue;
+            size_t x = (size_t)p / n, y = (size_t)p % n;
+            for (size_t a = 0; a < v->nact; a++) {
+                size_t q = (size_t)v->act[a][x] * n + v->act[a][y];
+                if (dist[q] < 0) { dist[q] = dist[p] + 1; qu[t++] = (int)q; }
+            }
+        }
+        out[s] = dc_q_to_rat(best, &ovf);
+        for (size_t i = 0; i < t; i++) dist[qu[i]] = -1;
+        dc_q_arena_release(mark);
+    }
+    free(dist); free(qu); return ovf ? -1 : 0;
+}
+
 int dc_g_beh_bfs(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *out) {
     size_t n = v->n, N = n * n; int ovf = 0;
     int *dist = malloc((N ? N : 1) * sizeof *dist), *qu = malloc((N ? N : 1) * sizeof *qu);
     if (!dist || !qu) { free(dist); free(qu); return -1; }
     for (size_t i = 0; i < N; i++) dist[i] = -1;
-    for (size_t s = 0; s < N; s++) {
+    for (size_t s = 0; s < N && !ovf; s++) {
         /* T-M2-LARGE: dist is reset over the visited pairs only (the queue), not all N:
          * O(sum of reachable pair sets) instead of O(N^2) over all sources. */
         size_t h = 0, t = 0; dist[s] = 0; qu[t++] = (int)s; DcRat best = ZERO;
@@ -72,23 +110,25 @@ int dc_g_beh_bfs(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *
         out[s] = best;
         for (size_t i = 0; i < t; i++) dist[qu[i]] = -1;
     }
-    free(dist); free(qu); return ovf ? -1 : 0;
+    free(dist); free(qu);
+    if (ovf && dc_eval_beyond_release()) return beh_bfs_wide(v, d0, g, horizon, out);   /* EX1-WIDE */
+    return ovf ? -1 : 0;
 }
 
-DcRat dc_g_excess(size_t n, const DcRat *a, const DcRat *b, int *px, int *py) {
-    DcRat best = ZERO; int ovf = 0; *px = *py = -1;
+DcRat dc_g_excess(size_t n, const DcRat *a, const DcRat *b, int *px, int *py, int *ovf) {
+    DcRat best = ZERO; *px = *py = -1;
     for (size_t x = 0; x < n; x++) for (size_t y = 0; y < n; y++) {
-        DcRat e = dc_rat_sub(a[x * n + y], b[x * n + y], &ovf);
+        DcRat e = dc_rat_sub(a[x * n + y], b[x * n + y], ovf);
         if (dc_rat_cmp(e, best) > 0) { best = e; *px = (int)x; *py = (int)y; }
     }
     return best;
 }
 
-DcRat dc_g_update_defect(const DcView *v, const DcRat *dq, int *px, int *py, int *pa) {
-    size_t n = v->n; DcRat best = ZERO; int ovf = 0; *px = *py = *pa = -1;
+DcRat dc_g_update_defect(const DcView *v, const DcRat *dq, int *px, int *py, int *pa, int *ovf) {
+    size_t n = v->n; DcRat best = ZERO; *px = *py = *pa = -1;
     for (size_t a = 0; a < v->nact; a++)
         for (size_t x = 0; x < n; x++) for (size_t y = 0; y < n; y++) {
-            DcRat e = dc_rat_sub(dq[(size_t)v->act[a][x] * n + v->act[a][y]], dq[x * n + y], &ovf);
+            DcRat e = dc_rat_sub(dq[(size_t)v->act[a][x] * n + v->act[a][y]], dq[x * n + y], ovf);
             if (dc_rat_cmp(e, best) > 0) { best = e; *px = (int)x; *py = (int)y; *pa = (int)a; }
         }
     return best;

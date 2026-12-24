@@ -25,9 +25,9 @@ int dc_g_codes(const DcModule *m, int ri, DcRat *dq);
 int dc_g_beh_ref(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *out);
 int dc_g_beh_bfs(const DcView *v, const DcRat *d0, DcRat g, int horizon, DcRat *out);
 /* max over pairs of (a - b)+, and the argmax pair (-1,-1 when the max is 0). */
-DcRat dc_g_excess(size_t n, const DcRat *a, const DcRat *b, int *px, int *py);
+DcRat dc_g_excess(size_t n, const DcRat *a, const DcRat *b, int *px, int *py, int *ovf);   /* *ovf = 1: a difference left 64 bits, the maximum is not known */
 /* delta_upd = max_a max_{x,x'} (dq(Ta x,Ta x') - dq(x,x'))+ with the argmax pair and action. */
-DcRat dc_g_update_defect(const DcView *v, const DcRat *dq, int *px, int *py, int *pa);
+DcRat dc_g_update_defect(const DcView *v, const DcRat *dq, int *px, int *py, int *pa, int *ovf);
 /* Clock-rate screen (Prop 4.8): returns max_a sup_x dq(x,T_a x); sup/mean per action. */
 DcRat dc_g_clock_rates(const DcView *v, const DcRat *dq, DcRat *sup, DcRat *mean, int *ovf);
 #endif

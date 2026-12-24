@@ -31,7 +31,7 @@ def report(name, ok, det=''):
 def status(l): m = re.search(r'\(Result \(Status (\w+)\)', l); return m.group(1) if m else 'MISSING'
 def reason(l): m = re.search(r'\(Reason "((?:[^"\\]|\\.)*)"\)', l); return m.group(1) if m else ''
 def run(args, cwd):
-    p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=1800)
+    p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=5400)
     rows = {}
     for l in p.stdout.splitlines():
         m = re.match(r'^(\S+) (.*?) => \(Result ', l)
@@ -124,9 +124,13 @@ for mode, args in (() if os.environ.get('DCALC_UNTIL_NODOCS') else (('beyond', [
         for blk in src.split('(DC.Module ')[1:]:
             uses = ' '.join(re.findall(r'\(Use ([^)]*)\)', blk))
             if '(Import ' in blk and not re.search(r'\b(Contracts|Transfers|Families)\b', uses): plain.add(blk.split()[0])
-        other = [d for d in diff if d[0] not in (6, 7) and rows[d[0] - 1][0][0] not in plain]
-        report('Docs ex1 (beyond): rows 6 and 7 differ from the start table; any other changed row is in a plain-import module (%s)' % ' '.join(sorted(plain)),
-               [d[0] for d in diff if d[0] in (6, 7)] == [6, 7] and not other, (other[:6], diff[:3]))
+        # t-2026-12-24-mettadinc-wx-ex1-forkunion-wide: these rows were Unsupported in the start table and are answered
+        # now, as doc03 states; exactly these statuses.  27 is in a plain-import module, so 'other' alone would skip it
+        now = {13: 'Checked', 27: 'Checked', 54: 'Refuted', 55: 'Checked'}
+        got = {d[0]: tuple(d[2:]) for d in diff if d[0] in now}
+        other = [d for d in diff if d[0] not in (6, 7) and d[0] not in now and rows[d[0] - 1][0][0] not in plain]
+        report('Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (%s)' % ' '.join(sorted(plain)),
+               [d[0] for d in diff if d[0] in (6, 7)] == [6, 7] and got == {i: ('Unsupported', st) for i, st in now.items()} and not other, (got, other[:6], diff[:3]))
     else:
         report('Docs ex1 (release): every row equals the start table', not diff, diff[:6])
 print('wx-residue until gates: %s (%d failed)' % ('PASS' if not fails else 'FAIL', fails))

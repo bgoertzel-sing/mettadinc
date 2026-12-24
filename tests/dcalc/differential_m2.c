@@ -44,7 +44,7 @@ int main(int argc, char **argv) {
         /* Clock-rate screen (Prop 4.8): d0 is a (pseudo)metric here, so the update
          * defect of d0 is at most 2 max_a sup_x d0(x, T_a x). */
         { int co = 0, px, py, pa; DcRat sup[4], mean[4];
-          DcRat s = dc_g_clock_rates(&v, d0, sup, mean, &co), u = dc_g_update_defect(&v, d0, &px, &py, &pa);
+          DcRat s = dc_g_clock_rates(&v, d0, sup, mean, &co), u = dc_g_update_defect(&v, d0, &px, &py, &pa, &co);
           if (!co) { clk++; if (dc_rat_cmp(u, dc_rat_add(s, s, &co)) > 0 || co) { if (clkbad < 5) printf("CLOCK-RATE BOUND VIOLATED machine %ld\n", t); clkbad++; } } }
         for (size_t a = 0; a < v.nact; a++) free(v.act[a]);
         free(d0); free(r); free(b);

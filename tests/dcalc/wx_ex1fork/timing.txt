@@ -1,0 +1,25 @@
+# CPU time of the full belief_memory.metta, two runs per binary, alternating; copied from logs/full4.log
+== run 1 wt/build/dcalc/dcalc 63032d9608e8 05:30:33
+user 1552.162 sys 7.904 real 2029.392
+rc=0
+== run 1 bin4/dcalc faa1c010ff5a 06:04:23
+user 1071.644 sys 4.713 real 1346.116
+rc=0
+== run 2 wt/build/dcalc/dcalc 63032d9608e8 06:26:49
+user 1551.316 sys 6.850 real 1990.910
+rc=0
+== run 2 bin4/dcalc faa1c010ff5a 07:00:00
+user 1072.676 sys 2.543 real 1258.682
+rc=0
+FULL4DONE
+
+# final binary, two runs, after the run-all and the reruns; copied from logs/time_final.log
+== run 1 wtf/build/dcalc/dcalc c2fe8f39811c 17:09:44
+user 1073.696 sys 2.037 real 1169.335
+rc=0
+output same as faa1c010 run 1
+== run 2 wtf/build/dcalc/dcalc c2fe8f39811c 17:29:15
+user 1071.915 sys 1.629 real 1136.464
+rc=0
+output same as faa1c010 run 2
+TIMEFINALDONE

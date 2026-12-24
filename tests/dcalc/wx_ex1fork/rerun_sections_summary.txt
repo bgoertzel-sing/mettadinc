@@ -1,0 +1,29 @@
+# wx_until_gates, wx_until_mutants and wx_m2large_mutants rerun after the two test-script changes, with their lines from tools/dcalc-run-all.sh
+start Thu Dec 24 16:41:43 UTC 2026 head 88c02b144fea6c2feb0a1a27ca273e82561024c6
+binary before c2fe8f39811cad6a170e890b708b70f362148df29913a995c33bfc9a4057c099
+ tests/dcalc/wx_m2large/run_m2large_mutants.py |  6 +++++-
+ tests/dcalc/wx_residue/run_until.py           | 10 +++++++---
+ 2 files changed, 12 insertions(+), 4 deletions(-)
+== wx_until_gates
+wx-residue until gates: PASS (0 failed)
+resource wx_until_gates: exit 0, wall 1170.1 s, user 1086.9 s, sys 4.2 s, max RSS 105680 KiB
+== wx_until_mutants
+run_until_mutants: PASS
+resource wx_until_mutants: exit 0, wall 155.7 s, user 112.7 s, sys 9.2 s, max RSS 156592 KiB
+== wx_m2large_mutants
+run_m2large_mutants: PASS
+resource wx_m2large_mutants: exit 0, wall 351.0 s, user 309.7 s, sys 9.1 s, max RSS 332456 KiB
+rerun rc=0
+wx_until_gates.out: 48 PASS, 0 FAIL
+PASS  Docs ex1 (beyond): exit 0, 61 rows as the start table
+PASS  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (AgentMemory GentleMemory)
+wx_m2large_mutants.out:
+PASS  control (unpatched copy): run_m2large PASS (exit 0)
+PASS  mutant trunc8_successor: caught by run_m2large (exit 1, 2 FAIL lines; required Ctr300 (--beyond-release): CheckBehavioral TopRep Refuted with a WordWitness)
+PASS  mutant pair_mod256: caught by run_m2large (exit 1, 1 FAIL lines; required Ctr300 (--beyond-release): CheckBehavioral TopRep Refuted, WordWitness)
+PASS  mutant cap_off_by_one_low: caught by run_m2large (exit 1, 2 FAIL lines; required Ctr1024 (--beyond-release): CtrMemory Checked; Ctr1024 (--beyond-release): CheckBehavioral StillRep Checked)
+PASS  mutant cap_off_by_one_high: caught by run_m2large (exit 1, 2 FAIL lines; required Ctr1025 (--beyond-release): CtrMemory Unsupported; Ctr1025 (--beyond-release): (CheckBehavioral StillRep) Unsupported)
+PASS  mutant release_admitted: caught by run_m2large (exit 1, 8 FAIL lines; required Ctr300 (release): CtrMemory Unsupported; Ctr300 (release): (CheckBehavioral TopRep) Unsupported)
+run_m2large_mutants: PASS
+end Thu Dec 24 17:09:40 UTC 2026 head 88c02b144fea6c2feb0a1a27ca273e82561024c6
+binary after c2fe8f39811cad6a170e890b708b70f362148df29913a995c33bfc9a4057c099
