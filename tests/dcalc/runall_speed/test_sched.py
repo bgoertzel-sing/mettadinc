@@ -46,6 +46,15 @@ class Sched(unittest.TestCase):
         self.assertTrue(self.orphan('0'))                         # the run is gone before the worker is up
         self.env.update(DCALC_KEEP_KB=str(1 << 41), DCALC_MEM_WAIT='600'); self.s('a_mutants', 'exit 0')
         self.assertTrue(self.orphan('1'))                         # the run ends while the worker waits for memory
+    def test_worker_sections_do_not_see_the_owner(self):
+        """DCALC_* variables are in the result-cache key: with the worker's own variable in a section's environment, queued and
+        unqueued sections never shared a result"""
+        w = subprocess.Popen([sys.executable, S, '--worker'], cwd=self.t, env=dict(self.env, DCALC_SCHED_OWNER=str(os.getpid())))
+        try:
+            self.s('env_mutants', 'echo "${DCALC_SCHED_OWNER-unset}" > owner_seen'); t0 = time.time()
+            while not os.path.exists(os.path.join(self.t, 'q', 'env_mutants.rc')) and time.time() - t0 < 20: time.sleep(0.1)
+            self.assertEqual(open(os.path.join(self.t, 'owner_seen')).read().strip(), 'unset')      # run by the worker: no drain yet
+        finally: w.terminate(); w.wait()
     def test_dead_lane_is_a_failure(self):
         self.s('a_mutants', 'sleep 30')
         w = subprocess.Popen([sys.executable, S, '--worker'], cwd=self.t, env=self.env, start_new_session=True)

@@ -177,7 +177,8 @@ def main(a):
     os.makedirs(Q, exist_ok=True)
     if a == ['--worker']:
         global OWNER
-        OWNER = int(os.environ.get('DCALC_SCHED_OWNER') or os.getppid()); work(lambda: os.getppid() == OWNER); return 0
+        OWNER = int(os.environ.pop('DCALC_SCHED_OWNER', None) or os.getppid())   # pop: sections must not inherit it (cache key)
+        work(lambda: os.getppid() == OWNER); return 0
     if a == ['--drain']: return drain()
     name, cmd = a
     if not queued(name): return res(name, cmd)
