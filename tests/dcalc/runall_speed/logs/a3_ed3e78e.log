@@ -1,0 +1,12 @@
+08:09:09 a3 start head ed3e78ee5da6b2bc4937b32b4325ced527624c28
+PASS  good: exit 0 and final PASS
+PASS  good: every kept section ran
+PASS  good: the second until run came from the cache (5 hits)
+PASS  engine: run fails (exit 1)
+PASS  engine: queued wx_until_gates fails
+PASS  engine: until_repeat fails too, with cache hits in the run (5)
+PASS  survivor: run fails (exit 1)
+PASS  survivor: queued laws_mutants fails on div_as_mul only
+PASS  survivor: the unbroken sections still pass
+run_a3: PASS
+08:13:52 A3 rc=0
