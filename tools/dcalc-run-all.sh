@@ -19,6 +19,10 @@ if [ -z "${DCALC_CADICAL_SHA256:-}" ] || [ -z "${DCALC_CAKE_LPR_SHA256:-}" ]; th
 fi
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT" || exit 2
+# cetta_smoke needs the pinned cetta submodule; stop here instead of failing hours into the run
+if [ "${DCALC_SKIP_CETTA:-0}" != 1 ] && [ -z "$(ls -A cetta 2>/dev/null)" ]; then
+  echo "dcalc-run-all: the cetta submodule is empty: run 'git submodule update --init cetta', or set DCALC_SKIP_CETTA=1 to skip the CeTTa steps"; exit 2
+fi
 CC=${CC:-gcc}
 rc=0
 step() { echo "== $*"; }

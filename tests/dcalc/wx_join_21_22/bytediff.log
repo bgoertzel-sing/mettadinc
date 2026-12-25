@@ -1,0 +1,9 @@
+start 2026-12-24T20:40:43Z head 7569340038f767d83c84bb6be28dfe0aea75edf1
+63032d9608e8b7ec16e76377a9d8e5acab4ca1ccccffd396029b472273ce9b85  /hive/protomega/work/join2122/bin/dcalc_main
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  /hive/protomega/work/join2122/bin/dcalc_join
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+solver check before: 0 refusals (must be 0)
+rc=0 end 21:54:07
+bytediff: 752 identical, 6 differ, 0 timed out, 43 rows
+solver check after: 0 refusals (must be 0)
+BYTEDIFFDONE

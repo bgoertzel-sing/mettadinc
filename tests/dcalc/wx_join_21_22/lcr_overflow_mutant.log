@@ -1,0 +1,11 @@
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  /hive/protomega/work/join2122/tmp/lcr/mut_control/build/dcalc/dcalc
+control rc=0
+PASS  LCR cost control: small primes Checked with cost 1378041/71239744  ['Checked']
+PASS  LCR cost overflow: Unsupported naming the overflow, no value  ['Unsupported']
+m6rest_gates: PASS
+21ea603b0be03481eef278694ec422921849d9b39f552340495ca3aac030b77c  /hive/protomega/work/join2122/tmp/lcr/mut_no_cost_check/build/dcalc/dcalc
+no_cost_check rc=1
+PASS  LCR cost control: small primes Checked with cost 1378041/71239744  ['Checked']
+FAIL  LCR cost overflow: Unsupported naming the overflow, no value  ['Checked']
+m6rest_gates: FAIL (1)
+EDITGATES3DONE

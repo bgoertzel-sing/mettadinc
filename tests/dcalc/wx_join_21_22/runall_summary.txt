@@ -1,0 +1,110 @@
+# dcalc-run-all summary, made from the full log by exit code
+start 2026-12-24T23:12:48Z head 65ec306bb7e3ae2633cd55b92b520a4faa66ec66
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+run-all rc=1
+end 2026-12-25T04:12:42Z head 65ec306bb7e3ae2633cd55b92b520a4faa66ec66
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+steps in script 102, with a resource line 100, nonzero exit 1
+without a resource line: ['m5_weakbarbed', 'resources']
+nonzero: ['cetta_smoke']
+
+build	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 8448 KiB
+test_boundaries	exit 0	wall 2.2 s, user 0.2 s, sys 0.0 s, max RSS 31488 KiB
+qrat	exit 0	wall 0.7 s, user 0.4 s, sys 0.1 s, max RSS 35456 KiB
+check_claims	exit 0	wall 1.8 s, user 0.7 s, sys 0.5 s, max RSS 52596 KiB
+negative_suite	exit 0	wall 74.7 s, user 29.2 s, sys 30.3 s, max RSS 152176 KiB
+refuted_abs	exit 0	wall 0.4 s, user 0.1 s, sys 0.0 s, max RSS 16604 KiB
+envelope	exit 0	wall 0.3 s, user 0.3 s, sys 0.0 s, max RSS 14612 KiB
+limits	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 14048 KiB
+limits_sanitized	exit 0	wall 49.2 s, user 36.4 s, sys 2.9 s, max RSS 367968 KiB
+mutation	exit 0	wall 4.2 s, user 2.2 s, sys 0.7 s, max RSS 17232 KiB
+held	exit 0	wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 9076 KiB
+registry_gen	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 14264 KiB
+package	exit 0	wall 1.0 s, user 0.4 s, sys 0.3 s, max RSS 57828 KiB
+admission_mutations	exit 0	wall 1.3 s, user 1.0 s, sys 0.2 s, max RSS 13312 KiB
+m2_claims	exit 0	wall 0.4 s, user 0.2 s, sys 0.1 s, max RSS 17020 KiB
+m2_gates	exit 0	wall 1.4 s, user 0.9 s, sys 0.3 s, max RSS 16860 KiB
+m2_differential	exit 0	wall 0.5 s, user 0.1 s, sys 0.0 s, max RSS 29952 KiB
+m2_screen	exit 0	wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 31560 KiB
+m2_claimless	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9040 KiB
+m3_incremental	exit 0	wall 7.2 s, user 6.0 s, sys 0.2 s, max RSS 97144 KiB
+m3_gates	exit 0	wall 62.8 s, user 35.5 s, sys 15.1 s, max RSS 152200 KiB
+m3_tv	exit 0	wall 39.7 s, user 28.0 s, sys 1.8 s, max RSS 76904 KiB
+m4_gates	exit 0	wall 0.4 s, user 0.2 s, sys 0.1 s, max RSS 17828 KiB
+m4_estimates	exit 0	wall 0.2 s, user 0.1 s, sys 0.1 s, max RSS 35256 KiB
+m4_coverage	exit 0	wall 3.4 s, user 3.2 s, sys 0.0 s, max RSS 30212 KiB
+m4_coverage_01	exit 0	wall 3.8 s, user 3.1 s, sys 0.0 s, max RSS 8828 KiB
+cetta_smoke	exit 2	wall 1.0 s, user 0.1 s, sys 0.0 s, max RSS 8616 KiB
+m5_gates	exit 0	wall 6.7 s, user 3.7 s, sys 1.2 s, max RSS 43232 KiB
+m6_gates	exit 0	wall 255.9 s, user 209.0 s, sys 2.1 s, max RSS 19112 KiB
+m6rest_gates	exit 0	wall 0.3 s, user 0.2 s, sys 0.1 s, max RSS 10360 KiB
+m6graded_gates	exit 0	wall 72.4 s, user 61.8 s, sys 0.5 s, max RSS 59112 KiB
+m7_gates	exit 0	wall 0.5 s, user 0.2 s, sys 0.2 s, max RSS 54220 KiB
+m7_replay	exit 0	wall 0.9 s, user 0.4 s, sys 0.3 s, max RSS 56236 KiB
+review_fixes	exit 0	wall 1.7 s, user 0.6 s, sys 0.5 s, max RSS 56088 KiB
+m0_subset_reach	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9296 KiB
+m0_mapcall	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9260 KiB
+wx_graded	exit 0	wall 0.4 s, user 0.3 s, sys 0.1 s, max RSS 10176 KiB
+wx_graded_mutants	exit 0	wall 367.1 s, user 322.3 s, sys 23.0 s, max RSS 157012 KiB
+wx_transfer_mutants	exit 0	wall 1583.0 s, user 3151.1 s, sys 50.7 s, max RSS 156740 KiB
+wx_bvtable_gates	exit 0	wall 0.5 s, user 0.5 s, sys 0.0 s, max RSS 11832 KiB
+wx_bvtable_mutants	exit 0	wall 212.9 s, user 180.7 s, sys 12.5 s, max RSS 156720 KiB
+wx_small_gates	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9336 KiB
+wx_small_mutants	exit 0	wall 153.7 s, user 129.0 s, sys 9.4 s, max RSS 156752 KiB
+wx_sym_gates	exit 0	wall 3.5 s, user 0.5 s, sys 1.0 s, max RSS 14732 KiB
+wx_sym_mutants	exit 0	wall 289.5 s, user 239.0 s, sys 23.4 s, max RSS 156840 KiB
+wx_sym_replay_neg	exit 0	wall 95.0 s, user 57.0 s, sys 32.4 s, max RSS 645772 KiB
+wx_dproc_gates	exit 0	wall 8.1 s, user 7.7 s, sys 0.1 s, max RSS 17768 KiB
+wx_dproc_mutants	exit 0	wall 295.8 s, user 211.3 s, sys 11.0 s, max RSS 156720 KiB
+wx_ratarith_gates	exit 0	wall 1.4 s, user 1.3 s, sys 0.0 s, max RSS 11224 KiB
+wx_ratarith_mutants	exit 0	wall 273.3 s, user 177.2 s, sys 12.4 s, max RSS 156856 KiB
+wx_table_symreq_gates	exit 0	wall 822.8 s, user 674.5 s, sys 62.7 s, max RSS 646300 KiB
+wx_table_symreq_mutants	exit 0	wall 1003.4 s, user 934.9 s, sys 20.7 s, max RSS 381520 KiB
+wx_checkinterp_gates	exit 0	wall 72.3 s, user 69.6 s, sys 0.7 s, max RSS 381344 KiB
+wx_checkinterp_mutants	exit 0	wall 824.9 s, user 773.6 s, sys 16.7 s, max RSS 381516 KiB
+wx_importscope_gates	exit 0	wall 1.6 s, user 1.3 s, sys 0.0 s, max RSS 9808 KiB
+wx_importscope_mutants	exit 0	wall 42.9 s, user 16.6 s, sys 4.6 s, max RSS 51028 KiB
+wx_stats_gates	exit 0	wall 4.6 s, user 4.0 s, sys 0.0 s, max RSS 11328 KiB
+wx_stats_mutants	exit 0	wall 268.5 s, user 240.4 s, sys 12.9 s, max RSS 157000 KiB
+wx_until_gates	exit 0	wall 1102.1 s, user 1074.0 s, sys 1.2 s, max RSS 106984 KiB
+wx_until_mutants	exit 0	wall 133.2 s, user 112.8 s, sys 8.0 s, max RSS 156752 KiB
+wx_plainimport_gates	exit 0	wall 1112.4 s, user 1067.8 s, sys 2.1 s, max RSS 105016 KiB
+wx_weakest_gates	exit 0	wall 270.4 s, user 262.1 s, sys 0.6 s, max RSS 75868 KiB
+wx_weakest_mutants	exit 0	wall 125.0 s, user 109.1 s, sys 8.0 s, max RSS 157012 KiB
+wx_fornonsym_gates	exit 0	wall 4.3 s, user 4.1 s, sys 0.0 s, max RSS 18872 KiB
+wx_fornonsym_mutants	exit 0	wall 224.1 s, user 199.4 s, sys 12.2 s, max RSS 157024 KiB
+wx_ex3graded_gates	exit 0	wall 0.4 s, user 0.3 s, sys 0.0 s, max RSS 11100 KiB
+wx_ex3graded_mutants	exit 0	wall 158.9 s, user 143.5 s, sys 10.2 s, max RSS 156724 KiB
+wx_mg_lowering_gates	exit 0	wall 72.3 s, user 69.9 s, sys 0.7 s, max RSS 381336 KiB
+wx_mg_lowering_mutants	exit 0	wall 645.8 s, user 612.2 s, sys 12.7 s, max RSS 381404 KiB
+wx_mg_pairs_gates	exit 0	wall 71.6 s, user 69.2 s, sys 0.8 s, max RSS 381392 KiB
+wx_mg_pairs_mutants	exit 0	wall 544.2 s, user 512.8 s, sys 11.0 s, max RSS 381444 KiB
+wx_m2large_gates	exit 0	wall 30.8 s, user 29.2 s, sys 0.3 s, max RSS 331428 KiB
+wx_m2large_mg	exit 0	wall 73.4 s, user 70.2 s, sys 0.7 s, max RSS 381372 KiB
+wx_m2large_mutants	exit 0	wall 337.1 s, user 308.7 s, sys 9.2 s, max RSS 332352 KiB
+wx_ex1fork_gates	exit 0	wall 48.9 s, user 47.4 s, sys 0.2 s, max RSS 30056 KiB
+wx_ex1fork_mutants	exit 0	wall 716.2 s, user 671.0 s, sys 14.3 s, max RSS 156772 KiB
+wx_ex1wide_gates	exit 0	wall 17.3 s, user 16.9 s, sys 0.1 s, max RSS 44288 KiB
+wx_ex1wide_mutants	exit 0	wall 937.7 s, user 893.5 s, sys 14.2 s, max RSS 156904 KiB
+wx_lsmotiv_gates	exit 0	wall 2.8 s, user 2.2 s, sys 0.1 s, max RSS 49504 KiB
+wx_lsmotiv_mutants	exit 0	wall 88.8 s, user 82.4 s, sys 2.7 s, max RSS 61152 KiB
+e2e_fresh	exit 0	wall 1343.0 s, user 1206.2 s, sys 60.6 s, max RSS 648840 KiB
+m0_bool_observe	exit 0	wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 9680 KiB
+m0_typeform_maps	exit 0	wall 0.5 s, user 0.1 s, sys 0.0 s, max RSS 15576 KiB
+m0_like	exit 0	wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 15956 KiB
+m0_body_maps	exit 0	wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 17492 KiB
+m0_cases_logic	exit 0	wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 14092 KiB
+m0_gap_g	exit 0	wall 70.7 s, user 68.8 s, sys 0.8 s, max RSS 381416 KiB
+families	exit 0	wall 80.6 s, user 64.2 s, sys 13.8 s, max RSS 648904 KiB
+stoch_reach	exit 0	wall 0.1 s, user 0.0 s, sys 0.1 s, max RSS 9516 KiB
+families_mutants	exit 0	wall 70.3 s, user 62.3 s, sys 4.7 s, max RSS 156812 KiB
+differential	exit 0	wall 56.9 s, user 52.8 s, sys 2.1 s, max RSS 50200 KiB
+natarith	exit 0	wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 11916 KiB
+natarith_mutants	exit 0	wall 343.9 s, user 310.5 s, sys 22.4 s, max RSS 157128 KiB
+laws	exit 0	wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 10748 KiB
+laws_mutants	exit 0	wall 199.2 s, user 177.1 s, sys 12.8 s, max RSS 156960 KiB
+maprules	exit 0	wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 9444 KiB
+maprules_mutants	exit 0	wall 303.4 s, user 620.8 s, sys 42.7 s, max RSS 157260 KiB
+engine_limits	exit 0	wall 0.3 s, user 0.1 s, sys 0.0 s, max RSS 9880 KiB
+monitors	exit 0	wall 75.2 s, user 71.8 s, sys 0.7 s, max RSS 381320 KiB
+monitors_mutants	exit 0	wall 1805.5 s, user 1657.8 s, sys 38.5 s, max RSS 381544 KiB

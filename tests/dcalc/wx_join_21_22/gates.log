@@ -1,0 +1,12 @@
+head 7569340038f767d83c84bb6be28dfe0aea75edf1 start 2026-12-24T19:05:59Z
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+rc lsmotiv 0 19:06:03 | wx_lsmotiv gates: PASS (0 failed)
+rc ex1fork 0 19:07:01 | ex1fork: 0 failures
+rc ex1wide 0 19:07:21 | ex1wide: 0 failures
+rc e2e_fresh 0 19:35:55 | e2e_fresh: PASS (0 of 18 committed files stale)
+rc lsmotiv_mut 0 19:39:26 | run_lsmotiv_mutants: PASS
+rc ex1fork_mut 0 20:00:18 | ex1fork_mutants: 0 failures
+rc ex1wide_mut 0 20:19:25 | ex1wide_mutants: 0 failures
+rc until 0 20:40:41 | wx-residue until gates: PASS (0 failed)
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+GATESDONE

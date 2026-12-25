@@ -1,0 +1,21 @@
+waiting since 2026-12-24T23:35:26Z
+submodule cetta at 4c285a97fd8c60e3c3fccd5ccd3b3e5e0ebccb4c
+start 2026-12-25T04:16:51Z head 65ec306bb7e3ae2633cd55b92b520a4faa66ec66
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+== cetta_smoke
+cetta build cache: MISS (no cached build): rebuilding, key caf8bef48e18d78e0b8146b3c5cb8864e77f923bd6cb7cd9669433de6cd6cac2
+PASS tests/dcalc/cetta/graded.metta
+PASS tests/dcalc/cetta/held.metta
+PASS tests/dcalc/cetta/smoke.metta
+PASS tests/dcalc/cetta/surface.metta
+resource cetta_smoke: exit 0, wall 580.1 s, user 470.4 s, sys 37.5 s, max RSS 440408 KiB
+== m5_weakbarbed
+weakbarbed_record: 15 rows recorded (0 errors); depth recorded as ScriptCostBudget, never a horizon
+resource m5_weakbarbed: exit 0, wall 1.6 s, user 0.8 s, sys 0.3 s, max RSS 11692 KiB
+== m5_gates
+m5_gates: PASS
+resource m5_gates: exit 0, wall 5.6 s, user 3.6 s, sys 1.2 s, max RSS 43324 KiB
+rerun rc=0
+end 2026-12-25T04:26:39Z head 65ec306bb7e3ae2633cd55b92b520a4faa66ec66
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+RERUNDONE
