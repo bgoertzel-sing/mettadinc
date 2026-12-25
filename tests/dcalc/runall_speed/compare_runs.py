@@ -3,7 +3,8 @@
 Usage: compare_runs.py OLD_LOG OLD_BUILD NEW_LOG NEW_BUILD
   *_LOG   the run's stdout (the `resource NAME: exit ...` lines and the final `dcalc-run-all: PASS|FAIL`)
   *_BUILD the run's build/ directory (or a copy): NAME.out per section, dcalc-resources.tsv
-Checks, per section: present in both runs, same exit, same number of PASS lines, same number of FAIL lines, and for
+Checks, per section: present in both runs, same exit, same number of PASS lines, same number of FAIL lines (from
+build/NAME.out, or from the section's block in the run log when it writes no .out file), and for
 mutant sections the same set of `mutant <name>` rows reported caught (PASS).  Prints a table and the wall/CPU totals.
 Exit 0 iff every section matches and both runs say the same final word."""
 import os, re, sys
@@ -11,14 +12,17 @@ RES = re.compile(r'^resource (\S+): exit (-?\d+), wall ([\d.]+) s, user ([\d.]+)
 MUT = re.compile(r'^PASS\s+(?:mutant\s+)?(\S+?)(?::| \(|\s)')
 
 def load(log, build):
-    secs, final = {}, None
+    secs, final, block, cur = {}, None, {}, None
     for l in open(log, errors='replace'):
+        if l.startswith('== '): cur = l[3:].split()[0] if l[3:].split() else None
+        elif cur: block.setdefault(cur, []).append(l.rstrip('\n'))
         m = RES.match(l)
         if m: secs[m.group(1)] = dict(exit=int(m.group(2)), wall=float(m.group(3)), cpu=float(m.group(4)) + float(m.group(5)), rss=int(m.group(6)))
         if l.startswith('dcalc-run-all: '): final = l.split(':', 1)[1].strip()
     for n, s in secs.items():
         f = os.path.join(build, n + '.out'); txt = open(f, errors='replace').read() if os.path.exists(f) else ''
         lines = txt.splitlines(); s['has_out'] = os.path.exists(f)
+        if not s['has_out']: lines = block.get(n, [])   # section without a build/NAME.out: its PASS/FAIL lines are in the run log
         s['pass'] = sum(l.startswith('PASS') for l in lines); s['fail'] = sum(l.startswith('FAIL') for l in lines)
         s['caught'] = sorted(l.split(':')[0] for l in lines if l.startswith('PASS') and 'mutant' in l) if n.endswith('_mutants') else []
     return secs, final
