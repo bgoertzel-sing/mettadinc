@@ -25,7 +25,8 @@ def scratch(case):
         if m and m.group(1) == 'wx_until_gates': out.append(l.replace('wx_until_gates', 'until_repeat'))
     assert sum('until_repeat' in l for l in out) == 1; open(f, 'w').write(''.join(out)); return d
 def go(case, d):
-    env = dict(os.environ, DCALC_UNTIL_NODOCS='1'); env.setdefault('DCALC_PROOF_DIR', os.environ.get('TMPDIR', '/tmp')); env.pop('DCALC_RUNALL_OLD', None)
+    # DCALC_SKIP_CETTA: no CeTTa section is kept, and git archive leaves the cetta submodule empty (main's start check stops there)
+    env = dict(os.environ, DCALC_UNTIL_NODOCS='1', DCALC_SKIP_CETTA='1'); env.setdefault('DCALC_PROOF_DIR', os.environ.get('TMPDIR', '/tmp')); env.pop('DCALC_RUNALL_OLD', None)
     r = subprocess.run(['sh', 'tools/dcalc-run-all.sh'], cwd=d, env=env, capture_output=True, text=True)
     open(os.path.join(A, case + '.log'), 'w').write(r.stdout + r.stderr)
     ex = {m.group(1): int(m.group(2)) for m in re.finditer(r'^resource (\w+): exit (-?\d+)', r.stdout, re.M)}
