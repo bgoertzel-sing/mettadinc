@@ -4,3 +4,6 @@ from those runs' build directories (old: the old-way run of 65ec306b, where cett
 first try stopped at rc 2, so dcalc-resources.tsv has two cetta_smoke rows; new: the new-way run of 6f204e9).
 compare_runs.py reads them to compare the caught mutant names of wx_sym, wx_dproc, wx_bvtable and wx_small
 (review gap 1); canary_names.sh removes or renames one name in a copy and checks that compare_runs says DIFFERENT.
+short_run1_uncommitted.log and short_run2_committed.log: two short new-way runs of fe0334f with only the sections build,
+test_boundaries, qrat, natarith_mutants, laws, laws_mutants and resources kept in the script. In run 1 that trimmed script was
+not committed; in run 2 it was committed in a scratch worktree (c17cfb0, not part of any branch).
