@@ -1,0 +1,96 @@
+H13 release 1: Unsupported                                             PASS  Unsupported
+H14 release 1: Unsupported                                             PASS  Unsupported
+Y01 release 1: Unsupported                                             PASS  Unsupported
+Y02 release 1: Unsupported                                             PASS  Unsupported
+Y03 release 1: Unsupported                                             PASS  Unsupported
+Y04 release 1: Unsupported                                             PASS  Unsupported
+D01 release 1: Unsupported                                             PASS  Unsupported
+D02 release 1: Unsupported                                             PASS  Unsupported
+D03 release 1: Unsupported                                             PASS  Unsupported
+D04 release 1: Unsupported                                             PASS  Unsupported
+H13 (CheckSimulation Empty) Checked                                    PASS  Checked
+H14 (CheckSafety Abstract (Never (Shows flag Unknown                   PASS  Unknown
+Y01 (InduceExact StageQuotient) Refuted                                PASS  Refuted
+Y02 (CheckSimulation StageSim) Checked                                 PASS  Checked
+Y03 Safe Checked                                                       PASS  Checked
+Y04 Lockout Unknown                                                    PASS  Unknown
+D01 (Outcomes Shared (From Start) (After (Do Checked                   PASS  Checked
+D02 (Outcomes Fresh (From Start) (After (Do  Checked                   PASS  Checked
+D03 (OutcomeProbability Shared (From Start)  Checked                   PASS  Checked
+D04 (OutcomeProbability Fresh (From Start) ( Checked                   PASS  Checked
+H13 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+Y01 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+Y02 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+Y03 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+D01 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+D02 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+D03 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+D04 assurance M5-NondeterministicReplay, Replayed True                 PASS  
+neg 1: result bag as a law without a scheduler -> InvalidInput         PASS  InvalidInput
+neg 2: liveness through a simulation -> Unsupported                    PASS  Unsupported
+neg 2: existential through a simulation -> Unsupported                 PASS  Unsupported
+neg 3: relation missing one matching move -> Refuted with that move    PASS  Refuted
+neg 4: simulation missing an initial state is never Checked (H14)      PASS  Unknown
+neg 5: safety along a simulation whose target is not the request target -> InvalidInput PASS  InvalidInput
+neg 6: script depth passed as a horizon (neg6_horizon_sim) -> InvalidInput PASS  InvalidInput
+neg 6: script depth passed as a horizon (neg6_depth_sim) -> InvalidInput PASS  InvalidInput
+neg 6: script depth passed as a horizon (neg6_horizon_safety) -> InvalidInput PASS  InvalidInput
+neg 6: recorded script verdicts carry Horizon None, Oracle False       PASS  15 rows
+review 2 F2: (Matching Stutter) CheckSimulation -> Unsupported         PASS  Unsupported
+review 2 F2: (Matching Stutter) CheckSafety -> Unsupported             PASS  Unsupported
+review 2 F2: declared Order -> Unsupported                             PASS  Unsupported
+review 2 F2: explicit (Matching Lockstep) -> Checked as before         PASS  Checked
+review 2 F1: observer disagreement -> Refuted with ObserverMismatch    PASS  Refuted
+review 2 F1: ReachWithin Admin 1 (Admin is 2 steps away) -> Checked SafetyTransfer PASS  Checked
+review 2 F1: ReachWithin Auth 1 -> Refuted with a ConcreteCounterexample PASS  Refuted
+review 2 F1: Shows stage Admin -> Refuted with a ConcreteCounterexample PASS  Refuted
+F1: independent replay of every Replayed True row (replay_m5.py)       PASS  replay_m5: 56 rows, 0 not accepted -> PASS
+F1 canary: wrong matching move is rejected                             PASS  replay_m5: 3 rows, 1 not accepted -> FAIL
+F1 canary: dropped Reachable state is rejected                         PASS  replay_m5: 3 rows, 1 not accepted -> FAIL
+F1 canary: wrong exactness codes is rejected                           PASS  replay_m5: 3 rows, 1 not accepted -> FAIL
+review 2 F1 canary: ObserverMismatch on an unrelated pair is rejected  PASS  replay_m5: 3 rows, 1 not accepted -> FAIL
+review 2 F1 canary: ConcreteCounterexample path that misses the property is rejected PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+review 2 F1 canary: ReachWithin bound that the target does reach is rejected PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5-rest smoke bis_smoke release: 10 statuses                           PASS  (10, 10)
+m5-rest smoke bis_smoke beyond: 10 statuses                            PASS  (10, 10)
+m5-rest smoke bis_smoke replay                                         PASS  replay_m5: 7 rows, 0 not accepted -> PASS
+m5-rest smoke h_smoke release: 8 statuses                              PASS  (8, 8)
+m5-rest smoke h_smoke beyond: 8 statuses                               PASS  (8, 8)
+m5-rest smoke h_smoke replay                                           PASS  replay_m5: 7 rows, 0 not accepted -> PASS
+m5-rest smoke mt_smoke release: 7 statuses                             PASS  (7, 7)
+m5-rest smoke mt_smoke beyond: 7 statuses                              PASS  (7, 7)
+m5-rest smoke mt_smoke replay                                          PASS  replay_m5: 4 rows, 0 not accepted -> PASS
+m5-rest smoke rd_badact release: 2 statuses                            PASS  (2, 2)
+m5-rest smoke rd_badact beyond: 2 statuses                             PASS  (2, 2)
+m5-rest smoke rd_badact: no row claims Replayed True                   PASS  nothing to replay
+m5-rest smoke rd_badmode release: 2 statuses                           PASS  (2, 2)
+m5-rest smoke rd_badmode beyond: 2 statuses                            PASS  (2, 2)
+m5-rest smoke rd_badmode: no row claims Replayed True                  PASS  nothing to replay
+m5-rest smoke rd_dup release: 2 statuses                               PASS  (2, 2)
+m5-rest smoke rd_dup beyond: 2 statuses                                PASS  (2, 2)
+m5-rest smoke rd_dup: no row claims Replayed True                      PASS  nothing to replay
+m5-rest smoke rd_ok release: 2 statuses                                PASS  (2, 2)
+m5-rest smoke rd_ok beyond: 2 statuses                                 PASS  (2, 2)
+m5-rest smoke rd_ok replay                                             PASS  replay_m5: 2 rows, 0 not accepted -> PASS
+m5-rest smoke rf_smoke release: 7 statuses                             PASS  (7, 7)
+m5-rest smoke rf_smoke beyond: 7 statuses                              PASS  (7, 7)
+m5-rest smoke rf_smoke replay                                          PASS  replay_m5: 4 rows, 0 not accepted -> PASS
+m5-rest budget canary untampered replays                               PASS  replay_m5: 4 rows, 0 not accepted -> PASS
+m5-rest canary: F3 budget-stopped Refuted with Within raised to 3/4 is rejected PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5-rest canary: F4 budget-stopped Checked with Within lowered to 1/8 is rejected PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5-rest canary: F4 budget-stopped Checked with Upper lowered to 0 is rejected PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5-rest random bis_random seed 11 N 20                                 PASS  bis_random: 20 ok, 0 bad, 17 refuted rows, 23 checked rows -> PASS
+m5-rest random h_random seed 11 N 20                                   PASS  h_random: 20 ok, 0 bad, statuses [('Checked', 59), ('Refuted', 15), ('
+m5-rest random mt_random seed 11 N 20                                  PASS  mt_random: 20 ok, 0 bad, 24 refuted rows, 16 checked rows -> PASS
+m5-rest random rf_random seed 11 N 20                                  PASS  rf_random: 20 ok, 0 bad, statuses [('Checked', 53), ('Unknown', 7)] ->
+m5-rest random cs_random seed 11 N 20                                  PASS  cs_random: 20 ok, 0 bad, statuses [('Checked', 30), ('Refuted', 44), (
+m5-rest F1 cegar statuses (Unknown default, Unknown k=0, Checked k=3/10, Refuted Locked 5, Checked Safe) PASS  ['Unknown', 'Unknown', 'Checked', 'Checked', 'Refuted', 'Che
+m5-rest F1 cegar release mode: all Unsupported                         PASS  
+m5-rest F1 cegar untampered replays                                    PASS  replay_m5: 4 rows, 0 not accepted -> PASS
+m5-rest F1 canary: CegarQuotient with blocks S2 and Locked merged is rejected PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5-rest F1 canary: CegarQuotient with Rounds lowered is rejected       PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5-rest F1 canary: refinement counterexample with its last step dropped is rejected PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5-rest review2 F1 EnterFrom multi-image: all Checked (no budget, Unrollings 5, Unrollings 0) PASS  ['Checked', 'Checked', 'Checked', 'Checked']
+m5-rest review2 F1 EnterFrom multi-image replays                       PASS  replay_m5: 4 rows, 0 not accepted -> PASS
+m5-rest review2 F1 canary: forged multi-image Refuted is rejected      PASS  replay_m5: 4 rows, 1 not accepted -> FAIL
+m5_gates: PASS

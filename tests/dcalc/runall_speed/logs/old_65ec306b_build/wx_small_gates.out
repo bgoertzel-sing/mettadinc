@@ -1,0 +1,37 @@
+PASS  beyond: exit 0 and 12 results
+PASS  beyond: (InduceApprox R) Checked
+PASS  beyond: (InduceApprox RN) Checked
+PASS  beyond: (InduceApprox M) InvalidInput (M is a Machine, expected Representation)
+PASS  beyond: (InduceApprox Rf) InvalidInput (Rf is a derivation of type Refinement, expected Representati)
+PASS  beyond: (InduceApprox enc) InvalidInput (enc is a Map, expected Representation)
+PASS  beyond: (InduceApprox NoSuch) InvalidInput (undeclared name NoSuch (expected Representation))
+PASS  beyond: (InduceApprox (Output Rf Representation)) Checked
+PASS  beyond: (InduceExact (Output Rf Representation)) Checked
+PASS  beyond: Ind Checked
+PASS  beyond: (InduceExact (Output Ind Representation)) InvalidInput (result ExactAbstraction has no field Representation)
+PASS  beyond: (InduceApprox (Output Ind Representation)) InvalidInput (result ExactAbstraction has no field Representation)
+PASS  beyond: (InduceExact (Output NoSuch Representation)) InvalidInput (Output from NoSuch, which is not a derivation)
+PASS  beyond: small_bvwidth exit 0 and 4 results
+PASS  beyond: small_bvwidth SwCasesWidth InvalidInput (Map f: Cases row 0 on #b0000: (BitOr a b): operands of width)
+PASS  beyond: small_bvwidth SwBodyEq InvalidInput (Map f: Body on #b0000: (Eq a b): BitVector operands of width)
+PASS  beyond: small_bvwidth SwCasesEq InvalidInput (Map f: Cases row 0 on #b0000: (Eq a b): BitVector operands o)
+PASS  beyond: small_bvwidth SwCrispCasesWidth InvalidInput (Map f: Cases row 0 on #b0000: (BitOr a b): operands of width)
+PASS  release: exit 0 and 12 results
+PASS  release: (InduceApprox R) Unsupported (a bare Representation name (R) is not evaluated; only (Outpu)
+PASS  release: (InduceApprox RN) Unsupported (a bare Representation name (RN) is not evaluated; only (Outp)
+PASS  release: (InduceApprox M) InvalidInput (M is a Machine, expected Representation)
+PASS  release: (InduceApprox Rf) InvalidInput (Rf is a derivation of type Refinement, expected Representati)
+PASS  release: (InduceApprox enc) InvalidInput (enc is a Map, expected Representation)
+PASS  release: (InduceApprox NoSuch) InvalidInput (undeclared name NoSuch (expected Representation))
+PASS  release: (InduceApprox (Output Rf Representation)) Checked
+PASS  release: (InduceExact (Output Rf Representation)) Unsupported (the (Output D Representation) form is evaluated only on a (U)
+PASS  release: Ind Unsupported (the (Output D Representation) form is evaluated only on a (U)
+PASS  release: (InduceExact (Output Ind Representation)) InvalidInput (result ExactAbstraction has no field Representation)
+PASS  release: (InduceApprox (Output Ind Representation)) InvalidInput (result ExactAbstraction has no field Representation)
+PASS  release: (InduceExact (Output NoSuch Representation)) InvalidInput (Output from NoSuch, which is not a derivation)
+PASS  release: small_bvwidth exit 0 and 4 results
+PASS  release: small_bvwidth SwCasesWidth Unsupported (library Contracts is outside the first release)
+PASS  release: small_bvwidth SwBodyEq Unsupported (library Contracts is outside the first release)
+PASS  release: small_bvwidth SwCasesEq Unsupported (library Contracts is outside the first release)
+PASS  release: small_bvwidth SwCrispCasesWidth Unsupported (library Contracts is outside the first release)
+run_small_gates: PASS (0 failed)

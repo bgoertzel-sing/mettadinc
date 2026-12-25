@@ -1,0 +1,34 @@
+PASS  values (--beyond-release): dcalc exit 0, 7 requests
+PASS  Values (--beyond-release): RLT Checked
+PASS  Values (--beyond-release): RLE Checked
+PASS  Values (--beyond-release): RMN Checked
+PASS  Values (--beyond-release): RMX Checked
+PASS  Values (--beyond-release): RDZ InvalidInput naming "RationalArith: (Div 1 0) divides by zero, which has no value"
+PASS  Values (--beyond-release): RZD InvalidInput naming "RationalArith: (Rat 1 0) has denominator zero, so it is no rational"
+PASS  Values (--beyond-release): RNO (no Use RationalArith) not Checked
+PASS  values (release): dcalc exit 0, 7 requests
+PASS  Values (release): RLT Unsupported: library RationalArith is outside the first release
+PASS  Values (release): RLE Unsupported: library RationalArith is outside the first release
+PASS  Values (release): RMN Unsupported: library RationalArith is outside the first release
+PASS  Values (release): RMX Unsupported: library RationalArith is outside the first release
+PASS  Values (release): RDZ Unsupported: library RationalArith is outside the first release
+PASS  Values (release): RZD Unsupported: library RationalArith is outside the first release
+PASS  Values (release): RNO (no Use RationalArith) not Checked
+PASS  Agree: RationalArith in admit.c M4_LIBS
+PASS  Agree: every M4_LIBS library is a library of registry/mettadinc_registry.json
+PASS  Agree: registry/mettadinc_registry.json RationalArith primitives = Le Lt Min Max (doc05 l.2914)
+PASS  Agree: RationalArith not in registry/mettadinc_registry.json first_release (release 1 unchanged)
+PASS  Agree: every M4_LIBS library is a library of registry/beyond/mettadinc_registry_beyond.json
+PASS  Agree: registry/beyond/mettadinc_registry_beyond.json RationalArith primitives = Le Lt Min Max (doc05 l.2914)
+PASS  Agree: RationalArith not in registry/beyond/mettadinc_registry_beyond.json first_release (release 1 unchanged)
+PASS  Agree: generated registry_gen.c carries the RationalArith library
+PASS  Agree: generated registry_beyond_gen.c carries the RationalArith library
+PASS  ls (--beyond-release): row 21 LiveArbitration not Checked
+PASS  ls (--beyond-release): row 22 LiveArbitration not Checked
+PASS  ls (--beyond-release): row 23 LiveArbitration not Checked
+PASS  ls (--beyond-release): row 24 LiveArbitration not Checked
+PASS  ls (release): row 21 LiveArbitration not Checked, reason unchanged
+PASS  ls (release): row 22 LiveArbitration not Checked, reason unchanged
+PASS  ls (release): row 23 LiveArbitration not Checked, reason unchanged
+PASS  ls (release): row 24 LiveArbitration not Checked, reason unchanged
+run_ratarith: PASS

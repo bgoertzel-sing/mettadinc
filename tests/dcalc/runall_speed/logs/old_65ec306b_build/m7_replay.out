@@ -1,0 +1,11 @@
+availability: replay_m7: 2 rows, 0 not accepted -> PASS
+neural_audit: replay_m7: 6 rows, 0 not accepted -> PASS
+arithmetic_probes: replay_m7: 4 rows, 0 not accepted -> PASS
+patterns: replay_m7: 2 rows, 0 not accepted -> PASS
+snapshot_receipts: replay_m7_snapshot: 1 rows, 0 not accepted -> PASS
+forty_bits: replay_m7_f07 -> PASS
+hyperseed_methods (M01, cross-file): replay_m7_m01 -> PASS
+hyperseed_nonsingleton (M01, 2-block repair): replay_m7_m01 -> PASS
+complete_hive_nested (nested Output hive): replay_m6: 2 rows, 0 not accepted -> PASS
+nested_complete (nested Output hive): replay_m6: 1 rows, 0 not accepted -> PASS
+m7_replay: PASS

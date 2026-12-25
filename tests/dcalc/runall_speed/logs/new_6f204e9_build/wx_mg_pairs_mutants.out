@@ -1,0 +1,7 @@
+PASS  control (unpatched copy): run_mg_pairs PASS (exit 0)
+PASS  mutant predicate_ignored: caught by run_mg_pairs (exit 1, 2 FAIL lines; named ['FAIL Diag', 'FAIL NoneTrue'])
+PASS  mutant predicate_negated: caught by run_mg_pairs (exit 1, 6 FAIL lines; named ['FAIL Diag', 'FAIL AllTrue', 'FAIL NoneTrue'])
+PASS  mutant bound_ge: caught by run_mg_pairs (exit 1, 7 FAIL lines; named ['FAIL Diag'])
+PASS  mutant eta_plus_one_step: caught by run_mg_pairs (exit 1, 1 FAIL lines; named ['FAIL'])
+PASS  mutant release_admits_forms: caught by run_mg_pairs (exit 1, 1 FAIL lines; named ['FAIL release'])
+PASS  mg_pairs mutants: 0 failing

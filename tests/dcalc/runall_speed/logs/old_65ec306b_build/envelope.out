@@ -1,0 +1,10 @@
+PASS real (MeasureNow Full) replays
+PASS real (MeasureNow Kept) replays
+PASS real (CheckUpdates Full (Within 0)) replays
+PASS real (CheckAbstractionMap Same) replays
+PASS real (CheckUpdates Split (Within 0)) replays
+PASS real (Then (Output DS Value) (Output DB Value)) replays
+PASS real (CheckUpdates Kept (Within 0)) replays
+PASS real (CheckNow Full (Within 0)) replays
+PASS real (CheckNow Kept (Within 0)) replays
+envelope: 3740 forgeries checked (3416 combinations, 72 transplants), PASS

@@ -1,0 +1,12 @@
+PASS  control (unpatched copy): run_ex1fork exit 0
+PASS  mutant branches_swapped: exit 1, 1 FAIL lines, needs ['FAIL canary LeftRight']
+PASS  mutant branch_dropped: exit 1, 9 FAIL lines, needs ['FAIL canary']
+PASS  mutant product_bound_up: exit 1, 1 FAIL lines, needs ['FAIL canary OverP']
+PASS  mutant product_bound_down: exit 1, 9 FAIL lines, needs ['FAIL canary Swap', 'FAIL doc03']
+PASS  mutant wide_bound_up: exit 1, 1 FAIL lines, needs ['FAIL canary Past']
+PASS  mutant wide_bound_down: exit 1, 1 FAIL lines, needs ['FAIL canary AtBad']
+PASS  mutant memo_key_wrong: exit 1, 5 FAIL lines, needs ['FAIL']
+PASS  mutant image_audit_skips_diagonal: exit 1, 6 FAIL lines, needs ['FAIL canary DropRight', 'FAIL doc03 ex1 54']
+PASS  mutant image_audit_skips_off_diagonal: exit 1, 2 FAIL lines, needs ['FAIL small SameHalf', 'FAIL small SameTrivial']
+PASS  mutant release_admits: exit 1, 2 FAIL lines, needs ['FAIL release']
+ex1fork_mutants: 0 failures

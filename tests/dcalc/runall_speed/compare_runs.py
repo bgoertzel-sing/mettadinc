@@ -5,7 +5,9 @@ Usage: compare_runs.py OLD_LOG OLD_BUILD NEW_LOG NEW_BUILD
   *_BUILD the run's build/ directory (or a copy): NAME.out per section, dcalc-resources.tsv
 Checks, per section: present in both runs, same exit, same number of PASS lines, same number of FAIL lines (from
 build/NAME.out, or from the section's block in the run log when it writes no .out file), and for
-mutant sections the same set of `mutant <name>` rows reported caught (PASS).  Prints a table and the wall/CPU totals.
+mutant sections the same set of `mutant <name>` rows reported caught (PASS); a mutant section with no such row (wx_sym,
+wx_dproc, wx_bvtable, wx_small: `PASS  m3 caught by the gates`) compares the names of its PASS rows instead.
+Prints a table and the wall/CPU totals.
 Exit 0 iff every section matches and both runs say the same final word."""
 import os, re, sys
 RES = re.compile(r'^resource (\S+): exit (-?\d+), wall ([\d.]+) s, user ([\d.]+) s, sys ([\d.]+) s, max RSS (\d+) KiB')
@@ -25,6 +27,8 @@ def load(log, build):
         if not s['has_out']: lines = block.get(n, [])   # section without a build/NAME.out: its PASS/FAIL lines are in the run log
         s['pass'] = sum(l.startswith('PASS') for l in lines); s['fail'] = sum(l.startswith('FAIL') for l in lines)
         s['caught'] = sorted(l.split(':')[0] for l in lines if l.startswith('PASS') and 'mutant' in l) if n.endswith('_mutants') else []
+        if n.endswith('_mutants') and not s['caught']:   # review gap 1: wx_sym/wx_dproc/wx_bvtable/wx_small write `PASS  m3 caught by the gates`
+            s['caught'] = sorted(m.group(1) for m in map(MUT.match, lines) if m)   # or `PASS  m3: N gate FAILs`, no word "mutant"
     return secs, final
 
 def main(a):

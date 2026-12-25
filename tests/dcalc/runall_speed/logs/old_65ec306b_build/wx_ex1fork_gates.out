@@ -1,0 +1,22 @@
+ok   canary rc=0 lines=9
+ok   canary Swap Checked pairs=244140625 witness=None
+ok   canary DropRight Refuted pairs=None witness=(Tuple #b000000 #b000000 #b000001)
+ok   canary DropLeft Refuted pairs=None witness=(Tuple #b000000 #b000001 #b000000)
+ok   canary LeftRight Refuted pairs=None witness=(Tuple #b000000 #b000000 #b000001)
+ok   canary FlatOk Checked pairs=16777216 witness=None
+ok   canary PlusBad Refuted pairs=None witness=(Tuple #b000000 #b000000 #b000001)
+ok   canary AtBad Refuted pairs=None witness=(Tuple #b000000 #b000000 #b000001)
+ok   canary Past Unsupported pairs=None witness=None
+ok   canary OverP Unsupported pairs=None witness=None
+ok   release: canary all Unsupported, is outside the first release
+ok   small rc=0 lines=5
+ok   small SameDiscrete ('Checked', '16', None, None) (expected ('Checked', '16', None, None))
+ok   small SameHalf ('Refuted', None, '0', '3') (expected ('Refuted', None, '0', '3'))
+ok   small SameTrivial ('Refuted', None, '0', '3') (expected ('Refuted', None, '0', '3'))
+ok   small ConstTrivial ('Checked', '16', None, None) (expected ('Checked', '16', None, None))
+ok   small DiagTrivial ('Refuted', None, '0', '3') (expected ('Refuted', None, '0', '3'))
+ok   doc03 rc=0 lines=2
+ok   doc03 ex1 54 Refuted (doc03 Refuted) witness (Tuple #b000000 #b000001 #b000001) gap 2/15
+ok   doc03 ex1 55 Checked (doc03 Checked) 4096 elements
+ok   release: doc03 54, 55 Unsupported, is outside the first release
+ex1fork: 0 failures

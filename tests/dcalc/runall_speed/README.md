@@ -36,7 +36,7 @@ and `build/negative-table.md`, which no other section reads.
 
 - `test_cache.py` (A4, U2): another binary, compiler, flag, header, module, bundle file, argument or backend file never gets an old entry.
 - `test_sched.py`: queued failures, dead lanes and no memory all fail the run; the longest queued section starts first.
-- `test_oldway.sh` (A7): with `DCALC_RUNALL_OLD=1` the script issues the same calls, in the same order, as the script at ece0188.
+- `test_oldway.sh` (A7): with `DCALC_RUNALL_OLD=1` the script issues the same calls, in the same order, as the script on main before the rebase merge (ebcdaee; was ece0188 before the rebase).
 - `run_a3.py` (A3): a broken engine and a surviving mutant fail the new run-all in queued and cached sections.
 - `compare_runs.py OLD_LOG OLD_BUILD NEW_LOG NEW_BUILD` (Do 3); `section_table.py` and `SECTIONS.md` (Do 1).
 

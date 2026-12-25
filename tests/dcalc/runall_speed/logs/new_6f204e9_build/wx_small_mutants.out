@@ -1,0 +1,16 @@
+PASS  control gates pass
+PASS  bare_nonrep_accepted caught by the gates
+      gates rc 1; first FAIL: ['FAIL  beyond: (InduceApprox M) InvalidInput (M is a Machine, expected Representation)  :: SmallInduce (InduceApprox M) Checked SmallInduce (InduceApprox M) => (Result (Status Checked) (Claim (InduceApprox M) (Equality Literal)) (Binding (Module SmallInduce) (Digest "bb18d22bb2803509af755cf16d47aadd7b6449633bbf38ca5bcf4977d39d1868") (Subject (Representation M) (Machine M)) (Source M) (Target ?) (Interface (Tolerance Exact)))']
+PASS  wrong_carrier caught by the gates
+      gates rc 1; first FAIL: ['FAIL  beyond: (InduceApprox R) Checked  :: SmallInduce (InduceApprox R) Checked SmallInduce (InduceApprox R) => (Result (Status Checked) (Claim (InduceApprox R) (Equality Literal)) (Binding (Module SmallInduce) (Digest "bb18d22bb2803509af755cf16d47aadd7b6449633bbf38ca5bcf4977d39d1868") (Subject (Representation R) (Machine N)) (Source N) (Target ?) (Interface (Tolerance Exact)))']
+PASS  output_induced_accepted caught by the gates
+      gates rc 1; first FAIL: ['FAIL  beyond: (InduceExact (Output Ind Representation)) InvalidInput (result ExactAbstraction has no field Representation)  :: SmallInduce (InduceExact (Output Ind Representation)) InvalidInput small_induce.metta:31:35: small_induce.metta:run (InduceExact (Output Ind Representation): (Output Ind Representation) has type (null), expected Representation']
+PASS  bare_answered_in_release caught by the gates
+      gates rc 1; first FAIL: ['FAIL  release: (InduceApprox R) Unsupported (a bare Representation name (R) is not evaluated; only (Outpu)  :: SmallInduce (InduceApprox R) Checked SmallInduce (InduceApprox R) => (Result (Status Checked) (Claim (InduceApprox R) (Equality Literal)) (Binding (Module SmallInduce) (Digest "bb18d22bb2803509af755cf16d47aadd7b6449633bbf38ca5bcf4977d39d1868") (Subject (Representation R) (Machine M)) (Source M) (Target ?) (Interface (Tolerance Exact)))']
+PASS  output_needs_hyperseed caught by the gates
+      gates rc 1; first FAIL: ['FAIL  beyond: (InduceExact (Output Rf Representation)) Checked  :: SmallInduce (InduceExact (Output Rf Representation)) Unsupported InduceExact: the (Output D Representation) form is evaluated only on a (Use Hyperseed) module (M7); libraries: Core']
+PASS  cases_row_reason_dropped caught by the gates
+      gates rc 1; first FAIL: ['FAIL  beyond: small_bvwidth SwCasesWidth InvalidInput (Map f: Cases row 0 on #b0000: (BitOr a b): operands of width)  :: SwCasesWidth (CheckImplementation i (Gra InvalidInput Map f: Cases row 0 on #b0000: ']
+PASS  body_eq_reason_dropped caught by the gates
+      gates rc 1; first FAIL: ['FAIL  beyond: small_bvwidth SwBodyEq InvalidInput (Map f: Body on #b0000: (Eq a b): BitVector operands of width)  :: SwBodyEq (CheckImplementation i (Grade 1 InvalidInput Map f: Body has no value on #b0000, so the map is not total on carrier W']
+run_small_mutants: 8 cases (1 control + 7 mutants): PASS

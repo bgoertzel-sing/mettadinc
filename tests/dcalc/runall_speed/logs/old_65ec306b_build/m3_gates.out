@@ -1,0 +1,23 @@
+F01 (CheckNow KeepX0)                                          PASS  Checked
+F02 (CheckBehavioral KeepX0)                                   PASS  Refuted
+F03 ZeroQuotient                                               PASS  Checked
+F04 ParityQuotient                                             PASS  Checked
+F05 WholeCarrier                                               PASS  Refuted
+F06 OnReach                                                    PASS  Checked
+neg 1: adversarial zero-tail candidate refused on the full carrier PASS  
+neg 2: membership needs a reachability word (rep 7)            PASS  Refuted
+neg 3: proof log for a different formula never Checked         PASS  
+neg 3b: with sha pins set, a different solver binary is refused PASS  
+neg 4: CNF from another generator version refused by replay    PASS  replay rc good 0 / forged 1
+neg 4b: solver reporting another version never Checked         PASS  Conditional Conditional Conditional Conditional Refuted Refuted Unsupported Unsupported Unsupported
+neg 4c: forged sizes/proofs/successors/tests refused by replay PASS  dropproof=1 size=1 succ=1 tests=1
+neg 5: restored-bug source mutation changes OnReach verdict    PASS  Refuted
+neg 5: access policy as corrected: NoBreach, ClerksOnlyProved  PASS  Checked Checked
+neg 5: mutation M1 (approver reads auditor session) refutes NoBreach PASS  Refuted
+neg 5: mutation M2 (revoking clerk keeps approver) refutes ClerksOnlyProved PASS  Refuted Checked
+neg 6: solver/DD verdict without replayed proof never Checked  PASS  Conditional Conditional Conditional Conditional Refuted Refuted Unsupported Unsupported Unsupported
+neg 8: four-class encoding refuted, behavioral defect 1        PASS  Refuted / Checked
+neg 7: 1e6-sample screen zeroes every tail bit; its encoding is refuted PASS  kept [0, 1]
+neg 9: cone of influence keeps all 40 bits                     PASS  
+neg 10-11: add x1 resumes == scratch; remove inject transports PASS  
+run_m3_gates: PASS

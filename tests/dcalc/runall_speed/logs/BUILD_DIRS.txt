@@ -1,0 +1,6 @@
+old_65ec306b_build/ and new_6f204e9_build/ (added in the rebase, 2026-12-25): the per-section outputs (build/*.out,
+dcalc-resources.tsv) of the two runs whose logs are old_65ec306b_runall.log and new_6f204e9_runall.log, copied unchanged
+from those runs' build directories (old: the old-way run of 65ec306b, where cetta_smoke was run a second time after the
+first try stopped at rc 2, so dcalc-resources.tsv has two cetta_smoke rows; new: the new-way run of 6f204e9).
+compare_runs.py reads them to compare the caught mutant names of wx_sym, wx_dproc, wx_bvtable and wx_small
+(review gap 1); canary_names.sh removes or renames one name in a copy and checks that compare_runs says DIFFERENT.

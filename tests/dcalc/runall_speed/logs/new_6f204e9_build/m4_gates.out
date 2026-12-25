@@ -1,0 +1,79 @@
+R1 default: all seven requests Unsupported                         PASS  Unsupported Unsupported Unsupported Unsupported Unsupported Unsupported Unsupported
+S01 Bisimulation                                                   PASS  Checked
+S02 TraceClasses                                                   PASS  Checked
+S03 Behavioral                                                     PASS  Refuted
+S04 (MeasureBehavioral MergeXY (Discount (Ra                       PASS  Checked
+S05 Trace                                                          PASS  Checked
+S06 Linear                                                         PASS  Checked
+S07 Positive                                                       PASS  Checked
+F2: S03 ModalTestWitness formula replays, |Left - Right| = 1/2     PASS  (Fraction(1, 2), Fraction(0, 1))
+F2: S04 ModalTestWitness formula replays at discount 9/10, gap 81/200 PASS  (Fraction(81, 200), Fraction(0, 1))
+F2: S03 Prefixpoint replays (marginals, D >= max(d0, E_theta D)), D(x,y) = 1/2 = test gap PASS  1/2
+F2: S04 Prefixpoint replays at 9/10, D(x,y) = 81/200 = test gap    PASS  81/200
+F2: S06 Realization (dimension 5) reproduces every word probability up to length 4 PASS  5
+neg 1: behavioral refutation uses ModalTestWitness, trace stays Checked PASS  Checked
+neg 2: positive interval lower bound = signed minimum              PASS  ('5', '5', '5')
+neg 5: negmass -> InvalidInput on every request                    PASS  InvalidInput
+neg 5: rowsum -> InvalidInput on every request                     PASS  InvalidInput
+neg 5: float -> InvalidInput on every request                      PASS  InvalidInput
+neg 5: dupkey -> InvalidInput on every request                     PASS  InvalidInput
+neg 8: trace answered (not Unsupported); bisimulation keeps 7 classes, not 6 PASS  
+V01 (CheckUpdates FitnessOnly)                                     PASS  Refuted
+V02 Repaired                                                       PASS  Checked
+V03 ControlledClasses                                              PASS  Checked
+V04 Discovery                                                      PASS  Checked
+R01 (CheckEqual (AverageModel Old (Under Fair)) (Ave               PASS  Checked
+R02 (AverageModel New (Under Skewed))                              PASS  Checked
+R03 (InduceExact Coarse)                                           PASS  Refuted
+R04 (OptimizePolicy New (Through Coarse) (Under Fair               PASS  Checked
+R05 (OptimizePolicy New (Under Fair))                              PASS  Checked
+R06 (EvaluatePolicy New (With Sensor) (Under Fair))                PASS  Checked
+O01 (MeasureTrace MergeX (Horizon (Steps 2)))                      PASS  Checked
+O02 (CheckTrace MergeX (Horizon (Steps 2)) (Within (               PASS  Checked
+O03 (CheckTrace MergeX (Horizon (Steps 2)) (Policies               PASS  Refuted
+O04 (MeasureTrace MergeX (Horizon (Steps 2)) (Polici               PASS  Checked
+U01 (MeasureBehavioral JoinXY)                                     PASS  Unknown
+U02 (MeasureBehavioral JoinXY (Horizon (Steps 3)))                 PASS  Checked
+U03 (CheckBehavioral JoinXY (Within (Rat 99 100)))                 PASS  Refuted
+U04 (MeasureBehavioral JoinXY (Discount (Rat 1 2)))                PASS  Checked
+R1 default: L01-L03 requests Unsupported                           PASS  Unsupported Unsupported Unsupported
+L01 LChecked                                                       PASS  Checked
+L02 KChecked                                                       PASS  Checked
+L03 LK                                                             PASS  Checked
+neg 3: L03 residual uses the norm factor (Rho 3/5, not 1/5)        PASS  Checked
+neg 9: no sampled-successor witness in any M4 answer               PASS  28 answers
+neg 10: O03 witness is PolicyTreeWitness, not WordWitness          PASS  Refuted
+F3: fixed-word refutation (Within 1/4) is TraceEventWitness, not WordWitness PASS  Refuted
+neg 11: U01 not Checked, no post-fixpoint certificate              PASS  Unknown
+F2: U04 Prefixpoint (upper) replays, D(x,y) = 1/3                  PASS  1/3
+F2: U04 DualPostfixpoint (lower) replays, D(x,y) = 1/3, bounds meet PASS  1/3
+F2: U02 LayeredPrefixpoint replays (4 layer kernels, couplings per layer), D_3(y,x) = 7/8 PASS  7/8
+R2-F1: U02 lower Test (depth-3 modal formula) replays, gap 7/8 = LayeredPrefixpoint D_3: bounds meet PASS  (Fraction(7, 8), Fraction(0, 1))
+R2-F1: U03 Refuted on a replayed Test, gap 127/128 > 99/100        PASS  (Fraction(127, 128), Fraction(0, 1))
+R2-F1: MergeXY Within 1/4 Refuted on a replayed Test, gap 1/2 > 1/4 PASS  (Fraction(1, 2), Fraction(0, 1))
+R2-F1: MergeXY Within 1/2 Checked on a replayed Prefixpoint, D(x,y) = 1/2 <= 1/2 PASS  1/2
+R2-F1: no unregistered DepthTestWitness / ExactFixpoint / DepthTest label in any answer PASS  
+R2-F2: S03 test is canonical: Pair x y, Left 1/2, Right 0          PASS  (Fraction(1, 2), Fraction(0, 1))
+R3-F1: MergeXY Horizon 2, default Within 0: Refuted on a replayed depth-2 Test, gap 1/2 PASS  (Fraction(1, 2), Fraction(0, 1))
+R3-F1: MergeXY Horizon 2, Within 1/4: Refuted, gap 1/2 > 1/4       PASS  (Fraction(1, 2), Fraction(0, 1))
+R3-F1: MergeXY Horizon 2, Within 1/2: Checked, D_2 = 1/2           PASS  Checked
+R3-F1: JoinXY Horizon 3, Within 1/2: Refuted, value 7/8 = replayed LayeredPrefixpoint D_3 = Test gap PASS  (Fraction(7, 8), Fraction(0, 1))
+R3-F1: JoinXY Horizon 3, Within 7/8: Checked, D_3 = 7/8            PASS  Checked
+R3-F2: JoinXY Discount 1/2, Within 1/3: Checked, Prefixpoint and DualPostfixpoint replay 1/3 PASS  (Fraction(1, 3), Fraction(1, 3))
+R3-F2: JoinXY Discount 1/2, Within 1/4: Refuted on a replayed Test, gap > 1/4 PASS  (Fraction(5, 16), Fraction(0, 1))
+R3-F3: Precision 1/100 on an exact distance: Checked 1/2           PASS  Checked
+R3-F3: Budget is Unsupported, not InvalidInput                     PASS  Unsupported
+R3-F3: Precision 1/100 on the unattained supremum (U01 shape): Unsupported, not InvalidInput PASS  Unsupported
+R4-F1: AdaptiveProbe unbounded CheckTrace Refuted with a replayed TraceEventWitness PASS  (Fraction(0, 1), Fraction(1, 2))
+R4-F1: Leak unbounded CheckTrace Refuted with a replayed TraceEventWitness PASS  (Fraction(1, 1), Fraction(1, 2))
+R4-F1: every Ground Witness answer here carries a witness term     PASS  5
+R4-F2: CheckTrace MergeXY Horizon 3 without Within: Checked, defect 0 PASS  Checked
+R4-F3: MeasureBehavioral JoinXY Discount 9/10 = 9/11, Prefixpoint and DualPostfixpoint replay PASS  (Fraction(9, 11), Fraction(9, 11))
+R4-F3: Within 9/11 Checked; Within 4/5 Refuted on a replayed Test with gap > 4/5 PASS  (Fraction(2569869, 3200000), Fraction(0, 1))
+neg 12: unnormalized Positive arrow K is Refuted (row sum)         PASS  Refuted
+neg 12: composite of unnormalized K is InvalidInput (Output only from Checked), no grade 2/5 PASS  InvalidInput
+neg 6: equal means, different laws -> CheckEqual Refuted           PASS  Refuted
+neg 7: three-block quotient Checked by law lumping, no same-seed comparison PASS  Checked
+neg 4: no induced bound without current adequacy (R03 Refuted, R04 = 1/2 not 1) PASS  Refuted / Checked
+gap 3: SOURCES.md lists the m4est patch as a separate local input (sha256 + beyond digest match) PASS  6 row(s)
+m4_gates: PASS

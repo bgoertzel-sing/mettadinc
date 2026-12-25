@@ -1,0 +1,64 @@
+PASS wg_pos.metta beyond: ran, 3 rows
+PASS wg_pos.metta beyond: WG1 (Defects Grid) -> Checked
+PASS wg_pos.metta beyond: WG1 (MeasureBehavioral Grid (Horizon (Steps 1))) -> Checked
+PASS wg_pos.metta beyond: WG1 (CheckBehavioral Grid (Horizon (Steps 0))) -> Refuted
+PASS wg_pos.metta release: every row Unsupported (NatArith outside first release)
+PASS wg_body.metta beyond: ran, 3 rows
+PASS wg_body.metta beyond: WGB1 (Defects Grid) -> Checked
+PASS wg_body.metta beyond: WGB1 (MeasureBehavioral Grid (Horizon (Steps 1))) -> Checked
+PASS wg_body.metta beyond: WGB1 (CheckBehavioral Grid (Horizon (Steps 0))) -> Refuted
+PASS wg_body.metta release: every row Unsupported (NatArith outside first release)
+PASS wg_eqn.metta beyond: ran, 3 rows
+PASS wg_eqn.metta beyond: WGQ1 (Defects Grid) -> Checked
+PASS wg_eqn.metta beyond: WGQ1 (MeasureBehavioral Grid (Horizon (Steps 1))) -> Checked
+PASS wg_eqn.metta beyond: WGQ1 (CheckBehavioral Grid (Horizon (Steps 0))) -> Refuted
+PASS wg_eqn.metta release: every row Unsupported (NatArith outside first release)
+PASS wg_neg.metta beyond: ran, 2 rows
+PASS wg_neg.metta beyond: WGN1 (Defects Id) -> Unsupported
+PASS wg_neg.metta beyond: WGN1 (CheckBehavioral Id (Horizon (Steps 0))) -> Unsupported
+PASS wg_neg.metta release: every row Unsupported (NatArith outside first release)
+PASS wg_body.metta beyond: Body-form Div answers == Cases-form wg_pos (masked)
+PASS ws_crisp.metta beyond: Crisp (CheckNow DaysLeft) with Sub -> Checked
+PASS ws_crisp.metta beyond: the 6 Sub-free *Memory goals stay Checked
+PASS ws_crisp.metta release: Crisp (CheckNow DaysLeft) with Sub -> Unsupported
+PASS wg_rel.metta beyond: both rows Checked
+PASS wg_rel.metta release: both rows Unsupported (outside the M2 fragment)
+PASS wl_pos.metta beyond: ran, 6 rows
+PASS wl_pos.metta beyond: WL1 (Defects R) -> Checked
+PASS wl_pos.metta beyond: WL1 (CheckBehavioral R (Horizon (Steps 1))) -> Checked
+PASS wl_pos.metta beyond: WL1 (CheckBehavioral R2 (Horizon (Steps 1))) -> Refuted
+PASS wl_pos.metta beyond: WL1C (Defects R) -> Checked
+PASS wl_pos.metta beyond: WL1C (CheckBehavioral R (Horizon (Steps 1))) -> Checked
+PASS wl_pos.metta beyond: WL1C (CheckBehavioral R2 (Horizon (Steps 1))) -> Refuted
+PASS wl_pos.metta beyond: lowered WL1 == literal WL1C (masked)
+PASS wl_pos.metta release: every row Unsupported (NatArith outside first release)
+PASS wb_pos.metta beyond: WB1 (Defects R) -> Checked, == twin
+PASS wb_pos.metta beyond: WB1 (CheckBehavioral R (Horizon (Steps 1))) -> Refuted, == twin
+PASS wb_pos.metta beyond: WB1 (CheckBehavioral R2 (Horizon (Steps 0))) -> Refuted, == twin
+PASS wb_pos.metta release: WB1C (Defects R) -> Unsupported
+PASS wb_pos.metta release: WB1C (CheckBehavioral R (Horizon (Steps 1))) -> Unsupported
+PASS wb_pos.metta release: WB1C (CheckBehavioral R2 (Horizon (Steps 0))) -> Unsupported
+PASS wb_pos.metta release: WB1 (Defects R) Unsupported (outside the first release)
+PASS wb_pos.metta release: WB1 (CheckBehavioral R (Horizon (Steps 1))) Unsupported (outside the first release)
+PASS wb_pos.metta release: WB1 (CheckBehavioral R2 (Horizon (Steps 0))) Unsupported (outside the first release)
+PASS wb_rel.metta beyond: WBR1 (Defects R) -> Checked, == twin
+PASS wb_rel.metta beyond: WBR1 (CheckBehavioral R (Horizon (Steps 1))) -> Refuted, == twin
+PASS wb_rel.metta release: WBR1C (Defects R) -> Checked
+PASS wb_rel.metta release: WBR1C (CheckBehavioral R (Horizon (Steps 1))) -> Refuted
+PASS wb_rel.metta release: WBR1 (Defects R) Unsupported
+PASS wb_rel.metta release: WBR1 (CheckBehavioral R (Horizon (Steps 1))) Unsupported
+PASS wb_rel2.metta beyond: WBQ1 (Defects R) -> Checked, == twin
+PASS wb_rel2.metta release: WBQ1C (Defects R) -> Checked
+PASS wb_rel2.metta release: WBQ1 (Defects R) Unsupported
+PASS ws_neg.metta beyond: Sub leaving carrier Count -> InvalidInput
+PASS ws_neg.metta release: Unsupported
+PASS wo_neg.metta beyond: Sub 64-bit overflow -> InvalidInput
+PASS wo_neg.metta release: Unsupported
+PASS wl_neg.metta beyond: every row InvalidInput (never Checked/Refuted)
+PASS wl_neg.metta release: every row Unsupported
+PASS wg_fail.metta beyond: Graded (Quot 5 2) = 2 -> Checked
+PASS wg_fail.metta beyond: Graded GZQ -> Unsupported naming (Failed NonPositiveDivisor)
+PASS wg_fail.metta beyond: Graded GZR -> Unsupported naming (Failed NonPositiveDivisor)
+PASS wg_fail.metta beyond: Graded GNQ -> Unsupported naming (Failed NonPositiveDivisor)
+PASS wg_fail.metta release: every row Unsupported
+wx_graded: PASS (0 failures)

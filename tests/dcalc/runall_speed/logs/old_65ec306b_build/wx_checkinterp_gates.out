@@ -1,0 +1,64 @@
+PASS  Gates (beyond): dcalc exit 0, 17 requests
+PASS  Gates (beyond): Shows/UnlitHides renaming Checked
+PASS  Gates (beyond): Shows/UnlitShows Refuted at (Tuple on day)
+PASS  Gates (beyond): Shows/GlareShows Refuted at (Tuple on day)
+PASS  Gates (beyond): Shows/PairShows tuple answer Checked
+PASS  Gates (beyond): Shows/AgentCond agent + Conditional Checked
+PASS  Gates (beyond): Shows/FrameCond frame + Conditional Unsupported
+PASS  Gates (beyond): FrameEst/Shows frame + Estimated Unsupported
+PASS  Gates (beyond): Shows/BadAccepts InvalidInput
+PASS  Gates (beyond): Shows/NoDecode InvalidInput
+PASS  Gates (beyond): Shows/NotShows machine refused Checked
+PASS  Gates (beyond): Shows/Shows2 Via ToLit Checked
+PASS  Gates (beyond): Shows/Shows2 no Via InvalidInput
+PASS  Gates (beyond): UnlitHides/Shows2 Via ToLit (Source) InvalidInput
+PASS  Gates (beyond): Shows/UnlitShows Via ToLit (Target) InvalidInput
+PASS  Gates (beyond): Shows/Missing InvalidInput
+PASS  Gates (beyond): Shows/Shows2 Via NoSuchMap InvalidInput
+PASS  Gates (beyond): Shows/Shows2Hides Via ToLit Refuted at (Tuple on day)
+PASS  Gates (release): dcalc exit 0, 17 requests
+PASS  Gates (release): Shows/UnlitHides renaming not answered (Unsupported)
+PASS  Gates (release): Shows/UnlitShows not answered (Unsupported)
+PASS  Gates (release): Shows/GlareShows not answered (Unsupported)
+PASS  Gates (release): Shows/PairShows tuple answer not answered (Unsupported)
+PASS  Gates (release): Shows/AgentCond agent + Conditional not answered (Unsupported)
+PASS  Gates (release): Shows/FrameCond frame + Conditional not answered (Unsupported)
+PASS  Gates (release): FrameEst/Shows frame + Estimated not answered (Unsupported)
+PASS  Gates (release): Shows/BadAccepts not answered (Unsupported)
+PASS  Gates (release): Shows/NoDecode not answered (Unsupported)
+PASS  Gates (release): Shows/NotShows machine refused not answered (Unsupported)
+PASS  Gates (release): Shows/Shows2 Via ToLit not answered (Unsupported)
+PASS  Gates (release): Shows/Shows2 no Via not answered (Unsupported)
+PASS  Gates (release): UnlitHides/Shows2 Via ToLit (Source) not answered (Unsupported)
+PASS  Gates (release): Shows/UnlitShows Via ToLit (Target) not answered (Unsupported)
+PASS  Gates (release): Shows/Missing not answered (InvalidInput)
+PASS  Gates (release): Shows/Shows2 Via NoSuchMap not answered (InvalidInput)
+PASS  Gates (release): Shows/Shows2Hides Via ToLit not answered (Unsupported)
+PASS  Mg (beyond): dcalc exit 0, rows 70-77 present
+PASS  Mg (beyond): row 70 Checked
+PASS  Mg (beyond): row 70 consumer machines ['Nag', 'DaysGoal'] answer (memory rows not Unsupported)
+PASS  Mg (beyond): row 71 Checked
+PASS  Mg (beyond): row 71 consumer machines ['Nag', 'BenFirstGoal'] answer (memory rows not Unsupported)
+PASS  Mg (beyond): row 72 Refuted at (Tuple open 3 ben normal)
+PASS  Mg (beyond): row 72 consumer machines ['Nag', 'Cap3Goal'] answer (memory rows not Unsupported)
+PASS  Mg (beyond): row 73 Checked
+PASS  Mg (beyond): row 73 consumer machines ['Nag', 'NagByDeadline'] answer (memory rows not Unsupported)
+PASS  Mg (beyond): row 74 Refuted at (Tuple open 0 ben normal)
+PASS  Mg (beyond): row 74 consumer machines ['Nag', 'AntiNagGoal'] answer (memory rows not Unsupported)
+PASS  Mg (beyond): row 75 Checked
+PASS  Mg (beyond): row 75 consumer machines ['Nag', 'AntiNagGoal'] answer (memory rows not Unsupported)
+PASS  Mg (beyond): row 76 InvalidInput
+PASS  Mg (beyond): row 77 InvalidInput
+PASS  Mg (release): dcalc exit 0, rows 70-77 present
+PASS  Mg (release): row 70 = start (Unsupported, library NatArith is outside the first release)
+PASS  Mg (release): row 71 = start (Unsupported, library NatArith is outside the first release)
+PASS  Mg (release): row 72 = start (Unsupported, library NatArith is outside the first release)
+PASS  Mg (release): row 73 = start (Unsupported, library NatArith is outside the first release)
+PASS  Mg (release): row 74 = start (Unsupported, library NatArith is outside the first release)
+PASS  Mg (release): row 75 = start (Unsupported, library NatArith is outside the first release)
+PASS  Mg (release): row 76 = start (Unsupported, library NatArith is outside the first release)
+PASS  Mg (release): row 77 = start (Unsupported, library NatArith is outside the first release)
+PASS  Nosym: ops_interp.c (code, comments stripped) names nothing of the symbolic engine
+PASS  Nosym: ops_interp.o has no undefined symbol of the symbolic engine (62 undefined)
+PASS  Names: no string literal of ops_interp.c is one of the 289 declared consumer/machine/map/port names
+PASS run_checkinterp: 0 failure(s)

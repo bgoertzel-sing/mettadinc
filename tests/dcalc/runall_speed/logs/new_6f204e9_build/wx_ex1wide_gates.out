@@ -1,0 +1,46 @@
+ok   canary rc=0 lines=5
+ok   canary Fits Checked 1/1024 (expected 1/1024)
+ok   canary AtLimit Checked 1/4611686018427387904 (expected 1/4611686018427387904)
+ok   canary Past64 Unsupported None (expected Unsupported)
+ok   canary Past65 Unsupported None (expected Unsupported)
+ok   canary LongWords Checked 1/4 (expected 1/4)
+ok   release rc=0 lines=5
+ok   release LongWords Unsupported (expected Unsupported, as before)
+ok   lost differences rc=0 lines=12
+ok   lost NowFits (CheckNow R (Within (Rat 0 1))) Refuted (expected Refuted)
+ok   lost NowFits (MeasureBehavioral R) Checked (expected Checked)
+ok   lost NowLost (CheckNow R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   lost NowLost (CheckBehavioral R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   lost NowLost (MeasureBehavioral R) Unsupported (expected Unsupported)
+ok   lost NowLost (Defects R) Unsupported (expected Unsupported)
+ok   lost UpdFits (CheckUpdates R (Within (Rat 0 1))) Refuted (expected Refuted)
+ok   lost UpdLost (CheckUpdates R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   lost UpdLost (CheckUpdates R) Unsupported (expected Unsupported)
+ok   lost MgFits (CheckUpdates R (Within (Rat 0 1))) Refuted (expected Refuted)
+ok   lost MgLost (CheckUpdates R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   lost MgLost (CheckUpdates R) Unsupported (expected Unsupported)
+ok   transitive rc=0 lines=3
+ok   transitive TrFits Refuted (expected Refuted)
+ok   transitive TrLost Refuted (expected Refuted)
+ok   transitive TrHolds Checked (expected Checked)
+ok   release transitive TrFits Refuted (expected Refuted)
+ok   release transitive TrLost Unsupported (expected Unsupported)
+ok   release transitive TrHolds Unsupported (expected Unsupported)
+ok   release lost differences rc=0 lines=12
+ok   release lost NowFits (CheckNow R (Within (Rat 0 1))) Refuted (expected Refuted)
+ok   release lost NowFits (MeasureBehavioral R) Checked (expected Checked)
+ok   release lost NowLost (CheckNow R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   release lost NowLost (CheckBehavioral R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   release lost NowLost (MeasureBehavioral R) Unsupported (expected Unsupported)
+ok   release lost NowLost (Defects R) Unsupported (expected Unsupported)
+ok   release lost UpdFits (CheckUpdates R (Within (Rat 0 1))) Refuted (expected Refuted)
+ok   release lost UpdLost (CheckUpdates R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   release lost UpdLost (CheckUpdates R) Unsupported (expected Unsupported)
+ok   release lost MgFits (CheckUpdates R (Within (Rat 0 1))) Refuted (expected Refuted)
+ok   release lost MgLost (CheckUpdates R (Within (Rat 0 1))) Unsupported (expected Unsupported)
+ok   release lost MgLost (CheckUpdates R) Unsupported (expected Unsupported)
+ok   doc03 rc=0 lines=2
+ok   doc03 ex1 13 Checked 531441/1000000 (doc03 531441/1000000, model 531441/1000000)
+ok   doc03 ex1 27 Checked 27/220 (doc03 27/220, model 27/220)
+ok   release: doc03 13, 27 Unsupported
+ex1wide: 0 failures

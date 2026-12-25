@@ -1,0 +1,21 @@
+PASS  dcalc --beyond-release memory_goals.metta answers EvidenceMemory (19 requests)
+PASS  mg 38 ContraMemory Checked, partition = Moore partition of Contra (2 classes)
+PASS  mg 39 EffMemory Checked, partition = Moore partition of Eff (5 classes)
+PASS  mg 40 RegenMemory Checked, partition = Moore partition of Regen (5 classes)
+PASS  mg 41 AnchorMemory Checked, partition = Moore partition of ContraRegen (5 classes)
+PASS  mg 42 FullMemory Checked, partition = Moore partition of AllThree (25 classes)
+PASS  mg 25 (CheckBehavioral CountsC): dcalc = oracle = doc04 (Checked)
+PASS  mg 25 (CheckBehavioral CountsC): kernel = the 18954 behaviorally distinct pairs of Contra, all at distance 1
+PASS  mg 30 (CheckBehavioral DistinctR): dcalc = oracle = doc04 (Refuted)
+PASS  mg 30 (CheckBehavioral DistinctR): word witness replayed
+PASS  mg 30 (CheckBehavioral DistinctR): kernel = the 115182 behaviorally distinct pairs of Regen, all at distance 1
+PASS  mg 32 (CheckBehavioral ProtectedR): dcalc = oracle = doc04 (Checked)
+PASS  mg 32 (CheckBehavioral ProtectedR): kernel = the 115182 behaviorally distinct pairs of Regen, all at distance 1
+PASS  mg 37 (CheckBehavioral MinimalAll): dcalc = oracle = doc04 (Checked)
+PASS  mg 37 (CheckBehavioral MinimalAll): kernel = the 180436 behaviorally distinct pairs of AllThree, all at distance 1
+PASS  mg 24 (Defects MajorityC): Checked, Current/Update/Behavioral defects all 1 = oracle
+PASS  mg 24 Current witness replayed and is the pair of doc04 l.1304-1306
+PASS  mg 24 Behavioral witness replayed
+PASS  mg 24 Update witness replayed
+PASS  mg 24 (Defects MajorityC): kernel = the 18954 behaviorally distinct pairs of Contra, all at distance 1
+run_m2large_mg: PASS

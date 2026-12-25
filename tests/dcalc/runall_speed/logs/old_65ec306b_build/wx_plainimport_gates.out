@@ -1,0 +1,39 @@
+PASS  Canary (beyond): exit 0, 4 rows
+PASS  Canary (beyond): Guest CheckNow FlagOnly Checked
+PASS  Canary (beyond): Guest CheckUpdates FlagOnly Refuted at (s0, s1), step
+PASS  Canary (beyond): Guest Quotient Checked, 3 blocks
+PASS  Canary (beyond): GuestMissing InvalidInput (step is not on the Only list)
+PASS  Canary (release): exit 0, 4 rows
+PASS  Canary (release): Guest (CheckNow FlagOnly) Unsupported as at the start commit
+PASS  Canary (release): Guest (CheckUpdates FlagOnly) Unsupported as at the start commit
+PASS  Canary (release): Guest Quotient Unsupported as at the start commit
+PASS  Canary (release): GuestMissing InvalidInput (step is not on the Only list)
+PASS  forty_bits (beyond): FortyBitsScreens ZeroRates Checked as at the start commit (Only names a home Machine)
+PASS  forty_bits (beyond): FortyBitsScreens ParityRates Checked as at the start commit (Only names a home Machine)
+PASS  forty_bits (release): FortyBitsScreens ZeroRates Unsupported as at the start commit (Only names a home Machine)
+PASS  forty_bits (release): FortyBitsScreens ParityRates Unsupported as at the start commit (Only names a home Machine)
+PASS  Docs ex1 (beyond): exit 0, 61 rows
+PASS  Docs ex1 22 DecisionQuotient: status Checked as doc03
+PASS  Docs ex1 23 (Defects RoundedTV20): current 5/104 as doc03
+PASS  Docs ex1 24 (MeasureBehavioral RoundedTV20 (Horizon (Steps 1))): defect 3/22 as doc03
+PASS  Docs ex1 25 (MeasureBehavioral RoundedTV20 (Horizon (Steps 4))): answered Checked; the document states no answer (h=4: Table 5 gives h=3 3/20 and all 1/5, nothing at h=4)
+PASS  Docs ex1 26 (MeasureBehavioral RoundedTV20 (Horizon (Steps 5))): listed divergence (h=5: ours 1/5; doc_expected.tsv says 6/35, inferred from the distance of the length-five witness at doc03 l.817-819; Table 5 states no h=5 value (h=3 3/20, all 1/5))
+PASS  Docs ex1 27 (MeasureBehavioral RoundedTV20 (Discount (Rat 9 10))): defect 27/220 as doc03
+PASS  Docs ex1 28 (CheckBehavioral RoundedTV20 (Within (Rat 1 5))): status Checked as doc03
+PASS  Docs ex1 29 (CheckBehavioral RoundedTV20 (Within (Rat 3 20))): status Refuted as doc03
+PASS  Docs ex1 30 (CheckBehavioral Grid10x7 (Within (Rat 1 5))): status Checked as doc03
+PASS  Docs ex1 31 (Defects RoundedTV10): current 33/340 as doc03
+PASS  Docs ex1 32 (Defects Buckets7): current 1/5 as doc03
+PASS  Docs ex1 33 (Defects Capped7): current 4/11 as doc03
+PASS  Docs ex1 34 BestBuckets: listed divergence ((Objective Codes) and (Family F) are not built in WeakestWithin; the same refusal as the start rows BeliefMemory FewestAtFifth/FewestAtHalf (ex1_beyond.tsv); outside Do item 3 (rows 39-41))
+PASS  Docs ex1 35 BestGrid: listed divergence (as row 34)
+PASS  Docs ex1 36 Fewest: listed divergence (as row 34 (Objective Codes))
+PASS  Docs ex1 37 WeakestGreedy: status Checked as doc03
+PASS  Docs ex1 38 FewestDiscounted: answered InvalidInput; the document states no answer (no sentence on FewestDiscounted)
+PASS  Docs ex1 39 ColdStore: status Checked as doc03
+PASS  Docs ex1 40 ColdStoreGrid: answered Checked; the document states no answer (cold store on Grid10x7, no status sentence)
+PASS  Docs ex1 41 (InduceApprox RoundedTV20 (Horizon (Steps 4))): defect 6/35 as doc03
+PASS  Docs ex1 42 ColdStoreBest: answered InvalidInput; the document states no answer (cold store on best buckets, no status sentence)
+PASS  Docs ex1 43 FewestCenters: status Checked as doc03
+PASS  Docs ex1 44 ColdStoreCenters: answered Checked; the document states no answer (10 centers at 1/5 and 19.9 bits for six beliefs, no status word)
+wx-residue plain-import gates: PASS (0 failed)

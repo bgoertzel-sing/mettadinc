@@ -1,0 +1,77 @@
+ok   B1 admission: undeclared carrier -> error naming field To
+ok   B1 admission: Tiny admitted
+ok   B1 request: unknown representation -> InvalidInput naming field Representation
+ok   B1 request: negative Within -> InvalidInput naming field Within
+ok   B1 request: unknown request head -> Unsupported
+ok   B1 binding: Keyed statistic of another machine -> field Item
+ok   B1 binding: same Keyed with a matching View is accepted
+ok   B1 binding: CheckSafety Via a simulation of another machine -> field Via
+ok   B1 binding: CheckSafety Via a matching simulation is accepted
+ok   B1 validate: matching premise accepted
+ok   B1 validate: wrong source interface -> names the field
+ok   B1 validate: wrong module digest -> names the field
+ok   B1 validate: premise under another tolerance refused
+ok   B1 envelope binding has Source, Target and Interface (tolerance)
+ok   B1 envelope scope has initial/reachable states, horizon, discount, policy class
+ok   B1 dc_result_bind_models records the source identity as a symbol (review 3 F3)
+ok   B2 holds+Exact -> Checked
+ok   B2 holds+Replayed -> Checked
+ok   B2 holds+Witness -> not Checked
+ok   B2 fails+Witness -> Refuted
+ok   B2 fails without a witness -> not Refuted
+ok   B2 Statistical -> Estimated
+ok   B2 Statistical with an assumption -> Conditional
+ok   B2 assumption (unreplayed backend / premise) -> Conditional
+ok   B2 no ground -> Unknown
+ok   B2 dc_assure is the M0 case of the same policy
+ok   B2 TrustedBackend solver version logic digest is well formed
+ok   B2 short TrustedBackend refused, naming the field
+ok   B2 derived result takes the union of premise assumptions (2 distinct of 3)
+ok   B2 agreed_by record lists each agreeing backend
+ok   B2 (Accepts Checked) parsed
+ok   B2 (Accepts Checked (Conditional (TrustedBackend cvc5))) parsed
+ok   B2 malformed Accepts refused
+ok   B2 strict consumer accepts Checked
+ok   B2 strict consumer refuses Conditional(cvc5)
+ok   B2 cvc5 consumer accepts Conditional(cvc5)
+ok   B2 cvc5 consumer refuses Conditional(cvc5+z3)
+ok   B2 Estimated is never accepted as Checked/Conditional
+ok   B2 gate counts results the consumer does not accept as inadequate coverage
+ok   B2 derived result from a Conditional premise is Conditional and carries its assumption
+ok   B2 derived result from an Estimated premise is Conditional on it
+ok   inv17 (Accepts Checked Estimated) parsed
+ok   inv17 (Conditional (Assumption StepModel)) parsed
+ok   inv17 combined Accepts parsed
+ok   inv17 EstimatedPremise is not a declarable Accepts entry
+ok   inv17 empirical consumer accepts Estimated
+ok   inv17 a consumer not listing Estimated refuses Estimated
+ok   inv17 empirical consumer accepts Conditional(EstimatedPremise)
+ok   inv17 EstimatedPremise not covered without Estimated
+ok   inv17 a result carrying EstimatedPremise is never accepted as Checked
+ok   inv17 Assumption entry covers a declared assumption
+ok   inv17 Conditional refused when one assumption (z3) is uncovered
+ok   B3 InduceExact generates Current, Update, Congruence in order
+ok   B3 Tiny: Current holds
+ok   B3 Tiny: Update fails with a witness that replays
+ok   B3 Tiny: least witness is pair (0,1) under h
+ok   B3 replay refuses a forged witness (pair not sharing a code)
+ok   B3 emitted obligations carry the admitted source digest
+ok   B3 obligation is bound to the source it was generated from
+ok   B3 obligation form records Kind, Repr and SourceDigest
+ok   B3 obligation from an edited source is not bound to this one
+ok   B4 goal adequacy result types named
+ok   B4 equivalence without meaning preservation is not a renaming (anti-nag)
+ok   B4 equivalence with meaning preservation is a renaming
+ok   B5 Estimate with the four fields parses
+ok   B5 missing Selection -> error naming field Selection
+ok   B5 policy-dependent selection blocks transport to a new policy
+ok   B5 otherwise transport needs a declared argument
+ok   B6 admissible PolicyTreeWitness accepted
+ok   B6 child reached by an action its parent does not take -> refused (field Tree)
+ok   B6 missing Event -> refused (field Event)
+ok   B6 tree without a root -> refused
+ok   B6 distance: Precision 0 with meeting lower and upper certificates -> Checked
+ok   B6 distance: Precision 0, bounds do not meet -> Unknown
+ok   B6 distance: no lower certificate -> Unknown
+ok   B6 distance: within requested precision -> Checked
+boundaries: 76/76 passed

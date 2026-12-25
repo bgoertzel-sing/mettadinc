@@ -1,0 +1,12 @@
+PASS  control (unpatched copy): run_table_symreq PASS (exit 0)
+PASS  mutant ignores_last_block (ops_bpart.c): caught by run_table_symreq (exit 1, 24 FAIL lines; required Tab (beyond): Good Checked; Tab (beyond): AnyUp Checked)
+PASS  mutant gap_answered_checked (ops_bpart.c): caught by run_table_symreq (exit 1, 6 FAIL lines; required Tab (beyond): Gap Refuted; Mg (beyond): row 10 Refuted)
+PASS  mutant overlap_answered_checked (ops_bpart.c): caught by run_table_symreq (exit 1, 2 FAIL lines; required Tab (beyond): Overlap Refuted)
+PASS  mutant no_constancy (ops_bpart.c): caught by run_table_symreq (exit 1, 3 FAIL lines; required Tab (beyond): Mixed Refuted; Reach (beyond): Whole/Step2Live Refuted)
+PASS  mutant no_stability (ops_bpart.c): caught by run_table_symreq (exit 1, 3 FAIL lines; required Tab (beyond): Unstable Refuted; Reach (beyond): Halves/Step2Live Refuted)
+PASS  mutant no_membership (ops_bpart.c): caught by run_table_symreq (exit 1, 2 FAIL lines; required Tab (beyond): BadRep Refuted)
+PASS  mutant any_overrides_named (ops_bpart.c): caught by run_table_symreq (exit 1, 1 FAIL lines; required Tab (beyond): AnyUp Checked)
+PASS  mutant reach_truncated (ops_bpart.c): caught by run_table_symreq (exit 1, 1 FAIL lines; required Reach (beyond): OdoAll/OdoW Unsupported)
+PASS  mutant fires_in_release (ops_dispatch.c): caught by run_table_symreq (exit 1, 11 FAIL lines; required Tab (release): Good; Mg (release): row 78)
+PASS  mutant calls_symbolic (ops_bpart.c): caught by run_table_symreq (exit 1, 2 FAIL lines; required Nosym: ops_bpart.c (code, comments stripped); Nosym: ops_bpart.o has no undefined symbol)
+run_table_symreq_mutants: PASS

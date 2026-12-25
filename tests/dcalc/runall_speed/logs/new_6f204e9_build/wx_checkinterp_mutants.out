@@ -1,0 +1,10 @@
+PASS  control (unpatched copy): run_checkinterp PASS (exit 0)
+PASS  mutant accepts_ignores_custody (ops_interp.c): caught by run_checkinterp (exit 1, 3 FAIL lines; required Gates (beyond): Shows/FrameCond frame + Conditional Unsupported; Gates (beyond): FrameEst/Shows frame + Estimated Unsupported)
+PASS  mutant rejecting_answered_checked (ops_interp.c): caught by run_checkinterp (exit 1, 6 FAIL lines; required Gates (beyond): Shows/UnlitShows Refuted; Gates (beyond): Shows/GlareShows Refuted; Mg (beyond): row 72 Refuted)
+PASS  mutant fires_in_release (ops_dispatch.c): caught by run_checkinterp (exit 1, 16 FAIL lines; required Gates (release): Shows/UnlitHides renaming not answered; Gates (release): Shows/UnlitShows not answered)
+PASS  mutant answers_not_decisions (ops_interp.c): caught by run_checkinterp (exit 1, 8 FAIL lines; required Gates (beyond): Shows/UnlitHides renaming Checked)
+PASS  mutant via_not_applied (ops_interp.c): caught by run_checkinterp (exit 1, 4 FAIL lines; required Gates (beyond): Shows/Shows2 Via ToLit Checked; Mg (beyond): row 73 Checked)
+PASS  mutant schema_check_dropped (ops_interp.c): caught by run_checkinterp (exit 1, 3 FAIL lines; required Gates (beyond): Shows/Shows2 no Via InvalidInput; Mg (beyond): row 76 InvalidInput)
+PASS  mutant via_source_unchecked (ops_interp.c): caught by run_checkinterp (exit 1, 3 FAIL lines; required Gates (beyond): UnlitHides/Shows2 Via ToLit (Source) InvalidInput; Mg (beyond): row 77 InvalidInput)
+PASS  mutant calls_symbolic (ops_interp.c): caught by run_checkinterp (exit 1, 3 FAIL lines; required Nosym: ops_interp.c (code, comments stripped); Nosym: ops_interp.o has no undefined symbol)
+run_checkinterp_mutants: PASS

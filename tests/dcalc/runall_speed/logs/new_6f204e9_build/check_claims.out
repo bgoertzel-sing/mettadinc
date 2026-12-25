@@ -1,0 +1,47 @@
+E05  EightState         (InduceExact KeepA)                  Refuted   PASS 
+E08  EightState         AB                                   Checked   PASS 
+E09  EightState         Composed                             Checked   PASS 
+H08  Staged             (InduceExact Merge01)                Refuted   PASS 
+H10  DescentConverse    (CheckUpdates Q)                     Refuted   PASS 
+H12  Surjectivity       (CheckAbstractionMap Embed)          Checked   PASS counterexamples.non_surjective_homomorphism=true
+C01  LiteralCongruence  (MeasureNow Blurred)                 Checked   PASS literal_congruence.now="0"
+C02  LiteralCongruence  (CheckUpdates Blurred)               Checked   PASS literal_congruence.updates="0"
+C03  LiteralCongruence  (InduceExact Blurred)                Refuted   PASS literal_congruence.witness=[0, 1, "hop", 0, 1]
+extra H11 ChainBound (CheckBehavioral Join01) Refuted (matches manifest)
+extra H09 DescentConverse (CheckBehavioral Q) Checked (matches manifest)
+extra E04 EightState (CheckBehavioral KeepA (Horizon (Steps 0))) Checked (matches manifest)
+extra E03 EightState (CheckBehavioral KeepA) Refuted (matches manifest)
+extra E02 EightState (CheckUpdates KeepA) Refuted (matches manifest)
+extra E01 EightState (Defects KeepA) Checked (matches manifest)
+extra E07 EightState (SamePartition (Output Repair Representation) KeepAB) Checked (matches manifest)
+extra E06 EightState Repair Checked (matches manifest)
+extra F02 FortyBits (CheckBehavioral KeepX0) Refuted (matches manifest)
+extra F01 FortyBits (CheckNow KeepX0) Checked (matches manifest)
+extra F06 FortyBits OnReach Checked (matches manifest)
+extra F04 FortyBits ParityQuotient Checked (matches manifest)
+extra F05 FortyBits WholeCarrier Refuted (matches manifest)
+extra F03 FortyBits ZeroQuotient Checked (matches manifest)
+extra G03 GradedClosure (CheckTransitive (Output Closed Kernel)) Checked (matches manifest)
+extra G02 GradedClosure (CheckTransitive (Output Thresholded Relation) (Algebra Boolean)) Refuted (matches manifest)
+extra G04 GradedClosure (CheckTransitive Alpha) Refuted (matches manifest)
+extra G01 GradedClosure Increase Checked (matches manifest)
+extra P06 HyperseedMemory (CheckBehavioral PosteriorOnly (Within (Rat 1 10))) Refuted (matches manifest)
+extra P05 HyperseedMemory (CheckBehavioral PosteriorOnly (Within (Rat 3 20))) Checked (matches manifest)
+extra P02 HyperseedMemory (CheckBehavioral PosteriorOnly) Refuted (matches manifest)
+extra P01 HyperseedMemory (CheckNow PosteriorOnly) Checked (matches manifest)
+extra P10 HyperseedMemory (CheckUpdates PosteriorCodes) Refuted (matches manifest)
+extra P03 HyperseedMemory (Defects PosteriorOnly) Checked (matches manifest)
+extra P04 HyperseedMemory (MeasureBehavioral PosteriorOnly (Discount (Rat 9 10))) Checked (matches manifest)
+extra P11 HyperseedMemory MergeRepair Checked (matches manifest)
+extra P07 HyperseedMemory Repair Checked (matches manifest)
+extra P08 HyperseedMemory TwoClass Checked (matches manifest)
+extra P09 HyperseedMemory TwoClassMachine Checked (matches manifest)
+extra H03 ObserverEquality (CheckNow SharpConstant) Refuted (matches manifest)
+extra H04 ObserverEquality (CheckNow SharpConstantA) Checked (matches manifest)
+extra H02 ObserverEquality (InduceExact BlindConstant) Checked (matches manifest)
+extra H01 ObserverEquality (MeasureNow BlindConstant) Checked (matches manifest)
+extra H05 Staged (CheckBehavioral Merge01 (Horizon (Steps 0))) Checked (matches manifest)
+extra H06 Staged (CheckBehavioral Merge01 (Horizon (Steps 1))) Checked (matches manifest)
+extra H07 Staged (CheckBehavioral Merge01 (Horizon (Steps 2))) Refuted (matches manifest)
+AC5: 21 fixtures, 125 requests, 0 crashes, statuses {"Checked": 29, "Refuted": 16, "Unsupported": 80}
+check_claims: PASS

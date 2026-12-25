@@ -1,0 +1,260 @@
+PASS  affine_contracts release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported']
+PASS  affine_contracts other-module rows: same statuses in both modes  0 rows
+PASS  affine_contracts beyond-release statuses  ['Checked', 'Checked', 'Refuted']
+PASS  affine_contracts every Checked/Refuted row says Replayed True  
+PASS  affine_contracts independent replay  replay_m6: 3 rows, 0 not accepted -> PASS
+PASS  affine_contracts canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canary 1 (Grade eta changed, row 1) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canary 2 (Checked->Refuted, row 2) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canary 3 (Grade eta changed, row 2) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canary 4 (Refuted->Checked, row 3) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canary 5 (OutputGap changed, row 3) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canary 6 (witness not audited, row 3) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canary 7 (witness pair swapped to a meeting pair, row 3) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  affine_contracts canaries: at least one per row  3 of 3 replayable rows covered, 8 applied
+PASS  receipt_packets release mode: every answer Unsupported  ['Unsupported', 'Unsupported']
+PASS  receipt_packets other-module rows: same statuses in both modes  11 rows
+PASS  receipt_packets beyond-release statuses  ['Checked', 'Refuted']
+PASS  receipt_packets every Checked/Refuted row says Replayed True  
+PASS  receipt_packets independent replay  replay_m6: 2 rows, 0 not accepted -> PASS
+PASS  receipt_packets canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  receipt_packets canary 1 (Grade eta changed, row 1) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  receipt_packets canary 2 (Refuted->Checked, row 2) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  receipt_packets canary 3 (OutputGap changed, row 2) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  receipt_packets canary 4 (witness not audited, row 2) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  receipt_packets canary 5 (witness pair swapped to a meeting pair, row 2) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  receipt_packets canaries: at least one per row  2 of 2 replayable rows covered, 6 applied
+PASS  parity_triangle release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  parity_triangle other-module rows: same statuses in both modes  0 rows
+PASS  parity_triangle beyond-release statuses  ['Refuted', 'Checked', 'Checked', 'Checked']
+PASS  parity_triangle every Checked/Refuted row says Replayed True  
+PASS  parity_triangle independent replay  replay_m6: 4 rows, 0 not accepted -> PASS
+PASS  parity_triangle canary 0 (Refuted->Checked, row 1) rejected  replay_m6: 4 rows, 1 not accepted -> FAIL
+PASS  parity_triangle canary 4 (Checked->Refuted, row 2) rejected  replay_m6: 4 rows, 1 not accepted -> FAIL
+PASS  parity_triangle canary 5 (Checked->Refuted, row 3) rejected  replay_m6: 4 rows, 1 not accepted -> FAIL
+PASS  parity_triangle canary 6 (scalar Value changed, row 3) rejected  replay_m6: 4 rows, 1 not accepted -> FAIL
+PASS  parity_triangle canary 7 (Checked->Refuted, row 4) rejected  replay_m6: 4 rows, 1 not accepted -> FAIL
+PASS  parity_triangle canary 8 (scalar Value changed, row 4) rejected  replay_m6: 4 rows, 1 not accepted -> FAIL
+PASS  parity_triangle canaries: at least one per row  4 of 4 replayable rows covered, 6 applied
+PASS  skill_hive release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  skill_hive other-module rows: same statuses in both modes  0 rows
+PASS  skill_hive beyond-release statuses  ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted']
+PASS  skill_hive every Checked/Refuted row says Replayed True  
+PASS  skill_hive independent replay  replay_m6: 14 rows, 0 not accepted -> PASS
+PASS  skill_hive canary 0 (Refuted->Checked, row 1) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 4 (Defect changed, row 1) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 5 (Checked->Refuted, row 2) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 6 (Checked->Refuted, row 3) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 7 (Defect changed, row 3) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 8 (Checked->Refuted, row 4) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 9 (Defect changed, row 4) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 10 (Checked->Refuted, row 5) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 11 (Refuted->Checked, row 6) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 15 (Refuted->Checked, row 7) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 19 (Checked->Refuted, row 8) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 20 (scalar Value changed, row 8) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 21 (Checked->Refuted, row 9) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 22 (Refuted->Checked, row 10) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 26 (Checked->Refuted, row 11) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 27 (Defect changed, row 11) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 28 (Checked->Refuted, row 12) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 29 (scalar Value changed, row 12) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 30 (Refuted->Checked, row 13) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 34 (Defect changed, row 13) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 35 (Refuted->Checked, row 14) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canary 39 (Defect changed, row 14) rejected  replay_m6: 14 rows, 1 not accepted -> FAIL
+PASS  skill_hive canaries: at least one per row  14 of 14 replayable rows covered, 22 applied
+PASS  holo3 release mode: every answer Unsupported  ['Unsupported', 'Unsupported']
+PASS  holo3 other-module rows: same statuses in both modes  0 rows
+PASS  holo3 beyond-release statuses  ['Checked', 'Checked']
+PASS  holo3 every Checked/Refuted row says Replayed True  
+PASS  holo3 independent replay  replay_m6: 2 rows, 0 not accepted -> PASS
+PASS  holo3 canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  holo3 canary 1 (Defect changed, row 1) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  holo3 canary 2 (Checked->Refuted, row 2) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  holo3 canaries: at least one per row  2 of 2 replayable rows covered, 3 applied
+PASS  iw2 release mode: every answer Unsupported  ['Unsupported', 'Unsupported']
+PASS  iw2 other-module rows: same statuses in both modes  0 rows
+PASS  iw2 beyond-release statuses  ['Checked', 'Checked']
+PASS  iw2 every Checked/Refuted row says Replayed True  
+PASS  iw2 independent replay  replay_m6: 2 rows, 0 not accepted -> PASS
+PASS  iw2 canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  iw2 canary 1 (Checked->Refuted, row 2) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  iw2 canaries: at least one per row  2 of 2 replayable rows covered, 2 applied
+PASS  kof_hyp release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  kof_hyp other-module rows: same statuses in both modes  0 rows
+PASS  kof_hyp beyond-release statuses  ['Unsupported', 'Unsupported', 'Unsupported', 'Checked']
+PASS  kof_hyp every Checked/Refuted row says Replayed True  
+PASS  kof_hyp independent replay  replay_m6: 1 rows, 0 not accepted -> PASS
+PASS  kof_hyp canary 0 (Unsupported->Checked, row 1) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  kof_hyp canary 1 (Unsupported->Checked, row 2) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  kof_hyp canary 2 (Unsupported->Checked, row 3) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  kof_hyp canary 3 (Checked->Refuted, row 4) rejected  replay_m6: 1 rows, 1 not accepted -> FAIL
+PASS  kof_hyp canaries: at least one per row  4 of 4 replayable rows covered, 4 applied
+PASS  within_er release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  within_er other-module rows: same statuses in both modes  0 rows
+PASS  within_er beyond-release statuses  ['Checked', 'Refuted', 'Refuted', 'Refuted', 'Checked', 'InvalidInput']
+PASS  within_er every Checked/Refuted row says Replayed True  
+PASS  within_er independent replay  replay_m6: 5 rows, 0 not accepted -> PASS
+PASS  within_er canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 1 (Defect changed, row 1) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 2 (Refuted->Checked, row 2) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 6 (Defect changed, row 2) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 7 (Refuted->Checked, row 3) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 11 (Defect changed, row 3) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 12 (Refuted->Checked, row 4) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 16 (Defect changed, row 4) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 17 (Checked->Refuted, row 5) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canary 18 (Defect changed, row 5) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  within_er canaries: at least one per row  5 of 5 replayable rows covered, 10 applied
+PASS  inline_ms release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  inline_ms other-module rows: same statuses in both modes  0 rows
+PASS  inline_ms beyond-release statuses  ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked']
+PASS  inline_ms every Checked/Refuted row says Replayed True  
+PASS  inline_ms independent replay  replay_m6: 5 rows, 0 not accepted -> PASS
+PASS  inline_ms canary 0 (Refuted->Checked, row 1) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 4 (Defect changed, row 1) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 5 (Checked->Refuted, row 2) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 6 (Defect changed, row 2) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 7 (Checked->Refuted, row 3) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 8 (Defect changed, row 3) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 9 (Checked->Refuted, row 4) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 10 (Defect changed, row 4) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 11 (Checked->Refuted, row 5) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canary 12 (Defect changed, row 5) rejected  replay_m6: 5 rows, 1 not accepted -> FAIL
+PASS  inline_ms canaries: at least one per row  5 of 5 replayable rows covered, 10 applied
+PASS  inline_deep release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  inline_deep other-module rows: same statuses in both modes  0 rows
+PASS  inline_deep beyond-release statuses  ['InvalidInput', 'InvalidInput', 'Checked', 'Checked']
+PASS  inline_deep every Checked/Refuted row says Replayed True  
+PASS  inline_deep independent replay  replay_m6: 2 rows, 0 not accepted -> PASS
+PASS  inline_deep canary 0 (Checked->Refuted, row 3) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  inline_deep canary 1 (Defect changed, row 3) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  inline_deep canary 2 (Checked->Refuted, row 4) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  inline_deep canary 3 (Defect changed, row 4) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  inline_deep canaries: at least one per row  2 of 2 replayable rows covered, 4 applied
+PASS  wx2_body release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  wx2_body other-module rows: same statuses in both modes  0 rows
+PASS  wx2_body beyond-release statuses  ['Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Refuted', 'InvalidInput', 'Unsupported', 'InvalidInput', 'Unsupported', 'InvalidInput']
+PASS  wx2_body every Checked/Refuted row says Replayed True  
+PASS  wx2_body independent replay  replay_m6: 6 rows, 0 not accepted -> PASS
+PASS  wx2_body canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 1 (Defect changed, row 1) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 2 (Refuted->Checked, row 2) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 6 (Defect changed, row 2) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 7 (Checked->Refuted, row 3) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 8 (Defect changed, row 3) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 9 (Refuted->Checked, row 4) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 13 (Checked->Refuted, row 5) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 14 (Refuted->Checked, row 6) rejected  replay_m6: 6 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 18 (Unsupported->Checked, row 8) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wx2_body canary 19 (Unsupported->Checked, row 10) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wx2_body canaries: at least one per row  8 of 8 replayable rows covered, 11 applied
+PASS  wxf_find release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  wxf_find other-module rows: same statuses in both modes  0 rows
+PASS  wxf_find beyond-release statuses  ['Checked', 'Checked', 'Checked', 'Checked', 'Checked', 'Checked', 'Checked', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'Unsupported']
+PASS  wxf_find every Checked/Refuted row says Replayed True  
+PASS  wxf_find independent replay  replay_m6: 7 rows, 0 not accepted -> PASS
+PASS  wxf_find canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 1 (Defect changed, row 1) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 2 (Checked->Refuted, row 2) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 3 (Defect changed, row 2) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 4 (Checked->Refuted, row 3) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 5 (Defect changed, row 3) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 6 (Checked->Refuted, row 4) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 7 (Checked->Refuted, row 5) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 8 (Checked->Refuted, row 6) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 9 (Checked->Refuted, row 7) rejected  replay_m6: 7 rows, 1 not accepted -> FAIL
+PASS  wxf_find canary 10 (Unsupported->Checked, row 12) rejected  replay_m6: 8 rows, 1 not accepted -> FAIL
+PASS  wxf_find canaries: at least one per row  8 of 8 replayable rows covered, 11 applied
+PASS  wx2_only_dup release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  wx2_only_dup other-module rows: same statuses in both modes  0 rows
+PASS  wx2_only_dup beyond-release statuses  ['Refuted', 'Refuted', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'Refuted']
+PASS  wx2_only_dup every Checked/Refuted row says Replayed True  
+PASS  wx2_only_dup independent replay  replay_m6: 3 rows, 0 not accepted -> PASS
+PASS  wx2_only_dup canary 0 (Refuted->Checked, row 1) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  wx2_only_dup canary 4 (Defect changed, row 1) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  wx2_only_dup canary 5 (Refuted->Checked, row 2) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  wx2_only_dup canary 9 (Defect changed, row 2) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  wx2_only_dup canary 10 (Refuted->Checked, row 6) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  wx2_only_dup canary 14 (Defect changed, row 6) rejected  replay_m6: 3 rows, 1 not accepted -> FAIL
+PASS  wx2_only_dup canaries: at least one per row  3 of 3 replayable rows covered, 6 applied
+PASS  skill_share release mode: every answer Unsupported  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  skill_share other-module rows: same statuses in both modes  0 rows
+PASS  skill_share beyond-release statuses  ['Checked', 'Checked', 'Checked', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Checked', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Refuted', 'Checked', 'Checked', 'Refuted', 'Checked', 'Refuted', 'Checked']
+PASS  skill_share every Checked/Refuted row says Replayed True  
+PASS  skill_share independent replay  replay_m6: 32 rows, 0 not accepted -> PASS
+PASS  skill_share canary 0 (Checked->Refuted, row 1) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 1 (Defect changed, row 1) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 2 (Checked->Refuted, row 2) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 3 (Defect changed, row 2) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 4 (Checked->Refuted, row 3) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 5 (Defect changed, row 3) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 6 (Checked->Refuted, row 4) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 7 (Defect changed, row 4) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 8 (Checked->Refuted, row 5) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 9 (Defect changed, row 5) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 10 (Refuted->Checked, row 6) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 14 (Defect changed, row 6) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 15 (Checked->Refuted, row 7) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 16 (Checked->Refuted, row 8) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 17 (Defect changed, row 8) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 18 (Refuted->Checked, row 9) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 22 (Checked->Refuted, row 10) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 23 (Refuted->Checked, row 11) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 27 (Checked->Refuted, row 12) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 28 (Checked->Refuted, row 13) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 29 (Refuted->Checked, row 14) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 33 (Checked->Refuted, row 15) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 34 (Checked->Refuted, row 16) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 35 (scalar Value changed, row 16) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 36 (Checked->Refuted, row 17) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 37 (Refuted->Checked, row 18) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 41 (Checked->Refuted, row 19) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 42 (Checked->Refuted, row 20) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 43 (Checked->Refuted, row 21) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 44 (Refuted->Checked, row 22) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 48 (Defect changed, row 22) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 49 (Checked->Refuted, row 23) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 50 (Defect changed, row 23) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 51 (Checked->Refuted, row 24) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 52 (Defect changed, row 24) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 53 (Refuted->Checked, row 25) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 57 (Refuted->Checked, row 26) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 61 (Checked->Refuted, row 27) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 62 (Checked->Refuted, row 28) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 63 (Refuted->Checked, row 29) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 67 (Defect changed, row 29) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 68 (Checked->Refuted, row 30) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 69 (Defect changed, row 30) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 70 (Refuted->Checked, row 31) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 74 (Defect changed, row 31) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 75 (Checked->Refuted, row 32) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canary 76 (Defect changed, row 32) rejected  replay_m6: 32 rows, 1 not accepted -> FAIL
+PASS  skill_share canaries: at least one per row  32 of 32 replayable rows covered, 47 applied
+PASS  wx2_only_dup DupHid: copied id-s renamed, not a second declaration (digest)   (CheckTransfer AB) (Equality Literal)) (Binding (Module DupHid) (Digest "b0308909eb5b544d5b350b7f60425b92dc995d6f8e1e41d7066864c09dec3be4")
+PASS  wx2_only_dup_crisp release mode: UseOk Checked, UseDup and UseDupMap InvalidInput (no Use, any mode)  [('UseOk', 'Checked'), ('UseDup', 'InvalidInput'), ('UseDupMap', 'InvalidInput')]
+PASS  wx2_only_dup_crisp beyond mode: UseOk Checked, UseDup and UseDupMap InvalidInput (no Use, any mode)  [('UseOk', 'Checked'), ('UseDup', 'InvalidInput'), ('UseDupMap', 'InvalidInput')]
+PASS  neg1 wrong-direction composition -> InvalidInput  (Ground None)) (Reason "ComposeTransfers: GoodCA ends at A but BC starts at B"))
+PASS  neg2 checked transfer read as a kernel/hive -> InvalidInput  Achec: (Output GoodCAchecked Transfer) has type Transfer, expected KernelHive"))
+PASS  neg3a gauge saturated only at the base member -> Refuted with an intransitive triple  ['Refuted']
+PASS  neg3b gauges at every member but not intertwined -> Refuted with an intransitive triple  ['Refuted']
+PASS  neg7 value-pullback (sensitivity) certificate used as an adequacy/transfer premise -> InvalidInput  ['InvalidInput', 'InvalidInput', 'InvalidInput']
+PASS  neg6 thresholded closure is not an equivalence closure -> Refuted with a transitivity witness  ['Refuted']
+PASS  neg8 composite residual 1/10+1/5 without amplification (6, 3/10) -> rejected by the replayer  
+PASS  KernelOf as a request: beyond-release Checked with a construction certificate  ['Checked', 'Checked']
+PASS  KernelOf as a request: release mode Unsupported  ['Unsupported', 'Unsupported']
+PASS  KernelOf rows replayed (construction recomputed)  replay_m6: 2 rows, 0 not accepted -> PASS
+PASS  KernelOf tamper 0 (entry 1->0) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  KernelOf tamper 1 (entry 0->1) rejected  replay_m6: 2 rows, 1 not accepted -> FAIL
+PASS  neg4 Unmeasured correspondence -> Unknown with an Open Triple (not zero-filled)  Neg4Unmeasured (CheckKernelCoherence Triangle) => (Result (Status Unknown) (Claim (CheckKernelCoherence Triangle) (Equality Literal)) (Binding (Module Neg4Unmea
+PASS  neg4 control: the same hive measured gives a definite verdict (Refuted), so Unknown is due to Unmeasured  Neg4Unmeasured (CheckKernelCoherence Triangle) => (Result (Status Refuted) (Claim (CheckKernelCoherence Triangle) (Equal
+PASS  F6 (M6-rest) LCR on unequal-weight parity triangle -> Checked by the exact LP, certificate replayed  LcrWeighted (LeastCoherentRefinement Triangle) => (Result (Status Checked) (Claim (LeastCoherentRefinement Triangle) (Equality Literal)) (Bi
+PASS  F6 control: ConsensusCost on the same weighted hive is still evaluated (scope limit is LCR only)  LcrWeighted (ConsensusCost Triangle) => (Result (Status Checked) (Claim (ConsensusCost Triangle) (Equality Literal)) (Bi
+PASS  neg5 merge model: fork with unmeasured shared distinctions -> every merge-dependent claim Unknown (CheckImplementation x2, ThenContracts), refused through the Fork  ['Unknown', 'Unknown', 'Unknown']
+PASS  neg5 control: identities recorded gives definite verdicts (no Unknown), so Unknown is due to the unmeasured identities  ['Checked', 'Refuted', 'Checked']
+PASS  neg5 release mode: Fork is beyond-release only (no Unknown/Checked from release)  Neg5Receipts (CheckImplementation First (Grade 2 (Rat 1 10))) => (Result (Status InvalidInput) (Binding (Module Neg5Rece
+PASS  within_bad release: negative and duplicate Within -> InvalidInput x2  ['InvalidInput', 'InvalidInput']
+PASS  within_bad beyond: negative and duplicate Within -> InvalidInput x2  ['InvalidInput', 'InvalidInput']
+PASS  inline_deep shallow-reuse output (wrong Checked) rejected by replay  replay_m6: 3 rows, 1 not accepted -> FAIL
+m6_gates: PASS

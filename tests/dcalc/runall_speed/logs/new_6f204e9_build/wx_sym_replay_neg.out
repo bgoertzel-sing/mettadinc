@@ -1,0 +1,25 @@
+PASS  control: replay: 14 replayed, 1 not Checked/Refuted, 0 failed
+PASS  cone_classes: REPLAY FAIL AccessPolicyFixed BobQuotient: Classes: 114250 recomputed
+PASS  cone_rounds: REPLAY FAIL AccessPolicyFixed BobLiveQuotient: Rounds: 8 recomputed
+PASS  cone_reach_count: REPLAY FAIL AccessPolicyFixed BobLiveQuotient: reachable cone configurations: 1528 recomputed
+PASS  cone_bits: REPLAY FAIL AccessPolicyFixed BobQuotient: spot check: action assign.alice.staff is not closed on the cone
+PASS  readoff_reads: REPLAY FAIL AccessPolicyFixed WholeInterface: spot check: read-off test for bit 0 fails
+PASS  readoff_classes: REPLAY FAIL AccessPolicyFixed WholeInterface: a discrete quotient of the full carrier has 2^40 classes
+PASS  readoff_no_proof: REPLAY FAIL AccessPolicyFixed LiveInterface: Checked symbolic result without a Proof form
+PASS  update_pair: REPLAY FAIL AccessPolicyFixed (InduceExact BobOnly): update witness: the action does not split the codes
+PASS  behavioral_pair: REPLAY FAIL AccessPolicyFixed (Defects BobOnly): behavioral witness: the word does not separate the pair
+PASS  defect_zeroed: REPLAY FAIL AccessPolicyFixed (Defects BobOnly): Defects Update = 0 with a witness
+PASS  proj_bits: REPLAY FAIL AccessPolicyFixed BobSlice: certificate bits differ from the Encode projection
+PASS  proj_states: REPLAY FAIL AccessPolicyFixed BobSlice: States/Encode differ from the projection
+PASS  proj_no_proof: REPLAY FAIL AccessPolicyFixed BobSlice: Checked symbolic result without a Proof form
+PASS  now_pair_equal: REPLAY FAIL AccessPolicyFixed (CheckNow AssignmentsOnly): witness pair does not share a code
+PASS  control sym_discrete_narrow.metta: replay: 2 replayed, 2 not Checked/Refuted, 0 failed
+PASS  narrow_cone_dropped: REPLAY FAIL SDN HalvesQ: read-off quotient on a cone narrower than the carrier without a ConeExact proof
+PASS  narrow_cone_bits: REPLAY FAIL SDN LiveQ: ConeExact bits differ from the read-off test bits
+PASS  narrow_cone_noproof: REPLAY FAIL SDN LiveQ: ConeExact needs 2 proof(s) (the machine and the reach machine), 1 given
+PASS  narrow_classes: REPLAY FAIL SDN HalvesQ: a discrete quotient of the full carrier has 2^20 classes
+PASS  control sym_induce_proj.metta: replay: 10 replayed, 3 not Checked/Refuted, 0 failed
+PASS  defects_cur_witness: REPLAY FAIL SIP (Defects OutLo): current witness: observations do not differ
+PASS  defects_upd_noproof: REPLAY FAIL SIP (Defects OutLo): Checked symbolic result without a Proof form
+PASS  measure_beh_pair: REPLAY FAIL SIP (MeasureBehavioral SwLo): MeasureBehavioral: the evidence witness differs from the value witness
+run_replay_neg: PASS (24 cases)

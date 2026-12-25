@@ -1,0 +1,22 @@
+| mutation | class | fixture | check_fixtures.py | dcalc --admit | result |
+|---|---|---|---|---|---|
+| (unmutated package) | admitted | - | accept | accept | PASS |
+| undeclared-name | InvalidInput | affine_contracts.metta | reject | reject | PASS |
+| unknown-argument | InvalidInput | affine_contracts.metta | reject | reject | PASS |
+| wrong-reference-kind | InvalidInput | eight_state.metta | reject | reject | PASS |
+| missing-required-argument | InvalidInput | affine_contracts.metta | reject | reject | PASS |
+| out-of-range-rational | InvalidInput | certificate_limits.metta | reject | reject | PASS |
+| unbound-variable | InvalidInput | affine_contracts.metta | reject | reject | PASS |
+| unknown-result-field | InvalidInput | affine_contracts.metta | reject | reject | PASS |
+| unimported-library | InvalidInput | affine_contracts.metta | reject | reject | PASS |
+| duplicate-name | rejected | affine_contracts.metta | reject | reject | PASS |
+| duplicate-keyed-field | rejected | affine_contracts.metta | reject | reject | PASS |
+| duplicate-keyed-argument | rejected | affine_contracts.metta | reject | reject | PASS |
+| nonlinear-pattern | rejected | eight_state.metta | reject | reject | PASS |
+| nonlinear-body-binders | rejected | affine_contracts.metta | reject | reject | PASS |
+| map-call-cycle | rejected | affine_contracts.metta | reject | reject | PASS |
+| map-self-call | rejected | affine_contracts.metta | reject | reject | PASS |
+| derivation-cycle | rejected | affine_contracts.metta | reject | reject | PASS |
+| enum-element-wrong-constant | rejected | affine_contracts.metta | reject | reject | PASS |
+| enum-element-nat-negative | rejected | eight_state.metta | reject | reject | PASS |
+mutations: 19 rows, PASS

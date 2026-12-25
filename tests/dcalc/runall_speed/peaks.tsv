@@ -1,8 +1,9 @@
 # section  MiB : known peak (max RSS) per dcalc-run-all section, step 21 run on ef91adb (tools/dcalc_sched.py wait_mem); a section not listed counts as 700 MB
 # third column: wall seconds in the new-way run on merge 5fc8a86 (2026-12-24, 20:14 to 23:11), used only to start the longest queued section first; the sections added by that run also have their peak from it
+# rebase 2026-12-25: every section run through $R has a peak; cetta_smoke, wx_lsmotiv_gates and wx_lsmotiv_mutants had no wall seconds and now take theirs from logs/new_6f204e9_build/dcalc-resources.tsv (599.1, 2.6, 105.4 s)
 admission_mutations 13 1
 build 9 27
-cetta_smoke 432
+cetta_smoke 432 599
 check_claims 55 2
 differential 49 102
 e2e_fresh 631 194
@@ -71,8 +72,8 @@ wx_graded 10 1
 wx_graded_mutants 146 215
 wx_importscope_gates 10 1
 wx_importscope_mutants 51 64
-wx_lsmotiv_gates 48
-wx_lsmotiv_mutants 61
+wx_lsmotiv_gates 48 3
+wx_lsmotiv_mutants 61 105
 wx_m2large_gates 324 55
 wx_m2large_mg 372 113
 wx_m2large_mutants 325 389

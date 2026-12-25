@@ -1,0 +1,56 @@
+PASS values: dcalc exit 0, 10 requests
+PASS values: CheckMonitor Up
+PASS values: CheckMonitor Same
+PASS values: CheckMonitor Direct
+PASS values: Detect Up fires on Hot (2^4 >= 10)
+PASS values: Detect Up never fires on Cold
+PASS values: Detect Up Same, Union k/Level = 20
+PASS values: Detect Up Same, Mixture (32+1)/2 >= 10
+PASS values: Detect Scheme ShiryaevRoberts without Mixture/MeanTimeToFalseAlarm
+PASS values: Detect Level 0
+PASS values: Detect Up Same on Cold, Union, none fires: EValue of the largest-at-end monitor
+PASS context: CheckMonitor Split runs both contexts
+PASS context: CheckMonitor Flat is blind in both contexts
+PASS callmap: CheckMonitor Callmap evaluates the map call (= Up)
+PASS callmap: Detect Callmap fires on Hot (= Up)
+PASS negative: undeclared Context carrier is InvalidInput
+PASS wx-mon: dcalc exit 0, 9 requests
+PASS wx-mon: CheckMonitor Imp: imported context Two runs both contexts
+PASS wx-mon: CheckMonitor Prod: Product context Two x Side has 4 contexts
+PASS wx-mon: CheckMonitor Inf: non-finite context is refused
+PASS wx-mon: Detect SR MeanTimeToFalseAlarm 17 fires at step 4 (mean R = 17 >= 17)
+PASS wx-mon: Detect SR MeanTimeToFalseAlarm 18 fires at step 5 (no reset: 67/2)
+PASS wx-mon: Detect SR without Combine Mixture is InvalidInput
+PASS wx-mon: Detect SR MeanTimeToFalseAlarm 0 is InvalidInput
+PASS wx-mon: CheckMonitor ImpInf: imported non-finite context is refused with a precise reason (review 1 F2)
+PASS wx-mon: Detect Scheme Page is refused at admission (registry enum Ville|ShiryaevRoberts)
+PASS wx-mon release: every request Unsupported except Scheme Page (admission InvalidInput)
+PASS sr: dcalc exit 0, 9 requests
+PASS sr: SR Up on Hot, MTTFA 14 fires at 3 (R = 2, 6, 14)
+PASS sr: SR Up on Hot, MTTFA 15 fires at 4 (R = 30)
+PASS sr: SR Up on Cold never fires (R stays 2)
+PASS sr: SR Up Same on Hot, Mixture average 17 at 4
+PASS sr: SR with Combine Union is InvalidInput
+PASS sr: SR with MeanTimeToFalseAlarm 0 is InvalidInput
+PASS sr: SR with MeanTimeToFalseAlarm (Rat 1 2) is InvalidInput
+PASS sr: Ville with MeanTimeToFalseAlarm is InvalidInput in beyond mode
+PASS sr: SR with a 20-digit MeanTimeToFalseAlarm is refused, not saturated
+PASS product: dcalc exit 0, 5 requests
+PASS product: CheckMonitor Pm over 4 Tuple contexts
+PASS product: Detect Pm on Ctx, Level 1/8 fires at 5 (E = 8)
+PASS product: Detect Pm on Ctx, Level 1/9 never fires
+PASS product: a posted context outside A x B is refused
+PASS product: a Product with a non-Enum factor is refused
+PASS release: every request Unsupported (not admitted in release 1)
+PASS doc 04 (CheckMonitor Stale)
+PASS doc 04 (On LiveSuggestions)
+PASS doc 04 (On QuietSuggestions)
+PASS doc 05 (CheckMonitor StaleFifth)
+PASS doc 05 (Detect StaleFifth (On TenPercent)
+PASS doc 05 (Combine Mixture))
+PASS doc 06 (CheckMonitor MissTenth)
+PASS doc 06 (CheckMonitor MissFifth)
+PASS doc 06 (CheckMonitor MissTwoFifths)
+PASS doc 06 (Combine Mixture)) =>
+PASS doc 06 ShiryaevRoberts
+run_monitors: PASS

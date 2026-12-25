@@ -1,0 +1,41 @@
+E01  EightState        (Defects KeepA)                                            Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay E01 | 
+E02  EightState        (CheckUpdates KeepA)                                       Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay E02 | 
+E03  EightState        (CheckBehavioral KeepA)                                    Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay E03 | eight_state.witness=[[[0, 0, 0], [0, 1, 0]], ["swap"], "a", 0, 1] eight_state.witness_bound=6
+E04  EightState        (CheckBehavioral KeepA (Horizon (Steps 0)))                Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay E04 | 
+E05  EightState        (InduceExact KeepA)                                        Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay E05 | 
+E06  EightState        Repair                                                     Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay E06 | eight_state.repair_blocks=[[[0, 0, 0], [0, 0, 1]], [[0, 1, 0], [0, 1, 1]], [[1, 0, 0], [1, 0, 1]], [[1, 1, 0], [1, 1, 1]]] small_fixtures.eight_state_ledger=["1/2", "1/4"]
+E07  EightState        (SamePartition (Output Repair Representation) KeepAB)      Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay E07 | 
+E08  EightState        AB                                                         Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay E08 | 
+E09  EightState        Composed                                                   Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay E09 | 
+P01  HyperseedMemory   (CheckNow PosteriorOnly)                                   Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P01 | 
+P02  HyperseedMemory   (CheckBehavioral PosteriorOnly)                            Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay P02 | packets.d_UV="3/20"
+P03  HyperseedMemory   (Defects PosteriorOnly)                                    Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P03 | packets.defects_posterior_only=["0", "3/20", "3/20", "27/200"]
+P04  HyperseedMemory   (MeasureBehavioral PosteriorOnly (Discount (Rat 9 10)))    Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P04 | packets.d_UV_disc_9_10="27/200"
+P05  HyperseedMemory   (CheckBehavioral PosteriorOnly (Within (Rat 3 20)))        Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P05 | 
+P06  HyperseedMemory   (CheckBehavioral PosteriorOnly (Within (Rat 1 10)))        Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay P06 | 
+P07  HyperseedMemory   Repair                                                     Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P07 | small_fixtures.packet_ledger=["3/8", "1/4"]
+P08  HyperseedMemory   TwoClass                                                   Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P08 | packets.frontier.1=["3/20", "5/8", [["E"], ["U", "V", "B"]]]
+P09  HyperseedMemory   TwoClassMachine                                            Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P09 | packets.induced_defect_E_UVB="3/20"
+P10  HyperseedMemory   (CheckUpdates PosteriorCodes)                              Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay P10 | merge.congruence_witness=[["U", "U"], ["U", "V"], "U", "B"]
+P11  HyperseedMemory   MergeRepair                                                Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay P11 | gauge_policy_merge.merge_only_classes=4
+H01  ObserverEquality  (MeasureNow BlindConstant)                                 Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay H01 | counterexamples.pseudometric_zero="dnow 0 without literal decoder"
+H02  ObserverEquality  (InduceExact BlindConstant)                                Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay H02 | 
+H03  ObserverEquality  (CheckNow SharpConstant)                                   Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay H03 | counterexamples.restriction.full=1
+H04  ObserverEquality  (CheckNow SharpConstantA)                                  Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay H04 | counterexamples.restriction.singletons=[0, 0]
+H05  Staged            (CheckBehavioral Merge01 (Horizon (Steps 0)))              Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay H05 | counterexamples.horizon_index.correct=[0, 0, 1, 1]
+H06  Staged            (CheckBehavioral Merge01 (Horizon (Steps 1)))              Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay H06 | 
+H07  Staged            (CheckBehavioral Merge01 (Horizon (Steps 2)))              Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay H07 | 
+H08  Staged            (InduceExact Merge01)                                      Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay H08 | 
+H09  DescentConverse   (CheckBehavioral Q)                                        Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay H09 | small_fixtures.descent_converse={"behavioral": "0", "update": "1"}
+H10  DescentConverse   (CheckUpdates Q)                                           Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay H10 | 
+H11  ChainBound        (CheckBehavioral Join01)                                   Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay H11 | small_fixtures.chain_six_witness_length=4
+H12  Surjectivity      (CheckAbstractionMap Embed)                                Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay H12 | counterexamples.non_surjective_homomorphism=true
+G01  GradedClosure     Increase                                                   Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay G01 | closure.before="34/45" closure.after="41/45" closure.increase="7/45"
+G02  GradedClosure     (CheckTransitive (Output Thresholded Relation) (Algebra Bo Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay G02 | 
+G03  GradedClosure     (CheckTransitive (Output Closed Kernel))                   Checked     PASS | python3 tests/dcalc/check_claims_m2.py --replay G03 | closure.closed_AC="4/5"
+G04  GradedClosure     (CheckTransitive Alpha)                                    Refuted     PASS | python3 tests/dcalc/check_claims_m2.py --replay G04 | 
+eight_state.metta: replay: 9 replayed, 0 not Checked/Refuted, 0 failed
+graded_closure.metta: replay: 4 replayed, 0 not Checked/Refuted, 0 failed
+hypotheses.metta: replay: 15 replayed, 2 not Checked/Refuted, 0 failed
+receipt_packets.metta: replay: 11 replayed, 2 not Checked/Refuted, 0 failed
+check_claims_m2: 36/36 rows pass; PASS

@@ -1,0 +1,35 @@
+PASS  graded triangle statuses: coherence Refuted, holonomy/cost/LCR/associator Checked  ['Refuted', 'Checked', 'Checked', 'Checked', 'Checked']
+PASS  graded triangle hand-checked values: cost 1/12, LCR 1/18  
+PASS  graded triangle replays (Fractions, Lukasiewicz FW closure, LP certificate)  ['replay_m6: 5 rows, 0 not accepted -> PASS']
+PASS  graded CompleteHive statuses: Chain Checked, coherence Unknown, cost Unsupported, Broken Unsupported  ['Checked', 'Unknown', 'Unsupported', 'Unsupported']
+PASS  graded CompleteHive value 1/36 (hand-checked: 4 fills x 1/36 x 1/4)  
+PASS  graded CompleteHive certificate replays  ['replay_m6: 1 rows, 0 not accepted -> PASS']
+PASS  graded neg: coherence on an Unmeasured graded hive is Unknown with an Open triple (no zero fill)  
+PASS  graded neg: measured entry below its closure -> CompleteHive Unsupported naming the closure  
+PASS  graded tamper: triangle cost is rejected by the replayer  ['REJECT    GradedTriangle (ConsensusCost Tri): graded closure cost is 1/12']
+PASS  graded tamper: triangle LCR is rejected by the replayer  ['REJECT    GradedTriangle (LeastCoherentRefinement Tri): cost is not 2(EdgeMass - kept)']
+PASS  graded tamper: triangle witness degrees is rejected by the replayer  ['REJECT    GradedTriangle (CheckKernelCoherence Tri): witness degrees differ']
+PASS  graded tamper: associator Zero flag is rejected by the replayer  ['REJECT    GradedTriangle (Associator Tri M1 M2 M3): associator counts differ']
+PASS  graded tamper: CompleteHive fill degree is rejected by the replayer  ['REJECT    GradedChain (CompleteHive Chain): Fill degree is not the closure']
+PASS  graded tamper: CompleteHive zero fill is rejected by the replayer  ['REJECT    GradedChain (CompleteHive Chain): completion cost is 1/36']
+PASS  graded neg: a degree 5/4 outside [0, 1] -> InvalidInput  ['InvalidInput', 'InvalidInput', 'InvalidInput', 'InvalidInput', 'InvalidInput']
+PASS  graded random probe N=24 seed 1 (replay + brute force + sympy LP + tamper)  ["stats {'rows': 72, 'agree': 72, 'disagree': 0, 'unsupported_ok': 1, 'refuted': 7, 'checked': 9, 'complete_checked': 7, 'graded_checked': 58} tampered 39 rejected 39"]
+PASS  graded random probe N=40 seed 2026 (replay + brute force + sympy LP + tamper)  ["stats {'rows': 121, 'agree': 121, 'disagree': 0, 'unsupported_ok': 4, 'refuted': 13, 'checked': 14, 'complete_checked': 9, 'graded_checked': 101} tampered 63 rejected 63"]
+PASS  Then simulation statuses: S1, S2, S12 (Derive) and inline Then Checked  ['Checked', 'Checked', 'Checked', 'Checked']
+PASS  Then simulation hand-checked composite: A -> C, Kind Simulation, Pairs (X0 Z0) (X1 Z0)  
+PASS  Then simulation neg statuses: H3 Refuted; Refuted premise Unsupported; C != A InvalidInput; Unknown premise Unknown; B != A InvalidInput  ['Refuted', 'Unsupported', 'InvalidInput', 'Unknown', 'InvalidInput']
+PASS  Then simulation neg: Refuted premise names the missing hypothesis (never composed)  
+PASS  Then simulation replays (R1;R2 recomposed, certificate rechecked by replay_m5.check_simulation)  ['replay_m5: 5 rows, 0 not accepted -> PASS']
+PASS  Then simulation tamper: composite Pairs is rejected by the replayer  ["REJECT    then_tamper.out: Then ['Output', 'S1', 'Value']: Pairs is not the graph of the relation map"]
+PASS  Then simulation tamper: ComposedArrow Target is rejected by the replayer  ["REJECT    then_tamper.out: Then ['Output', 'S1', 'Value']: ComposedArrow Source/Target/Kind differ"]
+PASS  Then simulation tamper: composition Rule is rejected by the replayer  ["REJECT    then_tamper.out: Then ['Output', 'S1', 'Value']: Composition rows differ"]
+PASS  Then simulation tamper: Second premise is rejected by the replayer  ["REJECT    then_tamper.out: Then ['Output', 'S1', 'Value']: Composition rows differ"]
+PASS  Then simulation tamper: a Match step is rejected by the replayer  ["REJECT    then_tamper.out: Then ['Output', 'S1', 'Value']: no Match for X0 -a0-> X1 from Z0"]
+PASS  Then graded statuses: TightMachine, LooseMachine Checked; Then over them InvalidInput (no chain), never Checked  ['Checked', 'Checked', 'InvalidInput', 'InvalidInput']
+PASS  Then graded neg: reason names the unreachable chain (target induced machine vs admitted source) and spec l.802  
+PASS  release mode: graded_complete.metta answers only Unsupported/InvalidInput  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  release mode: graded_triangle.metta answers only Unsupported/InvalidInput  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'InvalidInput']
+PASS  release mode: then_graded.metta unchanged (InduceApprox Checked, Then InvalidInput "produced no arrow", no m6-graded reason)  ['Checked', 'Checked', 'InvalidInput', 'InvalidInput']
+PASS  release mode: then_sim.metta answers only Unsupported/InvalidInput  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+PASS  release mode: then_sim_neg.metta answers only Unsupported/InvalidInput  ['Unsupported', 'Unsupported', 'Unsupported', 'Unsupported', 'Unsupported']
+m6graded_gates: PASS
