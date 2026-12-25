@@ -39,6 +39,7 @@ and `build/negative-table.md`, which no other section reads.
 - `test_oldway.sh` (A7): with `DCALC_RUNALL_OLD=1` the script issues the same calls, in the same order, as the script on main before the rebase merge (ebcdaee; was ece0188 before the rebase).
 - `run_a3.py` (A3): a broken engine and a surviving mutant fail the new run-all in queued and cached sections.
 - `compare_runs.py OLD_LOG OLD_BUILD NEW_LOG NEW_BUILD` (Do 3); `section_table.py` and `SECTIONS.md` (Do 1).
+- Rebase onto main (t-2026-12-25): `compare_runs.py` also compares the caught mutant names ('PASS  <name> caught by the gates') of wx_sym, wx_dproc, wx_bvtable and wx_small; `canary_names.sh` checks that removing or renaming one name gives DIFFERENT (the build outputs of both runs are in `logs/*_build`, see `logs/BUILD_DIRS.txt`). `step_lists.sh`: main, old way and new way list the same test steps. The new way writes `run-all start|end <time> commit <sha>` and the sha256 of build/dcalc/dcalc after the build and at the end of its log.
 
 ## Measured (logs/)
 
