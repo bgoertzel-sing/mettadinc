@@ -11,7 +11,8 @@
   stoplines: fixtures/fn_stoplines.metta.  Parallel and BoundedSets are refused in both modes.
   docs:     the doc05 (ls) and doc06 (wx) rows whose first refusal at the start commit was For over a non-symbol
             carrier (for_rows_at_start.tsv).  In beyond mode, CheckNow/CheckUpdates rows equal the document's
-            expected answer (examples_e2e/doc_expected.tsv), and every Refuted witness is replayed by ls_eval.  The
+            expected answer (examples_e2e/doc_expected.tsv), and every Refuted witness is replayed by ls_eval.
+            CheckBlockPartition/CheckImplementation rows equal it too (built by step 21, gates in wx_lsmotiv).  The
             other rows are Unsupported, naming the request.  None is Checked.  Release mode: every ls/wx row equals
             the committed release table.
   names:    the added code names no declaration of the documents (U1).
@@ -104,6 +105,9 @@ for doc, (d, files) in DOCS.items():
             if status(l) == 'Refuted':
                 mod, req = req_of(l); ok2, det = replay_witness.replay([os.path.join(cwd, f) for f in files], mod, req, l)
                 report('%s: witness replayed by ls_eval' % name, ok2, det)
+        elif r[3].startswith(('(CheckBlockPartition ', '(CheckImplementation ')):   # built by step 21 (docs/LS_MOTIVATION.md); its gates are wx_lsmotiv
+            want = exp.get((doc, i), '')
+            report('%s: %s as the document (%s), by the step 21 path' % (name, want, doc), status(l) == want and re.search(r'\(Method Symbolic(Induction|Grade)\)', l) and (want != 'Conditional' or COND(l)), (status(l), reason(l)[:200]))
         else:
             rq = r[3][1:].split(' ')[0]
             report('%s: Unsupported, naming %s' % (name, rq), status(l) == 'Unsupported' and reason(l).startswith(FORP + rq + ' on a machine'), (status(l), reason(l)[:200]))
@@ -116,7 +120,7 @@ for doc, (d, files) in DOCS.items():
 
 # ---------- names (U1) ----------
 src = open(os.path.join(AROOT, 'src', 'dcalc', 'ops_stats.c')).read()
-i = src.find('T-FOR-NONSYM'); add = src[i:] if i >= 0 else ''
+i = src.find('T-FOR-NONSYM'); j = src.find('T-LS-MOTIVATION (beyond release only): the interface', i); add = src[i:j if j >= 0 else None] if i >= 0 else ''   # the step 21 section is checked by wx_lsmotiv
 add += ''.join(l for l in open(os.path.join(AROOT, 'src', 'dcalc', 'api.c')) if 'for_nonsym' in l or 'for_symbolic' in l)
 names = set()
 for f in ('05_live_memory_part2/validation_bundle/live_memory.metta', '06_wmtm_worked_example/validation_bundle/wmtm_example.metta'):

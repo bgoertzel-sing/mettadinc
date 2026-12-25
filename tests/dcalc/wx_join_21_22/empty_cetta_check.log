@@ -1,0 +1,14 @@
+-- cetta empty
+dcalc-run-all: the cetta submodule is empty: run 'git submodule update --init cetta', or set DCALC_SKIP_CETTA=1 to skip the CeTTa steps
+exit 2
+-- cetta empty, DCALC_SKIP_CETTA=1
+== build
+python3: can't open file '/hive/protomega/work/join2122/tmp/cc/tools/dcalc_res.py': [Errno 2] No such file or directory
+exit 1
+-- cetta missing
+dcalc-run-all: the cetta submodule is empty: run 'git submodule update --init cetta', or set DCALC_SKIP_CETTA=1 to skip the CeTTa steps
+exit 2
+-- cetta filled
+== build
+python3: can't open file '/hive/protomega/work/join2122/tmp/cc/tools/dcalc_res.py': [Errno 2] No such file or directory
+exit 1

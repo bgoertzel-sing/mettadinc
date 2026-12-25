@@ -1,0 +1,25 @@
+| document | mode | before (base c781b5c) | after (this branch) |
+|---|---|---|---|
+| ex1 | release | Unsupported 61 | Unsupported 61 |
+| ex1 | beyond | Checked 34, InvalidInput 7, Refuted 11, Unsupported 9 | Checked 34, InvalidInput 7, Refuted 11, Unsupported 9 |
+| ex2 | release | Checked 2, Refuted 3, Unknown 1, Unsupported 9 | Checked 2, Refuted 3, Unknown 1, Unsupported 9 |
+| ex2 | beyond | Checked 8, Refuted 6, Unknown 1 | Checked 8, Refuted 6, Unknown 1 |
+| ex3 | release | Unsupported 32 | Unsupported 32 |
+| ex3 | beyond | Checked 22, Refuted 10 | Checked 22, Refuted 10 |
+| ex4 | release | Unsupported 36 | Unsupported 36 |
+| ex4 | beyond | Checked 25, Estimated 3, Refuted 8 | Checked 25, Estimated 3, Refuted 8 |
+| mg | release | Checked 4, Refuted 3, Unsupported 85 | Checked 4, Refuted 3, Unsupported 85 |
+| mg | beyond | Checked 52, Estimated 2, InvalidInput 2, Refuted 29, Unsupported 7 | Checked 52, Estimated 2, InvalidInput 2, Refuted 29, Unsupported 7 |
+| ls | release | InvalidInput 2, Unsupported 35 | InvalidInput 2, Unsupported 35 |
+| ls | beyond | Checked 1, Conditional 11, Estimated 6, InvalidInput 2, Refuted 7, Unsupported 10 | Checked 1, Conditional 14, Estimated 6, InvalidInput 2, Refuted 9, Unsupported 5 |
+| wx | release | Unsupported 33 | Unsupported 33 |
+| wx | beyond | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 | Checked 3, Conditional 14, Estimated 11, InvalidInput 1, Refuted 4 |
+
+changed rows (doc, mode, row, module, request, before, after, document, new reason, comparison):
+ls	beyond	26	LiveMotivation	(CheckBlockPartition SafePlain (Of PlainWatch) (Budget (Unrollings 8)))	Unsupported	Refuted	Refuted	a reachable run of 5 actions violates coverage; found by exact breadth-first search from the start, every state computed by evaluation	equals document
+ls	beyond	27	LiveMotivation	(CheckBlockPartition SafeFloor (Of FloorWatch))	Unsupported	Conditional	Conditional	6 obligations over every real state of the invariant, each negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	28	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 9 10)))	Unsupported	Conditional	Conditional	1 obligation over every audited pair of real states, its negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+ls	beyond	29	LiveMotivation	(CheckImplementation OrderSwapGoals (Grade 1 (Rat 4 5)))	Unsupported	Refuted	Refuted	obligation grade fails: an audited pair whose output distance exceeds L times its input distance plus eta; the witness was replayed by evalu	equals document
+ls	beyond	30	LiveMotivation	(CheckImplementation OrderSwapSettled (Grade 1 0))	Unsupported	Conditional	Conditional	1 obligation over every audited pair of real states, its negation unsatisfiable by dcalc-lra (exact Fourier-Motzkin, not proof-checked)	equals document
+
+changed rows: 5; equals document 5

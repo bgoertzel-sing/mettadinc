@@ -1,0 +1,17 @@
+joined 7569340038f767d83c84bb6be28dfe0aea75edf1  main ece0188  step 21 b4206d4  step 22 b23b63dc
+changed by both: 0
+equals step 21  src/dcalc/Makefile
+equals step 21  src/dcalc/ops_lra.h
+equals step 21  src/dcalc/ops_stats.c
+equals step 21  src/dcalc/ops_symbp.c
+equals step 21  src/dcalc/ops_symimpl.c
+equals step 22  src/dcalc/graded.c
+equals step 22  src/dcalc/graded.h
+equals step 22  src/dcalc/model.c
+equals step 22  src/dcalc/model.h
+equals step 22  src/dcalc/ops_contracts.c
+equals step 22  src/dcalc/ops_graded.c
+equals step 22  src/dcalc/ops_hives.c
+equals step 22  src/dcalc/ops_kernels.c
+files changed against main = union of both steps (13)
+bad=0
