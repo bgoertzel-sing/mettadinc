@@ -1,0 +1,10 @@
+PASS  good: exit 0 and final PASS
+PASS  good: every kept section ran
+PASS  good: the second until run came from the cache (5 hits)
+PASS  engine: run fails (exit 1)
+PASS  engine: queued wx_until_gates fails
+PASS  engine: until_repeat fails too, with cache hits in the run (5)
+PASS  survivor: run fails (exit 1)
+PASS  survivor: queued laws_mutants fails on div_as_mul only
+PASS  survivor: the unbroken sections still pass
+run_a3: PASS

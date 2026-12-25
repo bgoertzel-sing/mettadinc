@@ -74,7 +74,7 @@ def reserved_kb():
     return tot
 
 def wait_mem(name):
-    """Start rule (cos answer 1, 2026-12-24): start NAME only if, after subtracting its known peak and the known peaks of
+    """Start rule: start NAME only if, after subtracting its known peak and the known peaks of
     this run's running sections, DCALC_KEEP_KB (1.5 GB) of the container and DCALC_HOST_KEEP_KB (2.5 GB) of the host
     stay available, and the container has at least DCALC_FLOOR_KB (1.0 GB) now.  Waits; after DCALC_MEM_WAIT s (7200)
     the section counts as failed, not skipped.  Check and reservation happen under one lock, so two lanes never both

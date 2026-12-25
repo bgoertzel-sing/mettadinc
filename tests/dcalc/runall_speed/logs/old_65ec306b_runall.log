@@ -1,0 +1,669 @@
+e2e_fresh rc=0 22:32:09 e2e_fresh: PASS (0 of 18 committed files stale)
+waiting since 2026-12-24T22:32:09Z
+final_runall2.sh: line 6: /proc/2395919/cmdline: No such file or directory
+start 2026-12-24T23:12:48Z head 65ec306bb7e3ae2633cd55b92b520a4faa66ec66
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+== build
+resource build: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 8448 KiB
+== test_boundaries
+boundaries: 76/76 passed
+resource test_boundaries: exit 0, wall 2.2 s, user 0.2 s, sys 0.0 s, max RSS 31488 KiB
+== qrat
+QRAT: PASS (4001 cases x 2 modes, 0 mismatches)
+resource qrat: exit 0, wall 0.7 s, user 0.4 s, sys 0.1 s, max RSS 35456 KiB
+== check_claims
+extra H06 Staged (CheckBehavioral Merge01 (Horizon (Steps 1))) Checked (matches manifest)
+extra H07 Staged (CheckBehavioral Merge01 (Horizon (Steps 2))) Refuted (matches manifest)
+AC5: 21 fixtures, 125 requests, 0 crashes, statuses {"Checked": 29, "Refuted": 16, "Unsupported": 80}
+check_claims: PASS
+resource check_claims: exit 0, wall 1.8 s, user 0.7 s, sys 0.5 s, max RSS 52596 KiB
+== negative_suite
+ 1 PASS Keyed index with a statistic of the wrong machine              1 requests {"InvalidInput": 1}
+ 2 PASS CheckSafety via a simulation of another machine                1 requests {"InvalidInput": 1}
+ 3 PASS receipt stream that does not match its declared digest         1 requests {"InvalidInput": 1}
+ 4 PASS access policy approver rule reads the auditor session          3 requests {"Refuted": 3}
+ 5 PASS anti-nag passes CheckNow but fails interpretation              2 requests {"Unsupported": 2}
+ 6 PASS E2 does not transport to a policy withholding first proposals  33 requests {"Unsupported": 33}
+ 7 PASS Consumer accepting only some Conditional backends              3 requests {"Unsupported": 3}
+ 8 PASS literal congruence under an indiscrete code tolerance          3 requests {"Checked": 2, "Refuted": 1}
+ 9 PASS adaptive probe certificate limits                              4 requests {"Unsupported": 4}
+10 PASS unattained supremum                                            4 requests {"Unsupported": 4}
+negative suite: PASS (10/10)
+resource negative_suite: exit 0, wall 74.7 s, user 29.2 s, sys 30.3 s, max RSS 152176 KiB
+== refuted_abs
+PASS dcalc: Refuted with replayed CommutationWitness
+PASS replay.py accepts the real witness
+PASS replay.py rejects forged witness 1
+PASS replay.py rejects forged witness 2
+refuted_abs: PASS
+resource refuted_abs: exit 0, wall 0.4 s, user 0.1 s, sys 0.0 s, max RSS 16604 KiB
+== envelope
+PASS real (CheckNow Full (Within 0)) replays
+PASS real (CheckNow Kept (Within 0)) replays
+envelope: 3740 forgeries checked (3416 combinations, 72 transplants), PASS
+resource envelope: exit 0, wall 0.3 s, user 0.3 s, sys 0.0 s, max RSS 14612 KiB
+== limits
+PASS bounds (rc=0, 8 rows)
+PASS composite (rc=0, 4 rows)
+PASS exactly_full (rc=0, 2 rows)
+PASS interfaces (rc=0, 6 rows)
+PASS overflow_add (rc=0, 1 rows)
+PASS overflow_literal (rc=0, 1 rows)
+PASS overflow_mul (rc=0, 1 rows)
+PASS too_many (rc=0, 1 rows)
+PASS zero_reprs (rc=0, 1 rows)
+limits: PASS
+resource limits: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 14048 KiB
+== limits_sanitized
+ops_mon.c: In function 'mn_check':
+ops_mon.c:386:5: warning: missing initializer for field 'scope' of 'MonCtx' [-Wmissing-field-initializers]
+  386 |     DcModule *m = r->m; MonCtx c = { m, "", 0 };
+      |     ^~~~~~~~
+ops_mon.c:38:73: note: 'scope' declared here
+   38 | typedef struct { const DcModule *m; char why[480]; int unsup; const Sx *scope; } MonCtx;   /* scope: WX-MON Do2, defining module of an imported map body */
+      |                                                                         ^~~~~
+ops_mon.c: In function 'mn_detect':
+ops_mon.c:431:5: warning: missing initializer for field 'scope' of 'MonCtx' [-Wmissing-field-initializers]
+  431 |     DcModule *m = r->m; MonCtx c = { m, "", 0 };
+      |     ^~~~~~~~
+ops_mon.c:38:73: note: 'scope' declared here
+   38 | typedef struct { const DcModule *m; char why[480]; int unsup; const Sx *scope; } MonCtx;   /* scope: WX-MON Do2, defining module of an imported map body */
+      |                                                                         ^~~~~
+ops_graded.c: In function 'dc_req_graded':
+ops_graded.c:262:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  262 |     DcScope sc = {"M2-GradedDeterministic", o.horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", o.gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_graded.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_graded.c: In function 'dc_req_induce_graded':
+ops_graded.c:308:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  308 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_graded.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_graded.c: In function 'dc_req_beh_tol':
+ops_graded.c:401:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  401 |     DcScope sc = {"M2-GradedDeterministic", horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt); sc.policy = NULL;
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_graded.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_graded.c: In function 'dc_req_graded':
+ops_graded.c:262:104: warning: '%s' directive output may be truncated writing up to 47 bytes into a region of size 32 [-Wformat-truncation=]
+  262 |     DcScope sc = {"M2-GradedDeterministic", o.horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", o.gtxt);
+      |                                                                                                        ^~   ~~~~~~
+ops_graded.c:262:61: note: 'snprintf' output between 1 and 48 bytes into a destination of size 32
+  262 |     DcScope sc = {"M2-GradedDeterministic", o.horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", o.gtxt);
+      |                                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ops_graded.c:262:104: warning: '%s' directive output may be truncated writing up to 47 bytes into a region of size 32 [-Wformat-truncation=]
+  262 |     DcScope sc = {"M2-GradedDeterministic", o.horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", o.gtxt);
+      |                                                                                                        ^~   ~~~~~~
+ops_graded.c:262:61: note: 'snprintf' output between 1 and 48 bytes into a destination of size 32
+  262 |     DcScope sc = {"M2-GradedDeterministic", o.horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", o.gtxt);
+      |                                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ops_graded.c: In function 'dc_req_beh_tol':
+ops_graded.c:401:102: warning: '%s' directive output may be truncated writing up to 47 bytes into a region of size 32 [-Wformat-truncation=]
+  401 |     DcScope sc = {"M2-GradedDeterministic", horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt); sc.policy = NULL;
+      |                                                                                                      ^~   ~~~~
+ops_graded.c:401:59: note: 'snprintf' output between 1 and 48 bytes into a destination of size 32
+  401 |     DcScope sc = {"M2-GradedDeterministic", horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt); sc.policy = NULL;
+      |                                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ops_refine.c: In function 'refine_staged':
+ops_refine.c:254:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  254 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_refine.c: In function 'dc_req_refine':
+ops_refine.c:320:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  320 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_refine.c: In function 'dc_req_minimize':
+ops_refine.c:370:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  370 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; sc.policy = NULL;
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_refine.c: In function 'dc_req_same_partition':
+ops_refine.c:427:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  427 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_weakest.c: In function 'weakest_beyond':
+ops_weakest.c:111:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  111 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_weakest.c:7:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_weakest.c: In function 'dc_req_weakest':
+ops_weakest.c:186:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  186 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_weakest.c:7:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_weakest.c:186:97: warning: '%s' directive output may be truncated writing up to 47 bytes into a region of size 32 [-Wformat-truncation=]
+  186 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |                                                                                                 ^~   ~~~~
+ops_weakest.c:186:54: note: 'snprintf' output between 1 and 48 bytes into a destination of size 32
+  186 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ops_weakest.c:111:97: warning: '%s' directive output may be truncated writing up to 47 bytes into a region of size 32 [-Wformat-truncation=]
+  111 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |                                                                                                 ^~
+......
+  152 |     if (greedy || radius) return weakest_beyond(run, q, slot, mi, bound, g, gtxt, law, radius);
+      |                                                                             ~~~~                 
+ops_weakest.c:111:54: note: 'snprintf' output between 1 and 48 bytes into a destination of size 32
+  111 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ops_approx.c: In function 'dc_req_induce_approx':
+ops_approx.c:183:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  183 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_approx.c:9:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_approx.c:183:97: warning: '%s' directive output may be truncated writing up to 47 bytes into a region of size 32 [-Wformat-truncation=]
+  183 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |                                                                                                 ^~   ~~~~
+ops_approx.c:183:54: note: 'snprintf' output between 1 and 48 bytes into a destination of size 32
+  183 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ops_kernels.c: In function 'dc_req_kernels':
+ops_kernels.c:202:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  202 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_kernels.c:7:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+stoch.c: In function 'st_lawleaf':
+stoch.c:941:83: warning: '%s' directive output may be truncated writing up to 199 bytes into a region of size 160 [-Wformat-truncation=]
+  941 |         if (!cl) { st_law_mapcall = 1; snprintf(st_law_uwhy, sizeof st_law_uwhy, "%s", st_mc_why); *ok = 0; return sx_copy(e); }
+      |                                                                                   ^~   ~~~~~~~~~
+stoch.c:941:40: note: 'snprintf' output between 1 and 200 bytes into a destination of size 160
+  941 |         if (!cl) { st_law_mapcall = 1; snprintf(st_law_uwhy, sizeof st_law_uwhy, "%s", st_mc_why); *ok = 0; return sx_copy(e); }
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+stoch.c: In function 'dc_req_stoch':
+stoch.c:236:21: warning: 'snprintf' argument 4 may overlap destination object 'S' [-Wrestrict]
+  236 |                     snprintf(M->ol[M->nobs], ST_NM, "%s", N->ol[o]); M->om[M->nobs++] = r;
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+stoch.c:1490:53: note: destination object referenced by 'restrict'-qualified argument 1 was declared here
+ 1490 |     DcModule *m = r->m; char err[256]; static StMod S; int ovf = 0; (void)slot;
+      |                                                     ^
+stoch.c:242:21: warning: 'snprintf' argument 4 may overlap destination object 'S' [-Wrestrict]
+  242 |                     snprintf(M->al[M->nact], ST_NM, "%s", N->al[a]); M->ak[M->nact++] = r;
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+stoch.c:1490:53: note: destination object referenced by 'restrict'-qualified argument 1 was declared here
+ 1490 |     DcModule *m = r->m; char err[256]; static StMod S; int ovf = 0; (void)slot;
+      |                                                     ^
+stoch.c:87:49: warning: 'snprintf' argument 4 may overlap destination object 'S' [-Wrestrict]
+   87 |     for (int i = 0; i < P->n; i++) if (in[i]) { snprintf(c->el[c->n], ST_NM, "%s", P->el[i]); c->sub[c->n++] = i; }
+      |                                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+stoch.c:1490:53: note: destination object referenced by 'restrict'-qualified argument 1 was declared here
+ 1490 |     DcModule *m = r->m; char err[256]; static StMod S; int ovf = 0; (void)slot;
+      |                                                     ^
+PASS bounds (rc=0, 8 rows)
+PASS composite (rc=0, 4 rows)
+PASS exactly_full (rc=0, 2 rows)
+PASS interfaces (rc=0, 6 rows)
+PASS overflow_add (rc=0, 1 rows)
+PASS overflow_literal (rc=0, 1 rows)
+PASS overflow_mul (rc=0, 1 rows)
+PASS too_many (rc=0, 1 rows)
+PASS zero_reprs (rc=0, 1 rows)
+limits: PASS
+resource limits_sanitized: exit 0, wall 49.2 s, user 36.4 s, sys 2.9 s, max RSS 367968 KiB
+== mutation
+mutation: 58 mutants, 48 killed (83%), 0 broke replay or crashed
+resource mutation: exit 0, wall 4.2 s, user 2.2 s, sys 0.7 s, max RSS 17232 KiB
+== held
+PASS SideEffect InvalidInput (unknown head println!)
+PASS HostEquation InvalidInput (unknown head evil)
+PASS ForgedDecl InvalidInput (unknown declaration head Result)
+PASS Clean InvalidInput (unregistered request Result)
+PASS Clean InvalidInput (which is not a derivation)
+PASS Clean Checked
+held: PASS
+resource held: exit 0, wall 0.0 s, user 0.0 s, sys 0.0 s, max RSS 9076 KiB
+== registry_gen
+gen_registry: up to date
+resource registry_gen: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 14264 KiB
+== package
+admission: 32 modules {'Unsupported': 22, 'Admitted': 10}
+serialization: 21 files, two runs, 0 differ
+claims: 123, (release1, dcalc status) counts [(('Supported', 'Checked'), 29), (('Supported', 'Refuted'), 16), (('Unsupported', 'Unsupported'), 78)], 0 without a run line
+package: PASS
+resource package: exit 0, wall 1.0 s, user 0.4 s, sys 0.3 s, max RSS 57828 KiB
+== admission_mutations
+mutations: 19 rows, PASS
+resource admission_mutations: exit 0, wall 1.3 s, user 1.0 s, sys 0.2 s, max RSS 13312 KiB
+== m2_claims
+check_claims_m2: 36/36 rows pass; PASS
+resource m2_claims: exit 0, wall 0.4 s, user 0.2 s, sys 0.1 s, max RSS 17020 KiB
+== m2_gates
+run_m2_gates: PASS (0 failing)
+resource m2_gates: exit 0, wall 1.4 s, user 0.9 s, sys 0.3 s, max RSS 16860 KiB
+== m2_differential
+differential_m2: seed 20261110, 5000 random machines with 2..7 states and 1..3 actions; 5000 compared, 0 outside the 64-bit range (both engines report it); reference vs pair-graph: 0 disagreements; crisp refine vs zero set: 128 compared, 0 disagreements; clock-rate screen (update defect <= 2 max sup rate): 5000 checked, 0 violations
+resource m2_differential: exit 0, wall 0.5 s, user 0.1 s, sys 0.0 s, max RSS 29952 KiB
+== m2_screen
+behavioral classes: 8
+PASS zero machine has the 8 behavioral classes (x0, x1, tail==0)
+PASS exact rate of x0 and x1 is 1
+PASS exact rate of every tail bit is 2/2^k
+small sample (40, seed 20261110): kept 2; hits 40 40 0 0 0 0 0 0 0 0 0 0
+PASS small sample proposes the candidate encoding (x0, x1)
+PASS candidate (x0, x1) is refuted with behavioral defect 1
+PASS same seed gives the same screen
+large sample (200000): kept 12
+PASS large sample keeps every coordinate
+PASS candidate of all coordinates has behavioral defect 0
+PASS estimates within 5 sigma of exact rates
+PASS out-of-range flip is invalid input
+PASS zero samples is invalid input
+screen_m2: PASS
+resource m2_screen: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 31560 KiB
+== m2_claimless
+claimless: 22/22 PASS
+resource m2_claimless: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9040 KiB
+== m3_incremental
+In file included from ../../tests/dcalc/tv_m3.c:9:
+./ops_sym.c: In function 'sym_reach.constprop':
+./ops_sym.c:567:45: warning: '*nd_7 + _25.w' may be used uninitialized [-Wmaybe-uninitialized]
+  567 |         while (ht[slot] >= 0 && nd[ht[slot]].w != (word)) slot = (slot + 1) & (hc - 1); } while (0)
+      |                                 ~~~~~~~~~~~~^~
+./ops_sym.c:568:16: note: in expansion of macro 'RFIND'
+  568 |     size_t sl; RFIND(start, sl); nd[0] = (RNode){ start, -1, -1 }; ht[sl] = 0; int n = 1;
+      |                ^~~~~
+m3_incremental: PASS
+resource m3_incremental: exit 0, wall 7.2 s, user 6.0 s, sys 0.2 s, max RSS 97144 KiB
+== m3_gates
+run_m3_gates: PASS
+resource m3_gates: exit 0, wall 62.8 s, user 35.5 s, sys 15.1 s, max RSS 152200 KiB
+== m3_tv
+tv_check: PASS (114 CNFs: 17 SAT, 97 UNSAT; every sub-kind has both, the minimize fixed point is UNSAT)
+tv_mut: PASS
+src_mutants: PASS
+resource m3_tv: exit 0, wall 39.7 s, user 28.0 s, sys 1.8 s, max RSS 76904 KiB
+== m4_gates
+m4_gates: PASS
+resource m4_gates: exit 0, wall 0.4 s, user 0.2 s, sys 0.1 s, max RSS 17828 KiB
+== m4_estimates
+estimates: 55/55 passed
+resource m4_estimates: exit 0, wall 0.2 s, user 0.1 s, sys 0.1 s, max RSS 35256 KiB
+== m4_coverage
+coverage: 16/16 passed
+resource m4_coverage: exit 0, wall 3.4 s, user 3.2 s, sys 0.0 s, max RSS 30212 KiB
+== m4_coverage_01
+coverage: 16/16 passed
+resource m4_coverage_01: exit 0, wall 3.8 s, user 3.1 s, sys 0.0 s, max RSS 8828 KiB
+== cetta_smoke
+cetta build cache: MISS (no cached build): rebuilding, key caf8bef48e18d78e0b8146b3c5cb8864e77f923bd6cb7cd9669433de6cd6cac2
+fatal: repository 'cetta' does not exist
+PASS tests/dcalc/cetta/graded.metta
+PASS tests/dcalc/cetta/held.metta
+PASS tests/dcalc/cetta/smoke.metta
+PASS tests/dcalc/cetta/surface.metta
+resource cetta_smoke: exit 0, wall 580.1 s, user 470.4 s, sys 37.5 s, max RSS 440408 KiB   [from ProtomegaTron rerun 04:16-04:26, same head]
+== m5_weakbarbed
+weakbarbed_record: 15 rows recorded (0 errors); depth recorded as ScriptCostBudget, never a horizon
+resource m5_weakbarbed: exit 0, wall 1.6 s, user 0.8 s, sys 0.3 s, max RSS 11692 KiB   [from ProtomegaTron rerun 04:16-04:26, same head]
+== m5_gates
+m5_gates: PASS
+resource m5_gates: exit 0, wall 5.6 s, user 3.6 s, sys 1.2 s, max RSS 43324 KiB   [from ProtomegaTron rerun 04:16-04:26, same head]
+== m6_gates
+m6_gates: PASS
+resource m6_gates: exit 0, wall 255.9 s, user 209.0 s, sys 2.1 s, max RSS 19112 KiB
+== m6rest_gates
+m6rest_gates: PASS
+resource m6rest_gates: exit 0, wall 0.3 s, user 0.2 s, sys 0.1 s, max RSS 10360 KiB
+== m6graded_gates
+m6graded_gates: PASS
+resource m6graded_gates: exit 0, wall 72.4 s, user 61.8 s, sys 0.5 s, max RSS 59112 KiB
+== m7_gates
+run_m7_gates: PASS
+resource m7_gates: exit 0, wall 0.5 s, user 0.2 s, sys 0.2 s, max RSS 54220 KiB
+== m7_replay
+m7_replay: PASS
+resource m7_replay: exit 0, wall 0.9 s, user 0.4 s, sys 0.3 s, max RSS 56236 KiB
+== review_fixes
+review_fixes: PASS (0 failing)
+resource review_fixes: exit 0, wall 1.7 s, user 0.6 s, sys 0.5 s, max RSS 56088 KiB
+== m0_subset_reach
+m0_subset_reach: PASS (0 failing)
+resource m0_subset_reach: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9296 KiB
+== m0_mapcall
+m0_mapcall gates: all PASS
+resource m0_mapcall: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9260 KiB
+== wx_graded
+wx_graded: PASS (0 failures)
+resource wx_graded: exit 0, wall 0.4 s, user 0.3 s, sys 0.1 s, max RSS 10176 KiB
+== wx_graded_mutants
+run_wx_graded_mutants: PASS
+resource wx_graded_mutants: exit 0, wall 367.1 s, user 322.3 s, sys 23.0 s, max RSS 157012 KiB
+== wx_transfer_mutants
+run_wx_transfer_mutants: PASS
+resource wx_transfer_mutants: exit 0, wall 1583.0 s, user 3151.1 s, sys 50.7 s, max RSS 156740 KiB
+== wx_bvtable_gates
+run_bvt_gates: PASS (0 failed)
+resource wx_bvtable_gates: exit 0, wall 0.5 s, user 0.5 s, sys 0.0 s, max RSS 11832 KiB
+== wx_bvtable_mutants
+run_bvt_mutants: 11 cases (1 control + 10 mutants): PASS
+resource wx_bvtable_mutants: exit 0, wall 212.9 s, user 180.7 s, sys 12.5 s, max RSS 156720 KiB
+== wx_small_gates
+run_small_gates: PASS (0 failed)
+resource wx_small_gates: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 9336 KiB
+== wx_small_mutants
+run_small_mutants: 8 cases (1 control + 7 mutants): PASS
+resource wx_small_mutants: exit 0, wall 153.7 s, user 129.0 s, sys 9.4 s, max RSS 156752 KiB
+== wx_sym_gates
+run_sym_gates: 5 fixtures, both modes: PASS
+resource wx_sym_gates: exit 0, wall 3.5 s, user 0.5 s, sys 1.0 s, max RSS 14732 KiB
+== wx_sym_mutants
+run_sym_mutants: 14 cases (1 control + 13 mutants): PASS
+resource wx_sym_mutants: exit 0, wall 289.5 s, user 239.0 s, sys 23.4 s, max RSS 156840 KiB
+== wx_sym_replay_neg
+run_replay_neg: PASS (24 cases)
+resource wx_sym_replay_neg: exit 0, wall 95.0 s, user 57.0 s, sys 32.4 s, max RSS 645772 KiB
+== wx_dproc_gates
+run_dproc_gates: PASS
+resource wx_dproc_gates: exit 0, wall 8.1 s, user 7.7 s, sys 0.1 s, max RSS 17768 KiB
+== wx_dproc_mutants
+run_dproc_mutants: 8 mutants + control: PASS
+resource wx_dproc_mutants: exit 0, wall 295.8 s, user 211.3 s, sys 11.0 s, max RSS 156720 KiB
+== wx_ratarith_gates
+run_ratarith: PASS
+resource wx_ratarith_gates: exit 0, wall 1.4 s, user 1.3 s, sys 0.0 s, max RSS 11224 KiB
+== wx_ratarith_mutants
+run_ratarith_mutants: PASS
+resource wx_ratarith_mutants: exit 0, wall 273.3 s, user 177.2 s, sys 12.4 s, max RSS 156856 KiB
+== wx_table_symreq_gates
+run_table_symreq: PASS
+resource wx_table_symreq_gates: exit 0, wall 822.8 s, user 674.5 s, sys 62.7 s, max RSS 646300 KiB
+== wx_table_symreq_mutants
+run_table_symreq_mutants: PASS
+resource wx_table_symreq_mutants: exit 0, wall 1003.4 s, user 934.9 s, sys 20.7 s, max RSS 381520 KiB
+== wx_checkinterp_gates
+PASS run_checkinterp: 0 failure(s)
+resource wx_checkinterp_gates: exit 0, wall 72.3 s, user 69.6 s, sys 0.7 s, max RSS 381344 KiB
+== wx_checkinterp_mutants
+run_checkinterp_mutants: PASS
+resource wx_checkinterp_mutants: exit 0, wall 824.9 s, user 773.6 s, sys 16.7 s, max RSS 381516 KiB
+== wx_importscope_gates
+run_importscope: PASS
+resource wx_importscope_gates: exit 0, wall 1.6 s, user 1.3 s, sys 0.0 s, max RSS 9808 KiB
+== wx_importscope_mutants
+run_importscope_mutants: PASS
+resource wx_importscope_mutants: exit 0, wall 42.9 s, user 16.6 s, sys 4.6 s, max RSS 51028 KiB
+== wx_stats_gates
+wx-stats gates: PASS (0 failed)
+resource wx_stats_gates: exit 0, wall 4.6 s, user 4.0 s, sys 0.0 s, max RSS 11328 KiB
+== wx_stats_mutants
+run_stats_mutants: PASS
+resource wx_stats_mutants: exit 0, wall 268.5 s, user 240.4 s, sys 12.9 s, max RSS 157000 KiB
+== wx_until_gates
+wx-residue until gates: PASS (0 failed)
+resource wx_until_gates: exit 0, wall 1102.1 s, user 1074.0 s, sys 1.2 s, max RSS 106984 KiB
+== wx_until_mutants
+run_until_mutants: PASS
+resource wx_until_mutants: exit 0, wall 133.2 s, user 112.8 s, sys 8.0 s, max RSS 156752 KiB
+== wx_plainimport_gates
+wx-residue plain-import gates: PASS (0 failed)
+resource wx_plainimport_gates: exit 0, wall 1112.4 s, user 1067.8 s, sys 2.1 s, max RSS 105016 KiB
+== wx_weakest_gates
+PASS  run_weakest: 0 failed
+resource wx_weakest_gates: exit 0, wall 270.4 s, user 262.1 s, sys 0.6 s, max RSS 75868 KiB
+== wx_weakest_mutants
+run_weakest_mutants: PASS
+resource wx_weakest_mutants: exit 0, wall 125.0 s, user 109.1 s, sys 8.0 s, max RSS 157012 KiB
+== wx_fornonsym_gates
+wx_fornonsym gates: PASS (0 failed)
+resource wx_fornonsym_gates: exit 0, wall 4.3 s, user 4.1 s, sys 0.0 s, max RSS 18872 KiB
+== wx_fornonsym_mutants
+run_fornonsym_mutants: PASS
+resource wx_fornonsym_mutants: exit 0, wall 224.1 s, user 199.4 s, sys 12.2 s, max RSS 157024 KiB
+== wx_ex3graded_gates
+run_ex3graded: PASS
+resource wx_ex3graded_gates: exit 0, wall 0.4 s, user 0.3 s, sys 0.0 s, max RSS 11100 KiB
+== wx_ex3graded_mutants
+run_ex3graded_mutants: PASS
+resource wx_ex3graded_mutants: exit 0, wall 158.9 s, user 143.5 s, sys 10.2 s, max RSS 156724 KiB
+== wx_mg_lowering_gates
+PASS  mg_lowering gates: 0 failing
+resource wx_mg_lowering_gates: exit 0, wall 72.3 s, user 69.9 s, sys 0.7 s, max RSS 381336 KiB
+== wx_mg_lowering_mutants
+PASS  mg_lowering mutants: 0 failing
+resource wx_mg_lowering_mutants: exit 0, wall 645.8 s, user 612.2 s, sys 12.7 s, max RSS 381404 KiB
+== wx_mg_pairs_gates
+mg_pairs: 0 failures
+resource wx_mg_pairs_gates: exit 0, wall 71.6 s, user 69.2 s, sys 0.8 s, max RSS 381392 KiB
+== wx_mg_pairs_mutants
+PASS  mg_pairs mutants: 0 failing
+resource wx_mg_pairs_mutants: exit 0, wall 544.2 s, user 512.8 s, sys 11.0 s, max RSS 381444 KiB
+== wx_m2large_gates
+run_m2large: PASS
+resource wx_m2large_gates: exit 0, wall 30.8 s, user 29.2 s, sys 0.3 s, max RSS 331428 KiB
+== wx_m2large_mg
+run_m2large_mg: PASS
+resource wx_m2large_mg: exit 0, wall 73.4 s, user 70.2 s, sys 0.7 s, max RSS 381372 KiB
+== wx_m2large_mutants
+run_m2large_mutants: PASS
+resource wx_m2large_mutants: exit 0, wall 337.1 s, user 308.7 s, sys 9.2 s, max RSS 332352 KiB
+== wx_ex1fork_gates
+ex1fork: 0 failures
+resource wx_ex1fork_gates: exit 0, wall 48.9 s, user 47.4 s, sys 0.2 s, max RSS 30056 KiB
+== wx_ex1fork_mutants
+ex1fork_mutants: 0 failures
+resource wx_ex1fork_mutants: exit 0, wall 716.2 s, user 671.0 s, sys 14.3 s, max RSS 156772 KiB
+== wx_ex1wide_gates
+ex1wide: 0 failures
+resource wx_ex1wide_gates: exit 0, wall 17.3 s, user 16.9 s, sys 0.1 s, max RSS 44288 KiB
+== wx_ex1wide_mutants
+ex1wide_mutants: 0 failures
+resource wx_ex1wide_mutants: exit 0, wall 937.7 s, user 893.5 s, sys 14.2 s, max RSS 156904 KiB
+== wx_lsmotiv_gates
+wx_lsmotiv gates: PASS (0 failed)
+resource wx_lsmotiv_gates: exit 0, wall 2.8 s, user 2.2 s, sys 0.1 s, max RSS 49504 KiB
+== wx_lsmotiv_mutants
+run_lsmotiv_mutants: PASS
+resource wx_lsmotiv_mutants: exit 0, wall 88.8 s, user 82.4 s, sys 2.7 s, max RSS 61152 KiB
+== e2e_fresh
+e2e_fresh: PASS (0 of 18 committed files stale)
+resource e2e_fresh: exit 0, wall 1343.0 s, user 1206.2 s, sys 60.6 s, max RSS 648840 KiB
+== m0_bool_observe
+m0_bool_observe: PASS (0 failing)
+resource m0_bool_observe: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 9680 KiB
+== m0_typeform_maps
+m0_typeform_maps: PASS (0 failing)
+resource m0_typeform_maps: exit 0, wall 0.5 s, user 0.1 s, sys 0.0 s, max RSS 15576 KiB
+== m0_like
+m0_like: PASS (0 failing)
+resource m0_like: exit 0, wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 15956 KiB
+== m0_body_maps
+m0_body_maps: PASS (0 failing)
+resource m0_body_maps: exit 0, wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 17492 KiB
+== m0_cases_logic
+PASS: 0 failed
+resource m0_cases_logic: exit 0, wall 0.2 s, user 0.2 s, sys 0.0 s, max RSS 14092 KiB
+== m0_gap_g
+m0_gap_g: PASS (0 failing)
+resource m0_gap_g: exit 0, wall 70.7 s, user 68.8 s, sys 0.8 s, max RSS 381416 KiB
+== families
+run_families: PASS
+resource families: exit 0, wall 80.6 s, user 64.2 s, sys 13.8 s, max RSS 648904 KiB
+== stoch_reach
+run_stoch_reach: PASS
+resource stoch_reach: exit 0, wall 0.1 s, user 0.0 s, sys 0.1 s, max RSS 9516 KiB
+== families_mutants
+run_families_mutants: PASS
+resource families_mutants: exit 0, wall 70.3 s, user 62.3 s, sys 4.7 s, max RSS 156812 KiB
+== differential
+GATE PASS
+resource differential: exit 0, wall 56.9 s, user 52.8 s, sys 2.1 s, max RSS 50200 KiB
+== natarith
+run_natarith: PASS
+resource natarith: exit 0, wall 0.1 s, user 0.1 s, sys 0.0 s, max RSS 11916 KiB
+== natarith_mutants
+run_natarith_mutants: PASS
+resource natarith_mutants: exit 0, wall 343.9 s, user 310.5 s, sys 22.4 s, max RSS 157128 KiB
+== laws
+run_laws: PASS
+resource laws: exit 0, wall 0.1 s, user 0.0 s, sys 0.0 s, max RSS 10748 KiB
+== laws_mutants
+run_laws_mutants: PASS
+resource laws_mutants: exit 0, wall 199.2 s, user 177.1 s, sys 12.8 s, max RSS 156960 KiB
+== maprules
+run_maprules: PASS (106 rows)
+resource maprules: exit 0, wall 0.2 s, user 0.1 s, sys 0.0 s, max RSS 9444 KiB
+== maprules_mutants
+run_maprules_mutants: PASS (38 mutants)
+resource maprules_mutants: exit 0, wall 303.4 s, user 620.8 s, sys 42.7 s, max RSS 157260 KiB
+== engine_limits
+run_engine_limits: PASS
+resource engine_limits: exit 0, wall 0.3 s, user 0.1 s, sys 0.0 s, max RSS 9880 KiB
+== monitors
+run_monitors: PASS
+resource monitors: exit 0, wall 75.2 s, user 71.8 s, sys 0.7 s, max RSS 381320 KiB
+== monitors_mutants
+run_monitors_mutants: PASS
+resource monitors_mutants: exit 0, wall 1805.5 s, user 1657.8 s, sys 38.5 s, max RSS 381544 KiB
+== resources
+step	exit	wall_s	user_s	sys_s	max_rss_kib
+build	0	0.1	0.0	0.0	8448
+test_boundaries	0	2.2	0.2	0.0	31488
+qrat	0	0.7	0.4	0.1	35456
+check_claims	0	1.8	0.7	0.5	52596
+negative_suite	0	74.7	29.2	30.3	152176
+refuted_abs	0	0.4	0.1	0.0	16604
+envelope	0	0.3	0.3	0.0	14612
+limits	0	0.1	0.0	0.0	14048
+limits_sanitized	0	49.2	36.4	2.9	367968
+mutation	0	4.2	2.2	0.7	17232
+held	0	0.0	0.0	0.0	9076
+registry_gen	0	0.1	0.0	0.0	14264
+package	0	1.0	0.4	0.3	57828
+admission_mutations	0	1.3	1.0	0.2	13312
+m2_claims	0	0.4	0.2	0.1	17020
+m2_gates	0	1.4	0.9	0.3	16860
+m2_differential	0	0.5	0.1	0.0	29952
+m2_screen	0	0.1	0.1	0.0	31560
+m2_claimless	0	0.1	0.0	0.0	9040
+m3_incremental	0	7.2	6.0	0.2	97144
+m3_gates	0	62.8	35.5	15.1	152200
+m3_tv	0	39.7	28.0	1.8	76904
+m4_gates	0	0.4	0.2	0.1	17828
+m4_estimates	0	0.2	0.1	0.1	35256
+m4_coverage	0	3.4	3.2	0.0	30212
+m4_coverage_01	0	3.8	3.1	0.0	8828
+cetta_smoke	2	1.0	0.1	0.0	8616
+m5_gates	0	6.7	3.7	1.2	43232
+m6_gates	0	255.9	209.0	2.1	19112
+m6rest_gates	0	0.3	0.2	0.1	10360
+m6graded_gates	0	72.4	61.8	0.5	59112
+m7_gates	0	0.5	0.2	0.2	54220
+m7_replay	0	0.9	0.4	0.3	56236
+review_fixes	0	1.7	0.6	0.5	56088
+m0_subset_reach	0	0.1	0.0	0.0	9296
+m0_mapcall	0	0.1	0.0	0.0	9260
+wx_graded	0	0.4	0.3	0.1	10176
+wx_graded_mutants	0	367.1	322.3	23.0	157012
+wx_transfer_mutants	0	1583.0	3151.1	50.7	156740
+wx_bvtable_gates	0	0.5	0.5	0.0	11832
+wx_bvtable_mutants	0	212.9	180.7	12.5	156720
+wx_small_gates	0	0.1	0.0	0.0	9336
+wx_small_mutants	0	153.7	129.0	9.4	156752
+wx_sym_gates	0	3.5	0.5	1.0	14732
+wx_sym_mutants	0	289.5	239.0	23.4	156840
+wx_sym_replay_neg	0	95.0	57.0	32.4	645772
+wx_dproc_gates	0	8.1	7.7	0.1	17768
+wx_dproc_mutants	0	295.8	211.3	11.0	156720
+wx_ratarith_gates	0	1.4	1.3	0.0	11224
+wx_ratarith_mutants	0	273.3	177.2	12.4	156856
+wx_table_symreq_gates	0	822.8	674.5	62.7	646300
+wx_table_symreq_mutants	0	1003.4	934.9	20.7	381520
+wx_checkinterp_gates	0	72.3	69.6	0.7	381344
+wx_checkinterp_mutants	0	824.9	773.6	16.7	381516
+wx_importscope_gates	0	1.6	1.3	0.0	9808
+wx_importscope_mutants	0	42.9	16.6	4.6	51028
+wx_stats_gates	0	4.6	4.0	0.0	11328
+wx_stats_mutants	0	268.5	240.4	12.9	157000
+wx_until_gates	0	1102.1	1074.0	1.2	106984
+wx_until_mutants	0	133.2	112.8	8.0	156752
+wx_plainimport_gates	0	1112.4	1067.8	2.1	105016
+wx_weakest_gates	0	270.4	262.1	0.6	75868
+wx_weakest_mutants	0	125.0	109.1	8.0	157012
+wx_fornonsym_gates	0	4.3	4.1	0.0	18872
+wx_fornonsym_mutants	0	224.1	199.4	12.2	157024
+wx_ex3graded_gates	0	0.4	0.3	0.0	11100
+wx_ex3graded_mutants	0	158.9	143.5	10.2	156724
+wx_mg_lowering_gates	0	72.3	69.9	0.7	381336
+wx_mg_lowering_mutants	0	645.8	612.2	12.7	381404
+wx_mg_pairs_gates	0	71.6	69.2	0.8	381392
+wx_mg_pairs_mutants	0	544.2	512.8	11.0	381444
+wx_m2large_gates	0	30.8	29.2	0.3	331428
+wx_m2large_mg	0	73.4	70.2	0.7	381372
+wx_m2large_mutants	0	337.1	308.7	9.2	332352
+wx_ex1fork_gates	0	48.9	47.4	0.2	30056
+wx_ex1fork_mutants	0	716.2	671.0	14.3	156772
+wx_ex1wide_gates	0	17.3	16.9	0.1	44288
+wx_ex1wide_mutants	0	937.7	893.5	14.2	156904
+wx_lsmotiv_gates	0	2.8	2.2	0.1	49504
+wx_lsmotiv_mutants	0	88.8	82.4	2.7	61152
+e2e_fresh	0	1343.0	1206.2	60.6	648840
+m0_bool_observe	0	0.1	0.1	0.0	9680
+m0_typeform_maps	0	0.5	0.1	0.0	15576
+m0_like	0	0.2	0.2	0.0	15956
+m0_body_maps	0	0.2	0.2	0.0	17492
+m0_cases_logic	0	0.2	0.2	0.0	14092
+m0_gap_g	0	70.7	68.8	0.8	381416
+families	0	80.6	64.2	13.8	648904
+stoch_reach	0	0.1	0.0	0.1	9516
+families_mutants	0	70.3	62.3	4.7	156812
+differential	0	56.9	52.8	2.1	50200
+natarith	0	0.1	0.1	0.0	11916
+natarith_mutants	0	343.9	310.5	22.4	157128
+laws	0	0.1	0.0	0.0	10748
+laws_mutants	0	199.2	177.1	12.8	156960
+maprules	0	0.2	0.1	0.0	9444
+maprules_mutants	0	303.4	620.8	42.7	157260
+engine_limits	0	0.3	0.1	0.0	9880
+monitors	0	75.2	71.8	0.7	381320
+monitors_mutants	0	1805.5	1657.8	38.5	381544
+dcalc-run-all: PASS
+run-all rc=1
+end 2026-12-25T04:12:42Z head 65ec306bb7e3ae2633cd55b92b520a4faa66ec66
+593265d9d8bce5f37bfedf84b0d0224ba0144dc0c1b7f60d290dccb72849249c  build/dcalc/dcalc
+RUNALLDONE

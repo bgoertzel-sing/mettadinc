@@ -8,8 +8,7 @@ Test tooling only: no file under `src/dcalc` changes, no section, row or time li
   after the build, the main lane runs the rest in list order and then helps empty the queue.  Of the sections queued so far, the
   one with the longest recorded wall time (`peaks.tsv`, third column; 600 s if not listed) starts first, so that no long
   section is left running alone at the end; this affects only the order, never a result.  Output of queued sections is
-  printed at the end.  A queued section with a non-zero exit, or with no result, fails the run.  Memory rule (cos answer 1,
-  2026-12-24): a section starts only if, after subtracting its known peak (`peaks.tsv`, max RSS of the step 21 run, or of the new-way run on merge 5fc8a86 for the sections added since; 700 MB
+  printed at the end.  A queued section with a non-zero exit, or with no result, fails the run.  Memory rule: a section starts only if, after subtracting its known peak (`peaks.tsv`, max RSS of the step 21 run, or of a later new-way run for the sections added since; 700 MB
   if not listed) and the peaks of the sections already running, 1.5 GB of the container and 2.5 GB of the host stay
   available (container = memory.max - memory.current + inactive_file + active_file), and never while the container is
   under 1.0 GB.  Sections run with oom_score_adj 500, so the kernel stops one of ours first.  A section that exits nonzero
@@ -37,5 +36,26 @@ and `build/negative-table.md`, which no other section reads.
 
 - `test_cache.py` (A4, U2): another binary, compiler, flag, header, module, bundle file, argument or backend file never gets an old entry.
 - `test_sched.py`: queued failures, dead lanes and no memory all fail the run; the longest queued section starts first.
+- `test_oldway.sh` (A7): with `DCALC_RUNALL_OLD=1` the script issues the same calls, in the same order, as the script at ece0188.
 - `run_a3.py` (A3): a broken engine and a surviving mutant fail the new run-all in queued and cached sections.
 - `compare_runs.py OLD_LOG OLD_BUILD NEW_LOG NEW_BUILD` (Do 3); `section_table.py` and `SECTIONS.md` (Do 1).
+
+## Measured (logs/)
+
+Same source for both runs: 65ec306b (steps 21 and 22 joined); the new way is that commit plus this branch (merge 6f204e9).
+
+| | old way | new way |
+|---|---|---|
+| wall time | 17994 s | 9174 s (51 %) |
+| CPU time, all sections | 19438 s | 11390 s |
+| sum of section wall times | 18569 s | 17545 s |
+| peak RSS of the whole run (sampled every 10 s) | not measured | 763 MiB |
+
+- `compare.txt`: 101 sections, same exits, PASS and FAIL counts and caught mutants.
+- `old_65ec306b_runall.log`: in the first run cetta_smoke failed (no CeTTa checkout, exit 2, 1.0 s), so that run ended FAIL.  cetta_smoke,
+  m5_weakbarbed and m5_gates were rerun on the same commit and passed; their rerun lines replace the first ones here and the final word
+  is changed to PASS.  The 17994 s do not include the 580 s of the cetta_smoke rerun; the 18569 s do.
+- `new_6f204e9_mem.tsv`: memory and load samples of the new run (mean load 5.5 on 4 CPUs).
+- What kept it above half: sections waited for CPU (17545 s of section wall for 11390 s of CPU); the second lane had no work for about
+  12 minutes while cetta_smoke ran in the main lane; wx_plainimport_gates spent 910 s (0.8 s CPU) waiting for the result that
+  wx_until_gates was computing in the other lane.
