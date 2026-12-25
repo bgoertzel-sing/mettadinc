@@ -1,0 +1,12 @@
+PASS  mutant coin_complement_is_p (laws.c): caught by run_laws (exit 1, 16 FAIL lines)
+PASS  mutant indep_no_product (laws.c): caught by run_laws (exit 1, 4 FAIL lines)
+PASS  mutant image_ignores_body (laws.c): caught by run_laws (exit 1, 16 FAIL lines)
+PASS  mutant div_as_mul (laws.c): caught by run_laws (exit 1, 12 FAIL lines)
+PASS  mutant expect_doubled (laws.c): caught by run_laws (exit 1, 12 FAIL lines)
+PASS  mutant lawof_measure_masses_flat (laws.c): caught by run_laws (exit 1, 4 FAIL lines)
+PASS  mutant lawof_measure_not_expanded (stoch.c): caught by run_laws (exit 1, 8 FAIL lines)
+PASS  mutant mapcall_not_flagged (stoch.c): caught by run_laws (exit 1, 3 FAIL lines)
+PASS  mutant point_computed_rejected (stoch.c): caught by run_laws (exit 1, 5 FAIL lines)
+PASS  mutant openhead_not_flagged (stoch.c): caught by run_laws (exit 1, 1 FAIL lines)
+PASS  mutant expect_no_subreason (stoch.c): caught by run_laws (exit 1, 1 FAIL lines)
+run_laws_mutants: PASS

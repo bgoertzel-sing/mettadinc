@@ -1,0 +1,43 @@
+PASS  Canary (beyond): exit 0, 20 results
+PASS  Canary (beyond): CheckBlockPartition MixLow (Of WMix) -> Conditional
+PASS  Canary (beyond): CheckBlockPartition SpillLow (Of WSpill) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition SpillLow (Of WSpill) (Budget (Unrollings 3)) -> Unsupported
+PASS  Canary (beyond): CheckBlockPartition HopLow (Of WHop) (Budget (Unrollings 4)) -> Refuted
+PASS  Canary (beyond): CheckBlockPartition HopLow (Of WHop) (Budget (Unrollings 4)) witness replayed by ls_eval
+PASS  Canary (beyond): CheckBlockPartition HopLow (Of WHop) (Budget (Unrollings 3)) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition HopWeak (Of WHop) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition TrapLow (Of WTrap) (Budget (Unrollings 5)) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition JumpLow (Of WJump) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition JumpLow (Of WJump) (Budget (Unrollings 1)) -> Refuted
+PASS  Canary (beyond): CheckBlockPartition JumpLow (Of WJump) (Budget (Unrollings 1)) witness replayed by ls_eval
+PASS  Canary (beyond): CheckBlockPartition MixOdd (Of WMix) -> Refuted
+PASS  Canary (beyond): CheckBlockPartition MixOdd (Of WMix) representative evaluated by ls_eval: outside its block
+PASS  Canary: representative replay refuses a value that is not the declared one
+PASS  Canary: representative replay refuses a representative inside its block
+PASS  Canary (beyond): CheckImplementation Tent (Grade 1 (Rat 1 2)) -> Conditional
+PASS  Canary (beyond): CheckImplementation Tent (Grade 1 (Rat 499999 1000000)) -> Refuted
+PASS  Canary (beyond): CheckImplementation Tent (Grade 1 (Rat 499999 1000000)) witness replayed by ls_eval
+PASS  Canary (beyond): CheckImplementation Twice (Grade 2 0) -> Conditional
+PASS  Canary (beyond): CheckImplementation Twice (Grade (Rat 3 2) 0) -> Refuted
+PASS  Canary (beyond): CheckImplementation Twice (Grade (Rat 3 2) 0) witness replayed by ls_eval
+PASS  Canary (beyond): CheckImplementation Square (Grade 1 (Rat 1 4)) -> Unsupported
+PASS  Canary (beyond): CheckImplementation TwiceSame (Grade 0 0) -> Conditional
+PASS  Canary (beyond): CheckBlockPartition Fine (Of WFine) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition Twin (Of WMix) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition Split (Of WMix) -> Unknown
+PASS  Canary (beyond): CheckBlockPartition Hole (Of WStay) -> Unknown
+PASS  Canary (release): 20 results, all Unsupported (RationalArith outside the first release)
+PASS  Release fixture (release): both rows keep the Families For refusal
+PASS  Release fixture (beyond): Bool parameter Conditional, Int parameter Unsupported
+PASS  Docs ls 26 (beyond): Refuted as the document, never Checked
+PASS  Docs ls 26 (beyond): witness replayed by ls_eval
+PASS  Docs ls 27 (beyond): Conditional as the document, never Checked
+PASS  Docs ls 28 (beyond): Conditional as the document, never Checked
+PASS  Docs ls 29 (beyond): Refuted as the document, never Checked
+PASS  Docs ls 29 (beyond): witness replayed by ls_eval
+PASS  Docs ls 30 (beyond): Conditional as the document, never Checked
+PASS  Docs: ls_eval gives output distance 9/10 at the document's maximal state (1, 2/5, 1, 0, 0, 1)
+PASS  Docs ls (release): every row equals the committed release table (37 rows)
+PASS  fm2: same answer as step 15's fm on 20000 random systems, every model satisfies its system
+PASS  Names: the added code compares with no document declaration name (140 names)
+wx_lsmotiv gates: PASS (0 failed)

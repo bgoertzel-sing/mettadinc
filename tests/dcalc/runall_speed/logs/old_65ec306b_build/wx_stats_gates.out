@@ -1,0 +1,95 @@
+PASS  canary (--beyond-release): dcalc exit 0, 17 requests
+PASS  Canary (--beyond-release): SC Good (Method Symbolic) Conditional (5 obligations unsat)
+PASS  Canary (--beyond-release): SC Edge (Method Symbolic) Refuted on "read live" with x.1 = 7
+PASS  Canary (--beyond-release): SC Half (Method Symbolic) Refuted on "read live" with x.1 = 1/2
+PASS  Canary (--beyond-release): SC Third (Method Symbolic) Refuted on "read live" with x.1 = 1/3
+PASS  Canary (--beyond-release): SC Stale (Method Symbolic) Refuted on "step wait"
+PASS  Canary (--beyond-release): SC NoClose (Method Symbolic) InvalidInput naming "lacks Step close"
+PASS  Canary (--beyond-release): SC Square (Method Symbolic) Unsupported naming "nonlinear"
+PASS  Canary (--beyond-release): SC Leaky (Method Symbolic) Refuted on "closed shrink"
+PASS  Canary (--beyond-release): SC Sat7 (Method Symbolic) Conditional (5 obligations unsat)
+PASS  Canary (--beyond-release): SC Sat8 (Method Symbolic) Refuted on "step wait"
+PASS  Canary (--beyond-release): SC KI (Method Lift) Conditional naming "(BoundTo M) (Premise Sat7)"
+PASS  Canary (--beyond-release): SC Good (Method Exhaustive) Unsupported naming "not implemented"
+PASS  Canary (--beyond-release): SC LikeGood (Method Symbolic) Conditional (5 obligations unsat)
+PASS  Canary (--beyond-release): SC LikeEdge (Method Symbolic) Refuted on "read live" with x.1 = 7
+PASS  Canary (--beyond-release): SC LikeBare (Method Symbolic) InvalidInput naming "lacks Step wait, Step close"
+PASS  Canary (--beyond-release): SCP Good (Method Symbolic) Unsupported naming "library Parallel is outside the first release"
+PASS  Canary (--beyond-release): SCB Good (Method Symbolic) Unsupported naming "library BoundedSets is outside the first release"
+PASS  Canary (--beyond-release): no request answers Checked or Estimated
+PASS  canary (release): dcalc exit 0, 17 requests
+PASS  Canary (release): SC Good (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Edge (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Half (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Third (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Stale (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC NoClose (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Square (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Leaky (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Sat7 (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC Sat8 (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC KI (Method Lift) Unsupported, outside the first release
+PASS  Canary (release): SC Good (Method Exhaustive) Unsupported, outside the first release
+PASS  Canary (release): SC LikeGood (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC LikeEdge (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SC LikeBare (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SCP Good (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): SCB Good (Method Symbolic) Unsupported, outside the first release
+PASS  Canary (release): no request answers Checked or Estimated
+PASS  docs ls (--beyond-release): dcalc exit 0
+PASS  Docs ls 1 (beyond): Conditional with 6 obligations, every obligation unsat
+PASS  Docs ls 2 (beyond): Conditional with 6 obligations, every obligation unsat
+PASS  Docs ls 3 (beyond): Conditional with 5 obligations, every obligation unsat
+PASS  Docs ls 6 (beyond): Conditional, every obligation unsat
+PASS  Docs ls 7 (beyond): Conditional, every obligation unsat
+PASS  Docs ls 8 (beyond): Conditional, every obligation unsat
+PASS  Docs ls 17 (beyond): Conditional, every obligation unsat
+PASS  Docs ls 19 (beyond): Conditional, every obligation unsat
+PASS  Docs ls 20 (beyond): Conditional, every obligation unsat
+PASS  Docs ls 4 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 5 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 11 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 12 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 13 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 14 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 15 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 16 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls 18 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs ls (beyond): no CheckStatistic row answers Checked or Estimated
+PASS  Docs ls 9 (beyond): InvalidInput, EngineStat is not a statistic of the store's item machine
+PASS  Docs ls 10 (beyond): Unsupported, BoundedSets stays outside (stop-line)
+PASS  docs ls (release): dcalc exit 0
+PASS  Docs ls (release): all 37 rows equal the committed release table (status and reason)
+PASS  docs wx (--beyond-release): dcalc exit 0
+PASS  Docs wx 1 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 2 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 3 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 6 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 7 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 8 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 11 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 12 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 13 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 15 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 16 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 17 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 18 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 19 (beyond): Conditional, every obligation unsat
+PASS  Docs wx 4 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs wx 5 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs wx 10 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs wx 14 (beyond): answered by the symbolic-For path (Method SymbolicFor), never Checked
+PASS  Docs wx (beyond): no CheckStatistic row answers Checked or Estimated
+PASS  Docs wx 9 (beyond): InvalidInput naming the missing Step snooze (doc06 Table 10)
+PASS  docs wx (release): dcalc exit 0
+PASS  Docs wx (release): all 33 rows equal the committed release table (status and reason)
+PASS  Agree: Statistics in admit.c M4_LIBS
+PASS  Agree: Parallel and BoundedSets not in admit.c M4_LIBS (stop-lines)
+PASS  Agree: every M4_LIBS library is a library of registry/mettadinc_registry.json
+PASS  Agree: registry/mettadinc_registry.json Statistics constants include Symbolic and Lift
+PASS  Agree: Statistics not in registry/mettadinc_registry.json first_release (release 1 unchanged)
+PASS  Agree: every M4_LIBS library is a library of registry/beyond/mettadinc_registry_beyond.json
+PASS  Agree: registry/beyond/mettadinc_registry_beyond.json Statistics constants include Symbolic and Lift
+PASS  Agree: Statistics not in registry/beyond/mettadinc_registry_beyond.json first_release (release 1 unchanged)
+PASS  Exact: src/dcalc/ops_stats.c has no floating point (double/float/strtod/atof/math.h)
+wx-stats gates: PASS (0 failed)

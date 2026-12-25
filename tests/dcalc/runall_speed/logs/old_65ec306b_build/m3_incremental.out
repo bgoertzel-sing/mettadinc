@@ -1,0 +1,11 @@
+ZeroMachine from scratch: 8 blocks                                       PASS
+add query x1 to ZeroMachine: resumed == from scratch (8 blocks)          PASS
+add query x1 to a rotate-only machine: resumed 2 -> 4 == from scratch    PASS
+remove inject: old 8-block partition still stable (sufficient)           PASS
+remove inject: coarsest is now 4 blocks (coarseness does not transport)  PASS
+Table 7: coarsest -> sufficient                                          PASS
+Table 7: checked upper bound stands                                      PASS
+Table 7: witness (swap) transports                                       PASS
+Table 7: witness (inject swap) is dropped                                PASS
+transported witness replays without inject (pair 0/2, swap, x0)          PASS
+m3_incremental: PASS

@@ -1,0 +1,8 @@
+PASS  control (unpatched copy): run_mg_lowering PASS (exit 0)
+PASS  mutant and_to_or: caught by run_mg_lowering (exit 1, 17 FAIL lines; named gates ['FAIL  Canary (--beyond-release): (CheckNow BothAsNag)', 'FAIL  Canary (--beyond-release): BothMemory', 'FAIL  Docs mg 63 '])
+PASS  mutant not_dropped: caught by run_mg_lowering (exit 1, 6 FAIL lines; named gates ['FAIL  Canary (--beyond-release): (CheckNow OldOpenForBoth)', 'FAIL  Canary (--beyond-release): OldOpenMemory'])
+PASS  mutant wrong_param_binding: caught by run_mg_lowering (exit 1, 5 FAIL lines; named gates ['FAIL  Canary (--beyond-release): (CheckNow OpenForClo)', 'FAIL  Docs mg 15 '])
+PASS  mutant bool_polarity_flip: caught by run_mg_lowering (exit 1, 17 FAIL lines; named gates ['FAIL  Canary (--beyond-release): (CheckNow OldOpenForBoth)', 'FAIL  Canary (--beyond-release): BothMemory', 'FAIL  Canary (--beyond-release): AntiMemory'])
+PASS  mutant release_admits_L1_L3: caught by run_mg_lowering (exit 1, 3 FAIL lines; named gates ['FAIL  Release guard (release): BothMemory', 'FAIL  Release guard (release): AntiMemory', 'FAIL  Release guard (release): (CheckNow StAsOpen)'])
+PASS  mutant release_admits_L2: caught by run_mg_lowering (exit 1, 1 FAIL lines; named gates ['FAIL  Release guard (release): (CheckNow OpenAsOpen)'])
+PASS  mg_lowering mutants: 0 failing

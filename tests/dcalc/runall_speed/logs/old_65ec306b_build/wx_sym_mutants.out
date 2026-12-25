@@ -1,0 +1,28 @@
+PASS  control gates pass
+PASS  proj_limit_widened caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_now_wide.metta beyond (CheckNow Big31) -> Unsupported  :: status Checked, missing ['a projection encoding wider than 30 bits is outside this step of M3 (SYM_NOW_PROJ_MAXW)']"]
+PASS  cone_limit_widened caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_cone.metta beyond WideQ -> Unsupported  :: status Checked, missing ['the observation cone has 20 state bits; cones wider than SYM_CONE_ENUM_MAXW = 18 bits are not enumerated']"]
+PASS  img_limit_widened caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_discrete.metta beyond SpinQ -> Unsupported  :: status Checked, missing ['the quotient is not shown discrete: an action of the reach machine moves more than SYM_IMG_MAXMOVE = 12 bits']"]
+PASS  reach_cone_check_skipped caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_cone.metta beyond LeakQ -> Unsupported  :: status Unsupported, missing ['the reach machine Ring2 does not preserve the observation cone']"]
+PASS  reach_scope_dropped caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_cone.metta beyond LiveQ -> Checked  :: status Checked, missing ['(Classes 10) (Rounds 8) (ConeConfigurations 1024) (ReachableConeConfigurations 10)']"]
+PASS  reach_fixpoint_skipped caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_discrete.metta beyond LiveQ -> Checked  :: status Checked, missing ['(Discrete True) (Classes 4) (ConeBits 20)', '(Reach (Iterations 4) (BddNodes 737) (SelfCheck Closed))']"]
+PASS  proof_skipped_proj caught by the gates
+      gates rc 1; first FAIL: ['FAIL  sym_induce_proj.metta beyond RotSlice: proof  replayed by cake_lpr  :: missing, mismatched or rejected (DCALC_CAKE_LPR /hive/protomega/work/mg-lowering/pb/cake_lpr-033aad53d1733bd4b8ca41cf6f1b5fb5d84f8de2/cake_lpr)']
+PASS  proof_skipped_cone caught by the gates
+      gates rc 1; first FAIL: ['FAIL  sym_cone.metta beyond RingQ: proof  replayed by cake_lpr  :: missing, mismatched or rejected (DCALC_CAKE_LPR /hive/protomega/work/mg-lowering/pb/cake_lpr-033aad53d1733bd4b8ca41cf6f1b5fb5d84f8de2/cake_lpr)']
+PASS  proof_skipped_readoff caught by the gates
+      gates rc 1; first FAIL: ['FAIL  sym_discrete.metta beyond HalvesQ: proof  replayed by cake_lpr  :: missing, mismatched or rejected (DCALC_CAKE_LPR /hive/protomega/work/mg-lowering/pb/cake_lpr-033aad53d1733bd4b8ca41cf6f1b5fb5d84f8de2/cake_lpr)']
+PASS  defects_obs_always caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_induce_proj.metta beyond (Defects OutLo) -> Checked  :: status Unsupported, missing ['(Current (Interval 1 1)) (Update (Interval 0 0)) (Behavioral (Interval 1 1))', '(Part Current (CurrentWitness (Pair 0 16384) (Observe o) (Codes 0 0) (Left 0) (Right 1)))', '(Part Update (Obligation Exact))', '(Proof (Solver cadical-3.0.1) (Format LRAT) (Checker cake_lpr"]
+PASS  discrete_cone_proof_dropped caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_discrete_narrow.metta beyond HalvesQ -> Checked  :: status Checked, missing ['(ConeExact (Bits 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19) (Proof (Solver cadical-3.0.1) (Format LRAT) (Checker cake_lpr-033aad5)']"]
+PASS  discrete_cone_proof_skipped caught by the gates
+      gates rc 1; first FAIL: ['FAIL  sym_discrete_narrow.metta beyond HalvesQ: proof  replayed by cake_lpr  :: missing, mismatched or rejected (DCALC_CAKE_LPR /hive/protomega/work/mg-lowering/pb/cake_lpr-033aad53d1733bd4b8ca41cf6f1b5fb5d84f8de2/cake_lpr)']
+PASS  beh_checked_unproved caught by the gates
+      gates rc 1; first FAIL: ["FAIL  sym_now_wide.metta beyond (CheckBehavioral InLo) -> Unsupported  :: status Checked, missing ['CheckBehavioral: an encoding wider than 12 bits is outside the partition engine (SYM_NOW_ENUM_MAXW); no separating word of length <= 2 on the projection (SYM_BEH_REFUTE_DEPTH); a behavioral proof is outside this step of M3']"]
+run_sym_mutants: 14 cases (1 control + 13 mutants): PASS

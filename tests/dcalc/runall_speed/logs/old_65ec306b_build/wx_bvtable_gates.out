@@ -1,0 +1,35 @@
+PASS  bvt_ops.metta is fresh (make_bvt_fixture.py --check)
+PASS  bvt_ops beyond: exit 0 and 19 results
+PASS  bvt_ops beyond: agree-set2 Checked
+PASS  bvt_ops beyond: agree-clr0 Checked
+PASS  bvt_ops beyond: agree-set3 Checked
+PASS  bvt_ops beyond: agree-mid Checked
+PASS  bvt_ops beyond: agree-top Checked
+PASS  bvt_ops beyond: agree-low Checked
+PASS  bvt_ops beyond: agree-pop Checked
+PASS  bvt_ops beyond: agree-pop-lo Checked
+PASS  bvt_ops beyond: agree-even Checked
+PASS  bvt_ops beyond: agree-or Checked
+PASS  bvt_ops beyond: agree-or-wrong Refuted
+PASS  bvt_ops beyond: agree-and Checked
+PASS  bvt_ops beyond: agree-xor Checked
+PASS  bvt_ops beyond: agree-pop-or Checked
+PASS  bvt_ops beyond: agree-same-top Checked
+PASS  bvt_ops beyond: agree-pop-next Checked
+PASS  bvt_ops beyond: meet-pop exact Checked
+PASS  bvt_ops beyond: meet-pop below Refuted
+PASS  bvt_ops beyond: evens-low Checked
+PASS  bvt_negative beyond: exit 0 and 10 results
+PASS  bvt_negative beyond: BvtBadIndex InvalidInput ((SetBit v i b): bit index 4 is not a bit position )
+PASS  bvt_negative beyond: BvtBadBit InvalidInput ((SetBit v i b): bit value 2 is not 0 or 1)
+PASS  bvt_negative beyond: BvtBadSlice InvalidInput ((Slice v lo hi): range 3 to 4 is not 0 <= lo <= hi)
+PASS  bvt_negative beyond: BvtBadWidth InvalidInput ((BitOr a b): operands of widths 4 and 2)
+PASS  bvt_negative beyond: BvtBadOperand InvalidInput ((PopCount ...): operand 1 gives 3, which is not a )
+PASS  bvt_negative beyond: BvtAtBound Checked
+PASS  bvt_negative beyond: BvtAboveBound Unsupported
+PASS  bvt_negative beyond: BvtAboveBoundRep Unsupported ((BitVector 13) (All) has 2^13 elements, above the )
+PASS  bvt_negative beyond: BvtBadMeet Unsupported (Tolerance M)
+PASS  bvt_negative beyond: BvtPairs Unsupported (Pairs Map diag has no Bool value)
+PASS  bvt_ops.metta release: every result InvalidInput (19)
+PASS  bvt_negative.metta release: every result Unsupported (10)
+run_bvt_gates: PASS (0 failed)

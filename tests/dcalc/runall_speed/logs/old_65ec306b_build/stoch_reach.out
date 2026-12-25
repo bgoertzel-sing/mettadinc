@@ -1,0 +1,13 @@
+PASS  repro LS: MinimalLinear on Seen = Reach M From a = {a,b} -> Checked, Dimension 1
+PASS  repro LM: MinimalLinear on M (parent S) -> Checked, Dimension 2
+PASS  repro release mode: Stochastic stays outside the first release (Unsupported)
+PASS  Z: (Mass c 0) is not a successor: Reach From a = {a,b}, not {a,b,c} -> Dimension 1 (2 if c were in)
+PASS  negative: Reach start z outside the parent carrier -> InvalidInput
+PASS  negative: an action on the Reach carrier whose mass leaves it -> InvalidInput
+PASS  F1: long kernel names sharing 30 chars -> same answer as short names (Checked, 3 classes)
+PASS  F2: map used as Observe and Action -> Checked, 1 class, in either order
+PASS  R2a: map as Action on a Reach carrier and on its parent -> Checked 2 / 3 classes in either declaration order
+PASS  R2b: one map as Action on two Reach carriers of one parent -> Checked, 2 and 1 classes
+PASS  followups 1: user Carrier f# is not shadowed by the synthetic carrier of Map f -> Checked, 3 classes, as NCR
+PASS  followups 2: full kernel table + Map as Action -> Unsupported naming the form (not InvalidInput); 15 kernels -> Checked, 3 classes
+run_stoch_reach: PASS

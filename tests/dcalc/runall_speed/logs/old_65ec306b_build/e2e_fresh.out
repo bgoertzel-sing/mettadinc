@@ -1,0 +1,37 @@
+ex1_release  rc=0 requests=61 {'Unsupported': 61}
+ex1_beyond   rc=0 requests=61 {'Checked': 37, 'InvalidInput': 7, 'Refuted': 12, 'Unsupported': 5}
+ex2_release  rc=0 requests=15 {'Checked': 2, 'Refuted': 3, 'Unknown': 1, 'Unsupported': 9}
+ex2_beyond   rc=0 requests=15 {'Checked': 8, 'Refuted': 6, 'Unknown': 1}
+ex3_release  rc=0 requests=32 {'Unsupported': 32}
+ex3_beyond   rc=0 requests=32 {'Checked': 22, 'Refuted': 10}
+ex4_release  rc=0 requests=36 {'Unsupported': 36}
+ex4_beyond   rc=0 requests=36 {'Checked': 25, 'Estimated': 3, 'Refuted': 8}
+mg_release   rc=0 requests=92 {'Checked': 4, 'Refuted': 3, 'Unsupported': 85}
+mg_beyond    rc=0 requests=92 {'Checked': 56, 'Estimated': 2, 'InvalidInput': 2, 'Refuted': 32}
+ls_release   rc=0 requests=37 {'InvalidInput': 2, 'Unsupported': 35}
+ls_beyond    rc=0 requests=37 {'Checked': 1, 'Conditional': 14, 'Estimated': 6, 'InvalidInput': 2, 'Refuted': 9, 'Unsupported': 5}
+wx_release   rc=0 requests=33 {'Unsupported': 33}
+wx_beyond    rc=0 requests=33 {'Checked': 3, 'Conditional': 14, 'Estimated': 11, 'InvalidInput': 1, 'Refuted': 4}
+doc03_four_worked_examples.md {('release', 'GATED'): 61, ('beyond', 'match'): 110, ('beyond', 'VALUE'): 18, ('beyond', 'UNCLASSIFIED'): 11, ('beyond', 'GATED'): 3, ('beyond', 'GAP'): 2, ('release', 'match'): 74, ('release', 'GAP'): 9}
+doc04_omega_memory_goals.md {('release', 'GATED'): 82, ('beyond', 'match'): 74, ('beyond', 'VALUE'): 18, ('release', 'match'): 6, ('release', 'VALUE'): 1, ('release', 'GAP'): 3}
+doc05_live_memory.md {('release', 'GATED'): 35, ('beyond', 'match'): 32, ('release', 'match'): 2, ('beyond', 'GATED'): 1, ('beyond', 'GAP'): 4}
+doc06_wmtm_worked_example.md {('release', 'GATED'): 33, ('beyond', 'match'): 33}
+FRESH out/ex1_beyond.tsv
+FRESH out/ex1_release.tsv
+FRESH out/ex2_beyond.tsv
+FRESH out/ex2_release.tsv
+FRESH out/ex3_beyond.tsv
+FRESH out/ex3_release.tsv
+FRESH out/ex4_beyond.tsv
+FRESH out/ex4_release.tsv
+FRESH out/ls_beyond.tsv
+FRESH out/ls_release.tsv
+FRESH out/mg_beyond.tsv
+FRESH out/mg_release.tsv
+FRESH out/wx_beyond.tsv
+FRESH out/wx_release.tsv
+FRESH doc03_four_worked_examples.md
+FRESH doc04_omega_memory_goals.md
+FRESH doc05_live_memory.md
+FRESH doc06_wmtm_worked_example.md
+e2e_fresh: PASS (0 of 18 committed files stale)

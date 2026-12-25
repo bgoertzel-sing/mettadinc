@@ -1,0 +1,49 @@
+PASS values: dcalc exit 0, 6 requests
+PASS values: request 1 Checked, law {0: Fraction(1, 3), 1: Fraction(2, 3)} mean 2/3
+PASS values: request 2 Checked, law {0: Fraction(5, 6), 1: Fraction(1, 6)} mean 1/6
+PASS values: request 3 Checked, law {0: Fraction(3, 5), 1: Fraction(2, 5)} mean 2/5
+PASS values: request 4 Checked, law {1: Fraction(1, 1)} mean 1
+PASS values: request 5 Checked, law {0: Fraction(4, 5), 1: Fraction(1, 5)} mean 1/5
+PASS values: request 6 Checked, law {0: Fraction(77, 150), 1: Fraction(73, 150)} mean 73/150
+PASS agree: ref evaluator law of rl(A, K) = dcalc (Under Pa)
+PASS agree: ref evaluator law of rl(B, K) = dcalc (Under Pb)
+PASS agree: ref evaluator law of rl(C, K) = dcalc (Under Pc)
+PASS agree: ref evaluator law of rl(D, K) = dcalc (Under Pd)
+PASS agree: ref evaluator law of rl(E, K) = dcalc (Under Pe)
+PASS agree: ref evaluator prior average (Under Pu) = dcalc
+PASS neg: dcalc exit 0, 4 requests
+PASS neg: Mp InvalidInput, no law, reason names 'the probability of a Coin is outside [0, 1]'
+PASS neg: Mz InvalidInput, no law, reason names 'the probability of a Coin is not a rational'
+PASS neg: Mn InvalidInput, no law, reason names 'the probability of a Coin is outside [0, 1]'
+PASS neg: Mo InvalidInput, no law, reason names 'a law value is outside the target carrier'
+PASS neg: free variable in an Image body is InvalidInput at admission (unbound variable $q)
+PASS review1: dcalc exit 0, 5 requests
+PASS review1: request 1 Checked, law {0: Fraction(1, 4), 1: Fraction(3, 4)} mean 3/4
+PASS review1: request 2 Checked, law {0: Fraction(1, 1)} mean 0
+PASS review1: request 3 Checked, law {1: Fraction(1, 1)} mean 1
+PASS review1: request 4 Checked, law {0: Fraction(1, 2), 1: Fraction(1, 2)} mean 1/2
+PASS review1: ref evaluator law of rl(A, K) = dcalc
+PASS review1: ref evaluator law of rl(B, K) = dcalc
+PASS review1: ref evaluator law of rl(C, K) = dcalc
+PASS review1: ref evaluator law of rl(D, K) = dcalc
+PASS review1: failing Indep (non-law argument) is InvalidInput, no law
+PASS mapcall: dcalc exit 0, 4 requests
+PASS mapcall: Coin (pr A) is Checked, law {0: Fraction(1, 1)} mean 0 = ref evaluator
+PASS mapcall: Image (inc $b) is Checked, law {0: Fraction(1, 4), 1: Fraction(3, 4)} mean 3/4 = ref evaluator
+PASS mapcall: bare (lw A) is Checked, law {0: Fraction(1, 2), 1: Fraction(1, 2)} mean 1/2 = ref evaluator
+PASS mapcall: Indep (lw A) closes to a law of tuples, outside Bit: InvalidInput, no law
+PASS mapcall release: 4 requests Unsupported (Stochastic profile outside the first release)
+PASS mapcall open: dcalc exit 0, 5 requests
+PASS mapcall open: Olawarg Unsupported, no law, reason 'the map call (pr (Coin (Rat 1 2))) does not close: its argument is not a closed value'
+PASS mapcall open: Ofrom Unsupported, no law, reason 'the map call (pr 0): the argument is outside its From'
+PASS mapcall open: Ofree InvalidInput, no law, reason 'unbound variable $z'
+PASS mapcall open: Oswarm Unsupported, no law, reason 'a Switch inside a law term has no arm for 1 and no Any arm'
+PASS mapcall open: Orec InvalidInput, no law, reason 'map-call cycle lp -> lp'
+PASS review2: dcalc exit 0, 6 requests
+PASS review2: Point (Add 0 1) is Checked, law {1:1} mean 1
+PASS review2: Point (If (Eq 1 1) 1 0) is Checked, law {1:1} mean 1
+PASS review2: Point (pr A) is Checked (WX-LAWMAP), law {0: Fraction(1, 1)} mean 0
+PASS review2: Image (Switch ..) under Families is Checked (WX-LAWMAP), law {0: Fraction(1, 2), 1: Fraction(1, 2)} mean 1/2
+PASS review2: Image (Quot ..) under NatArith is Unsupported, reason names '(Quot ..) inside a law term'
+PASS review2: bare (Expect L) case body is InvalidInput with a sub-reason
+run_laws: PASS

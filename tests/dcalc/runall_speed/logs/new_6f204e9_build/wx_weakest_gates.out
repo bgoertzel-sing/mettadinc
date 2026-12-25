@@ -1,0 +1,33 @@
+PASS  Canary (--beyond-release): exit 0 and 7 rows
+PASS  Canary (--beyond-release): GreedyL Checked {s0 s1}{s2}{s3} 3/8 Unknown
+PASS  Canary (--beyond-release): GreedyL = oracle greedy() on its kernel
+PASS  Canary (--beyond-release): ExhaustL Checked {s0 s2}{s1 s3} 1/2 Checked (disagrees with Greedy)
+PASS  Canary (--beyond-release): CentersP Checked, centers p1 p3, Codes 2, Kind Radius, Optimality Checked
+PASS  Canary (--beyond-release): CentersP Radius replay (cover, classes, defect, refuted CNF sha256)
+PASS  Canary (--beyond-release): ColdCenters Checked, representatives p3 and p1, defect 1/10
+PASS  Canary (--beyond-release): Radius without (Objective Codes) Unsupported
+PASS  Canary (--beyond-release): Radius with (Search Greedy) Unsupported
+PASS  Canary (--beyond-release): Choose naming another Derive InvalidInput
+PASS  Canary (no proof backend): CentersP Unsupported (lower bound needs a proof backend)
+PASS  Canary (no proof backend): GreedyL unchanged
+PASS  Canary (release): GreedyL Unsupported (WeakestWithin: search Greedy is outside the M2 fragment)
+PASS  Canary (release): CentersP Unsupported (WeakestWithin: defect kind Radius is outside the M2 fragment)
+PASS  Canary (release): RadiusNoObj Unsupported (WeakestWithin: defect kind Radius is outside the M2 fragment)
+PASS  Canary (release): RadiusGreedy Unsupported (WeakestWithin: defect kind Radius is outside the M2 fragment)
+PASS  Canary (release): ColdCenters Unsupported (InduceApprox: premise Derive CentersP is outside the M2 fragment)
+PASS  Canary (release): ChooseOther InvalidInput (InduceApprox: field 1 is not (Representatives Center|First|(Choose map)), (Within b) or (Discount g))
+PASS  Canary (release): ExhaustL Checked as in beyond
+PASS  Docs ex1: the three rows are in belief_memory.metta
+PASS  Docs ex1 (--beyond-release): exit 0 and 3 rows
+PASS  Docs ex1 (--beyond-release): WeakestGreedy Checked, 24 classes, 1187/16384, Unknown (doc03 l.930-931, Table 8)
+PASS  Docs ex1 (--beyond-release): WeakestGreedy blocks listed in Belief declaration order (state order check)
+PASS  Docs ex1 (--beyond-release): WeakestGreedy = oracle greedy() replayed on its kernel
+PASS  Docs ex1 (--beyond-release): WeakestGreedy defect = replayed diameter, within 1/5
+PASS  Docs ex1 (--beyond-release): FewestCenters Checked, 10 centers, 9 refuted (doc03 l.901-913, Table 8)
+PASS  Docs ex1 (--beyond-release): FewestCenters Radius replay (cover, classes, defect, refuted CNF sha256)
+PASS  Docs ex1 (--beyond-release): the ten centers quoted by doc03 l.912-913 cover every state within 1/5 on the kernel
+PASS  Docs ex1 (--beyond-release): ColdStoreCenters Checked, 10 classes, representatives = the FewestCenters centers, classes = its partition
+PASS  Docs ex1 (release): WeakestGreedy = committed release table ('Unsupported', 'library NatArith is outside the first release')
+PASS  Docs ex1 (release): FewestCenters = committed release table ('Unsupported', 'library NatArith is outside the first release')
+PASS  Docs ex1 (release): ColdStoreCenters = committed release table ('Unsupported', 'library NatArith is outside the first release')
+PASS  run_weakest: 0 failed

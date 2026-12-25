@@ -1,0 +1,189 @@
+PASS  sym_now_wide.metta beyond: 9 results
+PASS  sym_now_wide.metta beyond (CheckNow InLo): proof 66bf61f9771d replayed by cake_lpr
+PASS  sym_now_wide.metta beyond (CheckNow OutHi): proof fbe2ca76821a replayed by cake_lpr
+PASS  sym_now_wide.metta beyond (CheckNow Big30): proof bdd52e9d11e6 replayed by cake_lpr
+PASS  sym_now_wide.metta beyond (CheckNow InLo) -> Checked
+PASS  sym_now_wide.metta beyond (CheckNow InLo): no Conditional
+PASS  sym_now_wide.metta beyond (CheckNow OutLo) -> Refuted
+PASS  sym_now_wide.metta beyond (CheckNow OutLo12) -> Refuted
+PASS  sym_now_wide.metta beyond (CheckNow OutHi) -> Checked
+PASS  sym_now_wide.metta beyond (CheckNow OutHi): no Conditional
+PASS  sym_now_wide.metta beyond (CheckNow InDup) -> Unsupported
+PASS  sym_now_wide.metta beyond (CheckNow InMix) -> Unsupported
+PASS  sym_now_wide.metta beyond (CheckNow Big31) -> Unsupported
+PASS  sym_now_wide.metta beyond (CheckNow Big30) -> Checked
+PASS  sym_now_wide.metta beyond (CheckNow Big30): no Conditional
+PASS  sym_now_wide.metta beyond (CheckBehavioral InLo) -> Unsupported
+PASS  sym_now_wide.metta release: 9 results, as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow InLo) -> Unsupported, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow OutLo) -> Unsupported, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow OutLo12) -> InvalidInput, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow OutHi) -> Unsupported, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow InDup) -> Unsupported, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow InMix) -> Unsupported, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow Big31) -> Unsupported, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckNow Big30) -> Unsupported, reason as at fd80df5
+PASS  sym_now_wide.metta release (CheckBehavioral InLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta beyond: 13 results
+PASS  sym_induce_proj.metta beyond RotSlice: proof 65095f9b9285 replayed by cake_lpr
+PASS  sym_induce_proj.metta beyond (Defects SwLo): proof 5658e2bab452 replayed by cake_lpr
+PASS  sym_induce_proj.metta beyond (Defects RotLo): proof 65095f9b9285 replayed by cake_lpr
+PASS  sym_induce_proj.metta beyond (Defects OutLo): proof 03c1a5529fab replayed by cake_lpr
+PASS  sym_induce_proj.metta beyond RotSlice -> Checked
+PASS  sym_induce_proj.metta beyond RotSlice: no Conditional
+PASS  sym_induce_proj.metta beyond (InduceExact OutLo) -> Refuted
+PASS  sym_induce_proj.metta beyond (InduceExact InLo) -> Refuted
+PASS  sym_induce_proj.metta beyond (InduceExact SwLo12) -> Refuted
+PASS  sym_induce_proj.metta beyond (InduceExact InDup) -> Unsupported
+PASS  sym_induce_proj.metta beyond (Defects SwLo) -> Checked
+PASS  sym_induce_proj.metta beyond (Defects SwLo): no Conditional
+PASS  sym_induce_proj.metta beyond (Defects RotLo) -> Checked
+PASS  sym_induce_proj.metta beyond (Defects RotLo): no Conditional
+PASS  sym_induce_proj.metta beyond (Defects InLo) -> Unsupported
+PASS  sym_induce_proj.metta beyond (CheckBehavioral SwLo) -> Refuted
+PASS  sym_induce_proj.metta beyond (MeasureBehavioral SwLo) -> Checked
+PASS  sym_induce_proj.metta beyond (CheckBehavioral TwoLo) -> Refuted
+PASS  sym_induce_proj.metta beyond (CheckBehavioral InLo) -> Unsupported
+PASS  sym_induce_proj.metta beyond (Defects OutLo) -> Checked
+PASS  sym_induce_proj.metta beyond (Defects OutLo): no Conditional
+PASS  sym_induce_proj.metta release: 13 results, as at fd80df5
+PASS  sym_induce_proj.metta release RotSlice -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (InduceExact OutLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (InduceExact InLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (InduceExact SwLo12) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (InduceExact InDup) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (Defects SwLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (Defects RotLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (Defects InLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (CheckBehavioral SwLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (MeasureBehavioral SwLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (CheckBehavioral TwoLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (CheckBehavioral InLo) -> Unsupported, reason as at fd80df5
+PASS  sym_induce_proj.metta release (Defects OutLo) -> Unsupported, reason as at fd80df5
+PASS  sym_cone.metta beyond: 4 results
+PASS  sym_cone.metta beyond RingQ: proof bdbe72f9d183 replayed by cake_lpr
+PASS  sym_cone.metta beyond LiveQ: proof bdbe72f9d183 replayed by cake_lpr
+PASS  sym_cone.metta beyond RingQ -> Checked
+PASS  sym_cone.metta beyond RingQ: no Conditional
+PASS  sym_cone.metta beyond LiveQ -> Checked
+PASS  sym_cone.metta beyond LiveQ: no Conditional
+PASS  sym_cone.metta beyond LeakQ -> Unsupported
+PASS  sym_cone.metta beyond WideQ -> Unsupported
+PASS  sym_cone.metta release: 4 results, as at fd80df5
+PASS  sym_cone.metta release RingQ -> Unsupported, reason as at fd80df5
+PASS  sym_cone.metta release LiveQ -> Unsupported, reason as at fd80df5
+PASS  sym_cone.metta release LeakQ -> Unsupported, reason as at fd80df5
+PASS  sym_cone.metta release WideQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete.metta beyond: 4 results
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond LiveQ: proof 2c11c746880f replayed by cake_lpr
+PASS  sym_discrete.metta beyond HalvesQ -> Checked
+PASS  sym_discrete.metta beyond HalvesQ: one proof per read-off test
+PASS  sym_discrete.metta beyond HalvesQ: ConeBits 20 of carrier 20, a ConeExact proof when narrower
+PASS  sym_discrete.metta beyond LiveQ -> Checked
+PASS  sym_discrete.metta beyond LiveQ: one proof per read-off test
+PASS  sym_discrete.metta beyond LiveQ: ConeBits 20 of carrier 20, a ConeExact proof when narrower
+PASS  sym_discrete.metta beyond LiveQ: no Conditional
+PASS  sym_discrete.metta beyond SpinQ -> Unsupported
+PASS  sym_discrete.metta beyond NegQ -> Unsupported
+PASS  sym_discrete.metta release: 4 results, as at fd80df5
+PASS  sym_discrete.metta release HalvesQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete.metta release LiveQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete.metta release SpinQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete.metta release NegQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete_narrow.metta beyond: 4 results
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ: proof 04597e0bd201 replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 1c59c17768be replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof 04597e0bd201 replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond LiveQ: proof f6ede93232d1 replayed by cake_lpr
+PASS  sym_discrete_narrow.metta beyond HalvesQ -> Checked
+PASS  sym_discrete_narrow.metta beyond HalvesQ: one proof per read-off test
+PASS  sym_discrete_narrow.metta beyond HalvesQ: ConeBits 20 of carrier 22, a ConeExact proof when narrower
+PASS  sym_discrete_narrow.metta beyond LiveQ -> Checked
+PASS  sym_discrete_narrow.metta beyond LiveQ: one proof per read-off test
+PASS  sym_discrete_narrow.metta beyond LiveQ: ConeBits 20 of carrier 22, a ConeExact proof when narrower
+PASS  sym_discrete_narrow.metta beyond SpinQ -> Unsupported
+PASS  sym_discrete_narrow.metta beyond NegQ -> Unsupported
+PASS  sym_discrete_narrow.metta release: 4 results, as at fd80df5
+PASS  sym_discrete_narrow.metta release HalvesQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete_narrow.metta release LiveQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete_narrow.metta release SpinQ -> Unsupported, reason as at fd80df5
+PASS  sym_discrete_narrow.metta release NegQ -> Unsupported, reason as at fd80df5
+run_sym_gates: 5 fixtures, both modes: PASS

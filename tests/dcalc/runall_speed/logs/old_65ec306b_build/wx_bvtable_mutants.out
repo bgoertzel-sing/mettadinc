@@ -1,0 +1,22 @@
+PASS  control gates pass
+PASS  bit_order_reversed caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: agree-set2 Checked  :: Refuted an audited pair violates the affine bound']
+PASS  width_off_by_one caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: agree-set2 Checked  :: InvalidInput Map set3: Body sends #b0000 to #b1000, which is not in carrier W']
+PASS  popcount_off_by_one caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: agree-set2 Checked  :: InvalidInput Map pop-next: Body sends #b1111 to 6, which is not in carrier Cnt']
+PASS  bitor_as_bitand caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: agree-or Checked  :: Refuted an audited pair violates the affine bound']
+PASS  bound_exceeded_answered caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_negative beyond: BvtAboveBound Unsupported  :: BvtAboveBound (CheckImplementation i (Gr Checked ']
+PASS  setbit_wrong_index caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: agree-set2 Checked  :: Refuted an audited pair violates the affine bound']
+PASS  meet_as_join caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: meet-pop below Refuted  :: Checked ']
+PASS  slice_end_exclusive caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: agree-set2 Checked  :: InvalidInput Map mid: Body sends #b0000 to #b0, which is not in carrier W2']
+PASS  iszero_inverted caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_ops beyond: agree-even Checked  :: Refuted an audited pair violates the affine bound']
+PASS  pairs_ignored caught by the gates
+      gates rc 1; first FAIL: ['FAIL  bvt_negative beyond: BvtPairs Unsupported (Pairs Map diag has no Bool value)  :: BvtPairs (CheckImplementation i (Grade 1 Refuted an audited pair violates the affine bound']
+run_bvt_mutants: 11 cases (1 control + 10 mutants): PASS

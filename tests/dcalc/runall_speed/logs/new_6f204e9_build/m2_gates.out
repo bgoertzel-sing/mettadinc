@@ -1,0 +1,34 @@
+1 E05 exact induction refused                PASS  E05 Refuted obligation Update
+2 horizon Phi^{h+1}(1) H05                   PASS  H05 Checked
+2 horizon Phi^{h+1}(1) H06                   PASS  H06 Checked
+2 horizon Phi^{h+1}(1) H07                   PASS  H07 Refuted
+3 H01 trivial tolerance: Observer equality   PASS  H01 Checked Equality Observer
+3 H02 decoders only into Y/~0                PASS  H02 Checked ZeroDistanceQuotient
+4 H03 refutation on the full carrier         PASS  H03 Refuted
+4 H04 refutation not transported to {a}      PASS  H04 Checked
+5 H12 homomorphism not a quotient            PASS  H12 Checked Kind Homomorphism
+6 P05 check within 3/20                      PASS  P05 Checked
+6 P06 check within 1/10 refused              PASS  P06 Refuted
+6 P04 the measurement itself succeeds        PASS  P04 Checked
+7 update leaving its carrier                 PASS  InvalidInput Map stay: Cases row 1 gives a value outside carrier Two
+8 overlapping cases that agree               PASS  InvalidInput Map stay: input a matches Cases rows 0 and 1; overlapping cases are rejected
+9 stable, not coarsest: sufficient           PASS  Checked 
+9 stable, not coarsest: not the coarsest     PASS  Refuted 
+M E03 witness word emptied                   PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M P04 discounted defect changed              PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M H07 horizon misread as Phi^h(1)            PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M P06 bound check flipped to Checked         PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M E06 Repair replaced by singletons          PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M H02 Observer reported as Literal           PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M H04 refutation transported                 PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M H12 homomorphism reported as quotient      PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M P08 weakness inflated                      PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M P10 merge witness results swapped          PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M G04 witness triple made transitive         PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M E06 tree leaf state moved to sibling       PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M E06 tree leaves swapped across root children PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M E06 tree Split collapsed into one leaf     PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M E06 tree root child dropped                PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M E06 tree leaf dropped                      PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+M E06 tree Split test word emptied           PASS  rejected: 0 replayed, 0 not Checked/Refuted, 1 failed
+run_m2_gates: PASS (0 failing)

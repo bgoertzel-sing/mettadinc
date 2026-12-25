@@ -1,0 +1,61 @@
+PASS  D1: mut_m7_caseoverlap_eq -> InvalidInput "duplicate case Absent" on every request
+PASS  D1: mut_m7_caseoverlap_ne -> InvalidInput "duplicate case Absent" on every request
+PASS  D1 import (single file --beyond-release): importer and Lib -> InvalidInput "duplicate case Absent"
+PASS  D1 import (single file, release): importer and Lib -> InvalidInput "duplicate case Absent"
+PASS  D1 import (cross-file main.metta lib.metta, --beyond-release): importer -> InvalidInput "(imported): duplicate case Absent"
+PASS  release LIBS (release): main_ok.metta lib_ok.metta resolves the import and equals the single-file answer
+PASS  release LIBS (release): import of a NatArith module stays Unsupported "library NatArith is outside the first release"
+PASS  release LIBS (--beyond-release): main_ok.metta lib_ok.metta resolves the import and equals the single-file answer
+PASS  release LIBS (--beyond-release): import of a NatArith module passes the library gate (NatArith admitted beyond release)
+PASS  release LIBS: main_ok.metta alone still answers "Import of unknown module LibCar"
+PASS  partial: Bias -> InvalidInput naming map bias and state Both
+PASS  D2: fake_cake_lie with pins unset -> never Checked
+PASS  D2: fake_cake_exit1 with pins unset -> never Checked
+PASS  D2: fake_cake_silent with pins unset -> never Checked
+PASS  D2: real backend with pins unset -> never Checked, reason names the pins
+PASS  D2: pinned real backend -> Checked rows as before
+PASS  item 4: ConeOfInfluence Unsupported, reason "not implemented by the symbolic engine"
+PASS  profile shorthand: 20 release runs of mut_m1_badprofile -> every reason exactly "unknown profile shorthand Quantum"
+PASS  profile shorthand: 20 release runs byte-identical
+PASS  profile shorthand: ASan+UBSan build, 3 runs -> exit 0, no sanitizer report, reason Quantum
+PASS  map-name-cycle (release): map_name_element_clash -> Unsupported, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (beyond): map_name_element_clash -> Refuted, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (release): map_name_equals_element -> Checked, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (beyond): map_name_equals_element -> Checked, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (release): table_clash -> Checked, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (beyond): table_clash -> Checked, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (release): choice_clash -> Unsupported, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (beyond): choice_clash -> Unsupported, same answer as its _control, no map-call cycle
+PASS  map-name-cycle (release): real_cycle_head still InvalidInput "map-call cycle f -> g -> f"
+PASS  map-name-cycle (beyond): real_cycle_head still InvalidInput "map-call cycle f -> g -> f"
+PASS  map-name-cycle (release): real_cycle_bare still InvalidInput "map-call cycle f -> g -> f"
+PASS  map-name-cycle (beyond): real_cycle_bare still InvalidInput "map-call cycle f -> g -> f"
+PASS  lowering enum (release): sym_enum_dup -> InvalidInput "duplicate element: 1"
+PASS  lowering enum (beyond): sym_enum_dup -> InvalidInput "duplicate element: 1"
+PASS  lowering enum (release): sym_enum_symdup -> InvalidInput "duplicate element: a"
+PASS  lowering enum (beyond): sym_enum_symdup -> InvalidInput "duplicate element: a"
+PASS  lowering enum (release): sym_enum_gap -> Unsupported "outside the symbolic backend fragment"
+PASS  lowering enum (beyond): sym_enum_gap -> Unsupported "outside the symbolic backend fragment"
+PASS  lowering enum (release): sym_enum_np2 -> Unsupported "outside the symbolic backend fragment"
+PASS  lowering enum (beyond): sym_enum_np2 -> Unsupported "outside the symbolic backend fragment"
+PASS  lowering kind (beyond): st_to_k -> InvalidInput ""
+PASS  lowering kind (beyond): st_to_k_imp -> InvalidInput ""
+PASS  lowering kind (beyond): st_from_k -> InvalidInput ""
+PASS  lowering kind (beyond): st_from_k_imp -> InvalidInput ""
+PASS  lowering kind (release): sy_to_pm -> InvalidInput ""
+PASS  lowering kind (beyond): sy_to_pm -> InvalidInput ""
+PASS  lowering kind (release): sy_to_pm_imp -> InvalidInput ""
+PASS  lowering kind (beyond): sy_to_pm_imp -> InvalidInput ""
+PASS  lowering kind (release): sy_from_map -> InvalidInput ""
+PASS  lowering kind (beyond): sy_from_map -> InvalidInput ""
+PASS  lowering kind (release): sy_from_map_imp -> InvalidInput ""
+PASS  lowering kind (beyond): sy_from_map_imp -> InvalidInput ""
+PASS  lowering kind (beyond): st_table -> Unsupported "outside the stochastic backend fragment"
+PASS  lowering kind (beyond): st_table_imp -> Unsupported "outside the stochastic backend fragment"
+PASS  lowering kind (beyond): st_choice -> Unsupported "outside the stochastic backend fragment"
+PASS  lowering kind (beyond): st_choice_imp -> Unsupported "outside the stochastic backend fragment"
+PASS  lowering kind (release): sy_table -> Unsupported "outside the symbolic backend fragment"
+PASS  lowering kind (beyond): sy_table -> Unsupported "outside the symbolic backend fragment"
+PASS  lowering kind (release): sy_table_imp -> Unsupported "outside the symbolic backend fragment"
+PASS  lowering kind (beyond): sy_table_imp -> Unsupported "outside the symbolic backend fragment"
+review_fixes: PASS (0 failing)

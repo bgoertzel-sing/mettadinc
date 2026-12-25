@@ -4,13 +4,14 @@ import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 DCALC = os.environ.get('DCALC', os.path.join(ROOT, 'build/dcalc/dcalc')); OUT = os.environ.get('DCALC_OUT', os.path.join(ROOT, 'build/dcalc/out-m6')); os.makedirs(OUT, exist_ok=True)
 FX = os.path.join(ROOT, 'docs/e0/docs/01_language_specification/validation_package/fixtures')
+sys.path.insert(0, os.path.join(ROOT, 'tools')); import dcalc_rescache
 RP = os.path.join(HERE, 'replay_m6.py'); fails = 0
 def report(name, ok, detail=''):
     global fails; fails += not ok; print('%s  %s  %s' % ('PASS' if ok else 'FAIL', name, detail))
 def st(l): m = re.search(r'\(Status (\w+)\)', l); return m.group(1) if m else '?'
 def rows(txt): return [l for l in txt.splitlines() if ' => ' in l]
 def replay(fx, out):
-    t = subprocess.run([sys.executable, RP, fx, out], capture_output=True, text=True, timeout=120)
+    t = dcalc_rescache.run_pure([sys.executable, RP, fx, out], 120)   # runall-speed: same script + same two files = same verdict
     return t.returncode, (t.stdout.strip().splitlines() or [''])[-1]
 # (fixture, module whose rows are M6 Contracts rows, their expected beyond-release statuses); rows of other
 # modules belong to earlier milestones and must answer the same status in both modes

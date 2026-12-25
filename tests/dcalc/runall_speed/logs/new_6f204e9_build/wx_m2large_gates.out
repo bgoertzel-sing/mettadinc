@@ -1,0 +1,35 @@
+PASS  Ctr300 (--beyond-release): exit 0, peak RSS 32 MiB <= 2048 MiB
+PASS  Ctr300 (--beyond-release): CheckNow TopRep Checked
+PASS  Ctr300 (--beyond-release): CtrMemory Checked, 300 singleton blocks covering s0..s299
+PASS  Ctr300 (--beyond-release): CheckBehavioral StillRep Checked
+PASS  Ctr300 (--beyond-release): CheckUpdates TopRep Refuted, UpdateWitness (s0 s298) replayed: codes lo lo, after inc lo hi
+PASS  Ctr300 (--beyond-release): CheckBehavioral TopRep Refuted, WordWitness (s0 s1) replayed: separates top after 298 steps (shortest 298)
+PASS  Ctr300 (--beyond-release): (CheckNow IdRep) Checked
+PASS  Ctr300 (--beyond-release): (CheckUpdates IdRep) Checked
+PASS  Ctr300 (--beyond-release): (CheckBehavioral IdRep) Checked
+PASS  Ctr300 (release): exit 0, peak RSS 32 MiB <= 2048 MiB
+PASS  Ctr300 (release): CheckNow TopRep Checked
+PASS  Ctr300 (release): CtrMemory Unsupported (MinimizeForQueries: more than 256 states is outside the M2 table engine)
+PASS  Ctr300 (release): (CheckBehavioral StillRep) Unsupported (CheckBehavioral: more than 256 states is outside the M2 table engine)
+PASS  Ctr300 (release): (CheckBehavioral TopRep) Unsupported (CheckBehavioral: more than 256 states is outside the M2 table engine)
+PASS  Ctr300 (release): (CheckBehavioral IdRep) Unsupported (CheckBehavioral: more than 256 states is outside the M2 table engine)
+PASS  Ctr300 (release): unbounded rows (CheckNow TopRep) (CheckUpdates TopRep) (CheckNow IdRep) (CheckUpdates IdRep) equal beyond byte for byte
+PASS  Ctr1024 (--beyond-release): exit 0, peak RSS 323 MiB <= 2048 MiB
+PASS  Ctr1024 (--beyond-release): CheckNow TopRep Checked
+PASS  Ctr1024 (--beyond-release): CtrMemory Checked, 1024 singleton blocks covering s0..s1023
+PASS  Ctr1024 (--beyond-release): CheckBehavioral StillRep Checked
+PASS  Ctr1024 (release): exit 0, peak RSS 323 MiB <= 2048 MiB
+PASS  Ctr1024 (release): CheckNow TopRep Checked
+PASS  Ctr1024 (release): CtrMemory Unsupported (MinimizeForQueries: more than 256 states is outside the M2 table engine)
+PASS  Ctr1024 (release): (CheckBehavioral StillRep) Unsupported (CheckBehavioral: more than 256 states is outside the M2 table engine)
+PASS  Ctr1024 (release): unbounded rows (CheckNow TopRep) equal beyond byte for byte
+PASS  Ctr1025 (--beyond-release): exit 0, peak RSS 323 MiB <= 2048 MiB
+PASS  Ctr1025 (--beyond-release): CheckNow TopRep Checked
+PASS  Ctr1025 (--beyond-release): CtrMemory Unsupported (MinimizeForQueries: more than 1024 states is outside the M2 table engine)
+PASS  Ctr1025 (--beyond-release): (CheckBehavioral StillRep) Unsupported (CheckBehavioral: more than 1024 states is outside the M2 table engine)
+PASS  Ctr1025 (release): exit 0, peak RSS 323 MiB <= 2048 MiB
+PASS  Ctr1025 (release): CheckNow TopRep Checked
+PASS  Ctr1025 (release): CtrMemory Unsupported (MinimizeForQueries: more than 256 states is outside the M2 table engine)
+PASS  Ctr1025 (release): (CheckBehavioral StillRep) Unsupported (CheckBehavioral: more than 256 states is outside the M2 table engine)
+PASS  Ctr1025 (release): unbounded rows (CheckNow TopRep) equal beyond byte for byte
+run_m2large: PASS

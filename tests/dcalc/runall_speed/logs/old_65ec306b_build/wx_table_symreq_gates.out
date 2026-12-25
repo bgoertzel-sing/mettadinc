@@ -1,0 +1,59 @@
+PASS  tab (--beyond-release): dcalc exit 0, 8 requests
+PASS  Tab (beyond): Good Checked
+PASS  Tab (beyond): Gap Refuted Coverage at d
+PASS  Tab (beyond): Overlap Refuted Disjointness at c
+PASS  Tab (beyond): Mixed Refuted Constancy at c
+PASS  Tab (beyond): Unstable Refuted Stability at a
+PASS  Tab (beyond): BadRep Refuted Membership at c
+PASS  Tab (beyond): AnyUp Checked
+PASS  Tab (beyond): Good+Budget Unsupported
+PASS  reach (--beyond-release): dcalc exit 0, 5 requests
+PASS  Reach (beyond): Whole/Step2QLive Checked [(States 4)]
+PASS  Reach (beyond): Whole/Step2Live Refuted Constancy at 4
+PASS  Reach (beyond): Halves/Step2Live Refuted Stability at 2
+PASS  Reach (beyond): OdoAll/OdoW Unsupported [carrier OdoLive: the reachable set exceeds 4096 states]
+PASS  Reach (beyond): QAll/Odo Unsupported [carrier Q is not enumerated by the table engine]
+PASS  tab (release): dcalc exit 0, 8 requests
+PASS  Tab (release): Good Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  Tab (release): Gap Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  Tab (release): Overlap Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  Tab (release): Mixed Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  Tab (release): Unstable Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  Tab (release): BadRep Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  Tab (release): AnyUp Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  Tab (release): Good+Budget Unsupported: request CheckBlockPartition is outside the M0 fragment
+PASS  reach (release): dcalc exit 0, 5 requests
+PASS  Reach (release): Whole/Step2QLive Unsupported: library NatArith is outside the first release
+PASS  Reach (release): Whole/Step2Live Unsupported: library NatArith is outside the first release
+PASS  Reach (release): Halves/Step2Live Unsupported: library NatArith is outside the first release
+PASS  Reach (release): OdoAll/OdoW Unsupported: library NatArith is outside the first release
+PASS  Reach (release): QAll/Odo Unsupported: library NatArith is outside the first release
+PASS  mg (--beyond-release): dcalc exit 0, 92 rows
+PASS  Mg (beyond): row 10 Refuted (doc answer), on the table engine, replayed
+PASS  Mg (beyond): row 11 Checked (doc answer), on the table engine, replayed
+PASS  Mg (beyond): row 78 Refuted (doc answer), on the table engine, replayed
+PASS  Mg (beyond): row 79 Checked (doc answer), on the table engine, replayed
+PASS  Mg (beyond): row 80 Refuted (doc answer), on the table engine, replayed
+PASS  Mg (beyond): row 81 Refuted (doc answer), on the table engine, replayed
+PASS  Mg (beyond): row 82 Checked (doc answer), on the table engine, replayed
+PASS  mg (release): dcalc exit 0, 92 rows
+PASS  Mg (release): row 10 keeps the start reason "library NatArith is outside the first release"
+PASS  Mg (release): row 11 keeps the start reason "library NatArith is outside the first release"
+PASS  Mg (release): row 78 keeps the start reason "request CheckBlockPartition is outside the M0 fragment"
+PASS  Mg (release): row 79 keeps the start reason "request CheckBlockPartition is outside the M0 fragment"
+PASS  Mg (release): row 80 keeps the start reason "request CheckBlockPartition is outside the M0 fragment"
+PASS  Mg (release): row 81 keeps the start reason "library NatArith is outside the first release"
+PASS  Mg (release): row 82 keeps the start reason "library NatArith is outside the first release"
+PASS  Nosym: ops_bpart.c (code, comments stripped) names nothing of the symbolic engine
+PASS  Nosym: ops_bpart.o has no undefined symbol of the symbolic engine (70 undefined)
+xcheck: 31 files, 126 CheckBlockPartition requests, 7 answered by both engines, 7 agree; per file: forty_bits.metta:0 access_policy.metta:0 memory_goals.metta:0 live_memory.metta:0 memory_goals.metta:0 live_memory.metta:0 memory_goals.metta:0 m3_bad_successor.metta:0 map_name_element_clash.metta:0 map_name_element_clash_control.metta:0 families_m6_m7.metta:0 for_small.metta:0 forall_exists.metta:0 initiation.metta:0 switch_any.metta:0 mapcall_review1.metta:0 gate6a_library.metta:0 gate6b_dirac.metta:0 gate6c_nomeasure.metta:0 gate6d_product_nofull.metta:0 gate6f_product_partial.metta:0 r7_only_scope.metta:0 fm_rules.metta:0 nat_symlimits.metta:0 tv_small.metta:0 is_gates.metta:0 lm_canary.metta:0 lm_release.metta:0 tp_dual.metta:7 tp_reach.metta:0 tp_tab.metta:0
+PASS  Xcheck: table and symbolic agree on every CheckBlockPartition request both answer (7)
+PASS  dual (beyond, enumerated copy): dcalc exit 0, 7 requests
+PASS  Dual (beyond): request 1 holds, on the table engine, replayed
+PASS  Dual (beyond): request 2 ('Refuted', 'Constancy', '4'), on the table engine, replayed
+PASS  Dual (beyond): request 3 holds, on the table engine, replayed
+PASS  Dual (beyond): request 4 ('Refuted', 'Stability', '0'), on the table engine, replayed
+PASS  Dual (beyond): request 5 ('Refuted', 'Coverage', '4'), on the table engine, replayed
+PASS  Dual (beyond): request 6 ('Refuted', 'Disjointness', '2'), on the table engine, replayed
+PASS  Dual (beyond): request 7 ('Refuted', 'Membership', '4'), on the table engine, replayed
+run_table_symreq: PASS

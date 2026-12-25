@@ -1,0 +1,49 @@
+PASS  values (release): dcalc exit 0, 10 requests
+PASS  Values (release): NQ CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NR CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NMN CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NMX CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NLE CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NLT CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NIF CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NZQ CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NZR CheckNow R Unsupported (NatArith outside the first release)
+PASS  Values (release): NNQ CheckNow R Unsupported (NatArith outside the first release)
+PASS  values (--beyond-release): dcalc exit 0, 10 requests
+PASS  Values (--beyond-release): NQ CheckNow R Checked
+PASS  Values (--beyond-release): NR CheckNow R Checked
+PASS  Values (--beyond-release): NMN CheckNow R Checked
+PASS  Values (--beyond-release): NMX CheckNow R Checked
+PASS  Values (--beyond-release): NLE CheckNow R Checked
+PASS  Values (--beyond-release): NLT CheckNow R Checked
+PASS  Values (--beyond-release): NIF CheckNow R Checked
+PASS  Values (--beyond-release): NZQ CheckNow R Unsupported naming (Failed NonPositiveDivisor)
+PASS  Values (--beyond-release): NZR CheckNow R Unsupported naming (Failed NonPositiveDivisor)
+PASS  Values (--beyond-release): NNQ CheckNow R Unsupported naming (Failed NonPositiveDivisor)
+PASS  agree (--beyond-release): dcalc exit 0, 12 requests
+PASS  Agree: D_q3 explicit (NAE) = symbolic (NAS) = known answer
+PASS  Agree: D_r3 explicit (NAE) = symbolic (NAS) = known answer
+PASS  Agree: D_mn5 explicit (NAE) = symbolic (NAS) = known answer
+PASS  Agree: D_mx5 explicit (NAE) = symbolic (NAS) = known answer
+PASS  Agree: D_lt4 explicit (NAE) = symbolic (NAS) = known answer
+PASS  Agree: D_le4 explicit (NAE) = symbolic (NAS) = known answer
+PASS  symlimits (--beyond-release): dcalc exit 0, 18 requests
+PASS  SymLimits: NSL D_qv Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSL D_qz Unsupported naming "Quot/Rem by zero" (not InvalidInput)
+PASS  SymLimits: NSL D_mx9 Unsupported naming "constant wider than the word" (not InvalidInput)
+PASS  SymLimits: NSL D_qm Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSL D_qa Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSN D_d1 Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSN D_d2 Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSN D_d3 Unsupported naming "constant wider than the word" (not InvalidInput)
+PASS  SymLimits: NSN D_d5 Unsupported naming "constant wider than the word" (not InvalidInput)
+PASS  SymLimits: NSD D_d6 Unsupported naming "Quot/Rem by zero" (not InvalidInput)
+PASS  SymLimits: NSD D_d7 Unsupported naming "Quot/Rem by zero" (not InvalidInput)
+PASS  SymLimits: NSD D_d4 Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSD D_da Unsupported naming "Quot/Rem by zero" (not InvalidInput)
+PASS  SymLimits: NSD (CheckNow R6) Unsupported naming "Quot/Rem by zero" (not InvalidInput)
+PASS  SymLimits: NSD (CheckNow R1) Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSD DP Unsupported naming "needs a constant divisor" (not InvalidInput)
+PASS  SymLimits: NSD DZ Unsupported naming "Quot/Rem by zero" (not InvalidInput)
+PASS  SymLimits: NSE D_qm (Quot 6 (Max $x 1)) explicit Checked with the known partition
+run_natarith: PASS

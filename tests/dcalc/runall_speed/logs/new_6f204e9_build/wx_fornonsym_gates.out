@@ -1,0 +1,80 @@
+PASS  Canary (beyond): exit 0, 9 results
+PASS  Canary (beyond): CheckNow LowGate -> Conditional
+PASS  Canary (beyond): CheckUpdates LowGate -> Refuted (update push)
+PASS  Canary (beyond): CheckUpdates LowGate witness replayed by ls_eval
+PASS  Canary (beyond): CheckNow Exact -> Conditional
+PASS  Canary (beyond): CheckUpdates Exact -> Conditional
+PASS  Canary (beyond): CheckNow LowForHalf -> Refuted (now half)
+PASS  Canary (beyond): CheckNow LowForHalf witness replayed by ls_eval
+PASS  Canary (beyond): CheckUpdates SwOnly -> InvalidInput (closed pull)
+PASS  Canary (beyond): CheckUpdates SwOnly witness replayed by ls_eval
+PASS  Canary (beyond): CheckUpdates SwGrow -> Unsupported
+PASS  Canary (beyond): CheckUpdates Le5 -> Refuted (update dbl)
+PASS  Canary (beyond): CheckUpdates Le5 witness replayed by ls_eval
+PASS  Canary (beyond): Le5 witness parameter is above 1000 (no finite prefix of Amt finds it)
+PASS  Canary (beyond): MinimizeForQueries Pusher -> Unsupported
+PASS  Canary (release): 9 results, all Unsupported (RationalArith outside the first release)
+PASS  Release fixture (release): both rows keep the Families For refusal
+PASS  Release fixture (beyond): CheckNow R Conditional (Bool states), CheckUpdates R Unsupported (the parameter carrier is Int)
+PASS  Stop-lines (beyond): Parallel/BoundedSets modules stay refused
+PASS  Stop-lines (release): Parallel/BoundedSets modules stay refused
+PASS  Docs: 22 rows listed at the start commit (ls 18, wx 4)
+PASS  Docs ls 4 (CheckNow WindowView) (beyond): Refuted as the document (ls)
+PASS  Docs ls 4 (CheckNow WindowView) (beyond): witness replayed by ls_eval
+PASS  Docs ls 4 (CheckNow WindowView) (beyond): never Checked
+PASS  Docs ls 5 (CheckUpdates WindowView) (beyond): Refuted as the document (ls)
+PASS  Docs ls 5 (CheckUpdates WindowView) (beyond): witness replayed by ls_eval
+PASS  Docs ls 5 (CheckUpdates WindowView) (beyond): never Checked
+PASS  Docs ls 11 (CheckNow DaysLeft) (beyond): Conditional as the document (ls)
+PASS  Docs ls 11 (CheckNow DaysLeft) (beyond): never Checked
+PASS  Docs ls 12 (CheckNow NagForDays) (beyond): Refuted as the document (ls)
+PASS  Docs ls 12 (CheckNow NagForDays) (beyond): witness replayed by ls_eval
+PASS  Docs ls 12 (CheckNow NagForDays) (beyond): never Checked
+PASS  Docs ls 13 (CheckNow BenFirst) (beyond): Conditional as the document (ls)
+PASS  Docs ls 13 (CheckNow BenFirst) (beyond): never Checked
+PASS  Docs ls 14 (CheckNow NagForBenFirst) (beyond): Refuted as the document (ls)
+PASS  Docs ls 14 (CheckNow NagForBenFirst) (beyond): witness replayed by ls_eval
+PASS  Docs ls 14 (CheckNow NagForBenFirst) (beyond): never Checked
+PASS  Docs ls 15 (CheckNow Cap3) (beyond): Refuted as the document (ls)
+PASS  Docs ls 15 (CheckNow Cap3) (beyond): witness replayed by ls_eval
+PASS  Docs ls 15 (CheckNow Cap3) (beyond): never Checked
+PASS  Docs ls 16 (CheckNow NagForCap3) (beyond): Refuted as the document (ls)
+PASS  Docs ls 16 (CheckNow NagForCap3) (beyond): witness replayed by ls_eval
+PASS  Docs ls 16 (CheckNow NagForCap3) (beyond): never Checked
+PASS  Docs ls 18 (CheckNow TwoForBoth) (beyond): Refuted as the document (ls)
+PASS  Docs ls 18 (CheckNow TwoForBoth) (beyond): witness replayed by ls_eval
+PASS  Docs ls 18 (CheckNow TwoForBoth) (beyond): never Checked
+PASS  Docs ls 21 (CheckSimulation StutterWeighted) (beyond): Unsupported, naming CheckSimulation
+PASS  Docs ls 21 (CheckSimulation StutterWeighted) (beyond): never Checked
+PASS  Docs ls 22 (CheckSimulation StutterNormFirst) (beyond): Unsupported, naming CheckSimulation
+PASS  Docs ls 22 (CheckSimulation StutterNormFirst) (beyond): never Checked
+PASS  Docs ls 23 (CheckSafety NormFirst (Never (Shows unl (beyond): Unsupported, naming CheckSafety
+PASS  Docs ls 23 (CheckSafety NormFirst (Never (Shows unl (beyond): never Checked
+PASS  Docs ls 24 (CheckSafety Weighted (Never (Shows unla (beyond): Unsupported, naming CheckSafety
+PASS  Docs ls 24 (CheckSafety Weighted (Never (Shows unla (beyond): never Checked
+PASS  Docs ls 26 (CheckBlockPartition SafePlain (Of Plain (beyond): Refuted as the document (ls), by the step 21 path
+PASS  Docs ls 26 (CheckBlockPartition SafePlain (Of Plain (beyond): never Checked
+PASS  Docs ls 27 (CheckBlockPartition SafeFloor (Of Floor (beyond): Conditional as the document (ls), by the step 21 path
+PASS  Docs ls 27 (CheckBlockPartition SafeFloor (Of Floor (beyond): never Checked
+PASS  Docs ls 28 (CheckImplementation OrderSwapGoals (Gra (beyond): Conditional as the document (ls), by the step 21 path
+PASS  Docs ls 28 (CheckImplementation OrderSwapGoals (Gra (beyond): never Checked
+PASS  Docs ls 29 (CheckImplementation OrderSwapGoals (Gra (beyond): Refuted as the document (ls), by the step 21 path
+PASS  Docs ls 29 (CheckImplementation OrderSwapGoals (Gra (beyond): never Checked
+PASS  Docs ls 30 (CheckImplementation OrderSwapSettled (G (beyond): Conditional as the document (ls), by the step 21 path
+PASS  Docs ls 30 (CheckImplementation OrderSwapSettled (G (beyond): never Checked
+PASS  Docs ls (release): every row equals the committed release table (37 rows)
+PASS  Docs wx 4 (CheckNow WindowView) (beyond): Refuted as the document (wx)
+PASS  Docs wx 4 (CheckNow WindowView) (beyond): witness replayed by ls_eval
+PASS  Docs wx 4 (CheckNow WindowView) (beyond): never Checked
+PASS  Docs wx 5 (CheckUpdates WindowView) (beyond): Refuted as the document (wx)
+PASS  Docs wx 5 (CheckUpdates WindowView) (beyond): witness replayed by ls_eval
+PASS  Docs wx 5 (CheckUpdates WindowView) (beyond): never Checked
+PASS  Docs wx 10 (CheckNow CarriedIndex) (beyond): Refuted as the document (wx)
+PASS  Docs wx 10 (CheckNow CarriedIndex) (beyond): witness replayed by ls_eval
+PASS  Docs wx 10 (CheckNow CarriedIndex) (beyond): never Checked
+PASS  Docs wx 14 (CheckNow TwoForThree) (beyond): Refuted as the document (wx)
+PASS  Docs wx 14 (CheckNow TwoForThree) (beyond): witness replayed by ls_eval
+PASS  Docs wx 14 (CheckNow TwoForThree) (beyond): never Checked
+PASS  Docs wx (release): every row equals the committed release table (33 rows)
+PASS  Names: the added code (ops_stats.c T-FOR-NONSYM section, api.c hook) names no document declaration (197 names)
+wx_fornonsym gates: PASS (0 failed)

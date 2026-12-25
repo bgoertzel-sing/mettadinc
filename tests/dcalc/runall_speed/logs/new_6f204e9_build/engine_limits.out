@@ -1,0 +1,19 @@
+PASS  el_cases (release): dcalc exit 0, 8 requests
+PASS  EngineLimits (release): EL_M9 Unsupported naming "too many machines: the symbolic engine holds at most 8, the module dec"
+PASS  EngineLimits (release): EL_M8 Checked
+PASS  EngineLimits (release): EL_ZQ Unsupported naming "library NatArith is outside the first release"
+PASS  EngineLimits (release): EL_BAD Unsupported naming "library NatArith is outside the first release"
+PASS  EngineLimits (release): EL_CZQ Unsupported naming "library NatArith is outside the first release"
+PASS  EngineLimits (release): EL_CZV Unsupported naming "library NatArith is outside the first release"
+PASS  EngineLimits (release): EL_CRN Unsupported naming "library NatArith is outside the first release"
+PASS  EngineLimits (release): EL_CBAD Unsupported naming "library NatArith is outside the first release"
+PASS  el_cases (--beyond-release): dcalc exit 0, 8 requests
+PASS  EngineLimits (--beyond-release): EL_M9 Unsupported naming "too many machines: the symbolic engine holds at most 8, the module dec"
+PASS  EngineLimits (--beyond-release): EL_M8 Checked
+PASS  EngineLimits (--beyond-release): EL_ZQ Unsupported naming "gives the tagged failure value (Failed NonPositiveDivisor), which the "
+PASS  EngineLimits (--beyond-release): EL_BAD InvalidInput naming "Map m0: Body sends 7 to 3, which is not in carrier A0"
+PASS  EngineLimits (--beyond-release): EL_CZQ Unsupported naming "Cases row 0 on 7 gives the tagged failure value (Failed NonPositiveDiv"
+PASS  EngineLimits (--beyond-release): EL_CZV Unsupported naming "Cases row 0 on 7 gives the tagged failure value (Failed NonPositiveDiv"
+PASS  EngineLimits (--beyond-release): EL_CRN Unsupported naming "Cases row 0 on 7 gives the tagged failure value (Failed NonPositiveDiv"
+PASS  EngineLimits (--beyond-release): EL_CBAD InvalidInput naming "Map m0: Cases row 0 gives a value outside carrier A0"
+run_engine_limits: PASS

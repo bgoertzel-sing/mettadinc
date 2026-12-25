@@ -1,0 +1,23 @@
+PASS graded_four.metta: GradedFour Closed 
+PASS graded_four.metta: GradedFour Before 
+PASS graded_four.metta: GradedFour After 
+PASS graded_four.metta: GradedFour Increase 
+PASS graded_four.metta: GradedFour Thresholded 
+PASS weak_three.metta: WeakThree Split 
+PASS weak_three.metta: WeakThree Tight 
+PASS weak_three.metta: WeakThree Loose 
+PASS weak_three.metta: WeakThree TightMachine 
+PASS weak_three.metta: WeakThree (MeasureUpdates Coarse) 
+PASS weak_three.metta: WeakThree (MeasureNow Coarse) 
+PASS refine_three.metta: RefineThree Split 
+PASS trace_four.metta: TraceFour (MeasureTrace Q (Horizon (Steps 1))) 
+PASS trace_four.metta: TraceFour (MeasureTrace Q (Horizon (Steps 2))) 
+PASS trace_four.metta: TraceFour (CheckTrace Q (Horizon (Steps 1))) 
+PASS trace_four.metta: TraceFour (CheckTrace Q (Policies ObservationBased)) 
+PASS beh_four.metta: TraceFour (BehavioralTolerance M (Discount (Rat 1 2))) 
+PASS beh_four.metta: TraceFour (BehavioralTolerance M (Horizon (Steps 1))) 
+PASS beh_four.metta: TraceFour (BehavioralTolerance M) 
+PASS min_pairs.metta: MinPairs (MinimizeForQueries M) 
+PASS then_eight.metta: ThenEight SecondChecked 
+PASS then_eight.metta: ThenEight Composed 
+claimless: 22/22 PASS

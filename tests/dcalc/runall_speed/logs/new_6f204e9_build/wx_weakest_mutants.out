@@ -1,0 +1,8 @@
+PASS  control (unpatched copy): run_weakest PASS (exit 0)
+PASS  mutant greedy_as_exhaustive: caught by run_weakest (exit 1, 4 FAIL lines; required Canary (--beyond-release): GreedyL Checked; Canary (--beyond-release): GreedyL = oracle greedy())
+PASS  mutant wrong_tiebreak: caught by run_weakest (exit 1, 3 FAIL lines; required Canary (--beyond-release): GreedyL Checked; Canary (--beyond-release): GreedyL = oracle greedy())
+PASS  mutant radius_as_behavioral: caught by run_weakest (exit 1, 7 FAIL lines; required Canary (--beyond-release): CentersP Checked; Canary (--beyond-release): ColdCenters Checked)
+PASS  mutant radius_defect_diameter: caught by run_weakest (exit 1, 4 FAIL lines; required Canary (--beyond-release): CentersP Checked; Canary (--beyond-release): ColdCenters Checked)
+PASS  mutant radius_off_by_one: caught by run_weakest (exit 1, 4 FAIL lines; required Canary (--beyond-release): CentersP Checked)
+PASS  mutant release_admitted: caught by run_weakest (exit 1, 7 FAIL lines; required Canary (release): GreedyL Unsupported; Canary (release): CentersP Unsupported)
+run_weakest_mutants: PASS

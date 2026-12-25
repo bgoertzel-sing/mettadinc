@@ -26,8 +26,20 @@ fi
 CC=${CC:-gcc}
 rc=0
 step() { echo "== $*"; }
+# review gap 2 (runall-speed): the new way writes the commit and the dcalc binary's sha256 at the start (after the build) and at the end of the log
+stamp() { [ "${DCALC_RUNALL_OLD:-0}" = 1 ] && return 0; echo "run-all $1 $(date -u +%Y-%m-%dT%H:%M:%SZ) commit $(git rev-parse HEAD 2>/dev/null || echo unknown)$(git diff --quiet --ignore-submodules HEAD -- 2>/dev/null || echo ' plus uncommitted changes')"; sha256sum build/dcalc/dcalc 2>/dev/null || echo "run-all $1: no build/dcalc/dcalc"; }
 R="python3 tools/dcalc_res.py"; rm -f build/dcalc-resources.tsv
+# runall-speed (tests/dcalc/runall_speed/README.md): two lanes and a result cache made fresh for this run.
+# DCALC_RUNALL_OLD=1 = the old way: every section in order, one at a time, no cache.
+unset DCALC_CACHE; W=
+if [ "${DCALC_RUNALL_OLD:-0}" != 1 ]; then
+  rm -rf build/sched build/dcalc-cache; mkdir -p build/sched build/dcalc-cache
+  export CC DCALC_CACHE="$ROOT/build/dcalc-cache" DCALC_SCHED_DIR="$ROOT/build/sched"
+  R="python3 tools/dcalc_sched.py"
+fi
 step build;            $R build "cd src/dcalc && make -s CC='$CC'" || exit 1
+stamp start
+if [ "${DCALC_RUNALL_OLD:-0}" != 1 ]; then DCALC_SCHED_OWNER=$$ python3 tools/dcalc_sched.py --worker & W=$!; trap 'kill $W 2>/dev/null' EXIT; fi
 step test_boundaries;  $R test_boundaries "$CC -std=c11 -Wall -Wextra -O2 -Isrc/dcalc tests/dcalc/test_boundaries.c build/dcalc/libdcalc.a -lm -o build/dcalc/test_boundaries && { build/dcalc/test_boundaries > build/test_boundaries.out; r=\$?; tail -1 build/test_boundaries.out; exit \$r; }" || rc=1
 step qrat;             $R qrat "$CC -std=c11 -Wall -Wextra -O2 -Isrc/dcalc tests/dcalc/qrat/qrat_driver.c src/dcalc/qrat.c -o build/dcalc/qrat_driver && python3 tests/dcalc/qrat/test_qrat.py build/dcalc/qrat_driver" || rc=1   # D1 bignum unit test (t-2026-11-24-mettadinc-d1-exact-rationals)
 step check_claims;     $R check_claims "python3 tests/dcalc/check_claims.py > build/check_claims.out; r=\$?; tail -4 build/check_claims.out; exit \$r" || rc=1
@@ -131,6 +143,8 @@ step maprules_mutants; $R maprules_mutants "python3 tests/dcalc/maprules/run_map
 step engine_limits;    $R engine_limits "python3 tests/dcalc/engine_limits/run_engine_limits.py > build/engine_limits.out; r=\$?; tail -1 build/engine_limits.out; exit \$r" || rc=1   # engine limits answer Unsupported (>8 symbolic machines, NatArith failure value), real module errors stay InvalidInput (t-2026-11-27-mettadinc-engine-limits-unsupported)
 step monitors;         $R monitors "python3 tests/dcalc/monitors/run_monitors.py > build/monitors.out; r=\$?; tail -1 build/monitors.out; exit \$r" || rc=1   # Monitors exact CheckMonitor/Detect answers (fixtures + doc04/05/06 claims on pinned streams) (t-2026-11-27-mettadinc-monitors)
 step monitors_mutants; $R monitors_mutants "python3 tests/dcalc/monitors/run_monitors_mutants.py > build/monitors_mutants.out; r=\$?; tail -1 build/monitors_mutants.out; exit \$r" || rc=1   # one source mutant per Monitors form and wiring site (ops_mon.c, api.c, families.c, ops_dispatch.c, admit.c) must fail run_monitors
+if [ -n "$W" ]; then step queued_sections; python3 tools/dcalc_sched.py --drain || rc=1; fi
 step resources;        cat build/dcalc-resources.tsv
+stamp end
 echo "dcalc-run-all: $([ $rc = 0 ] && echo PASS || echo FAIL)"
 exit $rc

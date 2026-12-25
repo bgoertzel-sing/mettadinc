@@ -1,0 +1,19 @@
+ok   NoPairs   Refuted      AuditedPairs=None
+ok   Diag      Checked      AuditedPairs=2
+ok   AllTrue   Refuted      AuditedPairs=None
+ok   NoneTrue  Checked      AuditedPairs=0
+ok   NotBool   InvalidInput AuditedPairs=None
+ok   Partial   Unsupported  AuditedPairs=None
+ok   NoPairs   Refuted      AuditedPairs=None
+ok   NoPairs   Checked      AuditedPairs=4
+ok   Missing   InvalidInput AuditedPairs=None
+ok   all-True Pairs gives the same witness as no Pairs
+ok   release: 8x Unsupported (Contracts outside first release) + load-time InvalidInput
+ok   doc04 mg 83 Refuted   (doc04 Refuted)
+ok   doc04 mg 84 Checked   (doc04 Checked)
+ok   doc04 mg 85 Checked   (doc04 Checked)
+ok   doc04 mg 86 Refuted   (doc04 Refuted)
+ok   doc04 mg 87 Checked   (doc04 Checked)
+ok   doc04 mg 88 Refuted   (doc04 Refuted)
+ok   doc04 mg 89 Checked   (doc04 Checked)
+mg_pairs: 0 failures

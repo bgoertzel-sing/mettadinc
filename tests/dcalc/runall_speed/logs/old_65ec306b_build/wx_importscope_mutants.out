@@ -1,0 +1,10 @@
+PASS  control (unpatched copy): run_importscope PASS (exit 0)
+PASS  mutant import_overrides_local: caught by run_importscope (exit 1, 5 FAIL lines; required Gates (beyond): G1 IsLocal Stay keeps local step Checked; Gates (beyond): G2 IsSame Stay Checked)
+PASS  mutant local_overrides_import: caught by run_importscope (exit 1, 10 FAIL lines; required Gates (beyond): G1 IsLocal Walk keeps IsHome step Refuted; Gates (beyond): G2 IsSame Walk (same-text carrier) Refuted)
+PASS  mutant fires_in_release: caught by run_importscope (exit 1, 11 FAIL lines; required Gates (release): G1 IsLocal Walk keeps IsHome step as at the start commit (InvalidInput); Gates (release): G6 IsPlain no clash, order as at the start commit (Unsupported))
+PASS  mutant atom_renamed: caught by run_importscope (exit 1, 1 FAIL lines; required Gates (beyond): G3 IsAtom name/atom clash refused naming both Unsupported)
+PASS  mutant qualified_name_unchecked: caught by run_importscope (exit 1, 1 FAIL lines; required Gates (beyond): G5 IsQual qualified name taken Unsupported)
+PASS  mutant no_home_order: caught by run_importscope (exit 1, 6 FAIL lines; required Gates (beyond): G6 IsPlain no clash, order Refuted)
+PASS  mutant import_dup_reuses_first: caught by run_importscope (exit 1, 2 FAIL lines; required Gates (beyond): G7 IsTwo import-vs-import helper clash refused Unsupported; Gates (beyond): G7 IsTwoRev same, imports reversed Unsupported)
+PASS  mutant twins_unchecked: caught by run_importscope (exit 1, 1 FAIL lines; required Gates (beyond): G7 IsTwoOnly Only-listed vs helper refused Unsupported)
+run_importscope_mutants: PASS

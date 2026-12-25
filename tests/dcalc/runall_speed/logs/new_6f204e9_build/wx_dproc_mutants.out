@@ -1,0 +1,10 @@
+PASS  control: gates pass
+PASS  checkoptimal_estimated: 2 gate FAILs (FAIL  dproc_gates (CheckOptimal Near (Policy lazy)) -> Refuted  -- ('Checked', ['(State 0)', '(PolicyAction stay 0)', '(BetterAction go (Rat 1 1000000000000))'])
+PASS  checkoptimal_skipped: 5 gate FAILs (FAIL  ex4 row 11 beyond: Refuted (doc_expected Refuted) with Table 19 values  -- ('Checked', ['(State 1)', '(PolicyAction lean (Rat 489418779 101884448))', '(Be)
+PASS  pullback_drops_last_action: 3 gate FAILs (FAIL  dproc_gates (PullbackPolicy OffDot (Policy dot-policy)) -> Refuted  -- ('Unsupported', ['(Witness (Reward) (State 1) (Action go) (Rewards 3 2))'], 'DG (Pu)
+PASS  pullback_policy_first_action: 5 gate FAILs (FAIL  ex4 row 15 beyond: Checked (doc_expected Checked) with Table 19 values  -- ('Unsupported', ['(OptimalForSource True)'], 'MarketDesk (PullbackPolicy Flip ()
+PASS  lawmap_wrong_case_binding: 45 gate FAILs (FAIL  ex4 row 1 beyond: Checked (doc_expected Checked) with Table 19 values  -- ('InvalidInput', ['(Classes 3)'], 'MarketDesk CalmQuotient => (Result (Status In)
+PASS  lawmap_wrong_body_binding: 31 gate FAILs (FAIL  ex4 row 1 beyond: Checked (doc_expected Checked) with Table 19 values  -- ('Unsupported', ['(Classes 3)'], 'MarketDesk CalmQuotient => (Result (Status Uns)
+PASS  switch_misdispatch_lawleaf: 3 gate FAILs (FAIL  lawmap_gates SwImage beyond: Checked, law = reference evaluator (SwAny: by hand) {2: Fraction(1, 2), 0: Fraction(1, 3), 1: Fraction(1, 6)}  -- ('Checked',)
+PASS  switch_misdispatch_families: 22 gate FAILs (FAIL  ex4 row 3 beyond: Checked (doc_expected Checked) with Table 19 values  -- ('Checked', ['(Optimum (Rat 2513 352))'], 'MarketDesk (OptimizePolicy CalmDesk ()
+run_dproc_mutants: 8 mutants + control: PASS

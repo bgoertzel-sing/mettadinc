@@ -1,0 +1,40 @@
+PASS  Gates (beyond): 12 results
+PASS  Gates (beyond): G1 IsLocal Walk keeps IsHome step Refuted
+PASS  Gates (beyond): G1 IsLocal Stay keeps local step Checked
+PASS  Gates (beyond): G2 IsSame Walk (same-text carrier) Refuted
+PASS  Gates (beyond): G2 IsSame Stay Checked
+PASS  Gates (beyond): G3 IsAtom name/atom clash refused naming both Unsupported
+PASS  Gates (beyond): G4 IsDup Only name redeclared InvalidInput
+PASS  Gates (beyond): G5 IsQual qualified name taken Unsupported
+PASS  Gates (beyond): G6 IsPlain no clash, order Refuted
+PASS  Gates (beyond): G7 IsTwo import-vs-import helper clash refused Unsupported
+PASS  Gates (beyond): G7 IsTwoRev same, imports reversed Unsupported
+PASS  Gates (beyond): G7 IsTwoOnly Only-listed vs helper refused Unsupported
+PASS  Gates (beyond): G7 IsOneB control, one import Refuted
+PASS  Gates (release): 12 results
+PASS  Gates (release): G1 IsLocal Walk keeps IsHome step as at the start commit (InvalidInput)
+PASS  Gates (release): G1 IsLocal Stay keeps local step as at the start commit (InvalidInput)
+PASS  Gates (release): G2 IsSame Walk (same-text carrier) as at the start commit (Unsupported)
+PASS  Gates (release): G2 IsSame Stay as at the start commit (Unsupported)
+PASS  Gates (release): G3 IsAtom name/atom clash refused naming both as at the start commit (Unsupported)
+PASS  Gates (release): G4 IsDup Only name redeclared as at the start commit (InvalidInput)
+PASS  Gates (release): G5 IsQual qualified name taken as at the start commit (Unsupported)
+PASS  Gates (release): G6 IsPlain no clash, order as at the start commit (Unsupported)
+PASS  Gates (release): G7 IsTwo import-vs-import helper clash refused as at the start commit (Unsupported)
+PASS  Gates (release): G7 IsTwoRev same, imports reversed as at the start commit (Unsupported)
+PASS  Gates (release): G7 IsTwoOnly Only-listed vs helper refused as at the start commit (Unsupported)
+PASS  Gates (release): G7 IsOneB control, one import as at the start commit (Unsupported)
+PASS  Ls (beyond): 5 LiveArbitration rows (21-25)
+PASS  Ls (beyond): row 21 Unsupported, symbolic For (beyond release): 
+PASS  Ls (beyond): row 22 Unsupported, symbolic For (beyond release): 
+PASS  Ls (beyond): row 23 Unsupported, symbolic For (beyond release): 
+PASS  Ls (beyond): row 24 Unsupported, symbolic For (beyond release): 
+PASS  Ls (beyond): row 25 InvalidInput as at the start
+PASS  Ls (release): 5 LiveArbitration rows (21-25)
+PASS  Ls (release): row 21 Unsupported, library RationalArith is outside the fir
+PASS  Ls (release): row 22 Unsupported, library RationalArith is outside the fir
+PASS  Ls (release): row 23 Unsupported, library RationalArith is outside the fir
+PASS  Ls (release): row 24 Unsupported, library RationalArith is outside the fir
+PASS  Ls (release): row 25 InvalidInput as at the start
+PASS  Names: no string literal in families.c names a declaration of LiveArbitration/ClaimArbitration (44 names)
+run_importscope: PASS

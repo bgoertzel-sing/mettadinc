@@ -1,0 +1,13 @@
+PASS  control (unpatched copy): run_ratarith PASS (exit 0)
+PASS  mutant float_le (model.c): caught by run_ratarith (exit 1, 1 FAIL lines; required Values (--beyond-release): RLE)
+PASS  mutant float_lt (model.c): caught by run_ratarith (exit 1, 1 FAIL lines; required Values (--beyond-release): RLT)
+PASS  mutant float_min (model.c): caught by run_ratarith (exit 1, 1 FAIL lines; required Values (--beyond-release): RMN)
+PASS  mutant float_max (model.c): caught by run_ratarith (exit 1, 1 FAIL lines; required Values (--beyond-release): RMX)
+PASS  mutant rat_literal_not_normalised (model.c): caught by run_ratarith (exit 1, 3 FAIL lines; required Values (--beyond-release): RMN; Values (--beyond-release): RLE; Values (--beyond-release): RMX)
+PASS  mutant enum_element_not_canonical (model.c): caught by run_ratarith (exit 1, 1 FAIL lines; required Values (--beyond-release): RMN)
+PASS  mutant div_by_zero_answered (model.c): caught by run_ratarith (exit 1, 1 FAIL lines; required Values (--beyond-release): RDZ)
+PASS  mutant rat_zero_denominator_answered (model.c): caught by run_ratarith (exit 1, 1 FAIL lines; required Values (--beyond-release): RZD)
+PASS  mutant m4libs_without_ratarith (admit.c): caught by run_ratarith (exit 1, 7 FAIL lines; required Agree: RationalArith in admit.c M4_LIBS; Values (--beyond-release): RLT)
+PASS  mutant registry_without_ratarith (registry/beyond/mettadinc_registry_beyond.json): caught by run_ratarith (exit 1, 2 FAIL lines; required Agree: every M4_LIBS library is a library of registry/beyond)
+PASS  mutant first_release_with_ratarith (registry/mettadinc_registry.json): caught by run_ratarith (exit 1, 1 FAIL lines; required Agree: RationalArith not in registry/mettadinc_registry.json first_release)
+run_ratarith_mutants: PASS

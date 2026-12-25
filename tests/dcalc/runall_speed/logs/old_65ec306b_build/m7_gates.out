@@ -1,0 +1,26 @@
+PASS  gate 1: (CheckNow DefaultZero) Refuted with merged pair (Absent Neither)
+PASS  gate 1: (CheckNow Bias) Refuted with merged pair (Absent Neither)
+PASS  gate 1: gate1_missing_as_pbit refused InvalidInput (Absent is not a value of the To type)
+PASS  gate 2: self-authored (Claim .. (Status Checked)) refused
+PASS  gate 3: every stale certificate is refused by digest (b84acc3f0765.. now)
+PASS  gate 3: the changed module re-binds to its own digest
+PASS  gate 3: replay itself REJECTs every stale row (Binding Digest check in replay_m7.py)
+PASS  gate 4: undeclared operator Frobenius refused
+PASS  gate 4: free global symbol G refused
+PASS  gate 5: SeekSeparator without Require refused
+PASS  gate 5: Require of a removed Invariance Derive refused
+PASS  gate 5: Require of a non-invariance Derive refused
+PASS  gate 6: ClockRates with Library other than Coordinates refused
+PASS  gate 6: ClockRates with measure without full support (Dirac) refused
+PASS  gate 6: ClockRates with undeclared measure refused
+PASS  gate 6: ClockRates with admissible Product law with a zero-mass factor (refused by ClockRates, not admission) refused
+PASS  gate 6: ClockRates with Masses listing every point but four with mass 0 (review-1 F4 probe) refused
+PASS  gate 6: ClockRates with admissible Product law whose Bit factor omits a point (Enum coverage) refused
+PASS  canary: unmutated arithmetic_probes Separation is Checked
+PASS  canary: unmutated availability rows are Refuted, not InvalidInput
+PASS  blocked: (TransitionKernel .. (Import MeTTaProN ..)) is Unsupported, citing M7-BLOCKED
+PASS  import scope: a name outside (Only ..) is refused InvalidInput (undeclared name read0)
+PASS  gate 7: 2 U-statistic rows stay Estimated with floor(n/2) pairs and Hoeffding(floor(n/2)) width
+PASS  gate 7: tampered copies (pairs counted as n independent): 2 of 2 rows refused
+PASS  gate 7: tampered copies (Estimated relabelled as exact Checked): 2 of 2 rows refused
+run_m7_gates: PASS

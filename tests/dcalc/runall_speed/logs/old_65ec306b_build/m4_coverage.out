@@ -1,0 +1,18 @@
+seed 20261112 trials 2000 steps 400 level 0.05
+ok   p=0.03 anytime CS, optional stopping over n<=400                 miss 36/2000 (level 0.05, bound 130.2)
+ok   p=0.03 exact-binomial (Clopper-Pearson) at n=400                 miss 81/2000 (level 0.05, bound 130.2)
+ok   p=0.03 Hoeffding at n=400                                        miss 0/2000 (level 0.05, bound 130.2)
+ok   p=0.03 CANARY peeking Wald must violate                          miss 1583/2000 (level 0.05, bound 130.2)
+ok   p=0.20 anytime CS, optional stopping over n<=400                 miss 61/2000 (level 0.05, bound 130.2)
+ok   p=0.20 exact-binomial (Clopper-Pearson) at n=400                 miss 91/2000 (level 0.05, bound 130.2)
+ok   p=0.20 Hoeffding at n=400                                        miss 2/2000 (level 0.05, bound 130.2)
+ok   p=0.20 CANARY peeking Wald must violate                          miss 955/2000 (level 0.05, bound 130.2)
+ok   p=0.50 anytime CS, optional stopping over n<=400                 miss 65/2000 (level 0.05, bound 130.2)
+ok   p=0.50 exact-binomial (Clopper-Pearson) at n=400                 miss 82/2000 (level 0.05, bound 130.2)
+ok   p=0.50 Hoeffding at n=400                                        miss 12/2000 (level 0.05, bound 130.2)
+ok   p=0.50 CANARY peeking Wald must violate                          miss 946/2000 (level 0.05, bound 130.2)
+ok   U-stat dup rate, skewed 4 keys (0.5,0.25,0.15,0.1), theta=0.3450, n=100 miss 0/2000 (level 0.05, bound 130.2)
+ok   U-stat CANARY m=C(n,2) bound must violate (skewed 4 keys (0.5,0.25,0.15,0.1)) miss 1149/2000 (level 0.05, bound 130.2)
+ok   U-stat dup rate, geometric 20 keys (ratio 0.8), theta=0.1137, n=100 miss 0/2000 (level 0.05, bound 130.2)
+ok   U-stat dup rate, uniform 10 keys, theta=0.1000, n=100            miss 0/2000 (level 0.05, bound 130.2)
+coverage: 16/16 passed

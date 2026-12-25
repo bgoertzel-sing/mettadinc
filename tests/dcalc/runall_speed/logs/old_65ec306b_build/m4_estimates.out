@@ -1,0 +1,56 @@
+ok   release mode: EstimateRate answers Unsupported
+ok   beyond-release: EstimateRate answers Estimated (inv 17: never Checked)
+ok   Estimated result carries a parseable Estimate record
+ok   Estimate record has all ten envelope fields
+ok   record: SampleSize 916, Policy wmtm-v1
+ok   changed stream digest: InvalidInput, no Estimate (both modes refuse)
+ok   changed stream digest, release mode: not Estimated
+ok   U-statistic: pairwise duplicate rate 1/45 under v1 (ten keys, one repeat)
+ok   U-statistic: 1/1 under the withholding policy: the bound does not survive
+ok   Hoeffding for order-2 U-statistic uses floor(n/2)
+ok   dup-rate bound under a new policy without argument: refused
+ok   dup-rate bound with a declared fixed-population argument: accepted
+ok   same policy: no transport needed
+ok   policy-dependent selection: blocked even with an argument
+ok   seeded sample replays byte for byte from (seed, population size)
+ok   a different seed draws a different sample
+ok   beyond-release: Stream with no Policy -> not Estimated, no (Policy "undeclared"), no Estimate record
+ok   beyond-release: Stream with no Policy -> InvalidInput
+ok   release mode: Stream with no Policy -> not Estimated, no (Policy "undeclared"), no Estimate record
+ok   F2 EstimateRate (Estimator Hoeffding): Estimated, full record
+ok   release mode: (EstimateRate (On Replies) (Column "stale") (Equals 1) (Level (Rat 1 100)) (Estimator Hoeffding)) -> InvalidInput (as at M4 head)
+ok   F2 EstimateRate (Estimator ExactBinomial): Estimated
+ok   release mode: (EstimateRate (On Replies) (Column "stale") (Equals 1) (Level (Rat 1 100)) (Estimator ExactBinomial)) -> InvalidInput (as at M4 head)
+ok   F2 EstimateDupRate: U-statistic 8080/419070, Hoeffding over floor(916/2)=458 pairs
+ok   release mode: (EstimateDupRate (On Replies) (Column "day") (Level (Rat 1 100))) -> InvalidInput (as at M4 head)
+ok   F4 (Sample 200) (Seed s): Seed and SamplePopulation recorded
+ok   release mode: (EstimateRate (On Replies) (Column "stale") (Equals 1) (Level (Rat 1 100)) (Sample 200) (Seed 20261112)) -> InvalidInput (as at M4 head)
+ok   F4 EstimateDupRate on a seeded sample of 100
+ok   release mode: (EstimateDupRate (On Replies) (Column "day") (Level (Rat 1 100)) (Sample 100) (Seed 7)) -> InvalidInput (as at M4 head)
+ok   F5 ReuseUnder the producing policy: Estimated
+ok   release mode: (EstimateRate (On Replies) (Column "stale") (Equals 1) (Level (Rat 1 100)) (ReuseUnder "v1")) -> InvalidInput (as at M4 head)
+ok   F5 ReuseUnder a new policy with a declared Argument: Estimated
+ok   release mode: (EstimateRate (On Replies) (Column "stale") (Equals 1) (Level (Rat 1 100)) (ReuseUnder "v2") (Argument "keys fixed before the policy runs")) -> InvalidInput (as at M4 head)
+ok   F3 RatesSeparated over two Derive'd estimates: Conditional, deltas add 1/100+1/50=3/100
+ok   release mode: (RatesSeparated StaleRate FreshRate) -> InvalidInput (as at M4 head)
+ok   F3 derived result carries (EstimatedPremise digest delta) for each premise, no Unknown delta
+ok   F4 replay: the same (Sample, Seed) gives a byte-identical result
+ok   F5 negative: ReuseUnder a new policy without new estimate or Argument -> InvalidInput
+ok   release mode: F5 negative: ReuseUnder a new policy without new estimate or Argument -> InvalidInput
+ok   F5 negative: dup-rate bound reused under a new policy -> InvalidInput
+ok   release mode: F5 negative: dup-rate bound reused under a new policy -> InvalidInput
+ok   F5 negative: policy-dependent selection blocks transport even with an Argument
+ok   release mode: F5 negative: policy-dependent selection blocks transport even with an Argument
+ok   F4 negative: (Sample k) without (Seed s) -> InvalidInput
+ok   release mode: F4 negative: (Sample k) without (Seed s) -> InvalidInput
+ok   F2 negative: EstimateDupRate takes only the Hoeffding bound
+ok   release mode: F2 negative: EstimateDupRate takes only the Hoeffding bound
+ok   gap 1: ReuseUnder p + Argument a: Estimate carries (Transport (FromPolicy v1) (ToPolicy v2) (Argument a))
+ok   gap 1: the Estimate with a Transport record still parses
+ok   gap 1: Stream without Policy + ReuseUnder "undeclared": InvalidInput, no Estimate
+ok   gap 1: Stream without Policy + ReuseUnder a named policy: InvalidInput
+ok   gap 2: RatesSeparated Assurance names M4-Estimates, not M2-ExactReplay
+ok   gap 2: RatesSeparated carries a complete, parseable Estimate record for each premise
+ok   gap 4: Estimated result carries (Replay (Request ..) (StreamDigest d) (SamplePopulation 916) (Seed s) (Command ..))
+ok   gap 4: running the Replay request reproduces the Estimated result byte for byte
+estimates: 55/55 passed
