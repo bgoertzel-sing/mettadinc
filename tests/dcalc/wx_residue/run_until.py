@@ -15,6 +15,7 @@ DCALC_UNTIL_DC overrides the build dir; DCALC_UNTIL_NODOCS=1 skips the docs sect
 import csv, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); import dcalc_rescache   # runall-speed: shares the ex1 run between sections
 BD = os.environ.get('DCALC_UNTIL_DC') or os.path.join(ROOT, 'build', 'dcalc')
 DC = os.path.join(BD, 'dcalc')
 FX = os.path.join(HERE, 'fixtures')
@@ -31,7 +32,7 @@ def report(name, ok, det=''):
 def status(l): m = re.search(r'\(Result \(Status (\w+)\)', l); return m.group(1) if m else 'MISSING'
 def reason(l): m = re.search(r'\(Reason "((?:[^"\\]|\\.)*)"\)', l); return m.group(1) if m else ''
 def run(args, cwd):
-    p = subprocess.run([DC] + args, cwd=cwd, capture_output=True, text=True, timeout=5400)
+    p = dcalc_rescache.run([DC] + args, cwd, 5400)
     rows = {}
     for l in p.stdout.splitlines():
         m = re.match(r'^(\S+) (.*?) => \(Result ', l)

@@ -1,0 +1,4 @@
+base rc=0 calls=94 sections=96
+old rc=0 calls=94 sections=96
+new rc=0 calls=96 sections=97
+PASS old way = script at ece0188, same calls in the same order, no cache; control: the new way differs

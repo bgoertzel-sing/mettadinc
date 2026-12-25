@@ -8,6 +8,7 @@ arguments (dcalc MODULE [LIBS...]); main.c loads LIBS in both modes (t-2026-11-2
 Document answers are in doc_expected.tsv (hand-transcribed; used by make_tables.py)."""
 import argparse, collections, csv, os, re, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); import dcalc_rescache   # runall-speed: shares the ex1 run between sections
 E = os.path.join(ROOT, 'docs/e0/docs')
 W = '03_four_worked_examples/validation_bundles/'
 RUNS = [  # (id, document, bundle dir, module, libs)
@@ -24,7 +25,7 @@ REASON = re.compile(r'\(Reason "((?:[^"\\]|\\.)*)"\)')
 
 def run(dc, d, mod, libs, beyond, timeout=3600):
     cmd = [dc] + (['--beyond-release'] if beyond else []) + [mod] + libs
-    p = subprocess.run(cmd, cwd=os.path.join(E, d), capture_output=True, text=True, timeout=timeout)
+    p = dcalc_rescache.run(cmd, os.path.join(E, d), timeout)
     rows = []
     for l in p.stdout.splitlines():
         m = LINE.match(l)
