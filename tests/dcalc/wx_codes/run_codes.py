@@ -79,6 +79,29 @@ td = tempfile.mkdtemp(prefix='wxc-', dir=os.path.join(ROOT, 'build')); src = ope
 for nm, a, c in (('undeclared family', '(Family Coarse)', '(Family Nowhere)'), ('unknown objective', '(Objective Weakness)', '(Objective Size)')):
     open(os.path.join(td, 'bad.metta'), 'w').write(src.replace(a, c)); _, x = run(['--beyond-release', 'bad.metta'], td)
     report(B + '%s InvalidInput' % nm, src.count(a) == 1 and status(x.get('GridEmpty' if 'family' in nm else 'StarWeakness')) == 'InvalidInput')
+# ---- 40 random 7-state distance tables (fixed seed), each optimum against the brute force over all 877 partitions
+import random
+rnd = random.Random(20261229); V = ['v%d' % i for i in range(7)]; mods, tabs = [], []
+for t in range(40):
+    dens = 9 if t % 2 else rnd.choice((3, 5, 7)); D = [[F(0)] * 7 for _ in V]
+    for x in range(7):
+        for y in range(x + 1, 7): D[x][y] = D[y][x] = F(rnd.randint(0, 2), 10) if rnd.randint(1, 10) <= dens else F(rnd.randint(3, 10), 10)
+    if t % 2:   # odd tables: v0..v4 form a ring of compatible pairs, so the clique bound is often one short
+        for x in range(5):
+            for y in range(x + 1, 5): D[x][y] = D[y][x] = F(rnd.randint(1, 2), 10) if y - x in (1, 4) else F(rnd.randint(3, 10), 10)
+    ent = ' '.join('(%s %s (Rat %d %d))' % (V[x], V[y], (1 - D[x][y]).numerator, (1 - D[x][y]).denominator) for x in range(7) for y in range(x + 1, 7))
+    mods.append('(DC.Module Rnd%d (Profile Graded) (Carrier S (Of Symbol) (Enum %s)) (Map i (From S) (To S) (Cases %s)) (Tolerance T (On S) (SymmetricTable (Diagonal 1) %s)) '
+                '(Machine M (States S) (Observe o i (Values T)) (Action a i)) (Measure U (On S) (Uniform)) '
+                '(Derive Codes%d (WeakestWithin M (Within (Rat 1 5)) (Under U) (Objective Codes) (Search Exhaustive))))' % (t, ' '.join(V), ' '.join('(%s %s)' % (v, v) for v in V), ent, t)); tabs.append(D)
+bad, kinds, disagree = [], {}, 0
+for t, (mt, D) in enumerate(zip(mods, tabs)):
+    open(os.path.join(td, 'rnd.metta'), 'w').write(mt + '\n!(dc.run Rnd%d Codes%d)\n' % (t, t)); _, x = run(['--beyond-release', 'rnd.metta'], td); l = x.get('Codes%d' % t)
+    if status(l) != 'Checked': bad.append((t, status(l), reason(l))); continue
+    bf = w.brute(D, F(1, 5)); disagree += bf[0] != bf[2]; c = guard(lambda: w.check_codes(w.parse(l), V, F(1, 5)) + ([] if w.kernel(w.parse(l), V) == D else ['kernel']))
+    kd = 'refutation' if 'ColoringRefutation' in l else 'clique'; kinds[kd] = kinds.get(kd, 0) + 1
+    if c or val(l, 'Codes') != str(bf[0]): bad.append((t, c, val(l, 'Codes'), bf))
+report(B + '40 random tables: Codes = brute force minimum, certificates replay, both certificate kinds occur', not bad and len(kinds) == 2, (bad[:3], kinds))
+print('INFO  random tables: certificates %s; %d of 40 where the largest-weakness partition has more codes' % (sorted(kinds.items()), disagree))
 env = {k: v for k, v in os.environ.items() if not k.startswith('DCALC_CA')}
 _, nb = run(['--beyond-release', 'codes_canary.metta'], FX, env)
 report('No proof backend: RingCodes Unsupported', status(nb.get('RingCodes')) == 'Unsupported' and 'refutation' in reason(nb.get('RingCodes')), reason(nb.get('RingCodes')))
