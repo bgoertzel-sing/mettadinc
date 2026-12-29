@@ -66,7 +66,8 @@ W05: the W05 document has no lines on codes, colorings, cliques or encoding fami
 - `(IntervalProduct C C (Tied True))`: every way to cut the ordered carrier C into consecutive intervals, the same cuts
   on both components of the states (which must be pairs over C). Codes = classes of (interval of p, interval of n).
   Order (oracle l.403-411): member number i cuts after element j when bit j of i is set. **doc (oracle)**
-  `(Tied False)`, or two different carriers: Unsupported (2^30 members at ex1 size). **ours**
+  `(Tied False)`, or two different carriers: Unsupported. **ours**, reason: these families have 2^30 members at ex1 size, too many to enumerate, and
+  we never claim fewest from a search that skipped members.
 - `(RoundedGrid (m1 lo1 hi1) (m2 lo2 hi2))`: for each g1 in lo1..hi1 (outer) and g2 in lo2..hi2 (inner), the encoding
   x -> (floor(g1 m1(x) + 1/2), floor(g2 m2(x) + 1/2)). Rounding half up is ex1lib.py `rnd` l.279-280 and the integer
   formulas of tv-grid-20 (doc03 l.617-621); the order is oracle l.416-418. **doc (oracle)** The maps must be declared
@@ -75,7 +76,7 @@ W05: the W05 document has no lines on codes, colorings, cliques or encoding fami
   improvement). It adds `(Member (Buckets (Interval a b) ..))` or `(Member (Grid (m1 g1) (m2 g2)))` and `(Family F)`;
   evidence `(Certificate (Kind ExhaustiveSearch) (Family F) (Count members) (Admissible a))`. **ours** shapes, reason:
   the member is the part of the answer doc03 l.927-928 quotes.
-- No member within the bound: Unsupported (the spec gives no answer form for an empty frontier). **ours**
+- No member within the bound: Unsupported. **ours**, reason: the spec gives no answer form for an empty frontier.
 
 ## Downstream
 - `(InduceApprox (Output Fewest Representation))` (bundle l.156) needs no change: InduceApprox already takes any premise
