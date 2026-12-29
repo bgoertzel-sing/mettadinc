@@ -18,8 +18,8 @@ BeliefMemory	(CheckBehavioral RoundedTV20 (Within (Rat 1 5)) (Horizon (Steps 1))
 BeliefMemory	(Defects RoundedTV10)	Checked	
 BeliefMemory	(Defects Buckets7)	Checked	
 BeliefMemory	(Defects Capped7)	Checked	
-BeliefMemory	FewestAtFifth	InvalidInput	WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
-BeliefMemory	FewestAtHalf	InvalidInput	WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
+BeliefMemory	FewestAtFifth	Checked	
+BeliefMemory	FewestAtHalf	Checked	
 GentleMemory	DecisionQuotient	Checked	
 GentleMemory	(Defects RoundedTV20)	Checked	
 GentleMemory	(MeasureBehavioral RoundedTV20 (Horizon (Steps 1)))	Checked	
@@ -32,15 +32,15 @@ GentleMemory	(CheckBehavioral Grid10x7 (Within (Rat 1 5)))	Checked
 GentleMemory	(Defects RoundedTV10)	Checked	
 GentleMemory	(Defects Buckets7)	Checked	
 GentleMemory	(Defects Capped7)	Checked	
-GentleMemory	BestBuckets	InvalidInput	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
-GentleMemory	BestGrid	InvalidInput	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
-GentleMemory	Fewest	InvalidInput	WeakestWithin: field 3 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
+GentleMemory	BestBuckets	Checked	
+GentleMemory	BestGrid	Checked	
+GentleMemory	Fewest	Checked	
 GentleMemory	WeakestGreedy	Checked	
-GentleMemory	FewestDiscounted	InvalidInput	WeakestWithin: field 4 is not (Within b), (Kind k), (Discount g), (Under law) or (Search s) with a valid value
+GentleMemory	FewestDiscounted	Checked	
 GentleMemory	ColdStore	Checked	
 GentleMemory	ColdStoreGrid	Checked	
 GentleMemory	(InduceApprox RoundedTV20 (Horizon (Steps 4)))	Checked	
-GentleMemory	ColdStoreBest	InvalidInput	InduceApprox: Output projects only from Checked results (Derive Fewest is InvalidInput)
+GentleMemory	ColdStoreBest	Checked	
 GentleMemory	FewestCenters	Checked	
 GentleMemory	ColdStoreCenters	Checked	
 AgentMemory	(CheckBehavioral Grid6 (Within (Rat 1 5)))	Unsupported	library Parallel is outside the first release
