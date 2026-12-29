@@ -1,0 +1,12 @@
+PASS  control (unpatched copy): run_codes PASS (exit 0)
+PASS  mutant objective_ignored: caught by run_codes (exit 1, 29 FAIL lines; required Canary (--beyond-release): StarCodes Checked, 4 codes; Canary (--beyond-release): GridTied Checked)
+PASS  mutant family_ignored: caught by run_codes (exit 1, 7 FAIL lines; required Canary (--beyond-release): GridTied Checked; Canary (--beyond-release): GridRound Checked; Canary (--beyond-release): FamilyOther InvalidInput)
+PASS  mutant count_off_by_one: caught by run_codes (exit 1, 20 FAIL lines; required Canary (--beyond-release): StarCodes Checked, 4 codes; Canary (--beyond-release): StarCodes replay; Canary (--beyond-release): GridTied Checked)
+PASS  mutant stop_one_early: caught by run_codes (exit 1, 4 FAIL lines; required Canary (--beyond-release): RingCodes replay)
+PASS  mutant no_refutation: caught by run_codes (exit 1, 2 FAIL lines; required Canary (--beyond-release): RingCodes replay)
+PASS  mutant bound_strict: caught by run_codes (exit 1, 22 FAIL lines; required Canary (--beyond-release): StarCodes Checked, 4 codes; Canary (--beyond-release): GridTied Checked)
+PASS  mutant conditional_as_checked: caught by run_codes (exit 1, 2 FAIL lines; required Solver only (pinned CaDiCaL, no checker): RingCodes Conditional)
+PASS  mutant checker_pin_ignored: caught by run_codes (exit 1, 1 FAIL lines; required Checker configured with a wrong pin: RingCodes Unsupported)
+PASS  mutant release_admitted: caught by run_codes (exit 1, 1 FAIL lines; required Canary (release): every Codes, Weakness and Family form refused)
+run_codes_mutants: PASS
+EXIT 0 secs 227
