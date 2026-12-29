@@ -106,6 +106,21 @@ env = {k: v for k, v in os.environ.items() if not k.startswith('DCALC_CA')}
 _, nb = run(['--beyond-release', 'codes_canary.metta'], FX, env)
 report('No proof backend: RingCodes Unsupported', status(nb.get('RingCodes')) == 'Unsupported' and 'refutation' in reason(nb.get('RingCodes')), reason(nb.get('RingCodes')))
 report('No proof backend: StarCodes and GridTied as with it', nb.get('StarCodes') == b.get('StarCodes') and nb.get('GridTied') == b.get('GridTied'))
+# doc03 l.1106-1107: a refutation whose proof is not replayed yields Conditional with the solver's trusted-backend assumption
+so = {k: v for k, v in os.environ.items() if not k.startswith('DCALC_CAKE_LPR')}
+_, ns = run(['--beyond-release', 'codes_canary.metta'], FX, so); l = ns.get('RingCodes') or ''
+report('Solver only (pinned CaDiCaL, no checker): RingCodes Conditional, 3 codes, SolverRefutation, Replayed False',
+       status(l) == 'Conditional' and val(l, 'Codes') == '3' and '(Optimality Conditional)' in l and '(Kind SolverRefutation)' in l and '(Replayed False)' in l, (status(l), reason(l)))
+m = re.search(r'\(Assumptions \(TrustedBackend cadical 3\.0\.1 SAT "([0-9a-f]{64})"\)\)', l)
+report('Solver only: assumption names the solver and the CNF sha256', m is not None, l[-300:])
+report('Solver only: partition and clique as with the checker', guard(lambda: [w.text(w.find(w.parse(l), h)) for h in ('Partition', 'Clique')]) == guard(lambda: [w.text(w.find(w.parse(b.get('RingCodes')), h)) for h in ('Partition', 'Clique')]) and part(b.get('RingCodes')) is not None)
+report('Solver only: StarCodes and GridTied as with the checker (no assumption)', ns.get('StarCodes') == b.get('StarCodes') and ns.get('GridTied') == b.get('GridTied'))
+up = dict(so, DCALC_CADICAL_SHA256='0' * 64)
+_, nu = run(['--beyond-release', 'codes_canary.metta'], FX, up)
+report('Solver with a wrong sha256 pin, no checker: RingCodes Unsupported', status(nu.get('RingCodes')) == 'Unsupported', status(nu.get('RingCodes')))
+bc = dict(os.environ, DCALC_CAKE_LPR_SHA256='0' * 64)
+_, nc_ = run(['--beyond-release', 'codes_canary.metta'], FX, bc)
+report('Checker configured with a wrong pin: RingCodes Unsupported, never Conditional or Checked', status(nc_.get('RingCodes')) == 'Unsupported', status(nc_.get('RingCodes')))
 rc, r = run(['codes_canary.metta'], FX)
 adm = [n for n in r if n != 'StarDefault' and status(r[n]) not in ('InvalidInput', 'Unsupported')]
 report(R + 'every Codes, Weakness and Family form refused', len(r) == 15 and not adm, adm or len(r))
@@ -133,6 +148,12 @@ if os.environ.get('DCALC_WX_NODOCS') != '1':
         bad = guard(lambda: w.check_common(w.parse(l), S, F(1, 5))[0] + ([] if ('(Count %d) (Admissible %d)' % (tot, adm)) in l else ['member counts'])
                     + ([] if w.canonical(w.blocks(w.parse(l), S)) == w.canonical([[i for i in range(256) if best[2][i] == c] for c in set(best[2])]) else ['classes']))
         report(A + '%s replay over all %d members (%d admissible)' % (nm, tot, adm), not bad, bad)
+    # Table 8 caption (doc03 l.1070-1071) and l.1106-1107: Fewest without proof replay is Conditional on the solver
+    open(os.path.join(td, 'ex1_fewest.metta'), 'w').write('\n'.join(x for x in L if not x.startswith('!(') or x.strip() == '!(dc.run GentleMemory Fewest)') + '\n')
+    _, ds = run(['--beyond-release', 'ex1_fewest.metta'], td, so); l = ds.get('Fewest') or ''
+    report(A + 'Fewest without a checker: Conditional, 21 codes, TrustedBackend cadical (doc03 l.1070-1071, l.1106-1107)',
+           status(l) == 'Conditional' and val(l, 'Codes') == '21' and re.search(r'\(Assumptions \(TrustedBackend cadical 3\.0\.1 SAT "[0-9a-f]{64}"\)\)', l) is not None
+           and guard(lambda: w.text(w.find(w.parse(l), 'Partition'))) == guard(lambda: w.text(w.find(w.parse(d['Fewest']), 'Partition'))), (status(l), val(l, 'Codes'), reason(l)))
     l = d.get('ColdStoreBest')
     def cold():
         rad, dfc = w.induce(w.blocks(w.parse(d['Fewest']), S), G, 1); iv = w.find(w.find(w.parse(l), 'Value'), 'Defect')[1]

@@ -2,7 +2,8 @@
 """t-2026-12-29-mettadinc-ex1-fewest-codes: each mutant must fail run_codes.py on the named gate lines (same harness as
 wx_weakest/run_weakest_mutants.py: scratch copy under build/codes_mutants/<name>, DCALC_WX_DC, canary only).
 The control (no patch) must PASS.  Required by the order: objective ignored, family ignored, a count off by one, the
-forms admitted in release mode; added: bound taken strictly, search stopped one code early, refutation not run."""
+forms admitted in release mode; added: bound taken strictly, search stopped one code early, refutation not run, the
+solver-only refutation answered Checked, a configured but wrongly pinned checker treated as absent."""
 import os, shutil, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 CC = os.environ.get('CC', 'gcc')
@@ -22,6 +23,10 @@ MUTANTS = [
      [CB + 'RingCodes replay']),
     ('bound_strict', [('ops_codes.c', 'cf[i] = dc_rat_cmp(bf[i], bound) > 0; }', 'cf[i] = dc_rat_cmp(bf[i], bound) >= 0; }')],
      [CB + 'StarCodes Checked, 4 codes', CB + 'GridTied Checked']),
+    ('conditional_as_checked', [('ops_codes.c', 'if (refuted && cond && dc_sym_solver_conditional(res, dg))', 'if (0)')],
+     [CB.replace('Canary (--beyond-release): ', '') + 'Solver only (pinned CaDiCaL, no checker): RingCodes Conditional']),
+    ('checker_pin_ignored', [('ops_sym.c', 'if (!cad || !ps || penv("DCALC_CAKE_LPR")) return 0;', 'if (!cad || !ps) return 0;')],
+     ['FAIL  Checker configured with a wrong pin: RingCodes Unsupported']),
     ('release_admitted', [('ops_weakest.c', 'if (bey && sx_head_is(f, "Objective")', 'if (sx_head_is(f, "Objective")'),
                           ('ops_weakest.c', 'if (bey && sx_head_is(f, "Family")', 'if (sx_head_is(f, "Family")')],
      [CR + 'every Codes, Weakness and Family form refused']),

@@ -44,7 +44,9 @@ Sx *dc_req_induce_approx(DcRun *r, const Sx *q, int slot);
 int dc_sym_min_cover(int n, const unsigned char *wi, int *cen, int *k, char *dg, int *nv, size_t *ncl, char *why, size_t ws);   /* T-EX1-WEAKEST (ops_sym.c) */
 Sx *dc_sym_cover_proof_form(const char *dg);
 int dc_sym_backend_ready(char *why, size_t ws);
-int dc_sym_color_model(int n, const unsigned char *cf, const int *clq, int nc, int k, int *col, char *why, size_t ws);   /* T-EX1-FEWEST (ops_sym.c) */
+int dc_sym_color_model(int n, const unsigned char *cf, const int *clq, int nc, int k, int *col, char *dg, int *nv, size_t *ncl, char *why, size_t ws);
+int dc_sym_solver_only(void);
+int dc_sym_solver_conditional(Sx *res, const char *dg);   /* T-EX1-FEWEST (ops_sym.c) */
 int dc_sym_color_refute(int n, const unsigned char *cf, const int *clq, int nc, int k, char *dg, int *nv, size_t *ncl, char *why, size_t ws);
 /* M2 GradedKernels (ops_kernels.c). */
 Sx *dc_req_kernels(DcRun *r, const Sx *q, const char *head, int slot);

@@ -2454,7 +2454,7 @@ static int color_cnf(Cnf *c, int n, const unsigned char *cf, const int *clq, int
     return c->bad ? -1 : 0;
 }
 /* 1: a coloring with at most k codes in col (structurally checked); 0: unsatisfiable; -1: failure (why). */
-int dc_sym_color_model(int n, const unsigned char *cf, const int *clq, int nc, int k, int *col, char *why, size_t ws) {
+int dc_sym_color_model(int n, const unsigned char *cf, const int *clq, int nc, int k, int *col, char *dg, int *nv, size_t *ncl, char *why, size_t ws) {
     const char *cad = penv("DCALC_CADICAL"), *dir = penv("DCALC_PROOF_DIR");
     if (!cad) { snprintf(why, ws, "no proof backend configured (DCALC_CADICAL, DCALC_CAKE_LPR)"); return -1; }
     Cnf c; if (color_cnf(&c, n, cf, clq, nc, k)) { cnf_free(&c); snprintf(why, ws, "out of memory building the CNF"); return -1; }
@@ -2470,7 +2470,7 @@ int dc_sym_color_model(int n, const unsigned char *cf, const int *clq, int nc, i
     {
         char *av[] = { (char *)cad, "-q", cfn, NULL };
         int r = sym_run(av, of);
-        if (r == 20) { rc = 0; goto done; }
+        if (r == 20) { *nv = c.nv; *ncl = c.ncl; if (file_sha(cfn, dg)) snprintf(why, ws, "cannot hash the CNF"); else rc = 0; goto done; }
         if (r != 10) { snprintf(why, ws, "solver exit %d", r); goto done; }
         FILE *o = fopen(of, "r"); char ln[8192];
         if (!o) { snprintf(why, ws, "cannot read the solver model"); goto done; }
@@ -2494,6 +2494,32 @@ done:
 }
 /* 1: no coloring with k codes, the refutation replayed by cake_lpr (dg = CNF sha256, nv/ncl its size);
  * 0: satisfiable; -1: failure (why). */
+/* 1 when no checker is configured but the solver is the pinned one (version and DCALC_CADICAL_SHA256): its
+ * "unsatisfiable" may then support a Conditional answer (doc03 l.1106-1107).  A checker that is configured but
+ * unpinned, different or failing is not this case. */
+int dc_sym_solver_only(void) {
+    const char *cad = penv("DCALC_CADICAL"), *ps = penv("DCALC_CADICAL_SHA256"), *dir = penv("DCALC_PROOF_DIR");
+    if (!cad || !ps || penv("DCALC_CAKE_LPR")) return 0;
+    char sha[65], d[512], vf[600], buf[256] = {0};
+    if (file_sha(cad, sha) || strcmp(ps, sha)) return 0;
+    snprintf(d, sizeof d, "%s/dcalc-color-XXXXXX", dir ? dir : "/tmp"); if (!mkdtemp(d)) return 0;
+    snprintf(vf, sizeof vf, "%s/version.out", d);
+    char *av[] = { (char *)cad, "--version", NULL }; int r = sym_run(av, vf);
+    FILE *f = fopen(vf, "rb"); if (f) { size_t k = fread(buf, 1, sizeof buf - 1, f); buf[k] = 0; fclose(f); }
+    unlink(vf); rmdir(d);
+    return r == 0 && !strncmp(buf, "3.0.1", 5) && (!buf[5] || buf[5] == '\n' || buf[5] == ' ');
+}
+/* The answer rests on the solver's unreplayed "unsatisfiable" for the CNF with sha256 dg.  0 when done. */
+int dc_sym_solver_conditional(Sx *res, const char *dg) {
+    Sx *st = sx_find(res, "Status", 1), *as = sx_find(res, "Assumptions", 1), *au = sx_find(res, "Assurance", 1);
+    Sx *g = au ? sx_find(au, "Ground", 1) : NULL, *rp = au ? sx_find(au, "Replayed", 1) : NULL;
+    if (!st || st->n != 2 || !as || !g || g->n != 2 || !rp || rp->n != 2) return -1;
+    sx_free(st->items[1]); st->items[1] = dc_sym("Conditional");
+    sx_free(g->items[1]); g->items[1] = dc_sym("TrustedBackend");
+    sx_free(rp->items[1]); rp->items[1] = dc_sym("False");
+    sx_push(as, dc_form("TrustedBackend", dc_sym("cadical"), dc_sym("3.0.1"), dc_sym("SAT"), sx_str(dg), NULL));
+    return 0;
+}
 int dc_sym_color_refute(int n, const unsigned char *cf, const int *clq, int nc, int k, char *dg, int *nv, size_t *ncl, char *why, size_t ws) {
     Cnf c; if (color_cnf(&c, n, cf, clq, nc, k)) { cnf_free(&c); snprintf(why, ws, "out of memory building the CNF"); return -1; }
     int r = sym_prove(&c, c.tru, dg, why, ws); *nv = c.nv; *ncl = c.ncl; cnf_free(&c);

@@ -42,9 +42,14 @@ W05: the W05 document has no lines on codes, colorings, cliques or encoding fami
      structurally (every state coded, no conflicting pair shares a code) and replaces the coloring. When the solver says
      unsatisfiable, the same CNF is proved with LRAT and checked by cake_lpr (the pinned pipeline, guide s1.8).
   The answer is Checked when codes = clique size (certificate `ConflictClique`) or the refutation is verified
-  (certificate `ColoringRefutation`, with the CNF sha256). Otherwise Unsupported with the reason; there is no
-  Conditional form here. **ours**, reason: doc03 l.882-884 allows Conditional on the solver without replay, but the order
-  says unsupported is Unsupported and never a wrong Checked; a clique-certified answer needs no backend and stays Checked.
+  (certificate `ColoringRefutation`, with the CNF sha256). With no checker configured (no DCALC_CAKE_LPR) but the
+  pinned solver present (CaDiCaL 3.0.1, binary sha256 equal to DCALC_CADICAL_SHA256), the solver's "unsatisfiable" for
+  k-1 codes gives Conditional: `(Optimality Conditional)`, certificate `SolverRefutation` with `(Replayed False)`, and
+  `(Assumptions (TrustedBackend cadical 3.0.1 SAT "<CNF sha256>"))`. **doc**: Table 8 caption (doc03 l.1070-1071), l.1106-1107,
+  l.1131-1132; the assumption follows the form of Table 9's caption (l.1507). Every other gap (no solver, an unpinned or
+  different solver, a checker that is configured but unpinned, different or failing) is Unsupported with the reason.
+  **ours**, reason: a configured checker that fails is a broken pipeline, not an unreplayed proof, so it never falls back
+  to Conditional; a clique-certified answer needs no backend and stays Checked.
 - Which optimal coloring is returned: the last model of the pinned solver (or DSATUR when it already meets the clique).
   **ours**. Reason: doc03 quotes no 21-code partition, only the count; any coloring with the certified count is an
   optimum, and the pinned solver makes it deterministic.

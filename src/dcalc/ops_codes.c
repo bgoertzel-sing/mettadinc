@@ -2,7 +2,8 @@
  * Kind Behavioral.  Without a Family the fewest codes is the chromatic number of the conflict graph
  * (x, y in conflict when d_beh^g(x,y) > bound, doc03 l.864-877): the lower bound is a clique of k states, or a
  * refutation of k-1 codes replayed by cake_lpr.  With (Family F) every member of the declared family is
- * evaluated (doc03 l.925-928).  Anything not certified is Unsupported, never Checked. */
+ * evaluated (doc03 l.925-928).  With no checker configured
+ * the pinned solver's refutation gives Conditional (doc03 l.1106-1107).  Anything else not certified is Unsupported. */
 #include "graded.h"
 #include "ops_run.h"
 #include "api.h"
@@ -150,7 +151,7 @@ Sx *dc_weakest_codes(DcRun *run, const Sx *q, int slot, int mi, DcRat bound, DcR
     if (dc_g_seed(m, &v, d0) || dc_g_beh_bfs(&v, d0, g, -1, bf) || dc_g_beh_ref(&v, d0, g, -1, rf)) {
         res = dc_unsupported(m, "WeakestWithin: a rational left the 64-bit exact range"); goto done; }
     for (size_t i = 0; i < N; i++) { if (dc_rat_cmp(bf[i], rf[i])) agree = 0; cf[i] = dc_rat_cmp(bf[i], bound) > 0; }
-    char dg[65] = ""; int nv = 0; size_t ncl = 0; long count = 0, adm = 0, bidx = -1; int refuted = 0;
+    char dg[65] = ""; int nv = 0; size_t ncl = 0; long count = 0, adm = 0, bidx = -1; int refuted = 0, cond = 0;
     if (fam) {
         long tot = F.kind == 1 ? 1L << (F.n1 - 1) : (long)(F.hi1 - F.lo1 + 1) * (F.hi2 - F.lo2 + 1); int t[256];
         for (long i = 0; i < tot; i++) {
@@ -166,12 +167,13 @@ Sx *dc_weakest_codes(DcRun *run, const Sx *q, int slot, int mi, DcRat bound, DcR
         nc = max_clique((int)n, cf, clq);
         for (int i = 0; i < nc; i++) for (int j = i + 1; j < nc; j++) if (!cf[(size_t)clq[i] * n + clq[j]]) { res = dc_unsupported(m, "WeakestWithin: internal clique check failed"); goto done; }
         k = dsatur((int)n, cf, lab);
-        if (k > nc && !dc_sym_backend_ready(why, sizeof why)) {
+        if (k > nc && !dc_sym_backend_ready(why, sizeof why) && !(cond = dc_sym_solver_only())) {
             res = dc_unsupported(m, "WeakestWithin: (Objective Codes) found %d codes and a clique of %d; closing the gap needs a checked refutation, and %s", k, nc, why); goto done; }
         while (k > nc) {
-            int t[256], r = dc_sym_color_model((int)n, cf, clq, nc, k - 1, t, why, sizeof why);
+            int t[256], r = dc_sym_color_model((int)n, cf, clq, nc, k - 1, t, dg, &nv, &ncl, why, sizeof why);
             if (r < 0) { res = dc_unsupported(m, "WeakestWithin: (Objective Codes) lower bound not certified: %s", why); goto done; }
             if (r == 0) {
+                if (cond) { refuted = 1; break; }   /* the solver's word only: Conditional below */
                 r = dc_sym_color_refute((int)n, cf, clq, nc, k - 1, dg, &nv, &ncl, why, sizeof why);
                 if (r != 1) { res = dc_unsupported(m, "WeakestWithin: (Objective Codes) lower bound not certified: %s", why); goto done; }
                 refuted = 1; break; }
@@ -198,13 +200,16 @@ Sx *dc_weakest_codes(DcRun *run, const Sx *q, int slot, int mi, DcRat bound, DcR
     sx_push(val, dc_form("Bound", rs(bound), NULL)); sx_push(val, dc_form("Kind", dc_sym("Behavioral"), NULL));
     sx_push(val, dc_form("Under", dc_sym(m->meas[law].name), NULL)); sx_push(val, dc_form("Objective", dc_sym("Codes"), NULL));
     if (fam) sx_push(val, dc_form("Family", dc_sym(fam), NULL));
-    sx_push(val, dc_form("Optimality", dc_sym("Checked"), NULL));
+    sx_push(val, dc_form("Optimality", dc_sym(cond && refuted ? "Conditional" : "Checked"), NULL));
     Sx *c1;
     if (fam) c1 = dc_form("Certificate", dc_form("Kind", dc_sym("ExhaustiveSearch"), NULL), dc_form("Family", dc_sym(fam), NULL),
                           dc_form("Count", dc_int(count), NULL), dc_form("Admissible", dc_int(adm), NULL), NULL);
     else {
         Sx *cs = dc_form("Clique", NULL); for (int i = 0; i < nc; i++) sx_push(cs, sx_copy(S->elems[clq[i]]));
-        if (refuted) c1 = dc_form("Certificate", dc_form("Kind", dc_sym("ColoringRefutation"), NULL), dc_form("Codes", dc_int(k), NULL),
+        if (refuted && cond) c1 = dc_form("Certificate", dc_form("Kind", dc_sym("SolverRefutation"), NULL), dc_form("Codes", dc_int(k), NULL),
+                          dc_form("Refutes", dc_form("Codes", dc_int(k - 1), NULL), NULL), cs, dc_form("Variables", dc_int(nv), NULL),
+                          dc_form("Clauses", dc_int((long)ncl), NULL), dc_form("Replayed", dc_sym("False"), NULL), NULL);
+        else if (refuted) c1 = dc_form("Certificate", dc_form("Kind", dc_sym("ColoringRefutation"), NULL), dc_form("Codes", dc_int(k), NULL),
                           dc_form("Refutes", dc_form("Codes", dc_int(k - 1), NULL), NULL), cs, dc_form("Variables", dc_int(nv), NULL),
                           dc_form("Clauses", dc_int((long)ncl), NULL), dc_sym_cover_proof_form(dg), NULL);
         else c1 = dc_form("Certificate", dc_form("Kind", dc_sym("ConflictClique"), NULL), dc_form("Codes", dc_int(k), NULL), cs, NULL);
@@ -219,6 +224,7 @@ Sx *dc_weakest_codes(DcRun *run, const Sx *q, int slot, int mi, DcRat bound, DcR
     res = dc_envelope_scoped(m, VERDICT_HOLDS, agree, dc_claim_of(q, "Literal"), dc_form("Subject", dc_form("Machine", dc_sym(mn), NULL), NULL),
                              dc_form("Value", val, NULL), ev, NULL, &sc);
     dc_result_bind_models(res, mn, mn);
+    if (refuted && cond && dc_sym_solver_conditional(res, dg)) { sx_free(res); res = dc_unsupported(m, "WeakestWithin: (Objective Codes) lower bound not certified: the assumption could not be recorded"); }
 done:
     free(d0); free(bf); free(rf); free(cf); dc_view_free(&v);
     return res;
