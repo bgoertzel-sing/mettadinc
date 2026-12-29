@@ -39,10 +39,16 @@ static void clq_rec(Clq *q, Bs P, int sz) {
 /* A clique of the conflict graph (sorted).  When the node cap is hit it may not be a largest one, which costs
  * strength, not soundness: it is only used as a lower bound and to fix the first codes. */
 static int max_clique(int n, const unsigned char *cf, int *out) {
-    Clq *q = calloc(1, sizeof *q); Bs P = {{0, 0, 0, 0}}; q->cap = 20000000;
-    for (int x = 0; x < n; x++) { BS_SET(P, x); for (int y = 0; y < n; y++) if (cf[x * n + y]) BS_SET(q->adj[x], y); }
+    Clq *q = calloc(1, sizeof *q); Bs P = {{0, 0, 0, 0}}; int ord[256], deg[256]; q->cap = 20000000;
+    /* states renumbered by conflict degree, largest first (ties to the first state): the initial order of MCQ */
+    for (int x = 0; x < n; x++) { ord[x] = x; deg[x] = 0; for (int y = 0; y < n; y++) deg[x] += cf[x * n + y]; }
+    for (int i = 1; i < n; i++) { int v = ord[i], j = i; while (j > 0 && deg[ord[j - 1]] < deg[v]) { ord[j] = ord[j - 1]; j--; } ord[j] = v; }
+    for (int i = 0; i < n; i++) { BS_SET(P, i); for (int j = 0; j < n; j++) if (cf[ord[i] * n + ord[j]]) BS_SET(q->adj[i], j); }
+    for (int i = 0; i < n; i++) {   /* a greedy clique in that order starts the bound */
+        int ok = 1; for (int j = 0; j < q->nb && ok; j++) ok = BS_HAS(q->adj[i], q->best[j]);
+        if (ok) q->best[q->nb++] = i; }
     clq_rec(q, P, 0);
-    int m = q->nb; Bs s = {{0, 0, 0, 0}}; for (int i = 0; i < m; i++) BS_SET(s, q->best[i]);
+    int m = q->nb; Bs s = {{0, 0, 0, 0}}; for (int i = 0; i < m; i++) BS_SET(s, ord[q->best[i]]);
     m = 0; for (int x = 0; x < n; x++) if (BS_HAS(s, x)) out[m++] = x;
     free(q); return m;
 }
