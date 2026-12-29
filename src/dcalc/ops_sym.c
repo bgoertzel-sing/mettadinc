@@ -2441,3 +2441,61 @@ int dc_sym_backend_ready(char *why, size_t ws) {
     if (!ok) snprintf(why, ws, "%.150s", sym_be_why);
     return ok;
 }
+
+/* ---- T-EX1-FEWEST (beyond release only, docs/WEAKEST_CODES.md): fewest codes as a graph coloring ----
+ * Variable v*k+j+1 says state v gets code j.  Per state a clause "some code", per conflicting pair and code a
+ * clause "not both", and units giving the states of the clique the first codes (doc03 l.873-877). */
+static int color_cnf(Cnf *c, int n, const unsigned char *cf, const int *clq, int nc, int k) {
+    if (cnf_init(c, n * k)) return -1;
+    for (int v = 0; v < n; v++) { for (int j = 0; j < k; j++) cnf_lit(c, v * k + j + 1); cnf_lit(c, 0); c->ncl++; }
+    for (int x = 0; x < n; x++) for (int y = x + 1; y < n; y++) if (cf[x * n + y])
+        for (int j = 0; j < k; j++) cnf_add(c, -(x * k + j + 1), -(y * k + j + 1), 0);
+    for (int j = 0; j < nc && j < k; j++) cnf_add(c, clq[j] * k + j + 1, 0, 0);
+    return c->bad ? -1 : 0;
+}
+/* 1: a coloring with at most k codes in col (structurally checked); 0: unsatisfiable; -1: failure (why). */
+int dc_sym_color_model(int n, const unsigned char *cf, const int *clq, int nc, int k, int *col, char *why, size_t ws) {
+    const char *cad = penv("DCALC_CADICAL"), *dir = penv("DCALC_PROOF_DIR");
+    if (!cad) { snprintf(why, ws, "no proof backend configured (DCALC_CADICAL, DCALC_CAKE_LPR)"); return -1; }
+    Cnf c; if (color_cnf(&c, n, cf, clq, nc, k)) { cnf_free(&c); snprintf(why, ws, "out of memory building the CNF"); return -1; }
+    char d[512], cfn[600], of[600]; int rc = -1;
+    snprintf(d, sizeof d, "%s/dcalc-color-XXXXXX", dir ? dir : "/tmp");
+    if (!mkdtemp(d)) { cnf_free(&c); snprintf(why, ws, "cannot create a solver directory"); return -1; }
+    snprintf(cfn, sizeof cfn, "%s/color.cnf", d); snprintf(of, sizeof of, "%s/solve.out", d);
+    FILE *f = fopen(cfn, "w");
+    if (!f) { snprintf(why, ws, "cannot write the CNF"); goto done; }
+    fprintf(f, "p cnf %d %zu\n", c.nv, c.ncl);
+    for (size_t i = 0; i < c.n; i++) { if (c.cl[i]) fprintf(f, "%d ", c.cl[i]); else fputs("0\n", f); }
+    if (fclose(f)) { snprintf(why, ws, "cannot write the CNF"); goto done; }
+    {
+        char *av[] = { (char *)cad, "-q", cfn, NULL };
+        int r = sym_run(av, of);
+        if (r == 20) { rc = 0; goto done; }
+        if (r != 10) { snprintf(why, ws, "solver exit %d", r); goto done; }
+        FILE *o = fopen(of, "r"); char ln[8192];
+        if (!o) { snprintf(why, ws, "cannot read the solver model"); goto done; }
+        for (int v = 0; v < n; v++) col[v] = -1;
+        while (fgets(ln, sizeof ln, o)) {
+            if (ln[0] != 'v') continue;
+            for (char *p = ln + 1, *e; ; p = e) { long l = strtol(p, &e, 10); if (e == p) break;
+                if (l > 0 && l <= (long)n * k && col[(l - 1) / k] < 0) col[(l - 1) / k] = (int)((l - 1) % k); }
+        }
+        fclose(o);
+        int ok = 1;   /* structural check: every state has a code and no conflicting pair shares one */
+        for (int v = 0; v < n && ok; v++) if (col[v] < 0) ok = 0;
+        for (int x = 0; x < n && ok; x++) for (int y = x + 1; y < n && ok; y++) if (cf[x * n + y] && col[x] == col[y]) ok = 0;
+        if (!ok) { snprintf(why, ws, "solver model fails the coloring check"); goto done; }
+        rc = 1;
+    }
+done:
+    cnf_free(&c);
+    if (!penv("DCALC_PROOF_KEEP")) { unlink(cfn); unlink(of); rmdir(d); }
+    return rc;
+}
+/* 1: no coloring with k codes, the refutation replayed by cake_lpr (dg = CNF sha256, nv/ncl its size);
+ * 0: satisfiable; -1: failure (why). */
+int dc_sym_color_refute(int n, const unsigned char *cf, const int *clq, int nc, int k, char *dg, int *nv, size_t *ncl, char *why, size_t ws) {
+    Cnf c; if (color_cnf(&c, n, cf, clq, nc, k)) { cnf_free(&c); snprintf(why, ws, "out of memory building the CNF"); return -1; }
+    int r = sym_prove(&c, c.tru, dg, why, ws); *nv = c.nv; *ncl = c.ncl; cnf_free(&c);
+    return r;
+}

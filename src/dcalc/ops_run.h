@@ -1,6 +1,7 @@
 /* Run context: memoised Derive results, derived machine views and arrows. */
 #ifndef DCALC_OPS_RUN_H
 #define DCALC_OPS_RUN_H
+#include "rat.h"
 #include "ops_internal.h"
 
 #define DC_MAX_DERIVE 32
@@ -38,10 +39,13 @@ Sx *dc_req_refine(DcRun *r, const Sx *q, int slot);
 Sx *dc_req_same_partition(DcRun *r, const Sx *q);
 /* M2 frontier (ops_weakest.c). */
 Sx *dc_req_weakest(DcRun *r, const Sx *q, int slot);
+Sx *dc_weakest_codes(DcRun *r, const Sx *q, int slot, int mi, DcRat bound, DcRat g, const char *gtxt, int law, const char *fam);   /* T-EX1-FEWEST (ops_codes.c) */
 Sx *dc_req_induce_approx(DcRun *r, const Sx *q, int slot);
 int dc_sym_min_cover(int n, const unsigned char *wi, int *cen, int *k, char *dg, int *nv, size_t *ncl, char *why, size_t ws);   /* T-EX1-WEAKEST (ops_sym.c) */
 Sx *dc_sym_cover_proof_form(const char *dg);
 int dc_sym_backend_ready(char *why, size_t ws);
+int dc_sym_color_model(int n, const unsigned char *cf, const int *clq, int nc, int k, int *col, char *why, size_t ws);   /* T-EX1-FEWEST (ops_sym.c) */
+int dc_sym_color_refute(int n, const unsigned char *cf, const int *clq, int nc, int k, char *dg, int *nv, size_t *ncl, char *why, size_t ws);
 /* M2 GradedKernels (ops_kernels.c). */
 Sx *dc_req_kernels(DcRun *r, const Sx *q, const char *head, int slot);
 /* M3: requests on a (Carriers Symbolic) module (ops_sym.c) */
