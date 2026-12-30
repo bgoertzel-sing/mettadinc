@@ -1,0 +1,11 @@
+# run_codes_mutants.py at b206a66 sources (clique search order changed after, in a013907)
+PASS  control (unpatched copy): run_codes PASS (exit 0)
+PASS  mutant objective_ignored: caught by run_codes (exit 1, 24 FAIL lines; required Canary (--beyond-release): StarCodes Checked, 4 codes; Canary (--beyond-release): GridTied Checked)
+PASS  mutant family_ignored: caught by run_codes (exit 1, 7 FAIL lines; required Canary (--beyond-release): GridTied Checked; Canary (--beyond-release): GridRound Checked; Canary (--beyond-release): FamilyOther InvalidInput)
+PASS  mutant count_off_by_one: caught by run_codes (exit 1, 18 FAIL lines; required Canary (--beyond-release): StarCodes Checked, 4 codes; Canary (--beyond-release): StarCodes replay; Canary (--beyond-release): GridTied Checked)
+PASS  mutant stop_one_early: caught by run_codes (exit 1, 1 FAIL lines; required Canary (--beyond-release): RingCodes replay)
+PASS  mutant no_refutation: caught by run_codes (exit 1, 1 FAIL lines; required Canary (--beyond-release): RingCodes replay)
+PASS  mutant bound_strict: caught by run_codes (exit 1, 17 FAIL lines; required Canary (--beyond-release): StarCodes Checked, 4 codes; Canary (--beyond-release): GridTied Checked)
+PASS  mutant release_admitted: caught by run_codes (exit 1, 1 FAIL lines; required Canary (release): every Codes, Weakness and Family form refused)
+run_codes_mutants: PASS
+EXIT 0

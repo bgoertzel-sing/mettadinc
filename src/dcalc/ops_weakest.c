@@ -122,8 +122,7 @@ Sx *dc_req_weakest(DcRun *run, const Sx *q, int slot) {
     if (mi < 0) return dc_declared_unsupported(m, mn) ? dc_unsupported(m, "WeakestWithin: Machine %s is outside the M2 fragment", mn)
                                                       : dc_invalid(m, "WeakestWithin: field Machine names no declared machine (%s)", mn);
     DcRat bound = {0, 1}, g = {1, 1}; int hw = 0, hk = 0, hs = 0, law = -1; char gtxt[48] = "";
-    int bey = dc_eval_beyond_release(), radius = 0, greedy = 0, hobj = 0, radius_pre = 0;
-    for (size_t i = 2; bey && i < q->n; i++) if (sx_head_is(q->items[i], "Kind") && q->items[i]->n == 2 && sx_is_sym(q->items[i]->items[1], "Radius")) radius_pre = 1;
+    int bey = dc_eval_beyond_release(), radius = 0, greedy = 0, hobj = 0, codes = 0; const char *fam = NULL;
     for (size_t i = 2; i < q->n; i++) {
         const Sx *f = q->items[i];
         if (sx_head_is(f, "Within") && f->n == 2 && !hw && !dc_sx_rat(f->items[1], &bound) && bound.n >= 0) { hw = 1; continue; }
@@ -131,7 +130,9 @@ Sx *dc_req_weakest(DcRun *run, const Sx *q, int slot) {
             if (bey && !strcmp(f->items[1]->text, "Radius")) { radius = 1; hk = 1; continue; }   /* T-EX1-WEAKEST */
             if (strcmp(f->items[1]->text, "Behavioral")) return dc_unsupported(m, "WeakestWithin: defect kind %s is outside the M2 fragment", f->items[1]->text);
             hk = 1; continue; }
-        if (radius_pre && sx_head_is(f, "Objective") && f->n == 2 && sx_is_sym(f->items[1], "Codes") && !hobj) { hobj = 1; continue; }
+        if (bey && sx_head_is(f, "Objective") && f->n == 2 && !hobj && (sx_is_sym(f->items[1], "Codes") || sx_is_sym(f->items[1], "Weakness"))) {   /* T-EX1-FEWEST */
+            hobj = 1; codes = sx_is_sym(f->items[1], "Codes"); continue; }
+        if (bey && sx_head_is(f, "Family") && f->n == 2 && f->items[1]->kind == SX_SYM && !fam) { fam = f->items[1]->text; continue; }   /* T-EX1-FEWEST */
         if (sx_head_is(f, "Discount") && f->n == 2 && !gtxt[0] && !dc_sx_rat(f->items[1], &g) && g.n > 0 && g.n <= g.d) { dc_rat_str(g, gtxt, sizeof gtxt); continue; }
         if (sx_head_is(f, "Under") && f->n == 2 && f->items[1]->kind == SX_SYM && law < 0) {
             law = dc_find_meas(m, f->items[1]->text);
@@ -147,8 +148,11 @@ Sx *dc_req_weakest(DcRun *run, const Sx *q, int slot) {
     if (bey) { hk = 1; hs = 1; }   /* ours (beyond, spec l.1920): Kind defaults to Behavioral, Search to Exhaustive */
     if (!hw || !hk || law < 0 || !hs) return dc_invalid(m, "WeakestWithin: (Within b), (Kind Behavioral), (Under law) and (Search Exhaustive) are required");
     if (radius && greedy) return dc_unsupported(m, "WeakestWithin: (Search Greedy) with (Kind Radius) is outside the beyond engine (Radius is searched exhaustively)");
-    if (radius && !hobj) return dc_unsupported(m, "WeakestWithin: (Kind Radius) is supported only with (Objective Codes), the fewest centers");
+    if (radius && !codes) return dc_unsupported(m, "WeakestWithin: (Kind Radius) is supported only with (Objective Codes), the fewest centers");
     if (m->meas[law].on != m->mach[mi].states) return dc_invalid(m, "WeakestWithin: law %s is not on the state carrier", m->meas[law].name);
+    if (fam && (!codes || radius || greedy)) return dc_unsupported(m, "WeakestWithin: (Family %s) is supported only with (Kind Behavioral), (Objective Codes) and (Search Exhaustive)", fam);
+    if (greedy && codes) return dc_unsupported(m, "WeakestWithin: (Search Greedy) with (Objective Codes) is outside the beyond engine (fewest codes is searched exhaustively)");
+    if (codes && !radius) return dc_weakest_codes(run, q, slot, mi, bound, g, gtxt, law, fam);   /* T-EX1-FEWEST */
     if (greedy || radius) return weakest_beyond(run, q, slot, mi, bound, g, gtxt, law, radius);
     if (m->meas[law].on != m->mach[mi].states) return dc_invalid(m, "WeakestWithin: law %s is not on the state carrier", m->meas[law].name);
     DcView v; dc_view_of_machine(m, mi, &v); size_t n = v.n;

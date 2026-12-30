@@ -1,0 +1,24 @@
+# byte-diff of 382 tracked .metta files x 2 modes: before /hive/protomega2/work/tmp/ex1f/dcalc_base, after /hive/protomega2/work/tmp/ex1f/dcalc_new
+file	mode	line	request	status_before	status_after
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	20	BeliefMemory FewestAtFifth	InvalidInput	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	21	BeliefMemory FewestAtHalf	InvalidInput	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	34	GentleMemory BestBuckets	InvalidInput	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	35	GentleMemory BestGrid	InvalidInput	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	36	GentleMemory Fewest	InvalidInput	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	38	GentleMemory FewestDiscounted	InvalidInput	Checked
+docs/e0/docs/03_four_worked_examples/validation_bundles/ex1_belief_memory/belief_memory.metta	beyond	42	GentleMemory ColdStoreBest	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	1	CodesCanary StarCodes	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	3	CodesCanary StarWeakness	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	4	CodesCanary StarCold	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	5	CodesCanary RingCodes	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	6	CodesCanary FadeCodes	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	7	CodesCanary FadeHalf	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	8	CodesCanary GridCodes	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	9	CodesCanary GridTied	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	10	CodesCanary GridRound	InvalidInput	Checked
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	11	CodesCanary GridUntied	InvalidInput	Unsupported
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	12	CodesCanary GridEmpty	InvalidInput	Unsupported
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	13	CodesCanary FamilyDefault	InvalidInput	Unsupported
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	14	CodesCanary FamilyOther	InvalidInput	InvalidInput
+tests/dcalc/wx_codes/fixtures/codes_canary.metta	beyond	15	CodesCanary CodesGreedy	InvalidInput	Unsupported
+# summary: 762 file-modes identical, 2 differ, 0 timed out (21 rows)

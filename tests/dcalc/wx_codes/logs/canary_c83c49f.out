@@ -1,0 +1,37 @@
+# canary with the 40 random tables, DCALC_WX_NODOCS=1, at c83c49f
+PASS  Canary (--beyond-release): exit 0 and 15 rows
+PASS  Canary (--beyond-release): StarCodes Checked, 4 codes
+PASS  Canary (--beyond-release): StarCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): StarCodes = brute force minimum over all partitions
+PASS  Canary (--beyond-release): RingCodes Checked, 3 codes
+PASS  Canary (--beyond-release): RingCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): RingCodes = brute force minimum over all partitions
+PASS  Canary (--beyond-release): FadeCodes Checked, 3 codes
+PASS  Canary (--beyond-release): FadeCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): FadeCodes = brute force minimum over all partitions
+PASS  Canary (--beyond-release): FadeHalf Checked, 2 codes
+PASS  Canary (--beyond-release): FadeHalf replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): FadeHalf = brute force minimum over all partitions
+PASS  Canary (--beyond-release): GridCodes Checked, 4 codes
+PASS  Canary (--beyond-release): GridCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): StarDefault (largest weakness) has 5 classes, weakness 5/16: the objectives disagree
+PASS  Canary (--beyond-release): StarWeakness (Objective Weakness) = StarDefault
+PASS  Canary (--beyond-release): StarCold (InduceApprox on StarCodes) Checked with 4 states
+PASS  Canary (--beyond-release): GridTied Checked, 9 codes, member (Buckets (Interval 0 0) (Interval 1 2) (Interval 3 3))
+PASS  Canary (--beyond-release): GridTied replay (classes of the best member, defect, counts)
+PASS  Canary (--beyond-release): GridRound Checked, 6 codes, member (Grid (rp 1) (rn 2))
+PASS  Canary (--beyond-release): GridRound replay (classes of the best member, defect, counts)
+PASS  Canary (--beyond-release): GridUntied Unsupported
+PASS  Canary (--beyond-release): GridEmpty Unsupported
+PASS  Canary (--beyond-release): FamilyDefault Unsupported
+PASS  Canary (--beyond-release): FamilyOther InvalidInput
+PASS  Canary (--beyond-release): CodesGreedy Unsupported
+PASS  Canary (--beyond-release): undeclared family InvalidInput
+PASS  Canary (--beyond-release): unknown objective InvalidInput
+PASS  Canary (--beyond-release): 40 random tables: Codes = brute force minimum, certificates replay, both certificate kinds occur
+INFO  random tables: certificates [('clique', 21), ('refutation', 19)]; 0 of 40 where the largest-weakness partition has more codes
+PASS  No proof backend: RingCodes Unsupported
+PASS  No proof backend: StarCodes and GridTied as with it
+PASS  Canary (release): every Codes, Weakness and Family form refused
+PASS  Canary (release): StarDefault Checked as in beyond
+wx_codes: PASS (0 failures)

@@ -33,3 +33,13 @@ Class (d) pieces come from the refusal text. Where the refusal names only the de
 | ls | 22 | LiveArbitration | `(CheckSimulation StutterNormFirst)` | d | symbolic CheckSimulation over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
 | ls | 23 | LiveArbitration | `(CheckSafety NormFirst (Never (Shows unlawful True)) (Via StutterNormFirst) (Init live-start))` | d | symbolic CheckSafety over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
 | ls | 24 | LiveArbitration | `(CheckSafety Weighted (Never (Shows unlawful True)) (Via StutterWeighted) (Init live-start))` | d | symbolic CheckSafety over a For family on a real carrier: (Matching Stutter) simulation obligations, two of them nonlinear (the evidence update multiplies the state c by the parameter lambda, W05 l.1733-1735), which dcalc-lra (linear) cannot decide; CheckSafety transfers along that simulation | 3-5 days (needs a nonlinear procedure) |
+
+## Refused WeakestWithin forms that no document row uses (docs/WEAKEST_CODES.md)
+
+| form | answer | missing piece |
+|---|---|---|
+| `(Objective Codes)` with `(Search Greedy)` | Unsupported | the documents define greedy search for the weakness objective only |
+| `(Family F)` with `(Kind Radius)`, `(Search Greedy)` or the weakness objective | Unsupported | the documents run families with the codes objective only |
+| `(IntervalProduct C C (Tied False))` or two different carriers | Unsupported | 2^30 members at ex1 size: needs a search that is not enumeration |
+| a family with no member within the bound | Unsupported | an answer form for an empty frontier |
+| `(Objective Codes)` where the clique is smaller than the fewest codes and no proof backend is configured | Unsupported | the pinned solver and checker |

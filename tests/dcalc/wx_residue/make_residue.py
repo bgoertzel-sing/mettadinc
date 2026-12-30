@@ -77,6 +77,13 @@ def main():
         c = per[doc]; L.append('| %s (%s) | %d | %d | %d | %d | %d |' % (doc, DOCNAME[doc], c['a'], c['b'], c['c'], c['d'], sum(c.values())))
     L.append('| all | %d | %d | %d | %d | %d |' % (cnt['a'], cnt['b'], cnt['c'], cnt['d'], sum(cnt.values())))
     L += ['', '## Rows', '', '| doc | row | module | request | class | reason or missing piece | estimate |', '|---|---|---|---|---|---|---|'] + out
+    L += ['', '## Refused WeakestWithin forms that no document row uses (docs/WEAKEST_CODES.md)', '',   # T-EX1-FEWEST
+          '| form | answer | missing piece |', '|---|---|---|',
+          '| `(Objective Codes)` with `(Search Greedy)` | Unsupported | the documents define greedy search for the weakness objective only |',
+          '| `(Family F)` with `(Kind Radius)`, `(Search Greedy)` or the weakness objective | Unsupported | the documents run families with the codes objective only |',
+          '| `(IntervalProduct C C (Tied False))` or two different carriers | Unsupported | 2^30 members at ex1 size: needs a search that is not enumeration |',
+          '| a family with no member within the bound | Unsupported | an answer form for an empty frontier |',
+          '| `(Objective Codes)` where the clique is smaller than the fewest codes and no proof backend is configured | Unsupported | the pinned solver and checker |']
     open(os.path.join(E2E, 'RESIDUE.md'), 'w').write('\n'.join(L) + '\n')
     print('RESIDUE.md: %d rows (a %d, b %d, c %d, d %d)' % (sum(cnt.values()), cnt['a'], cnt['b'], cnt['c'], cnt['d']))
 main()

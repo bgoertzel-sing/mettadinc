@@ -27,7 +27,7 @@ MUTANTS = [
      [CB + 'CentersP Checked']),
     ('release_admitted', [('ops_weakest.c', 'if (bey && !strcmp(f->items[1]->text, "Radius"))', 'if (!strcmp(f->items[1]->text, "Radius"))'),
                           ('ops_weakest.c', 'if (bey && !strcmp(f->items[1]->text, "Greedy"))', 'if (!strcmp(f->items[1]->text, "Greedy"))'),
-                          ('ops_weakest.c', 'for (size_t i = 2; bey && i < q->n; i++)', 'for (size_t i = 2; i < q->n; i++)'),
+                          ('ops_weakest.c', 'if (bey && sx_head_is(f, "Objective")', 'if (sx_head_is(f, "Objective")'),
                           ('ops_approx.c', 'if (dc_eval_beyond_release() && sx_head_is(s, "Choose") && s->n == 2 && sx_head_is(s->items[1], "Output")',
                            'if (sx_head_is(s, "Choose") && s->n == 2 && sx_head_is(s->items[1], "Output")')],
      [CR + 'GreedyL Unsupported', CR + 'CentersP Unsupported']),
