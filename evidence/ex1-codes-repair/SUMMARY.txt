@@ -1,0 +1,14 @@
+Evidence for t-2026-12-30-mettadinc-ex1-codes-repair
+Code commit: ba67ca8a5736c8527d59dec1c6a57a033a34e0b6 (base 93d068e); the evidence commit after it adds only files in this folder.
+dcalc binary build/dcalc/dcalc sha256 30cd19a5bc6b81bdb97bbc36f95e161ae2f6cfbafe206961c7e2689a61e782b5
+CeTTa build: cache key 7b2f33d085372c0fb1fc4a49982d9f12acf13113bfdffcce27256f368e244843, pin 4c285a97fd8c60e3c3fccd5ccd3b3e5e0ebccb4c, 22 patches; DCALC_CORE_SRC in the patched CeTTa Makefile ends with ops_codes.c and ops_codes.o is built.
+Sections run one at a time on vm2 (no full run-all), MemAvailable at each start 6.1 to 7.4 GB (stop-line: above 2.5 GB):
+  cetta_sources        EXIT 0    1 s   (new check, first run-all section)
+  build                EXIT 0   39 s
+  cetta_smoke          EXIT 0    0 s   (4/4 PASS)
+  m5_weakbarbed        EXIT 0    1 s   (15 rows, 0 errors)
+  wx_plainimport_gates EXIT 0 2903 s   (38 PASS, 0 FAIL)
+  wx_until_gates       EXIT 0    3 s   (50 PASS, 0 FAIL; reuses the shared ex1 run via dcalc_rescache)
+  wx_codes_gates       EXIT 0  980 s   (56 PASS, 0 FAIL)
+  planted_codes        EXIT 0   13 s   (not a run-all section: 10 planted wrong values, all caught)
+Each log's second line gives section, UTC time, commit, dirty 0, dcalc sha256.

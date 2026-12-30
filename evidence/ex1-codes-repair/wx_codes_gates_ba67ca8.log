@@ -1,0 +1,65 @@
+MemAvailable 6190616 kB before start
+section wx_codes_gates 2026-12-30T07:29:46Z commit ba67ca8a5736c8527d59dec1c6a57a033a34e0b6 dirty 0 dcalc sha256 30cd19a5bc6b81bdb97bbc36f95e161ae2f6cfbafe206961c7e2689a61e782b5
+== wx_codes_gates
+wx_codes: PASS (0 failures)
+resource wx_codes_gates: exit 0, wall 979.7 s, user 431.3 s, sys 4.8 s, max RSS 656540 KiB
+EXIT 0 secs 979
+--- build/wx_codes_gates.out
+PASS  Canary (--beyond-release): exit 0 and 15 rows
+PASS  Canary (--beyond-release): StarCodes Checked, 4 codes
+PASS  Canary (--beyond-release): StarCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): StarCodes = brute force minimum over all partitions
+PASS  Canary (--beyond-release): RingCodes Checked, 3 codes
+PASS  Canary (--beyond-release): RingCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): RingCodes = brute force minimum over all partitions
+PASS  Canary (--beyond-release): FadeCodes Checked, 3 codes
+PASS  Canary (--beyond-release): FadeCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): FadeCodes = brute force minimum over all partitions
+PASS  Canary (--beyond-release): FadeHalf Checked, 2 codes
+PASS  Canary (--beyond-release): FadeHalf replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): FadeHalf = brute force minimum over all partitions
+PASS  Canary (--beyond-release): GridCodes Checked, 4 codes
+PASS  Canary (--beyond-release): GridCodes replay (partition, defect, clique or refuted CNF, kernel)
+PASS  Canary (--beyond-release): StarDefault (largest weakness) has 5 classes, weakness 5/16: the objectives disagree
+PASS  Canary (--beyond-release): StarWeakness (Objective Weakness) = StarDefault
+PASS  Canary (--beyond-release): StarCold (InduceApprox on StarCodes) Checked with 4 states
+PASS  Canary (--beyond-release): GridTied Checked, 9 codes, member (Buckets (Interval 0 0) (Interval 1 2) (Interval 3 3))
+PASS  Canary (--beyond-release): GridTied replay (classes of the best member, defect, counts)
+PASS  Canary (--beyond-release): GridRound Checked, 6 codes, member (Grid (rp 1) (rn 2))
+PASS  Canary (--beyond-release): GridRound replay (classes of the best member, defect, counts)
+PASS  Canary (--beyond-release): GridUntied Unsupported
+PASS  Canary (--beyond-release): GridEmpty Unsupported
+PASS  Canary (--beyond-release): FamilyDefault Unsupported
+PASS  Canary (--beyond-release): FamilyOther InvalidInput
+PASS  Canary (--beyond-release): CodesGreedy Unsupported
+PASS  Canary (--beyond-release): undeclared family InvalidInput
+PASS  Canary (--beyond-release): unknown objective InvalidInput
+PASS  Canary (--beyond-release): 40 random tables: Codes = brute force minimum, certificates replay, both certificate kinds occur
+INFO  random tables: certificates [('clique', 21), ('refutation', 19)]; 0 of 40 where the largest-weakness partition has more codes
+PASS  No proof backend: RingCodes Unsupported
+PASS  No proof backend: StarCodes and GridTied as with it
+PASS  Solver only (pinned CaDiCaL, no checker): RingCodes Conditional, 3 codes, SolverRefutation, Replayed False
+PASS  Solver only: assumption names the solver and the CNF sha256
+PASS  Solver only: partition and clique as with the checker
+PASS  Solver only: StarCodes and GridTied as with the checker (no assumption)
+PASS  Solver with a wrong sha256 pin, no checker: RingCodes Unsupported
+PASS  Checker configured with a wrong pin: RingCodes Unsupported, never Conditional or Checked
+PASS  Canary (release): every Codes, Weakness and Family form refused
+PASS  Canary (release): StarDefault Checked as in beyond
+PASS  Docs ex1: the seven rows are in belief_memory.metta
+PASS  Docs ex1 (--beyond-release): exit 0 and 7 rows
+PASS  Docs ex1 (--beyond-release): FewestAtFifth Checked, 225 codes (doc03 l.1086)
+PASS  Docs ex1 (--beyond-release): FewestAtFifth replay (partition, defect, clique or refuted CNF, kernel = model table)
+PASS  Docs ex1 (--beyond-release): FewestAtHalf Checked, 17 codes (doc03 l.1086)
+PASS  Docs ex1 (--beyond-release): FewestAtHalf replay (partition, defect, clique or refuted CNF, kernel = model table)
+PASS  Docs ex1 (--beyond-release): Fewest Checked, 21 codes (doc03 l.1088)
+PASS  Docs ex1 (--beyond-release): Fewest replay (partition, defect, clique or refuted CNF, kernel = model table)
+PASS  Docs ex1 (--beyond-release): FewestDiscounted Checked, 54 codes (doc03 l.922-924)
+PASS  Docs ex1 (--beyond-release): FewestDiscounted replay (partition, defect, clique or refuted CNF, kernel = model table)
+PASS  Docs ex1 (--beyond-release): BestBuckets Checked, 49 codes, member (Buckets (Interval 0 0) (Interval 1 1) (Interval 2 2) (Interval 3 4) (Interval 5 7) (Interval 8 10) (Interval 11 15)) (doc03 l.925-928)
+PASS  Docs ex1 (--beyond-release): BestBuckets replay over all 32768 members (3049 admissible)
+PASS  Docs ex1 (--beyond-release): BestGrid Checked, 43 codes, member (Grid (strength 10) (confidence 7)) (doc03 l.925-928)
+PASS  Docs ex1 (--beyond-release): BestGrid replay over all 1600 members (1085 admissible)
+PASS  Docs ex1 (--beyond-release): Fewest without a checker: Conditional, 21 codes, TrustedBackend cadical (doc03 l.1070-1071, l.1106-1107)
+PASS  Docs ex1 (--beyond-release): ColdStoreBest Checked, 21 states, radius 8/45 and defect recomputed on the classes of Fewest
+wx_codes: PASS (0 failures)

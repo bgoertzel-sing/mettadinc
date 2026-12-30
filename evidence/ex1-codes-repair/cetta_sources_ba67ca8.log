@@ -1,0 +1,10 @@
+MemAvailable 7200124 kB before start
+section cetta_sources 2026-12-30T06:40:35Z commit ba67ca8a5736c8527d59dec1c6a57a033a34e0b6 dirty 0 dcalc sha256 
+== cetta_sources
+PASS  this tree: exit 0, no FAIL line
+PASS  main 93d068e upstream/cetta (21 patches): exit 1, the one FAIL names ops_codes.c
+PASS  planted bogus.c in the last patch: exit 1, FAIL names bogus.c
+PASS  planted broken chain (the last patch removes a line the series never had): exit 1, FAIL names the patch
+cetta sources gates: PASS (0 failed)
+resource cetta_sources: exit 0, wall 0.9 s, user 0.1 s, sys 0.1 s, max RSS 9900 KiB
+EXIT 0 secs 1
