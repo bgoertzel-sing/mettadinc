@@ -1,0 +1,5 @@
+cetta build cache: MISS (no cached build): rebuilding, key 75847ce849e7f4b273247c8aeca8bc7b0deb6c712dafb323f06269e05c5aaa5f
+PASS tests/dcalc/cetta/graded.metta
+PASS tests/dcalc/cetta/held.metta
+PASS tests/dcalc/cetta/smoke.metta
+PASS tests/dcalc/cetta/surface.metta

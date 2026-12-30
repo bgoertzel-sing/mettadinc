@@ -1,0 +1,27 @@
+== cetta_smoke (full.log)
+474:== cetta_smoke
+475-cetta build cache: MISS (no cached build): rebuilding, key a5b89eaf7413b78911fbfa3cd07ee88296ff519c677453c53a6e0f5113561cc6
+476-CeTTa build failed: build/cetta-dcalc-build.log
+477-resource cetta_smoke: exit 1, wall 259.8 s, user 233.0 s, sys 16.6 s, max RSS 438376 KiB
+478-== m5_weakbarbed
+479-skipped (no CeTTa scratch build at build/cetta-dcalc; run cetta_smoke first)
+480-== m5_gates
+481-m5_gates: PASS
+482-resource m5_gates: exit 0, wall 4.7 s, user 3.7 s, sys 1.0 s, max RSS 46808 KiB
+483-== m6_gates
+484-queued: result below, after the unqueued sections
+485-== m6rest_gates
+486-m6rest_gates: PASS
+== m5_weakbarbed (full.log)
+478:== m5_weakbarbed
+479-skipped (no CeTTa scratch build at build/cetta-dcalc; run cetta_smoke first)
+480-== m5_gates
+481-m5_gates: PASS
+== wx_until_gates
+46:FAIL  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (AgentMemory GentleMemory)  :: ({13: ('Unsupported', 'Checked'), 27: ('Unsupported', 'Checked'), 54: ('Unsupported', 'Refuted'), 55: ('Unsupported', 'Checked')}, [(20, 'FewestAtFifth', 'InvalidInput', 'Checked'), (21, 'FewestAtHalf', 'InvalidInput', 'Checked')], [(6, 'Staged2', 'InvalidInput', 'Checked'), (7, 'Staged2Machine', 'InvalidInput', 'Refuted'), (13, '(MeasureBehavioral RoundedTV20 (Discount (Rat 9 10)))',
+49:wx-residue until gates: FAIL (1 failed)
+== wx_plainimport_gates
+28:FAIL  Docs ex1 34 BestBuckets: listed divergence ((Objective Codes) and (Family F) are not built in WeakestWithin; the same refusal as the start rows BeliefMemory FewestAtFifth/FewestAtHalf (ex1_beyond.tsv); outside Do item 3 (rows 39-41))  :: ('Checked', '1/5')
+29:FAIL  Docs ex1 35 BestGrid: listed divergence (as row 34)  :: ('Checked', '1/5')
+30:FAIL  Docs ex1 36 Fewest: listed divergence (as row 34 (Objective Codes))  :: ('Checked', '1/5')
+39:wx-residue plain-import gates: FAIL (3 failed)
