@@ -1,0 +1,10 @@
+MemAvailable 7016128 kB before start
+section cetta_smoke 2026-12-30T06:41:16Z commit ba67ca8a5736c8527d59dec1c6a57a033a34e0b6 dirty 0 dcalc sha256 30cd19a5bc6b81bdb97bbc36f95e161ae2f6cfbafe206961c7e2689a61e782b5
+== cetta_smoke
+cetta build cache: HIT key 7b2f33d085372c0fb1fc4a49982d9f12acf13113bfdffcce27256f368e244843 (pin 4c285a97fd8c60e3c3fccd5ccd3b3e5e0ebccb4c, 22 patches)
+PASS tests/dcalc/cetta/graded.metta
+PASS tests/dcalc/cetta/held.metta
+PASS tests/dcalc/cetta/smoke.metta
+PASS tests/dcalc/cetta/surface.metta
+resource cetta_smoke: exit 0, wall 0.4 s, user 0.2 s, sys 0.1 s, max RSS 12468 KiB
+EXIT 0 secs 0

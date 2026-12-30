@@ -62,13 +62,17 @@ for mode, args in (('beyond', ['--beyond-release']), ('release', [])):
 # doc03 ex1 GentleMemory rows (Table 5: defects under the gentle rule; Table 8: statuses; row 41: doc03 l.847 'drift is 3/22, 3/22, 3/20 and 6/35 at horizons one to four')
 DOC = {22: ('status', 'Checked'), 23: ('current', '5/104'), 24: ('defect', '3/22'), 27: ('defect', '27/220'),
        28: ('status', 'Checked'), 29: ('status', 'Refuted'), 30: ('status', 'Checked'), 31: ('current', '33/340'),
-       32: ('current', '1/5'), 33: ('current', '4/11'), 34: ('status', 'Checked'), 35: ('status', 'Checked'),
-       36: ('status', 'Checked'), 37: ('status', 'Checked'), 39: ('status', 'Checked'), 41: ('defect', '6/35'), 43: ('status', 'Checked')}
+       32: ('current', '1/5'), 33: ('current', '4/11'), 34: ('codes', '49'), 35: ('codes', '43'),
+       36: ('codes', '21'), 37: ('status', 'Checked'), 39: ('status', 'Checked'), 41: ('defect', '6/35'), 43: ('status', 'Checked')}
 NOTSTATED = {25: 'h=4: Table 5 gives h=3 3/20 and all 1/5, nothing at h=4', 38: 'no sentence on FewestDiscounted', 40: 'cold store on Grid10x7, no status sentence',
              42: 'cold store on best buckets, no status sentence', 44: '10 centers at 1/5 and 19.9 bits for six beliefs, no status word'}
 DIVERGE = {26: ('1/5', '6/35', 'h=5: ours 1/5; doc_expected.tsv says 6/35, inferred from the distance of the length-five witness at doc03 l.817-819; Table 5 states no h=5 value (h=3 3/20, all 1/5)'),
-           34: ('InvalidInput', 'Checked', '(Objective Codes) and (Family F) are not built in WeakestWithin; the same refusal as the start rows BeliefMemory FewestAtFifth/FewestAtHalf (ex1_beyond.tsv); outside Do item 3 (rows 39-41)'),
-           35: ('InvalidInput', 'Checked', 'as row 34'), 36: ('InvalidInput', 'Checked', 'as row 34 (Objective Codes)')}   # row -> (ours, document's, why)
+           }   # row -> (ours, document's, why)
+# t-2026-12-29-mettadinc-ex1-fewest-codes built (Objective Codes) and (Family F): rows 34-36 left DIVERGE and are held to
+# DOC above: 34 BestBuckets and 35 BestGrid, doc03 Table 8 l.1092 'BestBuckets, BestGrid  Checked  49 and 43 codes';
+# 36 Fewest, l.1088 'Fewest (gentle, 1/5)  Checked  21 codes'.  'codes' wants status Checked and that count.  These rows
+# are answered now, so Unsupported fails them.
+ANSWERED = (34, 35, 36)
 rc, rows = run(['--beyond-release', 'belief_memory.metta'], EX1)
 report('Docs ex1 (beyond): exit 0, 61 rows', rc == 0 and len(rows) == 61, (rc, len(rows)))
 def val(l, k):
@@ -78,12 +82,17 @@ def val(l, k):
 for i in range(22, 45):
     mn, rq, l = rows[i - 1] if len(rows) >= i else ('', '', '')
     st = status(l)
+    if st == 'Unsupported' and i in ANSWERED:
+        report('Docs ex1 %d %s: status Checked as doc03' % (i, rq), False, (st, reason(l)[:100])); continue
     if st == 'Unsupported': print('INFO  ex1 %d %s: still Unsupported (%s)' % (i, rq, reason(l)[:100])); continue
     if i in DIVERGE:
         report('Docs ex1 %d %s: listed divergence (%s)' % (i, rq, DIVERGE[i][2]), st == DIVERGE[i][0] or val(l, 'defect') == DIVERGE[i][0], (st, val(l, 'defect'))); continue
     if i in NOTSTATED:
         report('Docs ex1 %d %s: answered %s; the document states no answer (%s)' % (i, rq, st, NOTSTATED[i]), st in ('Checked', 'Refuted', 'Estimated', 'InvalidInput', 'Unknown'), st); continue
     k, want = DOC.get(i, ('?', '?'))
+    if k == 'codes':
+        m = re.search(r'\(Codes (\d+)\)', l); got = m.group(1) if m else None
+        report('Docs ex1 %d %s: Checked, %s codes as doc03' % (i, rq, want), st == 'Checked' and got == want, (st, got)); continue
     got = st if k == 'status' else val(l, k)
     report('Docs ex1 %d %s: %s %s as doc03' % (i, rq, k, want), got == want, (st, got))
 print('wx-residue plain-import gates: %s (%d failed)' % ('PASS' if not fails else 'FAIL', fails))

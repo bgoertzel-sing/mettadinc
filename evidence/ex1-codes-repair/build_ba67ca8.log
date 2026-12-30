@@ -1,0 +1,127 @@
+MemAvailable 7414900 kB before start
+section build 2026-12-30T06:40:36Z commit ba67ca8a5736c8527d59dec1c6a57a033a34e0b6 dirty 0 dcalc sha256 
+== build
+ops_mon.c: In function 'mn_check':
+ops_mon.c:386:5: warning: missing initializer for field 'scope' of 'MonCtx' [-Wmissing-field-initializers]
+  386 |     DcModule *m = r->m; MonCtx c = { m, "", 0 };
+      |     ^~~~~~~~
+ops_mon.c:38:73: note: 'scope' declared here
+   38 | typedef struct { const DcModule *m; char why[480]; int unsup; const Sx *scope; } MonCtx;   /* scope: WX-MON Do2, defining module of an imported map body */
+      |                                                                         ^~~~~
+ops_mon.c: In function 'mn_detect':
+ops_mon.c:431:5: warning: missing initializer for field 'scope' of 'MonCtx' [-Wmissing-field-initializers]
+  431 |     DcModule *m = r->m; MonCtx c = { m, "", 0 };
+      |     ^~~~~~~~
+ops_mon.c:38:73: note: 'scope' declared here
+   38 | typedef struct { const DcModule *m; char why[480]; int unsup; const Sx *scope; } MonCtx;   /* scope: WX-MON Do2, defining module of an imported map body */
+      |                                                                         ^~~~~
+ops_graded.c: In function 'dc_req_graded':
+ops_graded.c:262:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  262 |     DcScope sc = {"M2-GradedDeterministic", o.horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", o.gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_graded.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_graded.c: In function 'dc_req_induce_graded':
+ops_graded.c:308:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  308 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_graded.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_graded.c: In function 'dc_req_beh_tol':
+ops_graded.c:401:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  401 |     DcScope sc = {"M2-GradedDeterministic", horizon, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt); sc.policy = NULL;
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_graded.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_refine.c: In function 'refine_staged':
+ops_refine.c:254:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  254 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_refine.c: In function 'dc_req_refine':
+ops_refine.c:320:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  320 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_refine.c: In function 'dc_req_minimize':
+ops_refine.c:370:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  370 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; sc.policy = NULL;
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_refine.c: In function 'dc_req_same_partition':
+ops_refine.c:427:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  427 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_refine.c:5:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_weakest.c: In function 'weakest_beyond':
+ops_weakest.c:111:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  111 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_weakest.c:7:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_weakest.c: In function 'dc_req_weakest':
+ops_weakest.c:190:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  190 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_weakest.c:7:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_codes.c: In function 'dc_weakest_codes':
+ops_codes.c:223:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  223 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_codes.c:7:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_approx.c: In function 'dc_req_induce_approx':
+ops_approx.c:183:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  183 |     DcScope sc = {"M2-GradedDeterministic", -1, ""}; snprintf(sc.discount, sizeof sc.discount, "%s", gtxt);
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_approx.c:9:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+ops_kernels.c: In function 'dc_req_kernels':
+ops_kernels.c:202:5: warning: missing initializer for field 'policy' of 'DcScope' [-Wmissing-field-initializers]
+  202 |     DcScope sc = {"M2-GradedDeterministic", -1, ""};
+      |     ^~~~~~~
+In file included from graded.h:9,
+                 from ops_kernels.c:7:
+ops_internal.h:48:84: note: 'policy' declared here
+   48 | typedef struct { const char *fragment; int horizon; char discount[32]; const char *policy; } DcScope;  /* policy NULL: PolicyClass None */
+      |                                                                                    ^~~~~~
+resource build: exit 0, wall 39.5 s, user 16.9 s, sys 1.4 s, max RSS 149752 KiB
+EXIT 0 secs 39

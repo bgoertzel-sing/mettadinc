@@ -37,6 +37,9 @@ if [ "${DCALC_RUNALL_OLD:-0}" != 1 ]; then
   export CC DCALC_CACHE="$ROOT/build/dcalc-cache" DCALC_SCHED_DIR="$ROOT/build/sched"
   R="python3 tools/dcalc_sched.py"
 fi
+# t-2026-12-30-mettadinc-ex1-codes-repair: every core source (src/dcalc/Makefile OBJS) is in the CeTTa build (upstream/cetta
+# patches); runs first, needs no compiler, and catches a missing file before cetta_smoke fails to link hours later
+step cetta_sources;    $R cetta_sources "python3 tests/dcalc/cetta_sources/run_sources.py" || rc=1
 step build;            $R build "cd src/dcalc && make -s CC='$CC'" || exit 1
 stamp start
 if [ "${DCALC_RUNALL_OLD:-0}" != 1 ]; then DCALC_SCHED_OWNER=$$ python3 tools/dcalc_sched.py --worker & W=$!; trap 'kill $W 2>/dev/null' EXIT; fi

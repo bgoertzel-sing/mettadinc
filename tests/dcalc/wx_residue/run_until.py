@@ -119,6 +119,9 @@ for mode, args in (() if os.environ.get('DCALC_UNTIL_NODOCS') else (('beyond', [
         l6, l7 = rows[5][1] if len(rows) > 6 else '', rows[6][1] if len(rows) > 6 else ''
         report('Docs ex1 6 (beyond): Staged2 Checked, 68 classes (doc03 Table 8)', 'Staged2 =>' in l6 and status(l6) == 'Checked' and classes(l6) == 68 and hist(l6) == [3, 17, 68], (status(l6), classes(l6)))
         report('Docs ex1 7 (beyond): Staged2Machine Refuted ((0, 0), (0, 1)), pos (doc03 Table 8)', 'Staged2Machine =>' in l7 and status(l7) == 'Refuted' and wit(l7) == ('(Tuple 0 0) (Tuple 0 1)', 'pos', '(Tuple 1 0) (Tuple 1 1)'), (status(l7), wit(l7)))
+        for i, rq, n in ((20, 'FewestAtFifth', 225), (21, 'FewestAtHalf', 17)):   # doc03 Table 8 l.1086: '225 and 17 codes'
+            l = rows[i - 1][1] if len(rows) >= i else ''; m = re.search(r'\(Codes (\d+)\)', l)
+            report('Docs ex1 %d (beyond): %s Checked, %d codes (doc03 Table 8 l.1086)' % (i, rq, n), (rq + ' =>') in l and status(l) == 'Checked' and m is not None and int(m.group(1)) == n, (status(l), m and m.group(1)))
         # step 3 (plain imports, run_plainimport.py) also changes the rows of modules with a same-file Import and no
         # (Use Contracts|Transfers|Families): read from the source, not named here
         plain = set()
@@ -128,10 +131,15 @@ for mode, args in (() if os.environ.get('DCALC_UNTIL_NODOCS') else (('beyond', [
         # t-2026-12-24-mettadinc-wx-ex1-forkunion-wide: these rows were Unsupported in the start table and are answered
         # now, as doc03 states; exactly these statuses.  27 is in a plain-import module, so 'other' alone would skip it
         now = {13: 'Checked', 27: 'Checked', 54: 'Refuted', 55: 'Checked'}
+        # t-2026-12-29-mettadinc-ex1-fewest-codes: rows 20 FewestAtFifth and 21 FewestAtHalf were InvalidInput in the start
+        # table ((Objective Codes) was not built) and answer Checked now, as doc03 Table 8 l.1086 'FewestAtFifth,
+        # FewestAtHalf  Checked  225 and 17 codes'; exactly this status
+        was = {i: 'Unsupported' for i in now}
+        now.update({20: 'Checked', 21: 'Checked'}); was.update({20: 'InvalidInput', 21: 'InvalidInput'})
         got = {d[0]: tuple(d[2:]) for d in diff if d[0] in now}
         other = [d for d in diff if d[0] not in (6, 7) and d[0] not in now and rows[d[0] - 1][0][0] not in plain]
-        report('Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; any other changed row is in a plain-import module (%s)' % ' '.join(sorted(plain)),
-               [d[0] for d in diff if d[0] in (6, 7)] == [6, 7] and got == {i: ('Unsupported', st) for i, st in now.items()} and not other, (got, other[:6], diff[:3]))
+        report('Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; 20, 21 InvalidInput -> Checked; any other changed row is in a plain-import module (%s)' % ' '.join(sorted(plain)),
+               [d[0] for d in diff if d[0] in (6, 7)] == [6, 7] and got == {i: (was[i], st) for i, st in now.items()} and not other, (got, other[:6], diff[:3]))
     else:
         report('Docs ex1 (release): every row equals the start table', not diff, diff[:6])
 print('wx-residue until gates: %s (%d failed)' % ('PASS' if not fails else 'FAIL', fails))

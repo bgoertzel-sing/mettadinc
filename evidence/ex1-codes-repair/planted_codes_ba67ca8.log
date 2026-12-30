@@ -1,0 +1,28 @@
+MemAvailable 6449404 kB before start
+section planted_codes 2026-12-30T07:46:07Z commit ba67ca8a5736c8527d59dec1c6a57a033a34e0b6 dirty 0 dcalc sha256 30cd19a5bc6b81bdb97bbc36f95e161ae2f6cfbafe206961c7e2689a61e782b5
+PASS  run_until.py control, nothing altered: gate passes
+PASS  run_until.py row 20 FewestAtFifth, wrong count: gate fails and names the row
+        gate said: FAIL  Docs ex1 20 (beyond): FewestAtFifth Checked, 225 codes (doc03 Table 8 l.1086)  :: ('Checked', '224')
+PASS  run_until.py row 20 FewestAtFifth, wrong status: gate fails and names the row
+        gate said: FAIL  Docs ex1 20 (beyond): FewestAtFifth Checked, 225 codes (doc03 Table 8 l.1086)  :: ('Unsupported', '225')
+        gate said: FAIL  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; 20, 21 InvalidInput -> Checked; any other changed row is in a plain-import module (AgentMemory Gentle
+PASS  run_until.py row 21 FewestAtHalf, wrong count: gate fails and names the row
+        gate said: FAIL  Docs ex1 21 (beyond): FewestAtHalf Checked, 17 codes (doc03 Table 8 l.1086)  :: ('Checked', '16')
+PASS  run_until.py row 21 FewestAtHalf, wrong status: gate fails and names the row
+        gate said: FAIL  Docs ex1 21 (beyond): FewestAtHalf Checked, 17 codes (doc03 Table 8 l.1086)  :: ('Unsupported', '17')
+        gate said: FAIL  Docs ex1 (beyond): rows 6 and 7 differ from the start table; 13, 27, 55 Unsupported -> Checked, 54 Unsupported -> Refuted; 20, 21 InvalidInput -> Checked; any other changed row is in a plain-import module (AgentMemory Gentle
+PASS  run_plainimport.py control, nothing altered: gate passes
+PASS  run_plainimport.py row 34 BestBuckets, wrong count: gate fails and names the row
+        gate said: FAIL  Docs ex1 34 BestBuckets: Checked, 49 codes as doc03  :: ('Checked', '48')
+PASS  run_plainimport.py row 34 BestBuckets, wrong status: gate fails and names the row
+        gate said: FAIL  Docs ex1 34 BestBuckets: status Checked as doc03  :: ('Unsupported', '')
+PASS  run_plainimport.py row 35 BestGrid, wrong count: gate fails and names the row
+        gate said: FAIL  Docs ex1 35 BestGrid: Checked, 43 codes as doc03  :: ('Checked', '42')
+PASS  run_plainimport.py row 35 BestGrid, wrong status: gate fails and names the row
+        gate said: FAIL  Docs ex1 35 BestGrid: status Checked as doc03  :: ('Unsupported', '')
+PASS  run_plainimport.py row 36 Fewest, wrong count: gate fails and names the row
+        gate said: FAIL  Docs ex1 36 Fewest: Checked, 21 codes as doc03  :: ('Checked', '20')
+PASS  run_plainimport.py row 36 Fewest, wrong status: gate fails and names the row
+        gate said: FAIL  Docs ex1 36 Fewest: status Checked as doc03  :: ('Unsupported', '')
+planted codes: PASS (0 failed)
+EXIT 0 secs 13

@@ -1,0 +1,6 @@
+MemAvailable 7075648 kB before start
+section m5_weakbarbed 2026-12-30T06:41:17Z commit ba67ca8a5736c8527d59dec1c6a57a033a34e0b6 dirty 0 dcalc sha256 30cd19a5bc6b81bdb97bbc36f95e161ae2f6cfbafe206961c7e2689a61e782b5
+== m5_weakbarbed
+weakbarbed_record: 15 rows recorded (0 errors); depth recorded as ScriptCostBudget, never a horizon
+resource m5_weakbarbed: exit 0, wall 1.4 s, user 0.8 s, sys 0.3 s, max RSS 11516 KiB
+EXIT 0 secs 1

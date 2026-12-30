@@ -1,0 +1,9 @@
+06:40 cetta_sources EXIT 0 secs 1
+06:41 build EXIT 0 secs 39
+06:41 cetta_smoke EXIT 0 secs 0
+06:41 m5_weakbarbed EXIT 0 secs 1
+07:29 wx_plainimport_gates EXIT 0 secs 2903
+07:29 wx_until_gates EXIT 0 secs 3
+07:46 wx_codes_gates EXIT 0 secs 979
+07:46 planted_codes EXIT 0 secs 13
+CHAIN DONE 07:46
