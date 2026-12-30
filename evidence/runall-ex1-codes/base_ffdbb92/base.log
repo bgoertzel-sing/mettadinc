@@ -1,0 +1,12 @@
+base start 2026-12-30T04:17:29Z ffdbb92d6f76e637f464d15297773420b84fa41b gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+build rc 0
+1015e8db033f60e28ee423a746baac9f170f56d9c0ab481a0c89f3d3818ce778  build/dcalc/dcalc
+cetta_smoke rc 0 445 s
+PASS tests/dcalc/cetta/surface.metta
+m5_weakbarbed rc 0 1 s
+weakbarbed_record: 15 rows recorded (0 errors); depth recorded as ScriptCostBudget, never a horizon
+wx_until_gates rc 0 1045 s
+wx-residue until gates: PASS (0 failed)
+wx_plainimport_gates rc 0 1046 s
+wx-residue plain-import gates: PASS (0 failed)
+BASE DONE 2026-12-30T05:00:02Z
