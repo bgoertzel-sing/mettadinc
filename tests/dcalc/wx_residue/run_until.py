@@ -119,6 +119,9 @@ for mode, args in (() if os.environ.get('DCALC_UNTIL_NODOCS') else (('beyond', [
         l6, l7 = rows[5][1] if len(rows) > 6 else '', rows[6][1] if len(rows) > 6 else ''
         report('Docs ex1 6 (beyond): Staged2 Checked, 68 classes (doc03 Table 8)', 'Staged2 =>' in l6 and status(l6) == 'Checked' and classes(l6) == 68 and hist(l6) == [3, 17, 68], (status(l6), classes(l6)))
         report('Docs ex1 7 (beyond): Staged2Machine Refuted ((0, 0), (0, 1)), pos (doc03 Table 8)', 'Staged2Machine =>' in l7 and status(l7) == 'Refuted' and wit(l7) == ('(Tuple 0 0) (Tuple 0 1)', 'pos', '(Tuple 1 0) (Tuple 1 1)'), (status(l7), wit(l7)))
+        for i, rq, n in ((20, 'FewestAtFifth', 225), (21, 'FewestAtHalf', 17)):   # doc03 Table 8 l.1086: '225 and 17 codes'
+            l = rows[i - 1][1] if len(rows) >= i else ''; m = re.search(r'\(Codes (\d+)\)', l)
+            report('Docs ex1 %d (beyond): %s Checked, %d codes (doc03 Table 8 l.1086)' % (i, rq, n), (rq + ' =>') in l and status(l) == 'Checked' and m is not None and int(m.group(1)) == n, (status(l), m and m.group(1)))
         # step 3 (plain imports, run_plainimport.py) also changes the rows of modules with a same-file Import and no
         # (Use Contracts|Transfers|Families): read from the source, not named here
         plain = set()
